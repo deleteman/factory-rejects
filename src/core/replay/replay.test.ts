@@ -37,6 +37,19 @@ describe('partida grabada', () => {
     expect(playReplay(saved)).toEqual({ state, divergedAt: null });
   });
 
+  it('puede empezar con la partida en curso', () => {
+    const { state } = recordGame(50);
+    const replay = createReplay(42, content, state);
+    for (let tick = 51; tick <= 80; tick++) {
+      stepSimulation(state, commandsAt(tick), content);
+      recordStep(replay, commandsAt(tick), state);
+    }
+    const saved = parseReplay(JSON.parse(JSON.stringify(replay)));
+    expect(playReplay(saved)).toEqual({ state, divergedAt: null });
+    saved.checksums[4] = 0;
+    expect(playReplay(saved).divergedAt).toBe(5);
+  });
+
   it('junta los pasos seguidos con las mismas acciones', () => {
     const { replay } = recordGame(120);
     expect(replay.runs.map((run) => run.ticks)).toEqual([1, 9, 110]);

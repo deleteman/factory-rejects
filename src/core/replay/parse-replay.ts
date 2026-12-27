@@ -16,10 +16,19 @@ const commandSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+const stateSchema = z.strictObject({
+  tick: z.int().nonnegative(),
+  random: z.strictObject({ value: z.int() }),
+  players: z.array(
+    z.strictObject({ id: playerIdSchema, position: vectorSchema, facing: vectorSchema }),
+  ),
+});
+
 const replaySchema = z
   .strictObject({
     version: z.literal(REPLAY_VERSION),
     seed: z.int(),
+    start: stateSchema.optional(),
     content: contentSchema,
     runs: z.array(z.strictObject({ ticks: z.int().positive(), commands: z.array(commandSchema) })),
     checksums: z.array(z.int()),

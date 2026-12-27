@@ -3,6 +3,7 @@ import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { PlayerInput } from '../../input/player-input';
 import { loadContent } from '../content/load-content';
+import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { PlayerView } from '../room/player-view';
 import { addFloor } from '../room/room-floor';
@@ -36,6 +37,7 @@ export class RoomScene extends Phaser.Scene {
       readCommands: () => input.readCommands(this.#runner.state.players),
     });
     addFloor(this, this.#sprites, content.testRoom);
+    if (import.meta.env.DEV) attachDebugPanel(this, this.#runner);
   }
 
   override update(): void {

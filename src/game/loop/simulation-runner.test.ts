@@ -64,3 +64,37 @@ describe('dibujar entre dos pasos', () => {
     expect(createRunner().drawPosition(3)).toBeUndefined();
   });
 });
+
+describe('pausa y paso a paso', () => {
+  it('en pausa solo avanza los pasos pedidos', () => {
+    const runner = createRunner();
+    runner.advance(1000 / 60);
+    runner.paused = true;
+    runner.advance(1000);
+    expect(runner.state.tick).toBe(1);
+    runner.requestStep();
+    runner.advance(1000 / 60);
+    runner.advance(1000 / 60);
+    expect(runner.state.tick).toBe(2);
+    expect(runner.drawPosition(0)).toEqual(runner.state.players[0]?.position);
+  });
+
+  it('al seguir no recupera el tiempo de la pausa ni los pasos pedidos sin pausa', () => {
+    const runner = createRunner();
+    runner.requestStep();
+    runner.paused = true;
+    runner.advance(5000);
+    runner.paused = false;
+    runner.advance(1000 / 60);
+    expect(runner.state.tick).toBe(1);
+  });
+});
+
+it('un contenido nuevo vale desde el paso siguiente, sin reiniciar', () => {
+  const runner = createRunner();
+  runner.advance(1000 / 60);
+  const start = runner.state.players[0]?.position.x ?? 0;
+  runner.content = { ...content, players: { ...content.players, runSpeed: 330 } };
+  runner.advance(1000 / 60);
+  expect(runner.state.players[0]?.position.x).toBeCloseTo(start + 5.5);
+});

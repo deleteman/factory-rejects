@@ -22,17 +22,32 @@ interface RunnerOptions {
 /** Corre la simulación a paso fijo, sin importar a cuántos cuadros por segundo va la pantalla. */
 export class SimulationRunner {
   readonly state: SimulationState;
-  readonly #options: RunnerOptions;
+  readonly seed: number;
+  /** Se puede reemplazar en medio de la partida: vale desde el paso siguiente. */
+  content: GameContent;
+  /** Frena la simulación entera. Es del panel de depuración: en el juego nada pausa la pelea. */
+  paused = false;
+  /** Avisa cada paso ya dado, con las acciones que recibió. */
+  onStep: ((commands: readonly SimulationCommand[]) => void) | undefined;
+  readonly #readCommands: RunnerOptions['readCommands'];
   readonly #previousPositions = new Map<PlayerId, Vector>();
   #pendingSteps = 0;
+  #requestedSteps = 0;
 
-  constructor(options: RunnerOptions) {
-    this.#options = options;
-    this.state = createSimulation(options.seed);
+  constructor({ seed, content, readCommands }: RunnerOptions) {
+    this.seed = seed;
+    this.content = content;
+    this.#readCommands = readCommands;
+    this.state = createSimulation(seed);
   }
 
   /** Avanza lo que haya pasado desde el último cuadro y devuelve los eventos de esos pasos. */
   advance(elapsedMs: number): SimulationEvent[] {
+    if (this.paused) {
+      const steps = this.#requestedSteps;
+      this.#requestedSteps = 0;
+      return Array.from({ length: steps }, () => this.#step()).flat();
+    }
     this.#pendingSteps += (elapsedMs * TICKS_PER_SECOND) / 1000;
     if (this.#pendingSteps > MAX_STEPS_PER_FRAME) this.#pendingSteps = MAX_STEPS_PER_FRAME;
 
@@ -44,10 +59,17 @@ export class SimulationRunner {
     return events;
   }
 
+  /** Con la partida en pausa, avanza un solo paso en el próximo cuadro. */
+  requestStep(): void {
+    if (this.paused) this.#requestedSteps++;
+  }
+
   /** Dónde dibujar a un jugador: entre el paso anterior y el actual, para que no vaya a saltos. */
   drawPosition(id: PlayerId): Vector | undefined {
     const current = this.state.players.find((player) => player.id === id)?.position;
     if (!current) return undefined;
+    // En pausa se ve el estado exacto, no un punto intermedio.
+    if (this.paused) return { ...current };
     const previous = this.#previousPositions.get(id) ?? current;
     return {
       x: previous.x + (current.x - previous.x) * this.#pendingSteps,
@@ -59,7 +81,9 @@ export class SimulationRunner {
     for (const { id, position } of this.state.players) {
       this.#previousPositions.set(id, { ...position });
     }
-    const { content, readCommands } = this.#options;
-    return stepSimulation(this.state, readCommands(this.state.tick), content);
+    const commands = this.#readCommands(this.state.tick);
+    const events = stepSimulation(this.state, commands, this.content);
+    this.onStep?.(commands);
+    return events;
   }
 }

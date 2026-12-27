@@ -1,0 +1,201 @@
+import Phaser from 'phaser';
+import { TICKS_PER_SECOND } from '../../core/simulation-constants';
+import type { SimulationRunner } from '../loop/simulation-runner';
+import { CollisionView } from './collision-view';
+import { contentNumbers, withNumber } from './content-numbers';
+import { Recording } from './recording';
+import { REPLAY_SAVED, SAVE_REPLAY, type ReplaySaved } from './replay-messages';
+
+const STYLE = `
+  .debug { position: fixed; top: 8px; right: 8px; width: 240px; padding: 8px; color: #eee;
+    background: #111c; font: 12px/1.5 system-ui; border: 1px solid #555; }
+  .debug summary { cursor: pointer; }
+  .debug button { width: 100%; margin-top: 4px; }
+  .debug label { display: flex; justify-content: space-between; margin-top: 4px; }
+  .debug input[type='number'] { width: 80px; }
+  .debug output { display: block; margin-top: 4px; white-space: pre-wrap; }
+`;
+
+// El juego ignora las teclas de función, así que ninguna de estas suma a un jugador.
+const PAUSE_KEY = 'F8';
+const STEP_KEY = 'F9';
+
+function element<Tag extends keyof HTMLElementTagNameMap>(
+  tag: Tag,
+  properties: Partial<HTMLElementTagNameMap[Tag]> = {},
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[Tag] {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function describeSaved(saved: ReplaySaved): string {
+  if ('error' in saved) return `No se guardó. ${saved.error}`;
+  const result =
+    saved.divergedAt === null
+      ? `Node la repitió idéntica: ${saved.steps} pasos.`
+      : `OJO: en Node se separa en el paso ${saved.divergedAt} de ${saved.steps}.`;
+  return `Guardada en ${saved.file}\n${result}`;
+}
+
+/** Panel para probar la partida. Solo existe en desarrollo, y se va solo al cerrar la escena. */
+class DebugPanel {
+  readonly #runner: SimulationRunner;
+  readonly #recording: Recording;
+  readonly #collisions: CollisionView;
+  readonly #listeners = new AbortController();
+  readonly #pauseButton = element('button', {
+    onclick: () => {
+      this.#togglePause();
+    },
+  });
+  readonly #stepButton = element('button', {
+    textContent: `Avanzar un paso (${STEP_KEY})`,
+    onclick: () => {
+      this.#runner.requestStep();
+    },
+  });
+  readonly #status = element('output');
+  readonly #message = element('output');
+  readonly #root: HTMLElement;
+
+  constructor(scene: Phaser.Scene, runner: SimulationRunner) {
+    this.#runner = runner;
+    this.#recording = new Recording(runner);
+    this.#collisions = new CollisionView(scene, runner);
+    this.#root = this.#build();
+    document.body.append(this.#root);
+    this.#listen();
+  }
+
+  update(): void {
+    const { paused, state } = this.#runner;
+    const seconds = (this.#recording.steps / TICKS_PER_SECOND).toFixed(1);
+    this.#pauseButton.textContent = `${paused ? 'Seguir' : 'Pausar'} (${PAUSE_KEY})`;
+    this.#stepButton.disabled = !paused;
+    this.#status.textContent = `Paso ${state.tick} · grabados ${seconds} s`;
+    this.#collisions.update();
+  }
+
+  dispose(): void {
+    this.#listeners.abort();
+    import.meta.hot?.off(REPLAY_SAVED, this.#onSaved);
+    this.#root.remove();
+  }
+
+  #build(): HTMLElement {
+    const collisions = element('input', {
+      type: 'checkbox',
+      onchange: () => {
+        this.#collisions.visible = collisions.checked;
+      },
+    });
+    return element(
+      'details',
+      { className: 'debug', open: true },
+      element('style', { textContent: STYLE }),
+      element('summary', { textContent: 'Depuración' }),
+      this.#status,
+      this.#pauseButton,
+      this.#stepButton,
+      element('label', {}, 'Ver colisiones', collisions),
+      ...contentNumbers(this.#runner.content).map(({ path }) => this.#numberField(path)),
+      element('button', {
+        textContent: 'Empezar otra grabación',
+        onclick: () => {
+          this.#recording.restart();
+          this.#message.textContent = 'Grabando desde acá.';
+        },
+      }),
+      element('button', {
+        textContent: 'Guardar la partida',
+        onclick: () => {
+          this.#save();
+        },
+      }),
+      this.#message,
+    );
+  }
+
+  #numberField(path: string): HTMLElement {
+    const currentValue = () =>
+      contentNumbers(this.#runner.content).find((number) => number.path === path)?.value ?? 0;
+    const input = element('input', {
+      type: 'number',
+      step: 'any',
+      value: String(currentValue()),
+      onchange: () => {
+        try {
+          const content = withNumber(this.#runner.content, path, input.valueAsNumber);
+          this.#recording.changeContent(content);
+          this.#message.textContent = `${path} = ${currentValue()}. Empezó otra grabación.`;
+        } catch (error) {
+          this.#message.textContent = error instanceof Error ? error.message : String(error);
+        }
+        input.value = String(currentValue());
+      },
+    });
+    return element('label', {}, path, input);
+  }
+
+  #listen(): void {
+    const { signal } = this.#listeners;
+    import.meta.hot?.on(REPLAY_SAVED, this.#onSaved);
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.code !== PAUSE_KEY && event.code !== STEP_KEY) return;
+        event.preventDefault();
+        if (event.code === PAUSE_KEY && !event.repeat) this.#togglePause();
+        if (event.code === STEP_KEY) this.#runner.requestStep();
+      },
+      { signal },
+    );
+    // Escribir un número no tiene que sumar ni mover a nadie.
+    this.#root.addEventListener('keydown', (event) => {
+      if (!(event.target instanceof HTMLInputElement) || /^F\d+$/.test(event.code)) return;
+      event.stopPropagation();
+      if (event.code === 'Enter') event.target.blur();
+    });
+    // Un botón con el foco se volvería a apretar con el espacio, y un campo se quedaría con WASD.
+    window.addEventListener(
+      'mouseup',
+      ({ target }) => {
+        const inField = target instanceof HTMLInputElement && target.type === 'number';
+        if (!inField && document.activeElement instanceof HTMLElement)
+          document.activeElement.blur();
+      },
+      { signal },
+    );
+  }
+
+  #togglePause(): void {
+    this.#runner.paused = !this.#runner.paused;
+  }
+
+  #save(): void {
+    if (this.#recording.steps === 0) {
+      this.#message.textContent = 'Todavía no hay nada grabado.';
+      return;
+    }
+    this.#message.textContent = 'Guardando…';
+    import.meta.hot?.send(SAVE_REPLAY, this.#recording.replay);
+  }
+
+  readonly #onSaved = (saved: ReplaySaved): void => {
+    this.#message.textContent = describeSaved(saved);
+  };
+}
+
+export function attachDebugPanel(scene: Phaser.Scene, runner: SimulationRunner): void {
+  const panel = new DebugPanel(scene, runner);
+  const update = () => {
+    panel.update();
+  };
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, update);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, update);
+    panel.dispose();
+  });
+}

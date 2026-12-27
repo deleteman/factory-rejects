@@ -15,6 +15,8 @@ export interface CommandRun {
 export interface Replay {
   version: typeof REPLAY_VERSION;
   seed: number;
+  /** Cómo estaba la partida al empezar a grabar, si ya venía empezada. */
+  start?: SimulationState | undefined;
   /** El contenido con el que se jugó: cambiar un número en `content/` no rompe la grabación. */
   content: GameContent;
   runs: CommandRun[];
@@ -23,12 +25,19 @@ export interface Replay {
 }
 
 // Los controles y el panel pueden reutilizar y modificar sus objetos: la grabación se queda con una copia.
-function copyOf<T>(value: T): T {
+export function copyOf<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-export function createReplay(seed: number, content: GameContent): Replay {
-  return { version: REPLAY_VERSION, seed, content: copyOf(content), runs: [], checksums: [] };
+export function createReplay(seed: number, content: GameContent, start?: SimulationState): Replay {
+  return {
+    version: REPLAY_VERSION,
+    seed,
+    ...(start && { start: copyOf(start) }),
+    content: copyOf(content),
+    runs: [],
+    checksums: [],
+  };
 }
 
 /** Suma un paso a la grabación. Se llama después de `stepSimulation`, con el estado que quedó. */

@@ -1,0 +1,48 @@
+import { expect, it } from 'vitest';
+import { parseReplay } from '../../core/replay/parse-replay';
+import { playReplay } from '../../core/replay/play-replay';
+import type { SimulationCommand } from '../../core/simulation/commands';
+import { SimulationRunner } from '../loop/simulation-runner';
+import { Recording } from './recording';
+
+function runRight(tick: number): SimulationCommand[] {
+  if (tick === 0) return [{ type: 'join', playerId: 0 }];
+  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 } }];
+}
+
+function startGame() {
+  const content = {
+    players: { runSpeed: 165, bodyRadius: 8 },
+    testRoom: { width: 640, height: 360 },
+  };
+  const runner = new SimulationRunner({ seed: 1, content, readCommands: runRight });
+  const advance = (steps: number) => {
+    for (let step = 0; step < steps; step++) runner.advance(1000 / 60);
+  };
+  return { runner, advance, recording: new Recording(runner) };
+}
+
+const replayFile = (recording: Recording) =>
+  parseReplay(JSON.parse(JSON.stringify(recording.replay)));
+
+it('graba desde el primer paso', () => {
+  const { runner, advance, recording } = startGame();
+  advance(30);
+  expect(recording.steps).toBe(30);
+  expect(playReplay(replayFile(recording))).toEqual({ state: runner.state, divergedAt: null });
+});
+
+it('cambiar un número empieza una grabación nueva, y la partida sigue donde estaba', () => {
+  const { runner, advance, recording } = startGame();
+  advance(30);
+  const { x } = runner.state.players[0]?.position ?? { x: 0 };
+  recording.changeContent({
+    ...runner.content,
+    players: { ...runner.content.players, runSpeed: 200 },
+  });
+  expect(recording.steps).toBe(0);
+  expect(runner.state.players[0]?.position.x).toBe(x);
+  advance(20);
+  expect(recording.steps).toBe(20);
+  expect(playReplay(replayFile(recording))).toEqual({ state: runner.state, divergedAt: null });
+});
