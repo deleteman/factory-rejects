@@ -58,12 +58,12 @@ Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pas
 | Moverse / apuntar | Stick izquierdo / derecho | WASD / mouse |
 | Disparar | RT | Clic izquierdo |
 | Tirar el arma | LT | Clic derecho |
-| Saltar | LB | Espacio |
+| Saltar | A | Espacio |
 | Cambiar de arma | RB | Rueda, o 1 / 2 / 3 |
 | Marcar una pieza | Clic del stick derecho | Q |
 | Reemplazar el arma | X | E |
 
-Todo lo que se usa en plena pelea se aprieta sin sacar el pulgar de la mira.
+Todo lo que se usa en plena pelea se aprieta sin sacar el pulgar de la mira, salvo el salto.
 
 - **Cualquier botón sirve para sumarse**, en un mando o en el teclado con mouse.
 - **El stick a medias camina más lento.** A fondo se llega a la velocidad máxima.
