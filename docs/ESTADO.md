@@ -1,14 +1,15 @@
 # Estado del proyecto
 
-**Fase actual:** 0. Cimientos, en curso.
-**Próximo paso:** cerrar la fase con `/cerrar-fase`.
+**Fase actual:** 1. Moverse y pelear, sin planificar.
+**Próximo paso:** instalar Tiled y correr `/planificar-fase 1`.
 
 ## Hecho
 
 - Entorno: Phaser 4, TypeScript estricto, linter con reglas de arquitectura, pruebas y `npm run check`.
 - Arte: packs CC0, scripts y PNG generados de los seis personajes, los tres enemigos, las tres armas y el escenario. Ver `art/LEEME.md`.
+- **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
 
-## Tareas de la fase 0
+## Tareas de la fase 0 (cerrada)
 
 **Meta:** una partida grabada en el navegador se repite idéntica en Node, sin abrir el juego.
 
@@ -25,7 +26,7 @@
 
 - Contenido en JSON validado con Zod.
 - Colisiones propias y simples. En la fase 0, solo el cuerpo del jugador y los límites de la sala.
-- Jitters y Tantrum en un cuadro quieto, en lugar de los “dos cuadrados” del PLAN.
+- Jitters y Tantrum en un cuadro quieto.
 - Cambiar un número durante una grabación empieza una grabación nueva.
 - Panel de depuración en HTML, solo en desarrollo.
 - El stick a medias camina más lento, con 165 como máximo.
@@ -42,6 +43,7 @@
 ## Pendiente del autor
 
 - Instalar [Tiled](https://www.mapeditor.org/) antes de la fase 1.
+- Decidir si el juego tutea o vosea en español, antes de la fase 3. Por ahora los textos son neutros.
 
 ## Controles
 

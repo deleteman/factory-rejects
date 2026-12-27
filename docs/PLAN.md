@@ -6,7 +6,7 @@ Borrador para revisar con Claude Code. El orden sigue una sola idea: **cada fase
 
 | Fase | Qué se puede jugar al terminar | Qué base deja |
 | --- | --- | --- |
-| 0. Cimientos | Dos cuadrados se mueven en una sala vacía | Núcleo separado, datos, eventos, controles, textos, pruebas |
+| 0. Cimientos | Jitters y Tantrum se mueven en una sala vacía | Núcleo separado, datos, eventos, controles, textos, pruebas |
 | 1. Moverse y pelear | Correr, saltar y dispararle a Rats en una sala dibujada en Tiled | Salas desde el editor, colisiones, alturas, balas, cámara, sprites |
 | 2. La cadena | Las armas cambian según sus piezas | Motor de piezas como datos |
 | 3. Tirar y comer | El ciclo completo del arma, con HUD | Inventario de 3 armas, slots, interfaz |

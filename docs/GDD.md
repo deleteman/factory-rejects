@@ -65,6 +65,10 @@ Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pas
 
 Todo lo que se usa en plena pelea se aprieta sin sacar el pulgar de la mira.
 
+- **Cualquier botón sirve para sumarse**, en un mando o en el teclado con mouse.
+- **El stick a medias camina más lento.** A fondo se llega a la velocidad máxima.
+- **El personaje mira hacia donde apunta.** Si no apunta, mira hacia donde camina.
+
 ### Streak
 
 La Streak convierte velocidad en loot. Cada jugador tiene la suya: sube con sus bajas y se corta si pasa un rato sin sumar ninguna.
@@ -768,7 +772,7 @@ El juego es multi idioma desde el primer día. Sale en español e inglés, y sum
 - **Números y plurales por idioma:** 1.180 en español, 1,180 en inglés.
 - **Los títulos se adaptan, no se traducen literal.** “Manos largas” sería “Sticky Fingers”.
 - **Tipografía pixel con acentos, ñ y signos de apertura.** Japonés, chino, coreano o ruso necesitan otra tipografía, que se elige por idioma.
-- **Detección automática** del idioma del sistema, con selector en el menú.
+- **Detección automática** del idioma del sistema, con selector en el menú. Si el juego no tiene ese idioma, sale en inglés.
 - **Idioma de prueba.** Uno falso, con textos alargados y símbolos raros, muestra enseguida qué quedó sin traducir o se corta.
 
 ## Sistemas: la base para crecer
