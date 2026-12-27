@@ -30,13 +30,16 @@ describe('mandos', () => {
     expect(readGamepads(pads).map(({ pressed }) => pressed)).toEqual([true, false]);
   });
 
-  it('salta con LB, y no con otro botón', () => {
+  it('salta con A, y no con otro botón', () => {
     const buttons = Array.from({ length: 17 }, () => ({
       pressed: false,
       touched: false,
       value: 0,
     }));
-    const pads = [gamepad({ buttons: buttons.with(4, PRESSED) }), gamepad({ buttons: [PRESSED] })];
+    const pads = [
+      gamepad({ buttons: buttons.with(0, PRESSED) }),
+      gamepad({ buttons: buttons.with(4, PRESSED) }),
+    ];
     expect(readGamepads(pads).map(({ jump }) => jump)).toEqual([true, false]);
   });
 

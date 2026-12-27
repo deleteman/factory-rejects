@@ -38,6 +38,7 @@ Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió 
 - Los barriles rojos llegan en la fase 2, con las explosiones.
 - Un script chico suma tres PNG a `sprites/generados/`: sombra, clavo y frente de la plataforma.
 - Bajar caminando no tiene los 0,3 s lentos, y aplastar una Rat vale en cualquier caída.
+- En el mando se salta con A, y no con LB como dice el GDD: falta actualizar su tabla de controles.
 - En el aire se puede corregir la dirección. Mantener apretado sigue disparando.
 - Los jugadores no se chocan entre sí. Las Rats se separan para no encimarse.
 

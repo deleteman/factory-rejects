@@ -2,7 +2,7 @@ import type { DeviceReading } from './device-reading';
 import { readStick } from './stick';
 
 // Los números del orden estándar de los navegadores.
-const JUMP_BUTTON = 4;
+const JUMP_BUTTON = 0;
 
 /** Convierte lo que da `navigator.getGamepads()`, que deja lugares vacíos en la lista. */
 export function readGamepads(gamepads: readonly (Gamepad | null)[]): DeviceReading[] {
