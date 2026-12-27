@@ -42,6 +42,7 @@ const ratSchema = z.strictObject({
   ]),
   facing: vectorSchema,
   health: z.number(),
+  push: vectorSchema,
 });
 
 const stateSchema = z.strictObject({
@@ -55,6 +56,9 @@ const stateSchema = z.strictObject({
       motion: motionSchema,
       facing: vectorSchema,
       shotCooldown: ticksSchema,
+      health: z.number(),
+      safeTicks: ticksSchema,
+      push: vectorSchema,
     }),
   ),
   bullets: z.array(
@@ -71,6 +75,7 @@ const stateSchema = z.strictObject({
     nextId: z.int().nonnegative(),
     emptyTicks: ticksSchema,
   }),
+  allDownTicks: ticksSchema,
 });
 
 const replaySchema = z

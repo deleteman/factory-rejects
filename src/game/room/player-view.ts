@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import type { GameContent } from '../../core/content/schemas';
 import type { PlayerState } from '../../core/simulation/simulation-state';
 import type { DrawPosition } from '../loop/simulation-runner';
@@ -6,6 +6,7 @@ import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { coveredParts } from './covered-parts';
 import { addShadow, placeShadow } from './ground-shadow';
+import { hurtLook, type HurtLook } from './hurt-look';
 import { jumpStretch } from './jump-stretch';
 import { Silhouette } from './silhouette';
 import { WalkCycle } from './walk-cycle';
@@ -15,7 +16,13 @@ import { WeaponView } from './weapon-view';
 const CHARACTERS = ['personajes/jitters', 'personajes/tantrum'] as const;
 
 export const CHARACTER_SPRITES: readonly string[] = CHARACTERS;
+
 const PIXELS_PER_RUN_FRAME = 13;
+const FLASH_COLOR = 0xffffff;
+const DOWN_COLOR = 0x8a8496;
+// Al acostarse gira sobre los pies: así queda centrado en su lugar.
+const DOWN_SHIFT = { x: -14, y: 4 };
+
 interface Layer {
   name: string;
   image: Phaser.GameObjects.Image;
@@ -30,6 +37,8 @@ export class PlayerView {
   readonly #weapon: WeaponView;
   readonly #hiddenWeapon: Silhouette;
   readonly #walk = new WalkCycle(PIXELS_PER_RUN_FRAME);
+
+  #hitAt = -Infinity;
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
@@ -48,6 +57,11 @@ export class PlayerView {
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
   }
 
+  /** Le pegaron en ese paso. */
+  hit(tick: number): void {
+    this.#hitAt = tick;
+  }
+
   update(
     player: PlayerState,
     position: DrawPosition,
@@ -64,17 +78,31 @@ export class PlayerView {
     const { room, players } = view.content;
     const at = { x: column, y: ground };
     placeShadow(this.#shadow, { ...player, radius: players.bodyRadius }, { room, at });
+    const look = hurtLook(player, view.tick - this.#hitAt);
     for (const { name, image } of this.#layers) {
       image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.
       image
-        .setPosition(column, Math.round(ground - height))
+        .setPosition(
+          column + Math.round(DOWN_SHIFT.x * look.fallen),
+          Math.round(ground - height + DOWN_SHIFT.y * look.fallen),
+        )
         .setDepth(y)
-        .setScale(stretch.x, stretch.y);
+        .setScale(stretch.x, stretch.y)
+        .setAngle(90 * look.fallen)
+        .setAlpha(look.alpha);
+      paint(image, look);
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
     this.#weapon.update(player.facing, hand, y);
-    this.#showCovered(y, view.content);
+    this.#weapon.show(look.fallen === 0, look.alpha);
+    if (look.fallen === 0) this.#showCovered(y, view.content);
+    else this.#hideCovered();
+  }
+
+  #hideCovered(): void {
+    for (const { image, hidden } of this.#layers) hidden.show(image, []);
+    this.#hiddenWeapon.show(this.#weapon.image, []);
   }
 
   /** Lo que tapa una plataforma se ve como silueta. */
@@ -88,4 +116,10 @@ export class PlayerView {
       hidden.show(image, coveredParts({ ...body, depth }, room.platforms, players.bodyRadius));
     }
   }
+}
+
+function paint(image: Phaser.GameObjects.Image, { flash, fallen }: HurtLook): void {
+  if (flash) image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);
+  else if (fallen > 0) image.setTint(DOWN_COLOR).setTintMode(Phaser.TintModes.MULTIPLY);
+  else image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
 }

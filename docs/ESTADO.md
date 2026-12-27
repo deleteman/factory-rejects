@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 9, la vida.
+**Próximo paso:** tarea 10, partidas grabadas y rendimiento.
 
 ## Hecho
 
@@ -21,7 +21,7 @@
 - [x] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
 - [x] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
 - [x] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
-- [ ] 9. **Vida.** Golpe, caída y reinicio.
+- [x] 9. **Vida.** Golpe, caída y reinicio.
 - [ ] 10. **Partidas grabadas y rendimiento.** Grabar de nuevo las de Chrome y medir con 4 jugadores.
 
 Mantener apretado saltar vuelve a saltar apenas se puede. Así no se pierde un salto por apretar un poco antes.
@@ -50,7 +50,13 @@ Las Rats vienen de a 6, a 1,5 s de que no queda ninguna, y salen del punto `Enem
 
 Un clavo le pega a una Rat donde se la ve en la pantalla, a cualquier altura. Aplastar alcanza a todas las que quedan debajo de los pies, y vale en cualquier caída. Las que están abajo, contra el borde de una plataforma, se salvan.
 
-Todavía no hacen daño: rodean al jugador y lo tapan. Para la 9: el golpe tiene que abrirle lugar. En el panel, `Rats` las apaga y las vuelve a prender.
+En el panel, `Rats` las apaga y las vuelve a prender.
+
+Una Rat saca 10 al tocar a un jugador que está a su altura. El golpe lo corre 24 px sin sacarle el control, y aleja 40 px a todas las que tiene a menos de 32: así no queda encerrado. Quieto y rodeado, cae en unos 4,6 s.
+
+El caído queda acostado y las Rats lo dejan. La cámara sigue a los que pelean. Si caen todos, a los 1,5 s la sala vuelve a empezar: jugadores enteros, coberturas repuestas y sin Rats. Con más de un jugador, el caído no vuelve hasta que caigan los demás: la vuelta sola a los 5 s que pide el GDD es de más adelante.
+
+La vida de cada uno se ve arriba en el panel. En pantalla llega con el HUD, en la fase 3.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 

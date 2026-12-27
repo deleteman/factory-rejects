@@ -13,6 +13,18 @@ const playersSchema = z.strictObject({
   bodyRadius: pixels,
   /** A cuánto de los pies sostiene el arma. De ahí salen los tiros. */
   handHeight: pixels,
+  health: z.number().positive(),
+  hit: z.strictObject({
+    /** Después de un golpe, cuánto pasa sin poder recibir otro. */
+    protection: seconds,
+    /** Cuánto lo corre el golpe. */
+    push: pixels,
+    /** A las que están así de cerca las aleja `clearPush`: si no, quedaría encerrado. */
+    clearRadius: pixels,
+    clearPush: pixels,
+  }),
+  /** Provisorio: con todos caídos, cuánto falta para que la sala vuelva a empezar. */
+  restartDelay: seconds,
   jump: z.strictObject({
     airSpeed: pixelsPerSecond,
     duration: seconds,
@@ -40,6 +52,8 @@ const coversSchema = z.strictObject({ health: z.number().positive() });
 
 const ratSchema = z.strictObject({
   health: z.number().positive(),
+  /** Lo que saca al tocar a un jugador. */
+  damage: z.number().positive(),
   runSpeed: pixelsPerSecond,
   /** Lo que ocupa en el piso. */
   bodyRadius: pixels,

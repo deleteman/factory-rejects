@@ -46,6 +46,8 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
   );
   state.players.forEach((player, index) => {
     player.position = { ...(players[index] ?? STILL) };
+    // Acá no importa si lastiman: eso está en health.test.ts.
+    player.safeTicks = 1_000_000;
   });
   state.rats.alive = rats.map((position, id) => ({
     id,
@@ -54,6 +56,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
     motion: { type: 'grounded' },
     facing: { x: 0, y: 1 },
     health: 20,
+    push: STILL,
   }));
   state.rats.nextId = rats.length;
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;

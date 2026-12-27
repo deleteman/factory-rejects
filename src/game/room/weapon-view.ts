@@ -47,6 +47,12 @@ export class WeaponView {
     this.image = add();
   }
 
+  show(visible: boolean, alpha: number): void {
+    for (const image of [this.image, ...this.#dark, ...this.#light]) {
+      image.setVisible(visible).setAlpha(alpha);
+    }
+  }
+
   /** `hand` es el punto de la pantalla alrededor del que gira, y `depth`, la de su personaje. */
   update(facing: Vector, hand: Vector, depth: number): void {
     const x = Math.round(hand.x + facing.x * this.#distance);

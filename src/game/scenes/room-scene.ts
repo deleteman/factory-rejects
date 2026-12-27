@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
+import type { Room } from '../../core/content/room-schema';
 import type { GameContent } from '../../core/content/schemas';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
+import { isDown, standing } from '../../core/simulation/health';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
 import { attachDebugPanel } from '../debug/debug-panel';
@@ -57,11 +59,11 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets = new BulletsView(this);
     this.#rats = new RatsView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
-    this.#room.show(content.room, content.players.bodyRadius);
+    this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
       await this.#sprites.loadMissing(roomSprites(room));
-      this.#room.show(room, this.#runner.content.players.bodyRadius);
+      this.#showRoom(room);
     });
   }
 
@@ -71,11 +73,13 @@ export class RoomScene extends Phaser.Scene {
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
     const { tick, players, bullets, rats } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
+    // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
+    const someoneStands = standing(players).length > 0;
     const positions: Vector[] = [];
     for (const player of players) {
       const position = this.#runner.drawPosition(player.id);
       if (!position) continue;
-      positions.push(position);
+      if (!someoneStands || !isDown(player)) positions.push(position);
       this.#players.get(player.id)?.update(player, position, view);
     }
     this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
@@ -92,10 +96,21 @@ export class RoomScene extends Phaser.Scene {
     camera.setScroll(x, y);
   }
 
+  #showRoom(room: Room): void {
+    this.#room.show(room, this.#runner.content.players.bodyRadius);
+  }
+
   #onEvent(event: SimulationEvent): void {
     switch (event.type) {
       case 'playerJoined':
         this.#players.set(event.playerId, new PlayerView(this, this.#sprites, event.playerId));
+        break;
+      case 'playerHit':
+      case 'playerDown':
+        this.#players.get(event.playerId)?.hit(this.#runner.state.tick);
+        break;
+      case 'roomRestarted':
+        this.#showRoom(this.#runner.content.room);
         break;
       case 'coverHit':
         this.#room.hitCover(event.cover);

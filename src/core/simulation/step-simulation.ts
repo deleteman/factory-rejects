@@ -1,26 +1,53 @@
-import type { Room } from '../content/room-schema';
 import type { GameContent } from '../content/schemas';
 import type { PlayerId, SimulationCommand } from './commands';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
-import { advanceMotion, facePlayer, movePlayer, startJump } from './player-movement';
+import { createPlayer, isDown, ratsBite, restartWhenAllDown } from './health';
+import {
+  advanceKnockback,
+  advanceMotion,
+  facePlayer,
+  movePlayer,
+  startJump,
+} from './player-movement';
 import { crushRats } from './rats/rat-damage';
 import { advanceGroups } from './rats/rat-groups';
 import { advanceRats } from './rats/rat-movement';
 import { advanceBullets, shoot } from './shooting';
-import type { SimulationState } from './simulation-state';
+import type { PlayerState, SimulationState } from './simulation-state';
 
-function joinPlayer(state: SimulationState, id: PlayerId, room: Room): boolean {
-  if (state.players.some((player) => player.id === id)) return false;
-  state.players.push({
-    id,
-    position: { ...room.playerSpawns[id] },
-    height: 0,
-    motion: { type: 'grounded' },
-    facing: { x: 0, y: 1 },
-    shotCooldown: 0,
-  });
-  return true;
+/** Lo que hace un jugador en este paso. Caído no hace nada. */
+function control(
+  state: SimulationState,
+  command: Extract<SimulationCommand, { type: 'control' }>,
+  { content, current }: { content: GameContent; current: GameContent },
+): SimulationEvent[] {
+  const player = state.players.find(({ id }) => id === command.playerId);
+  if (!player || isDown(player)) return [];
+  if (command.jump) startJump(player);
+  movePlayer(player, command.move, current);
+  facePlayer(player, command.move, command.aim);
+  return command.shoot ? shoot(state, player, content) : [];
+}
+
+function join(state: SimulationState, playerId: PlayerId, content: GameContent): SimulationEvent[] {
+  if (state.players.some(({ id }) => id === playerId)) return [];
+  state.players.push(createPlayer(playerId, content));
+  return [{ type: 'playerJoined', playerId }];
+}
+
+/** Lo que le pasa a un jugador solo, sin que toque nada. */
+function advancePlayer(
+  state: SimulationState,
+  player: PlayerState,
+  current: GameContent,
+): SimulationEvent[] {
+  const { height } = player;
+  advanceKnockback(player, current);
+  advanceMotion(player, current);
+  if (player.shotCooldown > 0) player.shotCooldown--;
+  if (player.safeTicks > 0) player.safeTicks--;
+  return player.height < height && !isDown(player) ? crushRats(state, player, current) : [];
 }
 
 /** Avanza la partida un paso: modifica `state` y devuelve lo que pasó. */
@@ -29,33 +56,22 @@ export function stepSimulation(
   commands: readonly SimulationCommand[],
   content: GameContent,
 ): SimulationEvent[] {
-  const events: SimulationEvent[] = [];
   // Antes que los controles: un clavo nuevo se ve primero en la punta del arma.
-  events.push(...advanceBullets(state, content));
+  const events = advanceBullets(state, content);
   const current = { ...content, room: standingRoom(state, content.room) };
   for (const command of commands) {
-    const { playerId } = command;
-    if (command.type === 'join') {
-      if (joinPlayer(state, playerId, content.room)) {
-        events.push({ type: 'playerJoined', playerId });
-      }
-      continue;
-    }
-    const player = state.players.find((candidate) => candidate.id === playerId);
-    if (!player) continue;
-    if (command.jump) startJump(player);
-    movePlayer(player, command.move, current);
-    facePlayer(player, command.move, command.aim);
-    if (command.shoot) events.push(...shoot(state, player, content));
+    events.push(
+      ...(command.type === 'join'
+        ? join(state, command.playerId, content)
+        : control(state, command, { content, current })),
+    );
   }
-  for (const player of state.players) {
-    const { height } = player;
-    advanceMotion(player, current);
-    if (player.height < height) events.push(...crushRats(state, player, current));
-    if (player.shotCooldown > 0) player.shotCooldown--;
-  }
+  for (const player of state.players) events.push(...advancePlayer(state, player, current));
   advanceRats(state, current);
+  // Después de aplastar: a quien les cae encima no lo lastiman.
+  events.push(...ratsBite(state, current));
   advanceGroups(state, current);
+  events.push(...restartWhenAllDown(state, content));
   state.tick++;
   return events;
 }

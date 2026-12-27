@@ -2,6 +2,9 @@
   "runSpeed": 165,
   "bodyRadius": 8,
   "handHeight": 12,
+  "health": 100,
+  "hit": { "protection": 0.5, "push": 24, "clearRadius": 32, "clearPush": 40 },
+  "restartDelay": 1.5,
   "jump": {
     "airSpeed": 190,
     "duration": 0.45,

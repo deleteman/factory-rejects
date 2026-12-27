@@ -5,6 +5,8 @@ import { vectorLength, type Vector } from '../../math/vector';
 import { canWalkTo, CELL, ChaseField, distanceBetween } from '../../navigation/chase-field';
 import { secondsToTicks, TICKS_PER_SECOND } from '../../simulation-constants';
 import { advanceFlight } from '../flight';
+import { standing } from '../health';
+import { advancePush } from '../push';
 import type { PlayerState, RatState, SimulationState } from '../simulation-state';
 
 // Con el tirón entero, las del montón temblarían.
@@ -14,13 +16,20 @@ const SEPARATION = 0.8;
 const OVERLAP = 4;
 
 /** Todas las Rats persiguen, suben, caen y se hacen lugar. */
-export function advanceRats({ rats, players }: SimulationState, content: GameContent): void {
-  const { alive } = rats;
-  if (alive.length === 0 || players.length === 0) return;
+export function advanceRats(state: SimulationState, content: GameContent): void {
+  const { alive } = state.rats;
+  if (alive.length === 0) return;
   const { rat: ratContent } = content.enemies;
-  const field = chaseField(players, content);
+  const players = standing(state.players);
+  // Sin nadie en pie se quedan donde están.
+  const field = players.length > 0 ? chaseField(players, content) : null;
   for (const rat of alive) {
-    chase(rat, field, { players, content });
+    const { step, left } = advancePush(rat.push);
+    rat.push = left;
+    if (step.x !== 0 || step.y !== 0) {
+      const target = { x: rat.position.x + step.x, y: rat.position.y + step.y };
+      moveTo(rat, target, { room: content.room, radius: ratContent.bodyRadius });
+    } else if (field) chase(rat, field, { players, content });
     advanceMotion(rat, content);
   }
   separate(alive, content.room, ratContent);

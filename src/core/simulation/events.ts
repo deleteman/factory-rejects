@@ -4,6 +4,10 @@ import type { PlayerId } from './commands';
 /** Lo que pasó en un paso. Pantalla, sonido y estadísticas escuchan. */
 export type SimulationEvent =
   | { type: 'playerJoined'; playerId: PlayerId }
+  | { type: 'playerHit'; playerId: PlayerId }
+  | { type: 'playerDown'; playerId: PlayerId }
+  /** Todos vuelven a aparecer, y las coberturas están enteras. */
+  | { type: 'roomRestarted' }
   /** `cover` es su lugar en la lista de coberturas de la sala. */
   | { type: 'coverHit'; cover: number }
   | { type: 'coverBroken'; cover: number }

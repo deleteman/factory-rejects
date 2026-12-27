@@ -5,11 +5,13 @@ import type { Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import { nextRandom } from '../../random/random';
 import { secondsToTicks } from '../../simulation-constants';
+import { standing } from '../health';
 import type { SimulationState } from '../simulation-state';
 
 /** Cuando no queda ninguna Rat, espera un momento y trae otro grupo. */
 export function advanceGroups(state: SimulationState, content: GameContent): void {
-  const { rats, players } = state;
+  const { rats } = state;
+  const players = standing(state.players);
   const { size, delay } = content.enemies.groups;
   if (rats.alive.length > 0 || players.length === 0 || size === 0) {
     rats.emptyTicks = 0;
@@ -46,5 +48,6 @@ function addRat({ rats, random }: SimulationState, spawn: Vector, content: GameC
     motion: { type: 'grounded' },
     facing: { x: 0, y: 1 },
     health: rat.health,
+    push: { x: 0, y: 0 },
   });
 }

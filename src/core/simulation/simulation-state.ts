@@ -23,6 +23,12 @@ export interface PlayerState {
   facing: Vector;
   /** Cuántos pasos faltan para poder volver a disparar. */
   shotCooldown: number;
+  /** En cero, está caído. */
+  health: number;
+  /** Cuántos pasos faltan para que lo puedan volver a lastimar. */
+  safeTicks: number;
+  /** Lo que le falta recorrer de un empujón. */
+  push: Vector;
 }
 
 export interface BulletState {
@@ -64,6 +70,8 @@ export interface RatState {
   /** Hacia dónde mira, con largo 1. */
   facing: Vector;
   health: number;
+  /** Lo que le falta recorrer de un empujón. Mientras tanto no persigue. */
+  push: Vector;
 }
 
 export interface RatsState {
@@ -86,6 +94,8 @@ export interface SimulationState {
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
   rats: RatsState;
+  /** Hace cuántos pasos que no queda nadie en pie. */
+  allDownTicks: number;
 }
 
 export function createSimulation(seed: number): SimulationState {
@@ -96,5 +106,6 @@ export function createSimulation(seed: number): SimulationState {
     bullets: [],
     covers: [],
     rats: { alive: [], nextId: 0, emptyTicks: 0 },
+    allDownTicks: 0,
   };
 }

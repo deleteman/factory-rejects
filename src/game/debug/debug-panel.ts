@@ -13,7 +13,8 @@ import { ROOMS_CHANGED, type RoomsChanged } from './room-messages';
 type ShowRoom = (room: Room) => Promise<void>;
 
 const STYLE = `
-  .debug { position: fixed; top: 8px; right: 8px; width: 240px; padding: 8px; color: #eee;
+  .debug { position: fixed; top: 8px; right: 8px; width: 240px; padding: 8px;
+    box-sizing: content-box; max-height: calc(100vh - 34px); overflow-y: auto; color: #eee;
     background: #111c; font: 12px/1.5 system-ui; border: 1px solid #555; }
   .debug summary { cursor: pointer; }
   .debug button { width: 100%; margin-top: 4px; }
@@ -87,7 +88,10 @@ class DebugPanel {
     const seconds = (this.#recording.steps / TICKS_PER_SECOND).toFixed(1);
     this.#pauseButton.textContent = `${paused ? 'Seguir' : 'Pausar'} (${PAUSE_KEY})`;
     this.#stepButton.disabled = !paused;
-    this.#status.textContent = `Paso ${state.tick} · grabados ${seconds} s`;
+    const lives = state.players.map(
+      ({ id, health }) => `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'}`,
+    );
+    this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
     this.#collisions.update();
   }
 

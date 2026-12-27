@@ -41,6 +41,19 @@ describe('contenido del juego', () => {
   });
 });
 
+describe('la vida', () => {
+  it('un jugador tiene 100, y tras un golpe pasa medio segundo sin recibir daño', () => {
+    const content = parseContent(validFiles);
+    expect(content.players.health).toBe(100);
+    expect(content.players.hit.protection).toBe(0.5);
+    expect(content.enemies.rat.damage).toBe(10);
+  });
+
+  it('la sala vuelve a empezar en menos de 2 segundos', () => {
+    expect(parseContent(validFiles).players.restartDelay).toBeLessThan(2);
+  });
+});
+
 describe('la Rat', () => {
   it('aguanta 20, o sea 2 clavos, y corre a 120 píxeles por segundo', () => {
     const { rat } = parseContent(validFiles).enemies;

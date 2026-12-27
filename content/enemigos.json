@@ -1,6 +1,7 @@
 {
   "rat": {
     "health": 20,
+    "damage": 10,
     "runSpeed": 120,
     "bodyRadius": 8,
     "body": { "width": 20, "height": 26 },

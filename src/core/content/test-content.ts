@@ -6,6 +6,9 @@ export const testContent: GameContent = {
     runSpeed: 165,
     bodyRadius: 8,
     handHeight: 12,
+    health: 100,
+    hit: { protection: 0.5, push: 24, clearRadius: 32, clearPush: 40 },
+    restartDelay: 1.5,
     jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
   },
   chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
@@ -14,6 +17,7 @@ export const testContent: GameContent = {
   enemies: {
     rat: {
       health: 20,
+      damage: 10,
       runSpeed: 120,
       bodyRadius: 8,
       body: { width: 20, height: 26 },

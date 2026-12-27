@@ -4,6 +4,7 @@ import type { GameContent, PlayerContent } from '../content/schemas';
 import { limitLength, vectorLength, type Vector } from '../math/vector';
 import { secondsToTicks, TICKS_PER_SECOND } from '../simulation-constants';
 import { advanceFlight, type AirMotion } from './flight';
+import { advancePush } from './push';
 import type { PlayerState } from './simulation-state';
 
 function speedOf({ motion }: PlayerState, { runSpeed, jump }: PlayerContent): number {
@@ -21,15 +22,22 @@ export function movePlayer(player: PlayerState, move: Vector, content: GameConte
   const direction = limitLength(move, 1);
   const distance = speedOf(player, content.players) / TICKS_PER_SECOND;
   const { x, y } = player.position;
-  const target = { x: x + direction.x * distance, y: y + direction.y * distance };
+  moveTo(player, { x: x + direction.x * distance, y: y + direction.y * distance }, content);
+}
+
+function moveTo(player: PlayerState, target: Vector, { players, room }: GameContent): void {
   // Solo frena lo que es más alto que sus pies: por eso saltando se sube a una plataforma.
-  const { bodyRadius } = content.players;
-  player.position = resolvePosition(
-    player.position,
-    target,
-    bodyRadius,
-    roomObstacles(content.room, player.height),
-  );
+  const obstacles = roomObstacles(room, player.height);
+  player.position = resolvePosition(player.position, target, players.bodyRadius, obstacles);
+}
+
+/** El retroceso de un golpe se suma a lo que camina: nunca le saca el control. */
+export function advanceKnockback(player: PlayerState, content: GameContent): void {
+  const { step, left } = advancePush(player.push);
+  player.push = left;
+  if (step.x === 0 && step.y === 0) return;
+  const { x, y } = player.position;
+  moveTo(player, { x: x + step.x, y: y + step.y }, content);
 }
 
 export function facePlayer(player: PlayerState, move: Vector, aim: Vector): void {
