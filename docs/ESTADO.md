@@ -33,6 +33,7 @@
 - El personaje mira a donde apunta y, si no apunta, a donde camina.
 - Cuerpo del jugador: círculo de 8 px de radio en los pies, ajustable desde los datos.
 - Cualquier botón sirve para sumarse.
+- En español, el juego tutea al jugador (“aprieta”, “tienes”). Nada de voseo en `content/textos/es.json`.
 
 ## Arte que falta
 
@@ -43,7 +44,6 @@
 ## Pendiente del autor
 
 - Instalar [Tiled](https://www.mapeditor.org/) antes de la fase 1.
-- Decidir si el juego tutea o vosea en español, antes de la fase 3. Por ahora los textos son neutros.
 
 ## Controles
 
