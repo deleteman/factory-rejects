@@ -1,0 +1,96 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { vectorLength } from '../core/math/vector';
+import { KeyboardMouse } from './keyboard-mouse';
+
+// El juego mide 640×360 y se ve al doble, corrido 100 px a la derecha.
+class FakeCanvas extends EventTarget {
+  width = 640;
+  height = 360;
+  getBoundingClientRect() {
+    return { left: 100, top: 0, width: 1280, height: 720 };
+  }
+}
+
+let page: EventTarget;
+let canvas: FakeCanvas;
+let keyboard: KeyboardMouse;
+
+function send(target: EventTarget, type: string, data: object = {}): Event {
+  const event = Object.assign(new Event(type, { cancelable: true }), data);
+  target.dispatchEvent(event);
+  return event;
+}
+const press = (...codes: string[]) => {
+  for (const code of codes) send(page, 'keydown', { code });
+};
+
+beforeEach(() => {
+  page = new EventTarget();
+  canvas = new FakeCanvas();
+  keyboard = new KeyboardMouse(page as Window, canvas as unknown as HTMLCanvasElement);
+});
+
+describe('teclado', () => {
+  it('mueve con WASD', () => {
+    press('KeyW');
+    expect(keyboard.read().move).toEqual({ x: 0, y: -1 });
+    send(page, 'keyup', { code: 'KeyW' });
+    press('KeyD');
+    expect(keyboard.read().move).toEqual({ x: 1, y: 0 });
+  });
+
+  it('en diagonal no pasa del máximo', () => {
+    press('KeyS', 'KeyD');
+    const { move } = keyboard.read();
+    expect(vectorLength(move)).toBeCloseTo(1);
+    expect(move.x).toBeCloseTo(move.y);
+  });
+
+  it('dos teclas opuestas se anulan', () => {
+    press('KeyA', 'KeyD');
+    expect(keyboard.read().move).toEqual({ x: 0, y: 0 });
+  });
+
+  it('suelta todo cuando la ventana pierde el foco: nadie avisa que la tecla subió', () => {
+    press('KeyD');
+    send(page, 'blur');
+    expect(keyboard.read().move).toEqual({ x: 0, y: 0 });
+  });
+
+  it('una tecla apretada y soltada entre dos pasos igual cuenta, una sola vez', () => {
+    press('Enter');
+    send(page, 'keyup', { code: 'Enter' });
+    expect(keyboard.read().pressed).toBe(true);
+    expect(keyboard.read().pressed).toBe(false);
+  });
+
+  it('los atajos y las teclas de función son del navegador, no del juego', () => {
+    press('F12');
+    send(page, 'keydown', { code: 'KeyD', ctrlKey: true });
+    expect(keyboard.read()).toMatchObject({ pressed: false, move: { x: 0, y: 0 } });
+  });
+});
+
+describe('mouse', () => {
+  it('no apunta hasta que se mueve', () => {
+    expect(keyboard.read().pointer).toBeUndefined();
+  });
+
+  it('da la posición en píxeles del juego, no de la ventana', () => {
+    send(page, 'mousemove', { clientX: 740, clientY: 360 });
+    expect(keyboard.read().pointer).toEqual({ x: 320, y: 180 });
+  });
+
+  it('un clic en el juego cuenta como botón, y el derecho no abre el menú', () => {
+    send(canvas, 'mousedown');
+    expect(keyboard.read().pressed).toBe(true);
+    expect(send(canvas, 'contextmenu').defaultPrevented).toBe(true);
+  });
+});
+
+it('deja de escuchar al cerrar la escena', () => {
+  keyboard.dispose();
+  press('KeyD');
+  send(canvas, 'mousedown');
+  expect(keyboard.read()).toMatchObject({ pressed: false, move: { x: 0, y: 0 } });
+});

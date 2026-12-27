@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { readGamepads } from './gamepads';
+
+function gamepad(changes: Partial<Gamepad> = {}): Gamepad {
+  return {
+    index: 0,
+    connected: true,
+    mapping: 'standard',
+    axes: [0, 0, 0, 0],
+    buttons: [{ pressed: false, touched: false, value: 0 }],
+    ...changes,
+  } as Gamepad;
+}
+
+const PRESSED = { pressed: true, touched: true, value: 1 };
+
+describe('mandos', () => {
+  it('mueve con el stick izquierdo y apunta con el derecho', () => {
+    const [reading] = readGamepads([gamepad({ axes: [1, 0, 0, -1] })]);
+    expect(reading?.move).toEqual({ x: 1, y: 0 });
+    expect(reading?.aim).toEqual({ x: 0, y: -1 });
+  });
+
+  it('cualquier botón cuenta como apretado, y un stick no', () => {
+    const released = { pressed: false, touched: false, value: 0 };
+    const pads = [
+      gamepad({ buttons: [released, released, PRESSED] }),
+      gamepad({ axes: [1, 0, 0, 0] }),
+    ];
+    expect(readGamepads(pads).map(({ pressed }) => pressed)).toEqual([true, false]);
+  });
+
+  it('saltea los lugares vacíos y los desconectados, sin cambiar de número a los demás', () => {
+    const pads = [null, gamepad({ index: 1, connected: false }), gamepad({ index: 2 })];
+    expect(readGamepads(pads).map(({ device }) => device)).toEqual(['gamepad-2']);
+  });
+
+  it('ignora un mando que el navegador no reconoce: sus ejes pueden ser cualquier cosa', () => {
+    expect(readGamepads([gamepad({ mapping: '' })])).toEqual([]);
+  });
+});

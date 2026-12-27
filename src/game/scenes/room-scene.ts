@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import type { PlayerId, SimulationCommand } from '../../core/simulation/commands';
+import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
+import { PlayerInput } from '../../input/player-input';
 import { loadContent } from '../content/load-content';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { PlayerView } from '../room/player-view';
@@ -8,15 +9,6 @@ import { addFloor } from '../room/room-floor';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 const SEED = 1;
-
-// Hasta que existan los controles, los dos jugadores entran solos.
-function readCommands(tick: number): SimulationCommand[] {
-  if (tick > 0) return [];
-  return [
-    { type: 'join', playerId: 0 },
-    { type: 'join', playerId: 1 },
-  ];
-}
 
 export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
@@ -34,7 +26,15 @@ export class RoomScene extends Phaser.Scene {
 
   create(): void {
     const content = loadContent();
-    this.#runner = new SimulationRunner({ seed: SEED, content, readCommands });
+    const input = new PlayerInput(this.game.canvas);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      input.dispose();
+    });
+    this.#runner = new SimulationRunner({
+      seed: SEED,
+      content,
+      readCommands: () => input.readCommands(this.#runner.state.players),
+    });
     addFloor(this, this.#sprites, content.testRoom);
   }
 

@@ -1,0 +1,42 @@
+import { vectorLength, type Vector } from '../core/math/vector';
+import type { PlayerId, SimulationCommand } from '../core/simulation/commands';
+import type { PlayerState } from '../core/simulation/simulation-state';
+import type { DeviceId, DeviceReading } from './device-reading';
+
+const PLACES: readonly PlayerId[] = [0, 1, 2, 3];
+
+type PlacedPlayer = Pick<PlayerState, 'id' | 'position'>;
+
+function aimOf({ aim, pointer }: DeviceReading, player: PlacedPlayer | undefined): Vector {
+  if (!pointer || !player) return aim;
+  const offset = { x: pointer.x - player.position.x, y: pointer.y - player.position.y };
+  const length = vectorLength(offset);
+  return length === 0 ? aim : { x: offset.x / length, y: offset.y / length };
+}
+
+/** Recuerda qué dispositivo maneja a cada jugador y convierte lo que hacen en acciones. */
+export class DeviceCommands {
+  readonly #owners = new Map<DeviceId, PlayerId>();
+
+  read(readings: readonly DeviceReading[], players: readonly PlacedPlayer[]): SimulationCommand[] {
+    const commands: SimulationCommand[] = [];
+    for (const reading of readings) {
+      let playerId = this.#owners.get(reading.device);
+      if (playerId === undefined) {
+        playerId = reading.pressed ? this.#takePlace(reading.device) : undefined;
+        if (playerId === undefined) continue;
+        commands.push({ type: 'join', playerId });
+      }
+      const player = players.find(({ id }) => id === playerId);
+      commands.push({ type: 'control', playerId, move: reading.move, aim: aimOf(reading, player) });
+    }
+    return commands;
+  }
+
+  #takePlace(device: DeviceId): PlayerId | undefined {
+    const taken = new Set(this.#owners.values());
+    const place = PLACES.find((id) => !taken.has(id));
+    if (place !== undefined) this.#owners.set(device, place);
+    return place;
+  }
+}
