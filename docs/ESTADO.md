@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 7, las coberturas que se rompen.
+**Próximo paso:** tarea 8, la Rat.
 
 ## Hecho
 
@@ -19,7 +19,7 @@
 - [x] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
 - [x] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
 - [x] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
-- [ ] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
+- [x] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
 - [ ] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
 - [ ] 9. **Vida.** Golpe, caída y reinicio.
 - [ ] 10. **Partidas grabadas y rendimiento.** Grabar de nuevo las de Chrome y medir con 4 jugadores.
@@ -44,7 +44,9 @@ El mouse apunta desde el arma, a 12 px de los pies, así el clavo pasa por el pu
 
 De espaldas, el cuerpo tapa el arma. El arma lleva el mismo borde que los personajes, y lo pone el juego. Las dos cosas las pidió el autor.
 
-Para la 7: sumar el daño del clavo a `content/piezas.json`, que todavía no lo tiene porque nada recibe daño. Si se rompe lo que pisa, el jugador ya cae solo. Para la 8: las Rats también suben a las cajas. Un clavo tiene que pegarle a una Rat donde se la ve: se compara `y - height` de los dos.
+Todas las coberturas aguantan 40, o sea 4 clavos, y no vuelven a aparecer. Guardar el mapa en Tiled las repone. El tiro también les pega en los 12 px de abajo, donde se lo ve pasar. Los pedazos, las chispas y el sonido son de la fase 3.
+
+Para la 8: las Rats también suben a las cajas. Un clavo tiene que pegarle a una Rat donde se la ve: se compara `y - height` de los dos.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 

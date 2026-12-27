@@ -15,6 +15,8 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'chassis.pistol.shotsPerSecond', value: 3 },
     { path: 'chassis.pistol.muzzleDistance', value: 24 },
     { path: 'pieces.nail.speed', value: 600 },
+    { path: 'pieces.nail.damage', value: 10 },
+    { path: 'covers.health', value: 40 },
   ]);
 });
 

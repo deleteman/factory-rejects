@@ -6,6 +6,7 @@ import {
   platformTiles,
   type PlatformTile,
 } from './platform-tiles';
+import { collapseCover, flashCover, type PieceImages } from './cover-view';
 import { addOutline } from './outline';
 import { pieceDepth, raisedDepth } from './room-depth';
 import type { SpriteLibrary } from '../sprites/sprite-library';
@@ -38,6 +39,8 @@ export class RoomView {
   readonly #scene: Phaser.Scene;
   readonly #sprites: SpriteLibrary;
   #images: Phaser.GameObjects.Image[] = [];
+  /** En el mismo orden que las coberturas de la sala. */
+  #covers: PieceImages[] = [];
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
     this.#scene = scene;
@@ -46,22 +49,35 @@ export class RoomView {
 
   /** Reemplaza lo que se ve. Los sprites de `roomSprites` ya tienen que estar cargados. */
   show(room: Room, bodyRadius: number): void {
+    this.#scene.tweens.killTweensOf(this.#images);
     for (const image of this.#images) image.destroy();
     this.#images = [];
     this.#addFloor(room);
     this.#addPlatforms(platformTiles(room), bodyRadius);
-    for (const piece of piecesOf(room)) this.#addPiece(piece, bodyRadius);
+    for (const piece of [...room.walls, ...room.decorations]) this.#addPiece(piece, bodyRadius);
+    this.#covers = room.covers.map((piece) => this.#addPiece(piece, bodyRadius));
   }
 
-  #addPiece(piece: RoomPiece, bodyRadius: number): void {
+  hitCover(index: number): void {
+    const cover = this.#covers[index];
+    if (cover) flashCover(cover);
+  }
+
+  breakCover(index: number): void {
+    const cover = this.#covers[index];
+    if (cover) collapseCover(cover);
+  }
+
+  #addPiece(piece: RoomPiece, bodyRadius: number): PieceImages {
     const { sprite, x, y, base = 0, footprint, round } = piece;
     const image = this.#add(sprite, x, y - base)
       .setOrigin(0.5, 1)
       .setDepth(pieceDepth(piece, bodyRadius));
-    this.#images.push(...addOutline(image));
-    if (!footprint) return;
+    const outline = addOutline(image);
+    this.#images.push(...outline);
+    if (!footprint) return { body: image, outline, shadow: undefined };
     // Las dos sombras son de un solo color, así que se pueden llevar al tamaño de la pieza.
-    this.#add(
+    const shadow = this.#add(
       round ? ROUND_SHADOW : PLATFORM_SHADOW,
       footprint.x + PIECE_SHADOW_OFFSET.x,
       footprint.y + PIECE_SHADOW_OFFSET.y,
@@ -69,6 +85,7 @@ export class RoomView {
       .setOrigin(0, 0)
       .setDisplaySize(footprint.width, footprint.height)
       .setDepth(SHADOW_DEPTH);
+    return { body: image, outline, shadow };
   }
 
   #addPlatforms(tiles: readonly PlatformTile[], bodyRadius: number): void {

@@ -20,6 +20,7 @@ export class RoomScene extends Phaser.Scene {
   #runner!: SimulationRunner;
   #camera!: GroupCamera;
   #bullets!: BulletsView;
+  #room!: RoomView;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -51,12 +52,12 @@ export class RoomScene extends Phaser.Scene {
       },
     });
     this.#bullets = new BulletsView(this);
-    const roomView = new RoomView(this, this.#sprites);
-    roomView.show(content.room, content.players.bodyRadius);
+    this.#room = new RoomView(this, this.#sprites);
+    this.#room.show(content.room, content.players.bodyRadius);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
       await this.#sprites.loadMissing(roomSprites(room));
-      roomView.show(room, this.#runner.content.players.bodyRadius);
+      this.#room.show(room, this.#runner.content.players.bodyRadius);
     });
   }
 
@@ -65,7 +66,7 @@ export class RoomScene extends Phaser.Scene {
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
     const { tick, players, bullets } = this.#runner.state;
-    const view = { tick, content: this.#runner.content };
+    const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     const positions: Vector[] = [];
     for (const player of players) {
       const position = this.#runner.drawPosition(player.id);
@@ -87,6 +88,16 @@ export class RoomScene extends Phaser.Scene {
   }
 
   #onEvent(event: SimulationEvent): void {
-    this.#players.set(event.playerId, new PlayerView(this, this.#sprites, event.playerId));
+    switch (event.type) {
+      case 'playerJoined':
+        this.#players.set(event.playerId, new PlayerView(this, this.#sprites, event.playerId));
+        break;
+      case 'coverHit':
+        this.#room.hitCover(event.cover);
+        break;
+      case 'coverBroken':
+        this.#room.breakCover(event.cover);
+        break;
+    }
   }
 }

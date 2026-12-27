@@ -20,7 +20,7 @@ export class CollisionView {
   update(): void {
     this.#graphics.clear();
     if (!this.visible) return;
-    const { players, room } = this.#runner.content;
+    const { room, content } = this.#runner;
     this.#graphics.lineStyle(1, ROOM_COLOR);
     this.#graphics.strokeRect(0.5, 0.5, room.width - 1, room.height - 1);
     for (const { x, y, width, height } of roomObstacles(room, 0).solids) {
@@ -29,7 +29,7 @@ export class CollisionView {
     this.#graphics.lineStyle(1, BODY_COLOR);
     for (const { id } of this.#runner.state.players) {
       const position = this.#runner.drawPosition(id);
-      if (position) this.#graphics.strokeCircle(position.x, position.y, players.bodyRadius);
+      if (position) this.#graphics.strokeCircle(position.x, position.y, content.players.bodyRadius);
     }
   }
 }

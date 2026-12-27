@@ -39,6 +39,14 @@ export interface BulletState {
   overCovers: boolean;
 }
 
+/** Una cobertura que ya recibió algún tiro. */
+export interface CoverState {
+  /** Su lugar en la lista de coberturas de la sala. */
+  index: number;
+  /** En cero o menos, está rota. */
+  health: number;
+}
+
 /** La partida entera. Son datos simples, que se pueden copiar, comparar y guardar. */
 export interface SimulationState {
   tick: number;
@@ -47,8 +55,10 @@ export interface SimulationState {
   players: PlayerState[];
   /** Del más viejo al más nuevo. */
   bullets: BulletState[];
+  /** Solo las dañadas: las demás están enteras. */
+  covers: CoverState[];
 }
 
 export function createSimulation(seed: number): SimulationState {
-  return { tick: 0, random: createRandom(seed), players: [], bullets: [] };
+  return { tick: 0, random: createRandom(seed), players: [], bullets: [], covers: [] };
 }

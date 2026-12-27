@@ -1,5 +1,6 @@
 {
   "nail": {
-    "speed": 600
+    "speed": 600,
+    "damage": 10
   }
 }

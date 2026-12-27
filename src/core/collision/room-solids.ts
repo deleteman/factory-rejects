@@ -23,13 +23,33 @@ export function roomObstacles(room: Room, height: number): Obstacles {
   return { width: room.width, height: room.height, solids };
 }
 
+export interface BulletTarget {
+  /** Alcanza con que el tiro entre en una. */
+  areas: Rect[];
+  /** Su lugar en la lista de coberturas. Sin esto, no se rompe. */
+  cover?: number;
+}
+
 /**
  * Lo que frena un tiro. Las plataformas no: el tiro sube solo hasta el blanco. Los hechos desde
  * arriba pasan por encima de todo, menos de las paredes.
  */
-export function bulletSolids({ walls, covers, decorations }: Room, overCovers: boolean): Rect[] {
-  const pieces = overCovers ? walls : [...walls, ...covers, ...decorations];
-  return pieces.flatMap(({ footprint }) => footprint ?? []);
+export function bulletTargets(
+  { walls, covers, decorations }: Room,
+  { overCovers, handHeight }: { overCovers: boolean; handHeight: number },
+): BulletTarget[] {
+  const solid = (overCovers ? walls : [...walls, ...decorations]).flatMap(({ footprint }) =>
+    footprint ? [{ areas: [footprint] }] : [],
+  );
+  if (overCovers) return solid;
+  const breakable = covers.flatMap(({ footprint }, cover) => {
+    if (!footprint) return [];
+    // El tiro se ve a la altura de la mano, más arriba que el punto del piso con el que choca. Sin
+    // esta franja, cruzaría la parte de abajo de una caja sin pegarle.
+    const seen = { ...footprint, height: footprint.height + handHeight };
+    return [{ areas: [footprint, seen], cover }];
+  });
+  return [...solid, ...breakable];
 }
 
 /**

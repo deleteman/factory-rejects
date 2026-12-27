@@ -9,7 +9,8 @@ export const testContent: GameContent = {
     jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
   },
   chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
-  pieces: { nail: { speed: 600 } },
+  pieces: { nail: { speed: 600, damage: 10 } },
+  covers: { health: 40 },
   room: {
     width: 640,
     height: 360,

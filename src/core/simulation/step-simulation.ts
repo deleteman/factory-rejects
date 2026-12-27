@@ -1,6 +1,7 @@
 import type { Room } from '../content/room-schema';
 import type { GameContent } from '../content/schemas';
 import type { PlayerId, SimulationCommand } from './commands';
+import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
 import { advanceMotion, facePlayer, movePlayer, startJump } from './player-movement';
 import { advanceBullets, shoot } from './shooting';
@@ -27,7 +28,8 @@ export function stepSimulation(
 ): SimulationEvent[] {
   const events: SimulationEvent[] = [];
   // Antes que los controles: un clavo nuevo se ve primero en la punta del arma.
-  advanceBullets(state, content.room);
+  events.push(...advanceBullets(state, content));
+  const current = { ...content, room: standingRoom(state, content.room) };
   for (const command of commands) {
     const { playerId } = command;
     if (command.type === 'join') {
@@ -39,12 +41,12 @@ export function stepSimulation(
     const player = state.players.find((candidate) => candidate.id === playerId);
     if (!player) continue;
     if (command.jump) startJump(player);
-    movePlayer(player, command.move, content);
+    movePlayer(player, command.move, current);
     facePlayer(player, command.move, command.aim);
-    if (command.shoot) shoot(state, player, content);
+    if (command.shoot) events.push(...shoot(state, player, content));
   }
   for (const player of state.players) {
-    advanceMotion(player, content);
+    advanceMotion(player, current);
     if (player.shotCooldown > 0) player.shotCooldown--;
   }
   state.tick++;

@@ -1,6 +1,8 @@
 import type { GameContent } from '../../core/content/schemas';
+import type { Room } from '../../core/content/room-schema';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId, SimulationCommand } from '../../core/simulation/commands';
+import { standingRoom } from '../../core/simulation/covers';
 import type { SimulationEvent } from '../../core/simulation/events';
 import {
   createSimulation,
@@ -49,6 +51,17 @@ export class SimulationRunner {
     this.content = content;
     this.#readCommands = readCommands;
     this.state = createSimulation(seed);
+  }
+
+  /** La sala como está ahora, sin las coberturas rotas. */
+  get room(): Room {
+    return standingRoom(this.state, this.content.room);
+  }
+
+  /** Cambia la sala sin cortar la partida. Las coberturas vuelven enteras: pueden ser otras. */
+  changeRoom(room: Room): void {
+    this.content = { ...this.content, room };
+    this.state.covers = [];
   }
 
   /** Avanza lo que haya pasado desde el último cuadro y devuelve los eventos de esos pasos. */

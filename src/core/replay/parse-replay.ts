@@ -50,6 +50,7 @@ const stateSchema = z.strictObject({
       overCovers: z.boolean(),
     }),
   ),
+  covers: z.array(z.strictObject({ index: z.int().nonnegative(), health: z.number() })),
 });
 
 const replaySchema = z

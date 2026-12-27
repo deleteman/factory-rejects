@@ -90,14 +90,17 @@ export function resolvePosition(
   return { ...from };
 }
 
-/** Si algo sin tamaño, al ir de `from` a `to`, entra en un rectángulo. Salir de adentro no cuenta. */
-export function entersRect(from: Vector, to: Vector, solid: Rect): boolean {
+/**
+ * En qué parte del camino, de 0 a 1, algo sin tamaño entra en un rectángulo al ir de `from` a `to`.
+ * `null` si no entra. Salir de adentro no cuenta.
+ */
+export function entryInto(from: Vector, to: Vector, solid: Rect): number | null {
   // Qué parte del camino ya hizo al entrar y al salir. Está adentro cuando entró en los dos ejes.
   const horizontal = crossing(from.x, to.x, solid.x, solid.width);
   const vertical = crossing(from.y, to.y, solid.y, solid.height);
   const enter = Math.max(horizontal.enter, vertical.enter);
   const exit = Math.min(horizontal.exit, vertical.exit);
-  return enter >= 0 && enter <= 1 && enter < exit;
+  return enter >= 0 && enter <= 1 && enter < exit ? enter : null;
 }
 
 function crossing(from: number, to: number, start: number, size: number) {

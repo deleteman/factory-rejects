@@ -30,13 +30,20 @@ const chassisSchema = z.strictObject({
   muzzleDistance: pixels,
 });
 
-const projectileSchema = z.strictObject({ speed: pixelsPerSecond });
+const projectileSchema = z.strictObject({
+  speed: pixelsPerSecond,
+  damage: z.number().positive(),
+});
+
+/** Todas las coberturas aguantan lo mismo. */
+const coversSchema = z.strictObject({ health: z.number().positive() });
 
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
   chassis: { file: 'chasis.json', schema: z.strictObject({ pistol: chassisSchema }) },
   pieces: { file: 'piezas.json', schema: z.strictObject({ nail: projectileSchema }) },
+  covers: { file: 'coberturas.json', schema: coversSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
@@ -44,6 +51,7 @@ export const contentSchema = z.object({
   players: contentFiles.players.schema,
   chassis: contentFiles.chassis.schema,
   pieces: contentFiles.pieces.schema,
+  covers: contentFiles.covers.schema,
   room: contentFiles.room.schema,
 });
 

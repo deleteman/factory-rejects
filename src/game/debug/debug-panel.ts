@@ -225,7 +225,8 @@ class DebugPanel {
     const room = rooms[file];
     if (!room) throw new Error(`Falta content/${file}.`);
     await this.#showRoom(room);
-    this.#recording.changeContent({ ...this.#runner.content, room });
+    this.#runner.changeRoom(room);
+    this.#recording.restart();
     return `Sala actualizada: ${file}. Empezó otra grabación.`;
   }
 }
