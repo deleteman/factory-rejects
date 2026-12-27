@@ -43,6 +43,19 @@ export const mapSchema = z.object({
   layers: z.array(layerSchema),
 });
 
+const shapeSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number().default(0),
+  height: z.number().default(0),
+  rotation: z.number().default(0),
+  // Solo aparecen si la forma no es un rectángulo.
+  ellipse: z.unknown().optional(),
+  polygon: z.unknown().optional(),
+  polyline: z.unknown().optional(),
+  capsule: z.unknown().optional(),
+});
+
 export const tilesetSchema = z.object({
   objectalignment: z.string().default('unspecified'),
   tiles: z.array(
@@ -52,6 +65,8 @@ export const tilesetSchema = z.object({
       image: z.string(),
       imagewidth: z.int(),
       imageheight: z.int(),
+      /** Las formas del editor de colisiones de Tiled. */
+      objectgroup: z.object({ objects: z.array(shapeSchema) }).optional(),
     }),
   ),
 });
@@ -59,3 +74,4 @@ export const tilesetSchema = z.object({
 export type TiledMap = z.infer<typeof mapSchema>;
 export type TiledLayer = z.infer<typeof layerSchema>;
 export type TiledObject = z.infer<typeof objectSchema>;
+export type TiledShape = z.infer<typeof shapeSchema>;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testContent as content } from '../content/test-content';
+import type { GameContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import type { PlayerId, SimulationCommand } from './commands';
 import { createSimulation, type PlayerState, type SimulationState } from './simulation-state';
@@ -96,6 +97,34 @@ describe('correr', () => {
     const state = simulationWith(0);
     for (let tick = 0; tick < 600; tick++) stepSimulation(state, [control(0, move)], content);
     expect(playerOf(state, 0).position).toEqual(corner);
+  });
+});
+
+describe('chocar', () => {
+  const footprint = { x: 180, y: 100, width: 40, height: 160 };
+  const piece = { sprite: 'caja', x: 200, y: 260, footprint };
+  const right = { x: 1, y: 0 };
+
+  function endWith(room: Partial<GameContent['room']>, jump: boolean): Vector {
+    const state = simulationWith(0);
+    const blocked = { ...content, room: { ...content.room, ...room } };
+    const command = { ...control(0, right), jump };
+    for (let tick = 0; tick < 120; tick++) stepSimulation(state, [command], blocked);
+    return playerOf(state, 0).position;
+  }
+
+  it.each([
+    ['una pared', { walls: [piece] }],
+    ['una cobertura', { covers: [piece] }],
+    ['un decorado que ocupa piso', { decorations: [piece] }],
+  ])('%s lo frena, camine o salte', (_name, room) => {
+    expect(endWith(room, false)).toEqual({ x: 172, y: 180 });
+    expect(endWith(room, true)).toEqual({ x: 172, y: 180 });
+  });
+
+  it('a un decorado sin huella se le pasa por encima', () => {
+    const bone = { sprite: 'hueso', x: 200, y: 180 };
+    expect(endWith({ decorations: [bone] }, false).x).toBeGreaterThan(400);
   });
 });
 

@@ -7,9 +7,20 @@ const PLACES: readonly PlayerId[] = [0, 1, 2, 3];
 
 type PlacedPlayer = Pick<PlayerState, 'id' | 'position'>;
 
-function aimOf({ aim, pointer }: DeviceReading, player: PlacedPlayer | undefined): Vector {
+interface Placement {
+  players: readonly PlacedPlayer[];
+  /** Qué punto de la sala se ve en la esquina de arriba a la izquierda de la pantalla. */
+  camera: Vector;
+}
+
+function aimOf({ aim, pointer }: DeviceReading, playerId: PlayerId, placement: Placement): Vector {
+  const { players, camera } = placement;
+  const player = players.find(({ id }) => id === playerId);
   if (!pointer || !player) return aim;
-  const offset = { x: pointer.x - player.position.x, y: pointer.y - player.position.y };
+  const offset = {
+    x: pointer.x + camera.x - player.position.x,
+    y: pointer.y + camera.y - player.position.y,
+  };
   const length = vectorLength(offset);
   return length === 0 ? aim : { x: offset.x / length, y: offset.y / length };
 }
@@ -18,7 +29,7 @@ function aimOf({ aim, pointer }: DeviceReading, player: PlacedPlayer | undefined
 export class DeviceCommands {
   readonly #owners = new Map<DeviceId, PlayerId>();
 
-  read(readings: readonly DeviceReading[], players: readonly PlacedPlayer[]): SimulationCommand[] {
+  read(readings: readonly DeviceReading[], placement: Placement): SimulationCommand[] {
     const commands: SimulationCommand[] = [];
     for (const reading of readings) {
       let playerId = this.#owners.get(reading.device);
@@ -27,12 +38,11 @@ export class DeviceCommands {
         if (playerId === undefined) continue;
         commands.push({ type: 'join', playerId });
       }
-      const player = players.find(({ id }) => id === playerId);
       commands.push({
         type: 'control',
         playerId,
         move: reading.move,
-        aim: aimOf(reading, player),
+        aim: aimOf(reading, playerId, placement),
         jump: reading.jump,
       });
     }

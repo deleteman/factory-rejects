@@ -4,7 +4,12 @@ const pixels = z.number().positive();
 const pointSchema = z.strictObject({ x: z.number(), y: z.number() });
 
 /** Una pieza de la sala. `x` e `y` son el punto donde apoya: el medio de su borde de abajo. */
-const pieceSchema = z.strictObject({ sprite: z.string(), ...pointSchema.shape });
+const pieceSchema = z.strictObject({
+  sprite: z.string(),
+  ...pointSchema.shape,
+  /** El pedazo de piso que ocupa, en la sala. Sin esto, se le pasa por encima. */
+  footprint: z.strictObject({ ...pointSchema.shape, width: pixels, height: pixels }).optional(),
+});
 
 /** El formato propio de sala: el juego nunca lee archivos de Tiled. */
 export const roomSchema = z.strictObject({

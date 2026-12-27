@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import type { GameContent } from '../../core/content/schemas';
+import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { PlayerInput } from '../../input/player-input';
+import { GroupCamera } from '../camera/group-camera';
 import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { PlayerView } from '../room/player-view';
@@ -15,6 +17,7 @@ export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
   #content!: GameContent;
   #runner!: SimulationRunner;
+  #camera!: GroupCamera;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -24,6 +27,7 @@ export class RoomScene extends Phaser.Scene {
   init({ sprites, content }: { sprites: SpriteLibrary; content: GameContent }): void {
     this.#sprites = sprites;
     this.#content = content;
+    this.#camera = new GroupCamera();
     this.#players.clear();
   }
 
@@ -36,7 +40,11 @@ export class RoomScene extends Phaser.Scene {
     this.#runner = new SimulationRunner({
       seed: SEED,
       content,
-      readCommands: () => input.readCommands(this.#runner.state.players),
+      readCommands: () => {
+        // Se apunta a lo que muestra el último cuadro, que es lo que vio quien mueve el mouse.
+        const { scrollX: x, scrollY: y } = this.cameras.main;
+        return input.readCommands(this.#runner.state.players, { x, y });
+      },
     });
     const roomView = new RoomView(this, this.#sprites);
     roomView.show(content.room);
@@ -49,13 +57,27 @@ export class RoomScene extends Phaser.Scene {
 
   override update(): void {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
-    for (const event of this.#runner.advance(this.game.loop.rawDelta)) this.#onEvent(event);
+    const elapsedMs = this.game.loop.rawDelta;
+    for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
     const { tick, players } = this.#runner.state;
     const view = { tick, content: this.#runner.content.players };
+    const positions: Vector[] = [];
     for (const player of players) {
       const position = this.#runner.drawPosition(player.id);
-      if (position) this.#players.get(player.id)?.update(player, position, view);
+      if (!position) continue;
+      positions.push(position);
+      this.#players.get(player.id)?.update(player, position, view);
     }
+    this.#follow(positions, elapsedMs);
+  }
+
+  #follow(positions: readonly Vector[], elapsedMs: number): void {
+    const { room } = this.#runner.content;
+    const camera = this.cameras.main;
+    // Antes de que se sume alguien, se ve dónde va a aparecer.
+    const group = positions.length > 0 ? positions : room.playerSpawns;
+    const { x, y } = this.#camera.update(group, { screen: camera, room }, elapsedMs);
+    camera.setScroll(x, y);
   }
 
   #onEvent(event: SimulationEvent): void {

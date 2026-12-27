@@ -18,63 +18,261 @@
    "image": "../../../sprites/generados/escenario/barrel_large.png",
    "imageheight": 34,
    "imagewidth": 28,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 16,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 24,
+      "x": 2,
+      "y": 18
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 1,
    "image": "../../../sprites/generados/escenario/barrel_small.png",
    "imageheight": 24,
    "imagewidth": 20,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 12,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 18,
+      "x": 1,
+      "y": 12
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 2,
    "image": "../../../sprites/generados/escenario/barrel_small_stack.png",
    "imageheight": 26,
    "imagewidth": 28,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 12,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 26,
+      "x": 1,
+      "y": 14
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 3,
    "image": "../../../sprites/generados/escenario/box_large.png",
    "imageheight": 34,
    "imagewidth": 26,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 16,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 26,
+      "x": 0,
+      "y": 18
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 4,
    "image": "../../../sprites/generados/escenario/box_small.png",
    "imageheight": 30,
    "imagewidth": 22,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 14,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 22,
+      "x": 0,
+      "y": 16
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 5,
    "image": "../../../sprites/generados/escenario/box_stacked.png",
    "imageheight": 61,
    "imagewidth": 52,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 24,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 48,
+      "x": 2,
+      "y": 37
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 6,
    "image": "../../../sprites/generados/escenario/crates_stacked.png",
    "imageheight": 38,
    "imagewidth": 30,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 18,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 28,
+      "x": 1,
+      "y": 20
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 7,
    "image": "../../../sprites/generados/escenario/keg.png",
    "imageheight": 35,
    "imagewidth": 28,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 16,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 24,
+      "x": 2,
+      "y": 19
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   },
   {
    "id": 8,
    "image": "../../../sprites/generados/escenario/hw_coffin.png",
    "imageheight": 43,
    "imagewidth": 32,
-   "type": "Cobertura"
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 14,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 24,
+      "x": 4,
+      "y": 29
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
   }
  ],
  "type": "tileset",

@@ -1,0 +1,86 @@
+import { clamp, vectorLength, type Vector } from '../math/vector';
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Por dónde no se pasa: los límites de la sala y lo que hay adentro. */
+export interface Obstacles {
+  width: number;
+  height: number;
+  solids: readonly Rect[];
+}
+
+// Apoyado contra un borde, el redondeo puede dejar un cuerpo metido una nada.
+const TOUCHING = 1e-6;
+// En un rincón alcanza con dos o tres empujones. Los demás son para huecos angostos.
+const MAX_PUSHES = 8;
+
+/** Lo que hay que mover un círculo para sacarlo de un rectángulo. En cero, si no se tocan. */
+function pushOut({ x, y }: Vector, radius: number, solid: Rect): Vector {
+  const right = solid.x + solid.width;
+  const bottom = solid.y + solid.height;
+  const away = { x: x - clamp(x, solid.x, right), y: y - clamp(y, solid.y, bottom) };
+  const distance = vectorLength(away);
+  if (distance >= radius) return { x: 0, y: 0 };
+  if (distance > 0) {
+    const scale = (radius - distance) / distance;
+    return { x: away.x * scale, y: away.y * scale };
+  }
+  // El centro quedó adentro: sale por el lado más cercano.
+  const toLeft = solid.x - radius - x;
+  const toRight = right + radius - x;
+  const toTop = solid.y - radius - y;
+  const toBottom = bottom + radius - y;
+  const horizontal = -toLeft < toRight ? toLeft : toRight;
+  const vertical = -toTop < toBottom ? toTop : toBottom;
+  return Math.abs(horizontal) < Math.abs(vertical)
+    ? { x: horizontal, y: 0 }
+    : { x: 0, y: vertical };
+}
+
+/** Cuánto se mete un círculo en un rectángulo. */
+export function overlap(center: Vector, radius: number, solid: Rect): number {
+  return vectorLength(pushOut(center, radius, solid));
+}
+
+/** El empujón más grande: así, en la junta de dos paredes gana la de enfrente y no la esquina. */
+function deepestPush(center: Vector, radius: number, solids: readonly Rect[]): Vector | null {
+  let deepest: Vector | null = null;
+  let depth = TOUCHING;
+  for (const solid of solids) {
+    const push = pushOut(center, radius, solid);
+    const length = vectorLength(push);
+    if (length <= depth) continue;
+    deepest = push;
+    depth = length;
+  }
+  return deepest;
+}
+
+/**
+ * Hasta dónde llega un cuerpo redondo que quiere ir de `from` a `to`. Contra un borde resbala.
+ * Cada paso tiene que ser más corto que lo que mide un obstáculo.
+ */
+export function resolvePosition(
+  from: Vector,
+  to: Vector,
+  radius: number,
+  { width, height, solids }: Obstacles,
+): Vector {
+  const inside = ({ x, y }: Vector): Vector => ({
+    x: clamp(x, radius, width - radius),
+    y: clamp(y, radius, height - radius),
+  });
+  let position = inside(to);
+  for (let pushes = 0; pushes <= MAX_PUSHES; pushes++) {
+    const push = deepestPush(position, radius, solids);
+    if (!push) return position;
+    position = inside({ x: position.x + push.x, y: position.y + push.y });
+  }
+  // No entra: se queda donde estaba.
+  return { ...from };
+}

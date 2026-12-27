@@ -2,13 +2,33 @@ import { describe, expect, it } from 'vitest';
 import { convertRoom } from './convert-room';
 
 const FLOOR = '../../sprites/generados/escenario/floor.png';
+const shape = (width: number, changes = {}) => ({
+  objectgroup: { objects: [{ x: 1, y: 20, width, height: 14, rotation: 0, ...changes }] },
+});
 const tilesets = {
   'piezas/piso.tsj': { tiles: [{ id: 0, image: FLOOR, imagewidth: 32, imageheight: 24 }] },
   'piezas/objetos.tsj': {
     objectalignment: 'bottom',
     tiles: [
       { id: 0, type: 'Pared', image: '../wall.png', imagewidth: 64, imageheight: 56 },
-      { id: 3, type: 'Cobertura', image: '../box.png', imagewidth: 26, imageheight: 34 },
+      { id: 1, type: 'Decorado', image: '../bone.png', imagewidth: 16, imageheight: 6 },
+      { id: 2, type: 'Cobertura', image: '../keg.png', imagewidth: 26, imageheight: 34 },
+      {
+        id: 3,
+        type: 'Cobertura',
+        image: '../box.png',
+        imagewidth: 26,
+        imageheight: 34,
+        ...shape(24),
+      },
+      {
+        id: 4,
+        type: 'Cobertura',
+        image: '../barrel.png',
+        imagewidth: 26,
+        imageheight: 34,
+        ...shape(24, { ellipse: true }),
+      },
     ],
   },
 };
@@ -49,7 +69,9 @@ function mapWith({ covers = [box], players = spawns, extra = [] }: MapChanges = 
 
 describe('una sala de Tiled', () => {
   it('se convierte al formato del juego', () => {
-    expect(convertRoom(mapWith(), tilesets)).toEqual({
+    const bone = { ...box, gid: 11, x: 9, y: 9, width: 16, height: 6 };
+    const decorations = { name: 'decorado', type: 'objectgroup', objects: [bone] };
+    expect(convertRoom(mapWith({ extra: [decorations] }), tilesets)).toEqual({
       width: 64,
       height: 48,
       floor: {
@@ -60,8 +82,16 @@ describe('una sala de Tiled', () => {
         cells: [0, 0, null, 0],
       },
       walls: [],
-      covers: [{ sprite: 'escenario/box', x: 40, y: 30 }],
-      decorations: [],
+      covers: [
+        {
+          sprite: 'escenario/box',
+          x: 40,
+          y: 30,
+          // La imagen mide 26 × 34 y apoya en (40, 30): su esquina está en (27, -4).
+          footprint: { x: 28, y: 16, width: 24, height: 14 },
+        },
+      ],
+      decorations: [{ sprite: 'escenario/bone', x: 9, y: 9 }],
       playerSpawns: [
         { x: 10, y: 5 },
         { x: 20, y: 5 },
@@ -84,6 +114,16 @@ describe('un mapa mal hecho nombra la capa y el objeto', () => {
     ['un objeto estirado', { covers: [{ ...box, width: 50 }] }, 'objeto 7: cambió de tamaño'],
     ['un objeto girado', { covers: [{ ...box, rotation: 90 }] }, 'objeto 7: está girado'],
     ['un objeto espejado', { covers: [{ ...box, gid: 0x8000000d }] }, 'objeto 7: está espejado'],
+    [
+      'una cobertura sin forma de colisión',
+      { covers: [{ ...box, gid: 12 }] },
+      'objeto 7: a la pieza escenario/keg le falta',
+    ],
+    [
+      'una colisión ovalada',
+      { covers: [{ ...box, gid: 14 }] },
+      'objeto 7: la colisión de la pieza escenario/barrel',
+    ],
     ['tres jugadores', { players: spawns.slice(1) }, 'apariciones: hacen falta 4'],
     [
       'una aparición desconocida',

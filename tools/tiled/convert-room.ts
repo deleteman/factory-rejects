@@ -6,6 +6,7 @@ import {
   type TiledLayer,
   type TiledMap,
   type TiledObject,
+  type TiledShape,
 } from './tiled-schema.ts';
 
 // Los tres bits altos de un número de pieza dicen si está espejada o girada.
@@ -18,6 +19,8 @@ interface Tile {
   width: number;
   height: number;
   anchoredAtBottom: boolean;
+  /** Las formas de colisión, medidas desde la esquina de arriba a la izquierda de la imagen. */
+  shapes: TiledShape[];
 }
 
 function spriteName(image: string): string {
@@ -43,6 +46,7 @@ class RoomConverter {
           width: tile.imagewidth,
           height: tile.imageheight,
           anchoredAtBottom: tileset.objectalignment === 'bottom',
+          shapes: tile.objectgroup?.objects ?? [],
         });
       }
     }
@@ -107,7 +111,7 @@ class RoomConverter {
       const tile = object.gid === undefined ? undefined : this.#tiles.get(object.gid);
       const problem = pieceProblem(object, tile, type);
       if (problem !== null) this.errors.push(`capa ${layer} → objeto ${object.id}: ${problem}`);
-      return tile ? [{ sprite: tile.sprite, x: object.x, y: object.y }] : [];
+      return tile ? [pieceAt(object, tile)] : [];
     });
   }
 
@@ -133,7 +137,33 @@ function pieceProblem(object: TiledObject, tile: Tile | undefined, type: string)
   if (object.rotation !== 0) return 'está girado';
   if (object.width !== tile.width || object.height !== tile.height) return 'cambió de tamaño';
   if (!tile.anchoredAtBottom) return 'sus piezas no están alineadas abajo';
+  return shapeProblem(tile);
+}
+
+/** El piso que ocupa la pieza se dibuja una vez, en el editor de colisiones de su archivo. */
+function shapeProblem({ sprite, type, shapes }: Tile): string | null {
+  const [shape, ...others] = shapes;
+  if (!shape) {
+    return type === 'Decorado' ? null : `a la pieza ${sprite} le falta la forma de colisión`;
+  }
+  const { ellipse, polygon, polyline, capsule, width, height, rotation } = shape;
+  const otherForm = [ellipse, polygon, polyline, capsule].some((form) => form !== undefined);
+  if (others.length > 0 || otherForm || rotation !== 0 || width <= 0 || height <= 0) {
+    return `la colisión de la pieza ${sprite} tiene que ser un solo rectángulo, sin girar`;
+  }
   return null;
+}
+
+function pieceAt({ x, y }: TiledObject, { sprite, width, height, shapes }: Tile): RoomPiece {
+  const [shape] = shapes;
+  if (!shape) return { sprite, x, y };
+  const footprint = {
+    x: x - width / 2 + shape.x,
+    y: y - height + shape.y,
+    width: shape.width,
+    height: shape.height,
+  };
+  return { sprite, x, y, footprint };
 }
 
 /**

@@ -1,5 +1,7 @@
+import { resolvePosition } from '../collision/collision';
+import { roomObstacles } from '../collision/room-obstacles';
 import type { GameContent, PlayerContent } from '../content/schemas';
-import { clamp, limitLength, vectorLength, type Vector } from '../math/vector';
+import { limitLength, vectorLength, type Vector } from '../math/vector';
 import { secondsToTicks, TICKS_PER_SECOND } from '../simulation-constants';
 import type { PlayerState } from './simulation-state';
 
@@ -13,14 +15,19 @@ export function startJump(player: PlayerState): void {
 }
 
 export function movePlayer(player: PlayerState, move: Vector, content: GameContent): void {
-  const { bodyRadius } = content.players;
-  const { width, height } = content.room;
   // En diagonal el teclado da un vector más largo que 1: sin el límite se correría más rápido.
   const direction = limitLength(move, 1);
   const distance = speedOf(player, content.players) / TICKS_PER_SECOND;
-  const { position } = player;
-  position.x = clamp(position.x + direction.x * distance, bodyRadius, width - bodyRadius);
-  position.y = clamp(position.y + direction.y * distance, bodyRadius, height - bodyRadius);
+  const { x, y } = player.position;
+  const target = { x: x + direction.x * distance, y: y + direction.y * distance };
+  // En el aire choca igual: saltando no se cruzan ni las paredes ni las coberturas.
+  const { bodyRadius } = content.players;
+  player.position = resolvePosition(
+    player.position,
+    target,
+    bodyRadius,
+    roomObstacles(content.room),
+  );
 }
 
 export function facePlayer(player: PlayerState, move: Vector, aim: Vector): void {

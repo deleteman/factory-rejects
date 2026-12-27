@@ -1,11 +1,12 @@
 import type Phaser from 'phaser';
+import { roomObstacles } from '../../core/collision/room-obstacles';
 import type { SimulationRunner } from '../loop/simulation-runner';
 
 const ABOVE_EVERYTHING = 1_000_000;
 const BODY_COLOR = 0x00ff88;
 const ROOM_COLOR = 0xff3366;
 
-/** Dibuja lo que choca: el cuerpo de cada jugador y los límites de la sala. */
+/** Dibuja lo que choca: el cuerpo de cada jugador, las piezas y los límites de la sala. */
 export class CollisionView {
   visible = false;
   readonly #graphics: Phaser.GameObjects.Graphics;
@@ -22,6 +23,9 @@ export class CollisionView {
     const { players, room } = this.#runner.content;
     this.#graphics.lineStyle(1, ROOM_COLOR);
     this.#graphics.strokeRect(0.5, 0.5, room.width - 1, room.height - 1);
+    for (const { x, y, width, height } of roomObstacles(room).solids) {
+      this.#graphics.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+    }
     this.#graphics.lineStyle(1, BODY_COLOR);
     for (const { id } of this.#runner.state.players) {
       const position = this.#runner.drawPosition(id);

@@ -3,6 +3,8 @@ import { DeviceCommands } from './device-commands';
 import type { DeviceReading } from './device-reading';
 
 const STILL = { x: 0, y: 0 };
+const ORIGIN = { x: 0, y: 0 };
+const NOBODY = { players: [], camera: ORIGIN };
 
 function reading(device: DeviceReading['device'], changes: Partial<DeviceReading> = {}) {
   return { device, pressed: false, jump: false, move: STILL, aim: STILL, ...changes };
@@ -13,35 +15,35 @@ const joins = (commands: ReturnType<DeviceCommands['read']>) =>
 describe('asignación de dispositivos', () => {
   it('nadie entra hasta apretar un botón, aunque mueva el stick', () => {
     const commands = new DeviceCommands();
-    expect(commands.read([reading('gamepad-0', { move: { x: 1, y: 0 } })], [])).toEqual([]);
+    expect(commands.read([reading('gamepad-0', { move: { x: 1, y: 0 } })], NOBODY)).toEqual([]);
   });
 
   it('cada dispositivo toma el primer lugar libre, en el orden en que se suma', () => {
     const commands = new DeviceCommands();
-    expect(joins(commands.read([reading('gamepad-1', { pressed: true })], []))).toEqual([0]);
+    expect(joins(commands.read([reading('gamepad-1', { pressed: true })], NOBODY))).toEqual([0]);
     expect(
-      joins(commands.read([reading('keyboard', { pressed: true }), reading('gamepad-1')], [])),
+      joins(commands.read([reading('keyboard', { pressed: true }), reading('gamepad-1')], NOBODY)),
     ).toEqual([1]);
   });
 
   it('volver a apretar no suma otro jugador', () => {
     const commands = new DeviceCommands();
     const pressed = [reading('keyboard', { pressed: true })];
-    commands.read(pressed, []);
-    expect(joins(commands.read(pressed, []))).toEqual([]);
+    commands.read(pressed, NOBODY);
+    expect(joins(commands.read(pressed, NOBODY))).toEqual([]);
   });
 
   it('el quinto dispositivo no entra', () => {
     const devices = ['keyboard', 'gamepad-0', 'gamepad-1', 'gamepad-2', 'gamepad-3'] as const;
     const pressed = devices.map((device) => reading(device, { pressed: true }));
-    expect(joins(new DeviceCommands().read(pressed, []))).toEqual([0, 1, 2, 3]);
+    expect(joins(new DeviceCommands().read(pressed, NOBODY))).toEqual([0, 1, 2, 3]);
   });
 
   it('teclado y mando mueven cada uno a su jugador en el mismo paso', () => {
     const commands = new DeviceCommands();
     const right = reading('keyboard', { pressed: true, move: { x: 1, y: 0 } });
     const up = reading('gamepad-0', { pressed: true, move: { x: 0, y: -1 }, jump: true });
-    expect(commands.read([right, up], [])).toEqual([
+    expect(commands.read([right, up], NOBODY)).toEqual([
       { type: 'join', playerId: 0 },
       { type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: STILL, jump: false },
       { type: 'join', playerId: 1 },
@@ -51,9 +53,9 @@ describe('asignación de dispositivos', () => {
 
   it('un mando desconectado deja quieto a su jugador y lo recupera al volver', () => {
     const commands = new DeviceCommands();
-    commands.read([reading('gamepad-0', { pressed: true })], []);
-    expect(commands.read([], [])).toEqual([]);
-    expect(commands.read([reading('gamepad-0')], [])).toMatchObject([
+    commands.read([reading('gamepad-0', { pressed: true })], NOBODY);
+    expect(commands.read([], NOBODY)).toEqual([]);
+    expect(commands.read([reading('gamepad-0')], NOBODY)).toMatchObject([
       { type: 'control', playerId: 0 },
     ]);
   });
@@ -64,7 +66,7 @@ describe('apuntar con el mouse', () => {
     const commands = new DeviceCommands();
     const player = { id: 0 as const, position: { x: 100, y: 100 } };
     const keyboard = reading('keyboard', { pressed: true, pointer: { x: 130, y: 140 } });
-    expect(commands.read([keyboard], [player])).toContainEqual({
+    expect(commands.read([keyboard], { players: [player], camera: ORIGIN })).toContainEqual({
       type: 'control',
       playerId: 0,
       move: STILL,
@@ -73,11 +75,20 @@ describe('apuntar con el mouse', () => {
     });
   });
 
+  it('con la cámara corrida, apunta a lo que se ve bajo el puntero', () => {
+    const player = { id: 0 as const, position: { x: 500, y: 300 } };
+    const keyboard = reading('keyboard', { pressed: true, pointer: { x: 330, y: 220 } });
+    const placement = { players: [player], camera: { x: 200, y: 120 } };
+    expect(new DeviceCommands().read([keyboard], placement)).toContainEqual(
+      expect.objectContaining({ type: 'control', aim: { x: 0.6, y: 0.8 } }),
+    );
+  });
+
   it('con el puntero justo encima del jugador, no apunta', () => {
     const player = { id: 0 as const, position: { x: 100, y: 100 } };
     const keyboard = reading('keyboard', { pressed: true, pointer: { x: 100, y: 100 } });
-    expect(new DeviceCommands().read([keyboard], [player])).toContainEqual(
-      expect.objectContaining({ type: 'control', aim: STILL }),
-    );
+    expect(
+      new DeviceCommands().read([keyboard], { players: [player], camera: ORIGIN }),
+    ).toContainEqual(expect.objectContaining({ type: 'control', aim: STILL }));
   });
 });

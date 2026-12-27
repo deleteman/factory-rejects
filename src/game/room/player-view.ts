@@ -47,12 +47,14 @@ export class PlayerView {
     const direction = directionName(player.facing);
     const pose = this.#pose(player, position, view.tick);
     const stretch = jumpStretch(player.motion, view.content);
-    this.#shadow.setPosition(x, y);
+    // La cámara va en píxeles enteros: si el personaje no, temblaría contra el piso.
+    const [column, ground] = [Math.round(x), Math.round(y)];
+    this.#shadow.setPosition(column, ground);
     for (const { name, image } of this.#layers) {
       image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.
       image
-        .setPosition(x, y - height)
+        .setPosition(column, Math.round(ground - height))
         .setDepth(y)
         .setScale(stretch.x, stretch.y);
     }

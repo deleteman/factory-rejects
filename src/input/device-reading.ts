@@ -11,6 +11,6 @@ export interface DeviceReading {
   jump: boolean;
   move: Vector;
   aim: Vector;
-  /** Dónde está el mouse, en píxeles del juego. Reemplaza a `aim`: la dirección sale del jugador. */
+  /** Dónde está el mouse, en píxeles de la pantalla del juego. Reemplaza a `aim`: la dirección sale del jugador. */
   pointer?: Vector | undefined;
 }

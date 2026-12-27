@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 4, la cámara y las paredes.
+**Próximo paso:** tarea 5, las dos plataformas.
 
 ## Hecho
 
@@ -16,7 +16,7 @@
 - [x] 1. **Salto en la sala actual.** Sombra, estirado y cuadros de correr.
 - [x] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
 - [x] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
-- [ ] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
+- [x] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
 - [ ] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
 - [ ] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
 - [ ] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
@@ -28,7 +28,9 @@ Mantener apretado saltar vuelve a saltar apenas se puede. Así no se pierde un s
 
 El autor probó el salto con un mando real y lo aprobó.
 
-Hasta la tarea 4 no hay cámara ni choques con paredes: se puede salir de cuadro.
+La cámara encuadra el medio entre los más alejados. Si dos se separan más que la pantalla, salen de cuadro: el arrastre del rezagado es de la fase 5.
+
+Chocan las paredes, las coberturas y, del decorado, las jaulas, los escombros y la lápida. Falta que el autor lo confirme.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 
