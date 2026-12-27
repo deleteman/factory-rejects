@@ -18,7 +18,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(root, { recursive: true });
+  // Windows puede tener tomado un archivo recién escrito por un instante.
+  rmSync(root, { recursive: true, maxRetries: 5, retryDelay: 100 });
 });
 
 it('lee y valida los archivos de la carpeta', () => {
