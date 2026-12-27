@@ -1,13 +1,41 @@
 # Estado del proyecto
 
-**Fase actual:** 1. Moverse y pelear, sin planificar.
-**Próximo paso:** instalar Tiled y correr `/planificar-fase 1`.
+**Fase actual:** 1. Moverse y pelear.
+**Próximo paso:** tarea 1, el salto.
 
 ## Hecho
 
 - Entorno: Phaser 4, TypeScript estricto, linter con reglas de arquitectura, pruebas y `npm run check`.
 - Arte: packs CC0, scripts y PNG generados de los seis personajes, los tres enemigos, las tres armas y el escenario. Ver `art/LEEME.md`.
 - **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
+
+## Tareas de la fase 1
+
+**Meta:** correr, saltar y dispararles a Rats en una sala dibujada en Tiled, que se recarga al guardar.
+
+- [ ] 1. **Salto en la sala actual.** Sombra, estirado y cuadros de correr.
+- [ ] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
+- [ ] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
+- [ ] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
+- [ ] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
+- [ ] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
+- [ ] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
+- [ ] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
+- [ ] 9. **Vida.** Golpe, caída y reinicio.
+- [ ] 10. **Partidas grabadas y rendimiento.** Grabar de nuevo las de Chrome y medir con 4 jugadores.
+
+### Decidido por el autor (27 dic 2026)
+
+- Números de partida, ajustables en `content/`: salto de 0,45 s y 36 px; plataforma de 24 px; jugador con 100 de vida y 0,5 s sin recibir daño tras un golpe; Rat con 20 de vida, 120 px/s y 10 de daño; clavo de 10 de daño a 600 px/s; cobertura con 40 de vida.
+- La altura se pinta en Tiled en una capa de celdas elevadas.
+- Las Rats suben a las plataformas con un brinco y medio segundo de aviso.
+- Las coberturas no se cruzan saltando. Solo los tiros hechos desde una plataforma les pasan por encima, no los de pleno salto.
+- Provisorio: munición infinita hasta la fase 3. El caído espera, la sala se reinicia si caen todos y las Rats vuelven en grupo. El panel las puede apagar.
+- Los barriles rojos llegan en la fase 2, con las explosiones.
+- Un script chico suma tres PNG a `sprites/generados/`: sombra, clavo y frente de la plataforma.
+- Bajar caminando no tiene los 0,3 s lentos, y aplastar una Rat vale en cualquier caída.
+- En el aire se puede corregir la dirección. Mantener apretado sigue disparando.
+- Los jugadores no se chocan entre sí. Las Rats se separan para no encimarse.
 
 ## Tareas de la fase 0 (cerrada)
 
@@ -37,13 +65,9 @@
 
 ## Arte que falta
 
-- Fase 1: balas (el clavo), salto y golpe por código, y la muerte de la Rat, que no tiene cuadros.
+- Fase 1: clavo y frente de la plataforma.
 - Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), explosiones, íconos de piezas, HUD y charcos.
 - Management, Crank y The Press como jefe.
-
-## Pendiente del autor
-
-- Instalar [Tiled](https://www.mapeditor.org/) antes de la fase 1.
 
 ## Controles
 
