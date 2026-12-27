@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(root, { recursive: true });
+  rmSync(root, { recursive: true, maxRetries: 5, retryDelay: 100 });
 });
 
 it('un mapa válido manda la sala ya convertida', () => {

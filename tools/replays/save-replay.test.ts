@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(directory, { recursive: true });
+  rmSync(directory, { recursive: true, maxRetries: 5, retryDelay: 100 });
 });
 
 it('guarda la partida con fecha y hora, y avisa si Node la repite idéntica', () => {

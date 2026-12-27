@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(directory, { recursive: true });
+  rmSync(directory, { recursive: true, maxRetries: 5, retryDelay: 100 });
 });
 
 it('los sprites del juego están completos y miden lo que tienen que medir', () => {
