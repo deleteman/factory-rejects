@@ -128,6 +128,7 @@ El salto reemplaza al dash, así que no suma botones. Es corto, rápido y va hac
 
 - Cajas, barriles y contenedores frenan las balas de los dos bandos.
 - Todas se rompen con pocos tiros, y los barriles rojos explotan. Cubrirse da un respiro de 1 o 2 segundos.
+- A las cajas sueltas y los barriles se sube saltando, y cuentan como plataforma. Si se rompen, el que está arriba cae.
 - El Brick avanza sobre las coberturas y las destruye, para sacarte de ahí.
 - **Cobertura móvil, solo en The Conveyor.** Las cintas llevan ataúdes, cajas y barriles que frenan balas y se rompen como cualquier otra. La cobertura pasa y se va, así que hay que moverse con ella o soltarla. Por el borde de la sala siguen entrando nuevas.
 
