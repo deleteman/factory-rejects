@@ -1,0 +1,11 @@
+{
+ "ancho": 64,
+ "alto": 64,
+ "columnas": 8,
+ "angulos": 32,
+ "gradosPorCuadro": 11.25,
+ "ancla": [
+  32,
+  32
+ ]
+}

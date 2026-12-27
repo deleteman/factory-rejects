@@ -1,0 +1,4 @@
+Monstruos animados de Quaternius (https://quaternius.com)
+Licencia: CC0 1.0 (dominio publico). Texto completo en CC0-1.0.txt.
+Copias optimizadas tomadas del paquete npm @netforge/asset-library-files 0.2.0,
+cuyo NOTICE las declara CC0. No hace falta dar credito, pero se agradece.

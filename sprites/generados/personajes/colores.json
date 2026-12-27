@@ -1,0 +1,33 @@
+{
+ "nota": "Las hojas de personajes salen con los colores de p1. Para otro jugador se cambia cada color de p1 por el de la misma posicion.",
+ "orden": [
+  "sombra",
+  "medio",
+  "luz",
+  "borde"
+ ],
+ "p1": [
+  "#144678",
+  "#1e8cc8",
+  "#6edcfa",
+  "#bdeffc"
+ ],
+ "p2": [
+  "#786414",
+  "#dec428",
+  "#fff682",
+  "#fffac6"
+ ],
+ "p3": [
+  "#7d280f",
+  "#e85c1c",
+  "#ff9e52",
+  "#ffd3b1"
+ ],
+ "p4": [
+  "#6e6e8c",
+  "#bec3d7",
+  "#fafaff",
+  "#fcfcff"
+ ]
+}
