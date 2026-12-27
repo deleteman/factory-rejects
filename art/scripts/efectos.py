@@ -4,6 +4,9 @@ OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','sprites',
 INK=(14,11,24)
 i=Image.new('RGBA',(22,10)); ImageDraw.Draw(i).ellipse((0,0,21,9),fill=INK+(110,)); i.save(f'{OUT}/sombra.png')
 
+# Sombra de las piezas redondas. Es grande porque el juego la achica al tamano de cada una.
+i=Image.new('RGBA',(96,64)); ImageDraw.Draw(i).ellipse((0,0,95,63),fill=INK+(120,)); i.save(f'{OUT}/sombra_redonda.png')
+
 # Plataformas, en piezas de una celda del piso (32 x 24): losas claras, contorno negro, frente oscuro y sombra corrida.
 ESC=os.path.join(OUT,'..','escenario'); W,H=32,24
 def tono(im,f): r,g,b,a=im.convert('RGBA').split(); return Image.merge('RGBA',[c.point(lambda v,k=k: min(255,int(v*k))) for c,k in zip((r,g,b),f)]+[a])

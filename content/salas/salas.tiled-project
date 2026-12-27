@@ -14,7 +14,13 @@
    "type": "class",
    "color": "#ff8a8a8a",
    "drawFill": true,
-   "members": [],
+   "members": [
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": false
+    }
+   ],
    "useAs": [
     "tile",
     "object"
@@ -31,6 +37,11 @@
      "name": "altura",
      "type": "float",
      "value": 0
+    },
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": false
     }
    ],
    "useAs": [
@@ -44,7 +55,13 @@
    "type": "class",
    "color": "#ff7090b0",
    "drawFill": true,
-   "members": [],
+   "members": [
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": false
+    }
+   ],
    "useAs": [
     "tile",
     "object"

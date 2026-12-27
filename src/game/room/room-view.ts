@@ -16,6 +16,7 @@ const FLOOR_DEPTH = -1;
 const SHADOW_DEPTH = -0.9;
 // La luz viene de arriba a la izquierda.
 const PLATFORM_SHADOW_OFFSET = { x: 10, y: 8 };
+const ROUND_SHADOW = 'efectos/sombra_redonda';
 const PIECE_SHADOW_OFFSET = { x: 5, y: 3 };
 
 const piecesOf = ({ walls, covers, decorations }: Room) => [...walls, ...covers, ...decorations];
@@ -26,6 +27,7 @@ export function roomSprites(room: Room): string[] {
     ...new Set([
       ...room.floor.sprites,
       ...PLATFORM_SPRITES,
+      ROUND_SHADOW,
       ...piecesOf(room).map(({ sprite }) => sprite),
     ]),
   ];
@@ -52,15 +54,15 @@ export class RoomView {
   }
 
   #addPiece(piece: RoomPiece, bodyRadius: number): void {
-    const { sprite, x, y, base = 0, footprint } = piece;
+    const { sprite, x, y, base = 0, footprint, round } = piece;
     const image = this.#add(sprite, x, y - base)
       .setOrigin(0.5, 1)
       .setDepth(pieceDepth(piece, bodyRadius));
     this.#images.push(...addOutline(image));
     if (!footprint) return;
-    // La sombra es de un solo color: estirarla al tamaño de la pieza no la deforma.
+    // Las dos sombras son de un solo color, así que se pueden llevar al tamaño de la pieza.
     this.#add(
-      PLATFORM_SHADOW,
+      round ? ROUND_SHADOW : PLATFORM_SHADOW,
       footprint.x + PIECE_SHADOW_OFFSET.x,
       footprint.y + PIECE_SHADOW_OFFSET.y,
     )

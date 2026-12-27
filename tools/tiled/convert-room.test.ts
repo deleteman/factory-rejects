@@ -20,7 +20,10 @@ const tilesets = {
         imagewidth: 26,
         imageheight: 34,
         ...shape(24),
-        properties: [{ name: 'altura', type: 'float', value: 18 }],
+        properties: [
+          { name: 'altura', type: 'float', value: 18 },
+          { name: 'redonda', type: 'bool', value: true },
+        ],
       },
       {
         id: 4,
@@ -92,6 +95,7 @@ describe('una sala de Tiled', () => {
           // La imagen mide 26 × 34 y apoya en (40, 30): su esquina está en (27, -4).
           footprint: { x: 28, y: 16, width: 24, height: 14 },
           top: 18,
+          round: true,
         },
       ],
       decorations: [{ sprite: 'escenario/bone', x: 9, y: 9 }],

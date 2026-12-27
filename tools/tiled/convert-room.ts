@@ -27,6 +27,7 @@ interface Tile {
   shapes: TiledShape[];
   /** A qué altura queda quien se le sube. En cero, no se puede. */
   top: unknown;
+  round: boolean;
 }
 
 function spriteName(image: string): string {
@@ -54,6 +55,7 @@ class RoomConverter {
           height: tile.imageheight,
           anchoredAtBottom: tileset.objectalignment === 'bottom',
           shapes: tile.objectgroup?.objects ?? [],
+          round: tile.properties.some(({ name, value }) => name === 'redonda' && value === true),
           top: tile.properties.find(({ name }) => name === 'altura')?.value ?? 0,
         });
       }
@@ -228,7 +230,10 @@ function shapeProblem({ sprite, type, shapes, top }: Tile): string | null {
   return null;
 }
 
-function pieceAt({ x, y }: TiledObject, { sprite, width, height, shapes, top }: Tile): RoomPiece {
+function pieceAt(
+  { x, y }: TiledObject,
+  { sprite, width, height, shapes, top, round }: Tile,
+): RoomPiece {
   const [shape] = shapes;
   if (!shape) return { sprite, x, y };
   const footprint = {
@@ -237,9 +242,11 @@ function pieceAt({ x, y }: TiledObject, { sprite, width, height, shapes, top }: 
     width: shape.width,
     height: shape.height,
   };
-  return typeof top === 'number' && top > 0
-    ? { sprite, x, y, footprint, top }
-    : { sprite, x, y, footprint };
+  return {
+    ...{ sprite, x, y, footprint },
+    ...(typeof top === 'number' && top > 0 && { top }),
+    ...(round && { round }),
+  };
 }
 
 /**

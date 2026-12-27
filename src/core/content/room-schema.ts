@@ -14,6 +14,8 @@ const pieceSchema = z.strictObject({
   footprint: rectSchema.optional(),
   /** A qué altura queda quien se le sube. Sin esto, no se puede subir. */
   top: pixels.optional(),
+  /** Si su sombra es ovalada. No cambia cómo choca. */
+  round: z.literal(true).optional(),
   /** A qué altura apoya. Sin esto, en el piso. */
   base: pixels.optional(),
 });
