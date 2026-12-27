@@ -9,7 +9,7 @@
 - **Cada capa acepta un solo tipo de pieza.** El tipo está en el archivo de piezas, así que al poner una no hay que elegirlo.
 - **Lo que el juego no dibuja igual es un error:** girar, espejar, estirar, correr una capa o usar una capa desconocida. El aviso nombra el mapa, la capa y el objeto.
 - **El piso que ocupa una pieza se dibuja una vez**, como un rectángulo en el editor de colisiones de su archivo de piezas. Es obligatorio en paredes y coberturas. Un decorado sin rectángulo se pisa.
-- **Las plataformas se pintan en la capa `altura`**, con baldosas del piso. Lo pintado es la parte de arriba, tal como se ve. El piso que ocupa está una fila más abajo, y el frente lo pone el juego.
+- **Las plataformas se pintan en la capa `altura`**, con las losas de `plataformas.tsj`. Lo pintado es la parte de arriba, tal como se ve. El piso que ocupa está una fila más abajo, y el frente, el contorno y la sombra los pone el juego.
 - **La propiedad `altura` de una cobertura** dice a cuántos píxeles queda quien se le sube. En cero, no se puede.
 - **Un cuerpo está arriba mientras lo pise con un borde**, y no solo con el centro. Si no, podría caer en un hueco donde no entra y quedar trabado.
 - **La sala es parte del contenido**, así que una partida grabada lleva la suya. Mover una caja no rompe las grabaciones.

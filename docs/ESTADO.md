@@ -32,6 +32,8 @@ La cámara encuadra el medio entre los más alejados. Si dos se separan más que
 
 Chocan las paredes, las coberturas y, del decorado, las jaulas, los escombros y la lápida. El autor lo probó y lo aprobó.
 
+Las plataformas siguen una referencia del autor: contorno negro, filo claro, frente oscuro y sombra corrida a la derecha y abajo.
+
 La altura de la plataforma es la de una fila del mapa, 24 px: el frente se dibuja en esa fila. A cada caja y barril se queda a la altura que tiene en el dibujo, de 13 a 18 px.
 
 Para la tarea 6: los tiros hechos desde una caja o un barril también pasan por encima de las coberturas. Para la 7: si se rompe lo que pisa, el jugador ya cae solo. Para la 8: las Rats también suben a las cajas.
