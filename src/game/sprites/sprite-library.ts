@@ -60,6 +60,11 @@ export class SpriteLibrary {
     await Promise.all(extraLayers.map((name) => this.#loadSprite(name)));
   }
 
+  /** Carga solo los que todavía no están. */
+  async loadMissing(names: readonly string[]): Promise<void> {
+    await this.load(names.filter((name) => !this.#game.textures.exists(name)));
+  }
+
   /** Los sprites que forman un personaje, de atrás para adelante. */
   layersOf(name: string): string[] {
     const arms = this.#sheets.get(name)?.brazos;

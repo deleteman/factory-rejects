@@ -1,10 +1,16 @@
 import Phaser from 'phaser';
+import type { Room } from '../../core/content/room-schema';
+import { contentFiles } from '../../core/content/schemas';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SimulationRunner } from '../loop/simulation-runner';
 import { CollisionView } from './collision-view';
 import { contentNumbers, withNumber } from './content-numbers';
 import { Recording } from './recording';
 import { REPLAY_SAVED, SAVE_REPLAY, type ReplaySaved } from './replay-messages';
+import { ROOMS_CHANGED, type RoomsChanged } from './room-messages';
+
+/** Carga lo que falte y dibuja la sala. */
+type ShowRoom = (room: Room) => Promise<void>;
 
 const STYLE = `
   .debug { position: fixed; top: 8px; right: 8px; width: 240px; padding: 8px; color: #eee;
@@ -60,10 +66,12 @@ class DebugPanel {
   readonly #status = element('output');
   readonly #message = element('output');
   readonly #root: HTMLElement;
+  readonly #showRoom: ShowRoom;
   #saveTimeout: number | undefined;
 
-  constructor(scene: Phaser.Scene, runner: SimulationRunner) {
+  constructor(scene: Phaser.Scene, runner: SimulationRunner, showRoom: ShowRoom) {
     this.#runner = runner;
+    this.#showRoom = showRoom;
     this.#recording = new Recording(runner);
     this.#collisions = new CollisionView(scene, runner);
     this.#root = this.#build();
@@ -84,6 +92,7 @@ class DebugPanel {
     this.#listeners.abort();
     window.clearTimeout(this.#saveTimeout);
     import.meta.hot?.off(REPLAY_SAVED, this.#onSaved);
+    import.meta.hot?.off(ROOMS_CHANGED, this.#onRoomsChanged);
     this.#root.remove();
   }
 
@@ -145,6 +154,7 @@ class DebugPanel {
   #listen(): void {
     const { signal } = this.#listeners;
     import.meta.hot?.on(REPLAY_SAVED, this.#onSaved);
+    import.meta.hot?.on(ROOMS_CHANGED, this.#onRoomsChanged);
     window.addEventListener(
       'keydown',
       (event) => {
@@ -196,10 +206,36 @@ class DebugPanel {
     window.clearTimeout(this.#saveTimeout);
     this.#message.textContent = describeSaved(saved);
   };
+
+  readonly #onRoomsChanged = (change: RoomsChanged): void => {
+    const message =
+      'error' in change ? Promise.reject(new Error(change.error)) : this.#changeRoom(change.rooms);
+    message.then(
+      (text) => (this.#message.textContent = text),
+      (error: unknown) => {
+        const reason = error instanceof Error ? error.message : String(error);
+        this.#message.textContent = `Sigue la sala anterior. ${reason}`;
+      },
+    );
+  };
+
+  /** La partida sigue: solo cambia la sala, y empieza otra grabación. */
+  async #changeRoom(rooms: Record<string, Room>): Promise<string> {
+    const { file } = contentFiles.room;
+    const room = rooms[file];
+    if (!room) throw new Error(`Falta content/${file}.`);
+    await this.#showRoom(room);
+    this.#recording.changeContent({ ...this.#runner.content, room });
+    return `Sala actualizada: ${file}. Empezó otra grabación.`;
+  }
 }
 
-export function attachDebugPanel(scene: Phaser.Scene, runner: SimulationRunner): void {
-  const panel = new DebugPanel(scene, runner);
+export function attachDebugPanel(
+  scene: Phaser.Scene,
+  runner: SimulationRunner,
+  showRoom: ShowRoom,
+): void {
+  const panel = new DebugPanel(scene, runner, showRoom);
   const update = () => {
     panel.update();
   };

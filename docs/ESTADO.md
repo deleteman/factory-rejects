@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 3, recargar la sala al guardar el mapa.
+**Próximo paso:** tarea 4, la cámara y las paredes.
 
 ## Hecho
 
@@ -15,7 +15,7 @@
 
 - [x] 1. **Salto en la sala actual.** Sombra, estirado y cuadros de correr.
 - [x] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
-- [ ] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
+- [x] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
 - [ ] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
 - [ ] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
 - [ ] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.

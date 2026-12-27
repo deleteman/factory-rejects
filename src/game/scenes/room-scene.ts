@@ -6,7 +6,7 @@ import { PlayerInput } from '../../input/player-input';
 import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { PlayerView } from '../room/player-view';
-import { addRoom } from '../room/room-view';
+import { roomSprites, RoomView } from '../room/room-view';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 const SEED = 1;
@@ -38,8 +38,13 @@ export class RoomScene extends Phaser.Scene {
       content,
       readCommands: () => input.readCommands(this.#runner.state.players),
     });
-    addRoom(this, this.#sprites, content.room);
-    if (import.meta.env.DEV) attachDebugPanel(this, this.#runner);
+    const roomView = new RoomView(this, this.#sprites);
+    roomView.show(content.room);
+    if (!import.meta.env.DEV) return;
+    attachDebugPanel(this, this.#runner, async (room) => {
+      await this.#sprites.loadMissing(roomSprites(room));
+      roomView.show(room);
+    });
   }
 
   override update(): void {

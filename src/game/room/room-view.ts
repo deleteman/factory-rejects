@@ -12,25 +12,42 @@ export function roomSprites(room: Room): string[] {
   return [...new Set([...room.floor.sprites, ...piecesOf(room).map(({ sprite }) => sprite)])];
 }
 
-function addFloor(scene: Phaser.Scene, sprites: SpriteLibrary, { floor }: Room): void {
-  floor.cells.forEach((cell, index) => {
-    const sprite = cell === null ? undefined : floor.sprites[cell];
-    if (sprite === undefined) return;
-    const x = (index % floor.columns) * floor.cellWidth;
-    // Como en Tiled, una baldosa más alta que la celda sobresale hacia arriba.
-    const y = (Math.floor(index / floor.columns) + 1) * floor.cellHeight;
-    const image = scene.add.image(x, y, sprite);
-    sprites.apply(image, sprite);
-    image.setOrigin(0, 1).setDepth(FLOOR_DEPTH);
-  });
-}
+/** Dibuja la sala. Se puede cambiar por otra en medio de la partida. */
+export class RoomView {
+  readonly #scene: Phaser.Scene;
+  readonly #sprites: SpriteLibrary;
+  #images: Phaser.GameObjects.Image[] = [];
 
-/** Dibuja la sala. */
-export function addRoom(scene: Phaser.Scene, sprites: SpriteLibrary, room: Room): void {
-  addFloor(scene, sprites, room);
-  for (const { sprite, x, y } of piecesOf(room)) {
-    const image = scene.add.image(x, y, sprite);
-    sprites.apply(image, sprite);
-    image.setOrigin(0.5, 1).setDepth(y);
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
+    this.#scene = scene;
+    this.#sprites = sprites;
+  }
+
+  /** Reemplaza lo que se ve. Los sprites de `roomSprites` ya tienen que estar cargados. */
+  show(room: Room): void {
+    for (const image of this.#images) image.destroy();
+    this.#images = [];
+    this.#addFloor(room);
+    for (const { sprite, x, y } of piecesOf(room)) {
+      this.#add(sprite, x, y).setOrigin(0.5, 1).setDepth(y);
+    }
+  }
+
+  #addFloor({ floor }: Room): void {
+    floor.cells.forEach((cell, index) => {
+      const sprite = cell === null ? undefined : floor.sprites[cell];
+      if (sprite === undefined) return;
+      const x = (index % floor.columns) * floor.cellWidth;
+      // Como en Tiled, una baldosa más alta que la celda sobresale hacia arriba.
+      const y = (Math.floor(index / floor.columns) + 1) * floor.cellHeight;
+      this.#add(sprite, x, y).setOrigin(0, 1).setDepth(FLOOR_DEPTH);
+    });
+  }
+
+  #add(sprite: string, x: number, y: number): Phaser.GameObjects.Image {
+    const image = this.#scene.add.image(x, y, sprite);
+    this.#sprites.apply(image, sprite);
+    this.#images.push(image);
+    return image;
   }
 }
