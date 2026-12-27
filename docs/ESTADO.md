@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 0. Cimientos, en curso.
-**Próximo paso:** tarea 2, simulación mínima.
+**Próximo paso:** tarea 3, partidas grabadas.
 
 ## Hecho
 
@@ -13,7 +13,7 @@
 **Meta:** una partida grabada en el navegador se repite idéntica en Node, sin abrir el juego.
 
 - [x] 1. **Contenido validado.** Esquemas, velocidad del jugador y medidas de la sala de prueba. Un dato inválido frena el build y nombra archivo y campo.
-- [ ] 2. **Simulación mínima.** Estado, acciones, eventos y azar con semilla. La lista de jugadores arranca vacía y “sumarse” es una acción.
+- [x] 2. **Simulación mínima.** Estado, acciones, eventos y azar con semilla. La lista de jugadores arranca vacía y “sumarse” es una acción.
 - [ ] 3. **Partidas grabadas.** Semilla, contenido usado, acciones por paso y controles del estado. Si algo cambia, dice en qué paso.
 - [ ] 4. **Sprites con recarga** al guardar un PNG o su JSON. Si existe `sprites/editados/<ruta>`, gana sobre `sprites/generados/<ruta>`. Avisa si el retoque cambió de tamaño.
 - [ ] 5. **La sala en pantalla.** Bucle de 60 pasos con interpolación, piso, Jitters y Tantrum.
