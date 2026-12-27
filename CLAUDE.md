@@ -11,7 +11,9 @@ Si el GDD y el código se contradicen, manda el GDD. Si el GDD es ambiguo o se c
 
 ## Comandos
 
-Node 24 (`nvm use 24.24.0`). `npm run dev` abre el juego.
+**Antes de empezar cualquier trabajo, corré `nvm use 24.24.0`** y confirmá con `node -v`. Si no queda en esa versión, frená y avisale al autor.
+
+`npm run dev` abre el juego.
 
 | Comando                              | Cuándo                                                                                                              |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -75,7 +77,7 @@ Usá el que resuelva un problema que ya existe, no por las dudas (regla 8).
 ## Cómo se trabaja
 
 1. **Cada fase empieza con un plan** (`/planificar-fase`) y termina con un cierre (`/cerrar-fase`). Los controles A, B y C son paradas: no se empieza la fase siguiente sin la decisión del autor.
-2. **Una tarea, una función visible o comprobable, un commit.** El commit se hace cuando el autor lo pide.
+2. **Una tarea, una función visible o comprobable, un commit.** Después de cada tarea terminada con éxito se hace el commit, sin preguntar.
 3. **La regla primero como prueba.** Los números y ejemplos del GDD se escriben como prueba que falla, y después el código.
 4. **Terminado quiere decir:** `npm run check` pasa, lo visible se miró en el juego y `docs/ESTADO.md` está al día. Si algo no se pudo comprobar, decilo.
 5. **Lo que se siente lo juzga el autor.** Decile qué probar y qué mirar; no afirmes que algo “se siente bien”.

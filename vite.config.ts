@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { contentPlugin } from './tools/content/content-plugin.ts';
 
 export default defineConfig({
+  plugins: [contentPlugin()],
   // Phaser pesa más de 500 kB por sí solo: el aviso por defecto saltaría siempre.
   build: { target: 'es2023', chunkSizeWarningLimit: 2000 },
   test: {
