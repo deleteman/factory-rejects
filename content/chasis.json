@@ -1,0 +1,6 @@
+{
+  "pistol": {
+    "shotsPerSecond": 3,
+    "muzzleDistance": 24
+  }
+}

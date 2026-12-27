@@ -8,7 +8,16 @@ import { Recording } from './recording';
 
 function runRight(tick: number): SimulationCommand[] {
   if (tick === 0) return [{ type: 'join', playerId: 0 }];
-  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 }, jump: false }];
+  return [
+    {
+      type: 'control',
+      playerId: 0,
+      move: { x: 1, y: 0 },
+      aim: { x: 0, y: 0 },
+      jump: false,
+      shoot: false,
+    },
+  ];
 }
 
 function startGame() {

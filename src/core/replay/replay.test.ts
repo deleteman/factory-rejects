@@ -11,7 +11,7 @@ import { createReplay, recordStep, type Replay } from './replay';
 function commandsAt(tick: number): SimulationCommand[] {
   if (tick === 1) return [{ type: 'join', playerId: 0 }];
   const move = tick > 10 ? { x: 1, y: -0.3 } : { x: 0, y: 0 };
-  return [{ type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false }];
+  return [{ type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false, shoot: false }];
 }
 
 function recordGame(ticks: number): { replay: Replay; state: SimulationState } {
@@ -62,7 +62,7 @@ describe('partida grabada', () => {
     const replay = createReplay(42, content);
     const move = { x: 1, y: 0 };
     const commands: SimulationCommand[] = [
-      { type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false },
+      { type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false, shoot: false },
     ];
     recordStep(replay, commands, state);
     move.x = -1;

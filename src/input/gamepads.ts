@@ -3,6 +3,11 @@ import { readStick } from './stick';
 
 // Los números del orden estándar de los navegadores.
 const JUMP_BUTTON = 0;
+const SHOOT_BUTTON = 7;
+
+function isPressed({ buttons }: Gamepad, button: number): boolean {
+  return buttons[button]?.pressed ?? false;
+}
 
 /** Convierte lo que da `navigator.getGamepads()`, que deja lugares vacíos en la lista. */
 export function readGamepads(gamepads: readonly (Gamepad | null)[]): DeviceReading[] {
@@ -14,7 +19,8 @@ export function readGamepads(gamepads: readonly (Gamepad | null)[]): DeviceReadi
     readings.push({
       device: `gamepad-${gamepad.index}`,
       pressed: gamepad.buttons.some((button) => button.pressed),
-      jump: gamepad.buttons[JUMP_BUTTON]?.pressed ?? false,
+      jump: isPressed(gamepad, JUMP_BUTTON),
+      shoot: isPressed(gamepad, SHOOT_BUTTON),
       move: readStick(leftX, leftY),
       aim: readStick(rightX, rightY),
     });

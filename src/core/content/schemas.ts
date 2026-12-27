@@ -11,6 +11,8 @@ const seconds = z.number().min(1 / TICKS_PER_SECOND);
 const playersSchema = z.strictObject({
   runSpeed: pixelsPerSecond,
   bodyRadius: pixels,
+  /** A cuánto de los pies sostiene el arma. De ahí salen los tiros. */
+  handHeight: pixels,
   jump: z.strictObject({
     airSpeed: pixelsPerSecond,
     duration: seconds,
@@ -21,14 +23,27 @@ const playersSchema = z.strictObject({
   }),
 });
 
+const chassisSchema = z.strictObject({
+  // Más de un tiro por paso no existe.
+  shotsPerSecond: z.number().positive().max(TICKS_PER_SECOND),
+  /** Del centro del cuerpo a donde aparece el tiro. */
+  muzzleDistance: pixels,
+});
+
+const projectileSchema = z.strictObject({ speed: pixelsPerSecond });
+
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
+  chassis: { file: 'chasis.json', schema: z.strictObject({ pistol: chassisSchema }) },
+  pieces: { file: 'piezas.json', schema: z.strictObject({ nail: projectileSchema }) },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
 export const contentSchema = z.object({
   players: contentFiles.players.schema,
+  chassis: contentFiles.chassis.schema,
+  pieces: contentFiles.pieces.schema,
   room: contentFiles.room.schema,
 });
 

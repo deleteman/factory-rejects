@@ -17,7 +17,7 @@ Copiá `art/` y `sprites/` a la raíz del repo. **Los PNG ya están generados:**
 - 8 filas: abajo, abajo-derecha, derecha, arriba-derecha, arriba, arriba-izquierda, izquierda, abajo-izquierda.
 - El JSON de al lado trae el tamaño de celda y el `ancla`, que es el punto donde pisa.
 - `tantrum_brazos` y `gunner_brazos` son una segunda capa. Se dibuja en este orden: cuerpo, arma, brazos. Así parecen sostener el arma.
-- El arma va por separado: 32 ángulos en `sprites/generados/armas/`, en sentido antihorario desde la derecha.
+- El arma va por separado: 32 ángulos en `sprites/generados/armas/`, en sentido antihorario desde la derecha. A los personajes sin capa de brazos les flota al lado.
 
 ## Colores de los jugadores
 
@@ -29,7 +29,7 @@ Las hojas de `personajes/` salen con los colores de p1. Para los otros jugadores
 
 ## Efectos
 
-`sprites/generados/efectos/` tiene lo que no sale de un modelo, como la sombra. Lo escribe `art/scripts/efectos.py`, que no necesita Blender.
+`sprites/generados/efectos/` tiene lo que no sale de un modelo, como la sombra y el clavo. El clavo apunta a la derecha y el juego lo gira. Lo escribe `art/scripts/efectos.py`, que no necesita Blender.
 
 ## Rehacer el arte
 
@@ -46,7 +46,7 @@ Nunca escribe en `sprites/editados/`.
 ## Qué falta
 
 - Animaciones de salto, golpe y muerte.
-- Balas, explosiones, charcos, lava, íconos de piezas y HUD: en los videos de muestra se dibujaban por código. En el juego tienen que ser PNG.
+- Las otras balas, explosiones, charcos, lava, íconos de piezas y HUD: en los videos de muestra se dibujaban por código. En el juego tienen que ser PNG.
 - Management, Crank y The Press como jefe. `press.png` es solo la prensa del escenario.
 
 ## Origen y licencias

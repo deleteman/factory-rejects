@@ -93,6 +93,30 @@ describe('mouse', () => {
     expect(keyboard.read().pointer).toEqual({ x: 320, y: 180 });
   });
 
+  it('dispara con el clic izquierdo mientras está apretado, aunque se suelte afuera del juego', () => {
+    send(canvas, 'mousedown', { button: 0 });
+    expect(keyboard.read().shoot).toBe(true);
+    expect(keyboard.read().shoot).toBe(true);
+    send(page, 'mouseup', { button: 0 });
+    expect(keyboard.read().shoot).toBe(false);
+  });
+
+  it('un clic entre dos pasos también dispara, una sola vez', () => {
+    send(canvas, 'mousedown', { button: 0 });
+    send(page, 'mouseup', { button: 0 });
+    expect(keyboard.read().shoot).toBe(true);
+    expect(keyboard.read().shoot).toBe(false);
+  });
+
+  it('el clic derecho no dispara, y perder el foco suelta el gatillo', () => {
+    send(canvas, 'mousedown', { button: 2 });
+    expect(keyboard.read().shoot).toBe(false);
+    send(canvas, 'mousedown', { button: 0 });
+    keyboard.read();
+    send(page, 'blur');
+    expect(keyboard.read().shoot).toBe(false);
+  });
+
   it('un clic en el juego cuenta como botón, y el derecho no abre el menú', () => {
     send(canvas, 'mousedown');
     expect(keyboard.read().pressed).toBe(true);

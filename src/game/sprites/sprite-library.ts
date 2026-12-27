@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { z } from 'zod';
+import type { Vector } from '../../core/math/vector';
 import type { DirectionName } from './direction';
 import { resolveSprites } from './resolve-sprites';
+import { weaponFrame } from './weapon-frame';
 import { SPRITE_CHANGED, type SpriteChange } from './sprite-change';
 
 const sheetSchema = z.object({
@@ -9,7 +11,8 @@ const sheetSchema = z.object({
   alto: z.int().positive(),
   columnas: z.int().positive(),
   ancla: z.tuple([z.number(), z.number()]),
-  // Las armas no tienen filas por dirección ni animaciones.
+  // Las armas no tienen filas por dirección ni animaciones: tienen un cuadro por ángulo.
+  angulos: z.int().positive().optional(),
   filas: z.array(z.string()).optional(),
   animaciones: z
     .object({ quieto: z.array(z.int()).min(1), correr: z.array(z.int()).min(1) })
@@ -79,6 +82,12 @@ export class SpriteLibrary {
     if (!sheet || row < 0) return 0;
     const columns = sheet.animaciones?.[animation] ?? [0];
     return row * sheet.columnas + (columns[step % columns.length] ?? 0);
+  }
+
+  /** El cuadro de un arma con el caño hacia esa dirección. */
+  weaponFrame(name: string, direction: Vector): number {
+    const angles = this.#sheets.get(name)?.angulos;
+    return angles === undefined ? 0 : weaponFrame(direction, angles);
   }
 
   /** Pone el sprite con su ancla, que es el punto donde pisa. */

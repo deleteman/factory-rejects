@@ -2,6 +2,7 @@ import { limitLength, type Vector } from '../core/math/vector';
 import type { DeviceReading } from './device-reading';
 
 // Por lugar físico y no por letra: en un teclado francés, WASD sigue estando en el mismo sitio.
+const SHOOT_BUTTON = 0;
 const JUMP_KEY = 'Space';
 const MOVE_KEYS = { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD' } as const;
 
@@ -17,6 +18,8 @@ export class KeyboardMouse {
   // Queda anotado hasta la próxima lectura: un toque rápido puede empezar y terminar entre dos pasos.
   #pressed = false;
   #jumped = false;
+  #shot = false;
+  #shooting = false;
   #mouse: Vector | undefined;
 
   constructor(page: Window, canvas: HTMLCanvasElement) {
@@ -34,6 +37,7 @@ export class KeyboardMouse {
       'blur',
       () => {
         this.#held.clear();
+        this.#shooting = false;
       },
       { signal },
     );
@@ -42,7 +46,22 @@ export class KeyboardMouse {
       ({ clientX, clientY }) => (this.#mouse = { x: clientX, y: clientY }),
       { signal },
     );
-    canvas.addEventListener('mousedown', () => (this.#pressed = true), { signal });
+    canvas.addEventListener(
+      'mousedown',
+      ({ button }) => {
+        this.#pressed = true;
+        if (button === SHOOT_BUTTON) this.#shot = this.#shooting = true;
+      },
+      { signal },
+    );
+    // En toda la página: el botón se puede soltar afuera del juego.
+    page.addEventListener(
+      'mouseup',
+      ({ button }) => {
+        if (button === SHOOT_BUTTON) this.#shooting = false;
+      },
+      { signal },
+    );
     canvas.addEventListener(
       'contextmenu',
       (event) => {
@@ -57,10 +76,13 @@ export class KeyboardMouse {
     const jump = this.#jumped || this.#held.has(JUMP_KEY);
     this.#pressed = false;
     this.#jumped = false;
+    const shoot = this.#shot || this.#shooting;
+    this.#shot = false;
     return {
       device: 'keyboard',
       pressed,
       jump,
+      shoot,
       move: this.#move(),
       aim: { x: 0, y: 0 },
       pointer: this.#pointer(),

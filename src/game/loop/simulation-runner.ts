@@ -2,7 +2,11 @@ import type { GameContent } from '../../core/content/schemas';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId, SimulationCommand } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
-import { createSimulation, type SimulationState } from '../../core/simulation/simulation-state';
+import {
+  createSimulation,
+  type BulletState,
+  type SimulationState,
+} from '../../core/simulation/simulation-state';
 import { stepSimulation } from '../../core/simulation/step-simulation';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 
@@ -77,14 +81,24 @@ export class SimulationRunner {
     const current = { ...player.position, height: player.height };
     const previous = this.#previousPositions.get(id) ?? current;
     const moving = previous.x !== current.x || previous.y !== current.y;
-    // En pausa se ve el estado exacto, no un punto intermedio.
-    const progress = this.paused ? 1 : this.#pendingSteps;
+    const progress = this.#progress;
     return {
       x: previous.x + (current.x - previous.x) * progress,
       y: previous.y + (current.y - previous.y) * progress,
       height: previous.height + (current.height - previous.height) * progress,
       moving,
     };
+  }
+
+  /** Lo mismo para un tiro. Va siempre derecho, así que alcanza con volver un poco atrás. */
+  drawBullet({ position, velocity }: BulletState): Vector {
+    const back = (1 - this.#progress) / TICKS_PER_SECOND;
+    return { x: position.x - velocity.x * back, y: position.y - velocity.y * back };
+  }
+
+  /** Cuánto del último paso ya se ve. En pausa se ve el estado exacto, no un punto intermedio. */
+  get #progress(): number {
+    return this.paused ? 1 : this.#pendingSteps;
   }
 
   #step(): SimulationEvent[] {

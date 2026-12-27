@@ -24,7 +24,11 @@ function start(): { state: SimulationState; player: PlayerState } {
 
 function step(state: SimulationState, move: Vector, jump: boolean, ticks = 1): void {
   for (let tick = 0; tick < ticks; tick++) {
-    stepSimulation(state, [{ type: 'control', playerId: 0, move, aim: STILL, jump }], content);
+    stepSimulation(
+      state,
+      [{ type: 'control', playerId: 0, move, aim: STILL, jump, shoot: false }],
+      content,
+    );
   }
 }
 

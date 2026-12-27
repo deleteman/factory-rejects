@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { loadContent } from '../content/load-content';
-import { CHARACTER_SPRITES, SHADOW_SPRITE } from '../room/player-view';
+import { NAIL_SPRITE } from '../room/bullets-view';
+import { CHARACTER_SPRITES, SHADOW_SPRITE, WEAPON_SPRITE } from '../room/player-view';
 import { roomSprites } from '../room/room-view';
 import { SpriteLibrary } from '../sprites/sprite-library';
 
@@ -18,7 +19,13 @@ export class BootScene extends Phaser.Scene {
 
   async #start(sprites: SpriteLibrary): Promise<void> {
     const content = loadContent();
-    await sprites.load([...roomSprites(content.room), SHADOW_SPRITE, ...CHARACTER_SPRITES]);
+    await sprites.load([
+      ...roomSprites(content.room),
+      SHADOW_SPRITE,
+      WEAPON_SPRITE,
+      NAIL_SPRITE,
+      ...CHARACTER_SPRITES,
+    ]);
     this.scene.start('room', { sprites, content });
   }
 }

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 6, el Pistol y los clavos.
+**Próximo paso:** tarea 7, las coberturas que se rompen.
 
 ## Hecho
 
@@ -18,7 +18,7 @@
 - [x] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
 - [x] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
 - [x] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
-- [ ] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
+- [x] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
 - [ ] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
 - [ ] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
 - [ ] 9. **Vida.** Golpe, caída y reinicio.
@@ -38,7 +38,11 @@ El contorno negro de paredes, coberturas y decorado lo pone el juego solo, a ped
 
 La altura de la plataforma es la de una fila del mapa, 24 px: el frente se dibuja en esa fila. A cada caja y barril se queda a la altura que tiene en el dibujo, de 13 a 18 px.
 
-Para la tarea 6: los tiros hechos desde una caja o un barril también pasan por encima de las coberturas. Para la 7: si se rompe lo que pisa, el jugador ya cae solo. Para la 8: las Rats también suben a las cajas.
+El tiro va derecho a donde se apunta en la pantalla. Desde el piso cruza las plataformas, y lo frenan paredes, coberturas y el decorado que choca. Desde arriba de una plataforma, una caja o un barril solo lo frenan las paredes, también si saltó desde ahí.
+
+El mouse apunta desde el arma, a 12 px de los pies, así el clavo pasa por el puntero. Hay un tope de 256 balas: si se llena, desaparece la más vieja.
+
+Para la 7: sumar el daño del clavo a `content/piezas.json`, que todavía no lo tiene porque nada recibe daño. Si se rompe lo que pisa, el jugador ya cae solo. Para la 8: las Rats también suben a las cajas. Un clavo tiene que pegarle a una Rat donde se la ve: se compara `y - height` de los dos.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 
@@ -84,7 +88,6 @@ Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió 
 
 ## Arte que falta
 
-- Fase 1: clavo.
 - Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), explosiones, íconos de piezas, HUD y charcos.
 - Management, Crank y The Press como jefe.
 

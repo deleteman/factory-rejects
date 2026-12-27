@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Vector } from '../math/vector';
 import { createRandom, nextRandom } from '../random/random';
-import { overlap, resolvePosition, type Obstacles, type Rect } from './collision';
+import { entersRect, overlap, resolvePosition, type Obstacles, type Rect } from './collision';
 
 const RADIUS = 8;
 const STEP = 190 / 60;
@@ -113,4 +113,19 @@ it('dar vueltas al azar entre muchas cajas nunca atraviesa ninguna', () => {
     }
     position = last(path);
   }
+});
+
+describe('un tiro contra una caja', () => {
+  it.each([
+    ['entra por un lado', { x: 95, y: 110 }, { x: 105, y: 110 }, true],
+    ['la cruza entera en un paso', { x: 90, y: 110 }, { x: 150, y: 110 }, true],
+    ['entra en diagonal', { x: 95, y: 95 }, { x: 105, y: 105 }, true],
+    ['no llega', { x: 80, y: 110 }, { x: 90, y: 110 }, false],
+    ['pasa al lado', { x: 90, y: 90 }, { x: 150, y: 90 }, false],
+    ['pasa cerca de una esquina', { x: 90, y: 105 }, { x: 105, y: 90 }, false],
+    ['ya estaba adentro y sale', { x: 120, y: 110 }, { x: 160, y: 110 }, false],
+    ['se aleja desde el borde', { x: 140, y: 110 }, { x: 150, y: 110 }, false],
+  ])('%s', (_name, from, to, expected) => {
+    expect(entersRect(from, to, box)).toBe(expected);
+  });
 });

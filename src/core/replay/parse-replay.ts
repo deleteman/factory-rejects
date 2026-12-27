@@ -14,6 +14,7 @@ const commandSchema = z.discriminatedUnion('type', [
     move: vectorSchema,
     aim: vectorSchema,
     jump: z.boolean(),
+    shoot: z.boolean(),
   }),
 ]);
 
@@ -38,6 +39,15 @@ const stateSchema = z.strictObject({
       height: z.number(),
       motion: motionSchema,
       facing: vectorSchema,
+      shotCooldown: ticksSchema,
+    }),
+  ),
+  bullets: z.array(
+    z.strictObject({
+      position: vectorSchema,
+      height: z.number(),
+      velocity: vectorSchema,
+      overCovers: z.boolean(),
     }),
   ),
 });

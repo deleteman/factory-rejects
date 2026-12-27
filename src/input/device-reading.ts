@@ -9,6 +9,7 @@ export interface DeviceReading {
   /** Si apretó cualquier botón: con eso alcanza para sumarse. */
   pressed: boolean;
   jump: boolean;
+  shoot: boolean;
   move: Vector;
   aim: Vector;
   /** Dónde está el mouse, en píxeles de la pantalla del juego. Reemplaza a `aim`: la dirección sale del jugador. */

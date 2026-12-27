@@ -6,7 +6,16 @@ import { SimulationRunner } from './simulation-runner';
 /** El jugador se suma en el primer paso y corre a la derecha. */
 function runRight(tick: number): SimulationCommand[] {
   if (tick === 0) return [{ type: 'join', playerId: 0 }];
-  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 }, jump: false }];
+  return [
+    {
+      type: 'control',
+      playerId: 0,
+      move: { x: 1, y: 0 },
+      aim: { x: 0, y: 0 },
+      jump: false,
+      shoot: false,
+    },
+  ];
 }
 
 function createRunner(): SimulationRunner {
@@ -56,6 +65,7 @@ describe('dibujar entre dos pasos', () => {
       move: { x: 0, y: 0 },
       aim: { x: 0, y: 0 },
       jump: true,
+      shoot: false,
     };
     const runner = new SimulationRunner({
       seed: 1,
@@ -79,6 +89,20 @@ describe('dibujar entre dos pasos', () => {
   it('el que no está no tiene posición', () => {
     expect(createRunner().drawPosition(3)).toBeUndefined();
   });
+});
+
+it('un tiro se dibuja entre el paso anterior y el actual, y en pausa donde está', () => {
+  const runner = createRunner();
+  const bullet = {
+    position: { x: 100, y: 50 },
+    height: 0,
+    velocity: { x: 600, y: 0 },
+    overCovers: false,
+  };
+  runner.advance(1500 / 60);
+  expect(runner.drawBullet(bullet).x).toBeCloseTo(95);
+  runner.paused = true;
+  expect(runner.drawBullet(bullet)).toEqual(bullet.position);
 });
 
 describe('pausa y paso a paso', () => {

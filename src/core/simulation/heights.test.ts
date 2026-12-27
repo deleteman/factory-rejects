@@ -31,7 +31,11 @@ function playerAt(x: number, changes: Partial<Room> = {}) {
   player.position = { x, y: 180 };
   const step = (move: Vector, jump = false, ticks = 1): PlayerState[] =>
     Array.from({ length: ticks }, () => {
-      stepSimulation(state, [{ type: 'control', playerId: 0, move, aim: STILL, jump }], content);
+      stepSimulation(
+        state,
+        [{ type: 'control', playerId: 0, move, aim: STILL, jump, shoot: false }],
+        content,
+      );
       return { ...player, position: { ...player.position } };
     });
   return { player, step, content };

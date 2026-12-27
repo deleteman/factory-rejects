@@ -1,7 +1,5 @@
-import type { Vector } from '../core/math/vector';
 import type { SimulationCommand } from '../core/simulation/commands';
-import type { PlayerState } from '../core/simulation/simulation-state';
-import { DeviceCommands } from './device-commands';
+import { DeviceCommands, type Placement } from './device-commands';
 import { readGamepads } from './gamepads';
 import { KeyboardMouse } from './keyboard-mouse';
 
@@ -14,10 +12,9 @@ export class PlayerInput {
     this.#keyboard = new KeyboardMouse(window, canvas);
   }
 
-  /** `camera` es el punto de la sala que se ve en la esquina de arriba a la izquierda. */
-  readCommands(players: readonly PlayerState[], camera: Vector): SimulationCommand[] {
+  readCommands(placement: Placement): SimulationCommand[] {
     const readings = [this.#keyboard.read(), ...readGamepads(navigator.getGamepads())];
-    return this.#commands.read(readings, { players, camera });
+    return this.#commands.read(readings, placement);
   }
 
   dispose(): void {

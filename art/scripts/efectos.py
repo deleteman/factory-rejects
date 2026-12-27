@@ -19,3 +19,8 @@ f=tono(Image.open(f'{ESC}/wall.png').crop((0,18,W,18+H)),(.62,.52,.52)); d=Image
 d.rectangle((0,0,W,2),fill=(222,204,184,255)); d.line((0,3,W,3),fill=INK+(255,)); d.line((0,H-1,W,H-1),fill=INK+(255,)); guardar(f,'front')
 for n,l in dict(edge_left=(0,0,0,H),edge_right=(W-1,0,W-1,H),edge_top=(0,0,W,0)).items(): i=Image.new('RGBA',(W,H)); ImageDraw.Draw(i).line(l,fill=INK+(255,)); guardar(i,n)
 guardar(Image.new('RGBA',(W,H),INK+(120,)),'shadow')
+
+# Clavo: apunta a la derecha y el juego lo gira. La cabeza va atras y la punta, mas clara, adelante.
+i=Image.new('RGBA',(16,6)); d=ImageDraw.Draw(i)
+d.rectangle((0,0,3,5),fill=INK+(255,)); d.rectangle((2,1,13,4),fill=INK+(255,)); d.rectangle((14,2,15,3),fill=INK+(255,))
+d.rectangle((1,1,2,4),fill=(255,236,190,255)); d.line((3,2,13,2),fill=(255,250,235,255)); d.line((3,3,12,3),fill=(176,196,216,255)); i.save(f'{OUT}/clavo.png')

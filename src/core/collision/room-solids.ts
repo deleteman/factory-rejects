@@ -24,6 +24,15 @@ export function roomObstacles(room: Room, height: number): Obstacles {
 }
 
 /**
+ * Lo que frena un tiro. Las plataformas no: el tiro sube solo hasta el blanco. Los hechos desde
+ * arriba pasan por encima de todo, menos de las paredes.
+ */
+export function bulletSolids({ walls, covers, decorations }: Room, overCovers: boolean): Rect[] {
+  const pieces = overCovers ? walls : [...walls, ...covers, ...decorations];
+  return pieces.flatMap(({ footprint }) => footprint ?? []);
+}
+
+/**
  * Lo más alto que tiene debajo un cuerpo: una plataforma, una caja o el piso.
  * Alcanza con que la pise un borde del cuerpo. Así solo cae cuando entra entero en el hueco, y nunca
  * queda trabado entre dos cajas.

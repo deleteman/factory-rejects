@@ -3,6 +3,7 @@ import type { GameContent } from '../content/schemas';
 import type { PlayerId, SimulationCommand } from './commands';
 import type { SimulationEvent } from './events';
 import { advanceMotion, facePlayer, movePlayer, startJump } from './player-movement';
+import { advanceBullets, shoot } from './shooting';
 import type { SimulationState } from './simulation-state';
 
 function joinPlayer(state: SimulationState, id: PlayerId, room: Room): boolean {
@@ -13,6 +14,7 @@ function joinPlayer(state: SimulationState, id: PlayerId, room: Room): boolean {
     height: 0,
     motion: { type: 'grounded' },
     facing: { x: 0, y: 1 },
+    shotCooldown: 0,
   });
   return true;
 }
@@ -24,6 +26,8 @@ export function stepSimulation(
   content: GameContent,
 ): SimulationEvent[] {
   const events: SimulationEvent[] = [];
+  // Antes que los controles: un clavo nuevo se ve primero en la punta del arma.
+  advanceBullets(state, content.room);
   for (const command of commands) {
     const { playerId } = command;
     if (command.type === 'join') {
@@ -37,8 +41,12 @@ export function stepSimulation(
     if (command.jump) startJump(player);
     movePlayer(player, command.move, content);
     facePlayer(player, command.move, command.aim);
+    if (command.shoot) shoot(state, player, content);
   }
-  for (const player of state.players) advanceMotion(player, content);
+  for (const player of state.players) {
+    advanceMotion(player, content);
+    if (player.shotCooldown > 0) player.shotCooldown--;
+  }
   state.tick++;
   return events;
 }

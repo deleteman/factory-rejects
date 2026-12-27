@@ -9,5 +9,13 @@ export type SimulationCommand =
   /**
    * `move` y `aim` van de 0 a 1 de largo. Un `aim` en cero quiere decir que no apunta.
    * `jump` vale mientras se mantiene apretado: así sirve apretarlo un poco antes de poder saltar.
+   * `shoot` también: mantenerlo sigue disparando.
    */
-  | { type: 'control'; playerId: PlayerId; move: Vector; aim: Vector; jump: boolean };
+  | {
+      type: 'control';
+      playerId: PlayerId;
+      move: Vector;
+      aim: Vector;
+      jump: boolean;
+      shoot: boolean;
+    };

@@ -1,6 +1,7 @@
 {
   "runSpeed": 165,
   "bodyRadius": 8,
+  "handHeight": 12,
   "jump": {
     "airSpeed": 190,
     "duration": 0.45,

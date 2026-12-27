@@ -21,6 +21,22 @@ export interface PlayerState {
   motion: PlayerMotion;
   /** Hacia dónde mira, con largo 1. */
   facing: Vector;
+  /** Cuántos pasos faltan para poder volver a disparar. */
+  shotCooldown: number;
+}
+
+export interface BulletState {
+  /** El punto del piso que tiene debajo: con eso choca. */
+  position: Vector;
+  /**
+   * A cuántos píxeles del piso estaba quien disparó. No cambia en el vuelo: en la pantalla el tiro va
+   * derecho a donde se apuntó.
+   */
+  height: number;
+  /** En píxeles por segundo. */
+  velocity: Vector;
+  /** Si se hizo desde arriba de algo: pasa por encima de las coberturas. */
+  overCovers: boolean;
 }
 
 /** La partida entera. Son datos simples, que se pueden copiar, comparar y guardar. */
@@ -29,8 +45,10 @@ export interface SimulationState {
   random: RandomState;
   /** En el orden en que se sumaron. */
   players: PlayerState[];
+  /** Del más viejo al más nuevo. */
+  bullets: BulletState[];
 }
 
 export function createSimulation(seed: number): SimulationState {
-  return { tick: 0, random: createRandom(seed), players: [] };
+  return { tick: 0, random: createRandom(seed), players: [], bullets: [] };
 }

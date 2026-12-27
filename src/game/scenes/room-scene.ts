@@ -7,6 +7,7 @@ import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
 import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
+import { BulletsView } from '../room/bullets-view';
 import { PlayerView } from '../room/player-view';
 import { roomSprites, RoomView } from '../room/room-view';
 import type { SpriteLibrary } from '../sprites/sprite-library';
@@ -18,6 +19,7 @@ export class RoomScene extends Phaser.Scene {
   #content!: GameContent;
   #runner!: SimulationRunner;
   #camera!: GroupCamera;
+  #bullets!: BulletsView;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -43,9 +45,12 @@ export class RoomScene extends Phaser.Scene {
       readCommands: () => {
         // Se apunta a lo que muestra el último cuadro, que es lo que vio quien mueve el mouse.
         const { scrollX: x, scrollY: y } = this.cameras.main;
-        return input.readCommands(this.#runner.state.players, { x, y });
+        const { state, content: current } = this.#runner;
+        const { handHeight } = current.players;
+        return input.readCommands({ players: state.players, camera: { x, y }, handHeight });
       },
     });
+    this.#bullets = new BulletsView(this);
     const roomView = new RoomView(this, this.#sprites);
     roomView.show(content.room, content.players.bodyRadius);
     if (!import.meta.env.DEV) return;
@@ -59,7 +64,7 @@ export class RoomScene extends Phaser.Scene {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
-    const { tick, players } = this.#runner.state;
+    const { tick, players, bullets } = this.#runner.state;
     const view = { tick, content: this.#runner.content };
     const positions: Vector[] = [];
     for (const player of players) {
@@ -68,6 +73,7 @@ export class RoomScene extends Phaser.Scene {
       positions.push(position);
       this.#players.get(player.id)?.update(player, position, view);
     }
+    this.#bullets.update(bullets, view.content, (bullet) => this.#runner.drawBullet(bullet));
     this.#follow(positions, elapsedMs);
   }
 

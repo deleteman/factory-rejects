@@ -7,20 +7,23 @@ const PLACES: readonly PlayerId[] = [0, 1, 2, 3];
 
 type PlacedPlayer = Pick<PlayerState, 'id' | 'position' | 'height'>;
 
-interface Placement {
+/** Cómo se ve la partida en este momento: hace falta para apuntar con el mouse. */
+export interface Placement {
   players: readonly PlacedPlayer[];
   /** Qué punto de la sala se ve en la esquina de arriba a la izquierda de la pantalla. */
   camera: Vector;
+  /** A cuánto de los pies sale el tiro. */
+  handHeight: number;
 }
 
 function aimOf({ aim, pointer }: DeviceReading, playerId: PlayerId, placement: Placement): Vector {
-  const { players, camera } = placement;
+  const { players, camera, handHeight } = placement;
   const player = players.find(({ id }) => id === playerId);
   if (!pointer || !player) return aim;
   const offset = {
     x: pointer.x + camera.x - player.position.x,
-    // Se apunta desde donde se lo ve, y arriba de una plataforma se lo ve más alto.
-    y: pointer.y + camera.y - (player.position.y - player.height),
+    // Se apunta desde el arma, como se la ve: así el tiro pasa justo por el puntero.
+    y: pointer.y + camera.y - (player.position.y - player.height - handHeight),
   };
   const length = vectorLength(offset);
   return length === 0 ? aim : { x: offset.x / length, y: offset.y / length };
@@ -45,6 +48,7 @@ export class DeviceCommands {
         move: reading.move,
         aim: aimOf(reading, playerId, placement),
         jump: reading.jump,
+        shoot: reading.shoot,
       });
     }
     return commands;

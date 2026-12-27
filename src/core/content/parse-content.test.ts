@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import players from '../../../content/jugadores.json';
+import chassis from '../../../content/chasis.json';
+import pieces from '../../../content/piezas.json';
 import { parseContent } from './parse-content';
 import { testContent } from './test-content';
 
 const { room } = testContent;
 
-const validFiles = { 'jugadores.json': players, 'salas/sala-1.tmj': room };
+const validFiles = {
+  'jugadores.json': players,
+  'chasis.json': chassis,
+  'piezas.json': pieces,
+  'salas/sala-1.tmj': room,
+};
 
 describe('contenido del juego', () => {
   it('un jugador corre a 165 píxeles por segundo', () => {
@@ -14,6 +21,13 @@ describe('contenido del juego', () => {
 
   it('el cuerpo de un jugador es un círculo de 8 píxeles de radio', () => {
     expect(parseContent(validFiles).players.bodyRadius).toBe(8);
+  });
+
+  it('la Pistol tira 3 veces por segundo, y un clavo vuela entre 430 y 640', () => {
+    const content = parseContent(validFiles);
+    expect(content.chassis.pistol.shotsPerSecond).toBe(3);
+    expect(content.pieces.nail.speed).toBeGreaterThanOrEqual(430);
+    expect(content.pieces.nail.speed).toBeLessThanOrEqual(640);
   });
 });
 
@@ -32,6 +46,7 @@ describe('un dato inválido nombra el archivo y el campo', () => {
   it('avisa todos los errores juntos, no solo el primero', () => {
     const parse = () =>
       parseContent({
+        ...validFiles,
         'jugadores.json': { ...players, runSpeed: 0 },
         'salas/sala-1.tmj': { ...room, width: 0 },
       });
@@ -40,7 +55,8 @@ describe('un dato inválido nombra el archivo y el campo', () => {
   });
 
   it('un archivo que falta', () => {
-    expect(() => parseContent({ 'jugadores.json': players })).toThrow(
+    const files = Object.entries(validFiles).filter(([file]) => file !== 'salas/sala-1.tmj');
+    expect(() => parseContent(Object.fromEntries(files))).toThrow(
       'content/salas/sala-1.tmj: falta el archivo',
     );
   });

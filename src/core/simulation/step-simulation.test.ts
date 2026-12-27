@@ -14,7 +14,14 @@ function simulationWith(...playerIds: PlayerId[]): SimulationState {
 }
 
 function control(playerId: PlayerId, move: Vector, aim: Vector = { x: 0, y: 0 }) {
-  return { type: 'control', playerId, move, aim, jump: false } satisfies SimulationCommand;
+  return {
+    type: 'control',
+    playerId,
+    move,
+    aim,
+    jump: false,
+    shoot: false,
+  } satisfies SimulationCommand;
 }
 
 function playerOf(state: SimulationState, id: PlayerId): PlayerState {
