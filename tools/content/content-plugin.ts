@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { readContent } from './read-content.ts';
+import { readTexts } from './read-texts.ts';
 
 /** Frena el build, o el arranque de `npm run dev`, si hay un dato inválido en `content/`. */
 export function contentPlugin(): Plugin {
@@ -14,6 +15,7 @@ export function contentPlugin(): Plugin {
     },
     buildStart() {
       readContent(directory);
+      readTexts(directory);
     },
   };
 }

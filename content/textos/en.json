@@ -1,0 +1,4 @@
+{
+  "join.prompt": "Press any button to join",
+  "fangs.amount": { "one": "{count} Fang", "other": "{count} Fangs" }
+}

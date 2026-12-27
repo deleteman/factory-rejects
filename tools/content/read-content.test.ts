@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { readContent } from './read-content';
+import { readTexts } from './read-texts';
 
 let directory: string;
 
@@ -27,4 +28,10 @@ it('un dato inválido en el disco nombra el archivo y el campo', () => {
 it('un JSON mal escrito nombra el archivo', () => {
   writeFileSync(join(directory, 'jugadores.json'), '{ "runSpeed": 165,');
   expect(() => readContent(directory)).toThrow('content/jugadores.json: no es un JSON válido');
+});
+
+it('un texto sin traducir en el disco nombra el archivo y la clave', () => {
+  expect(Object.keys(readTexts(directory))).toEqual(['en', 'es']);
+  writeFileSync(join(directory, 'textos', 'en.json'), '{}');
+  expect(() => readTexts(directory)).toThrow(/content\/textos\/en\.json.*join\.prompt/);
 });

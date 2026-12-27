@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parseContent } from '../../src/core/content/parse-content.ts';
 import type { GameContent } from '../../src/core/content/schemas.ts';
 
-function readJson(directory: string, file: string): unknown {
+export function readJson(directory: string, file: string): unknown {
   try {
     return JSON.parse(readFileSync(join(directory, file), 'utf8'));
   } catch (cause) {

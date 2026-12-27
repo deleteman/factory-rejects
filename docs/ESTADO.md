@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 0. Cimientos, en curso.
-**Próximo paso:** tarea 7, textos.
+**Próximo paso:** tarea 8, panel de depuración.
 
 ## Hecho
 
@@ -18,7 +18,7 @@
 - [x] 4. **Sprites con recarga** al guardar un PNG o su JSON. Si existe `sprites/editados/<ruta>`, gana sobre `sprites/generados/<ruta>`. Avisa si el retoque cambió de tamaño.
 - [x] 5. **La sala en pantalla.** Bucle de 60 pasos con interpolación, piso, Jitters y Tantrum.
 - [x] 6. **Controles.** Teclado con mouse y mandos mezclados. Cada dispositivo se suma al apretar un botón.
-- [ ] 7. **Textos.** Español, inglés, plurales, números, detección del idioma e idioma de prueba. Se comprueban solo con pruebas.
+- [x] 7. **Textos.** Español, inglés, plurales, números, detección del idioma e idioma de prueba. Se comprueban solo con pruebas.
 - [ ] 8. **Panel de depuración.** Pausar, avanzar un paso, ver colisiones, cambiar un número y guardar la partida.
 
 ### Decidido por el autor (27 dic 2026)
