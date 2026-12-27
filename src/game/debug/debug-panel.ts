@@ -19,6 +19,7 @@ const STYLE = `
 // El juego ignora las teclas de función, así que ninguna de estas suma a un jugador.
 const PAUSE_KEY = 'F8';
 const STEP_KEY = 'F9';
+const SAVE_TIMEOUT_MS = 5000;
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
@@ -59,6 +60,7 @@ class DebugPanel {
   readonly #status = element('output');
   readonly #message = element('output');
   readonly #root: HTMLElement;
+  #saveTimeout: number | undefined;
 
   constructor(scene: Phaser.Scene, runner: SimulationRunner) {
     this.#runner = runner;
@@ -80,6 +82,7 @@ class DebugPanel {
 
   dispose(): void {
     this.#listeners.abort();
+    window.clearTimeout(this.#saveTimeout);
     import.meta.hot?.off(REPLAY_SAVED, this.#onSaved);
     this.#root.remove();
   }
@@ -180,10 +183,17 @@ class DebugPanel {
       return;
     }
     this.#message.textContent = 'Guardando…';
+    window.clearTimeout(this.#saveTimeout);
+    // Si el servidor no recargó bien su configuración, nadie recibe el mensaje y nadie avisa.
+    this.#saveTimeout = window.setTimeout(() => {
+      this.#message.textContent =
+        'El servidor no contestó. Cerralo en la terminal, corré `npm run dev` y grabá de nuevo.';
+    }, SAVE_TIMEOUT_MS);
     import.meta.hot?.send(SAVE_REPLAY, this.#recording.replay);
   }
 
   readonly #onSaved = (saved: ReplaySaved): void => {
+    window.clearTimeout(this.#saveTimeout);
     this.#message.textContent = describeSaved(saved);
   };
 }
