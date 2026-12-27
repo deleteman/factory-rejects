@@ -16,9 +16,22 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.#useOneShader();
     const sprites = new SpriteLibrary(this.game);
     this.game.events.once(Phaser.Core.Events.DESTROY, sprites.watch());
     void this.#start(sprites);
+  }
+
+  /**
+   * Phaser compila un shader por cada cantidad de imágenes distintas que junta en una tanda, la
+   * primera vez que aparece: cada uno traba un cuadro unos 20 ms, en plena pelea. De a una imagen
+   * por tanda hay más llamadas de dibujo, que cuestan mucho menos, y un solo shader.
+   */
+  #useOneShader(): void {
+    const { renderer } = this.game;
+    if (renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
+      renderer.renderNodes.setMaxParallelTextureUnits(1);
+    }
   }
 
   async #start(sprites: SpriteLibrary): Promise<void> {

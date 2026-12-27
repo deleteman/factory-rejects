@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 10, partidas grabadas y rendimiento.
+**Próximo paso:** cerrar la fase 1 con `/cerrar-fase`.
 
 ## Hecho
 
@@ -22,7 +22,7 @@
 - [x] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
 - [x] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
 - [x] 9. **Vida.** Golpe, caída y reinicio.
-- [ ] 10. **Partidas grabadas y rendimiento.** Grabar de nuevo las de Chrome y medir con 4 jugadores.
+- [x] 10. **Partidas grabadas y rendimiento.** Dos partidas de Chrome nuevas, y medido con 4 jugadores.
 
 Mantener apretado saltar vuelve a saltar apenas se puede. Así no se pierde un salto por apretar un poco antes.
 
@@ -58,7 +58,11 @@ El caído queda acostado y las Rats lo dejan. La cámara sigue a los que pelean.
 
 La vida de cada uno se ve arriba en el panel. En pantalla llega con el HUD, en la fase 3.
 
-Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
+Las dos partidas de Chrome se grabaron de nuevo con las reglas de esta fase, y Node las repite idénticas. Una tiene tiros, golpes, coberturas rotas, dos caídas y un reinicio. La otra empieza a mitad de la partida, con un número cambiado desde el panel.
+
+Rendimiento con 4 jugadores disparando, en Chrome sin ventana y con la placa integrada de la máquina del autor: 60 cuadros por segundo. De los 16,7 ms que hay por cuadro, el código usa unos 2 con 6 Rats, y unos 2,6 con 30. Falta medirlo con cuatro mandos reales y a pantalla completa.
+
+Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms. Ahora usa uno solo: el peor cuadro medido bajó de 32 ms a 5.
 
 ### Decidido por el autor (27 dic 2026)
 
