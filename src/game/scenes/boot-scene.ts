@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
+import { CHARACTER_SPRITES } from '../room/player-view';
+import { FLOOR_SPRITE } from '../room/room-floor';
 import { SpriteLibrary } from '../sprites/sprite-library';
 
-/** Primera escena. Muestra a los dos personajes quietos, hasta que exista la sala. */
+/** Primera escena: carga los sprites y pasa a la sala. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('boot');
@@ -9,17 +11,12 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     const sprites = new SpriteLibrary(this.game);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, sprites.watch());
-    void this.#showCharacters(sprites);
+    this.game.events.once(Phaser.Core.Events.DESTROY, sprites.watch());
+    void this.#start(sprites);
   }
 
-  async #showCharacters(sprites: SpriteLibrary): Promise<void> {
-    const shown = [
-      { name: 'personajes/jitters', x: 260 },
-      { name: 'personajes/tantrum', x: 380 },
-      { name: 'personajes/tantrum_brazos', x: 380 },
-    ];
-    await sprites.load(shown.map(({ name }) => name));
-    for (const { name, x } of shown) sprites.apply(this.add.image(x, 200, name), name);
+  async #start(sprites: SpriteLibrary): Promise<void> {
+    await sprites.load([FLOOR_SPRITE, ...CHARACTER_SPRITES]);
+    this.scene.start('room', { sprites });
   }
 }

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 0. Cimientos, en curso.
-**Próximo paso:** tarea 5, la sala en pantalla.
+**Próximo paso:** tarea 6, controles.
 
 ## Hecho
 
@@ -16,7 +16,7 @@
 - [x] 2. **Simulación mínima.** Estado, acciones, eventos y azar con semilla. La lista de jugadores arranca vacía y “sumarse” es una acción.
 - [x] 3. **Partidas grabadas.** Semilla, contenido usado, acciones por paso y controles del estado. Si algo cambia, dice en qué paso.
 - [x] 4. **Sprites con recarga** al guardar un PNG o su JSON. Si existe `sprites/editados/<ruta>`, gana sobre `sprites/generados/<ruta>`. Avisa si el retoque cambió de tamaño.
-- [ ] 5. **La sala en pantalla.** Bucle de 60 pasos con interpolación, piso, Jitters y Tantrum.
+- [x] 5. **La sala en pantalla.** Bucle de 60 pasos con interpolación, piso, Jitters y Tantrum.
 - [ ] 6. **Controles.** Teclado con mouse y mandos mezclados.
 - [ ] 7. **Textos.** Español, inglés, plurales, números, detección del idioma e idioma de prueba. Se comprueban solo con pruebas.
 - [ ] 8. **Panel de depuración.** Pausar, avanzar un paso, ver colisiones, cambiar un número y guardar la partida.

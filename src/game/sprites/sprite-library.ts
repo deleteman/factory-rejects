@@ -1,12 +1,19 @@
 import Phaser from 'phaser';
 import { z } from 'zod';
+import type { DirectionName } from './direction';
 import { resolveSprites } from './resolve-sprites';
 import { SPRITE_CHANGED, type SpriteChange } from './sprite-change';
 
 const sheetSchema = z.object({
   ancho: z.int().positive(),
   alto: z.int().positive(),
+  columnas: z.int().positive(),
   ancla: z.tuple([z.number(), z.number()]),
+  // Las armas no tienen filas por dirección ni animaciones.
+  filas: z.array(z.string()).optional(),
+  animaciones: z.object({ quieto: z.array(z.int()).min(1) }).optional(),
+  /** PNG de la capa de brazos, en la misma carpeta. */
+  brazos: z.string().optional(),
 });
 type Sheet = z.infer<typeof sheetSchema>;
 
@@ -37,8 +44,26 @@ export class SpriteLibrary {
     this.#game = game;
   }
 
+  /** Carga los sprites, con su capa de brazos si tienen. */
   async load(names: readonly string[]): Promise<void> {
     await Promise.all(names.map((name) => this.#loadSprite(name)));
+    const extraLayers = names.flatMap((name) => this.layersOf(name).slice(1));
+    await Promise.all(extraLayers.map((name) => this.#loadSprite(name)));
+  }
+
+  /** Los sprites que forman un personaje, de atrás para adelante. */
+  layersOf(name: string): string[] {
+    const arms = this.#sheets.get(name)?.brazos;
+    if (arms === undefined) return [name];
+    return [name, name.replace(/[^/]+$/, arms.replace(/\.png$/, ''))];
+  }
+
+  /** Primer cuadro quieto, mirando hacia esa dirección. */
+  idleFrame(name: string, direction: DirectionName): number {
+    const sheet = this.#sheets.get(name);
+    const row = sheet?.filas?.indexOf(direction) ?? -1;
+    if (!sheet || row < 0) return 0;
+    return row * sheet.columnas + (sheet.animaciones?.quieto[0] ?? 0);
   }
 
   /** Pone el sprite con su ancla, que es el punto donde pisa. */
