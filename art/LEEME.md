@@ -16,8 +16,8 @@ Copiá `art/` y `sprites/` a la raíz del repo. **Los PNG ya están generados:**
 - 12 columnas: 0 a 3 quieto, 4 a 11 corriendo.
 - 8 filas: abajo, abajo-derecha, derecha, arriba-derecha, arriba, arriba-izquierda, izquierda, abajo-izquierda.
 - El JSON de al lado trae el tamaño de celda y el `ancla`, que es el punto donde pisa.
-- `tantrum_brazos` y `gunner_brazos` son una segunda capa. Se dibuja en este orden: cuerpo, arma, brazos. Así parecen sostener el arma.
-- El arma va por separado: 32 ángulos en `sprites/generados/armas/`, en sentido antihorario desde la derecha. A los personajes sin capa de brazos les flota al lado.
+- `tantrum_brazos` y `gunner_brazos` son una segunda capa. Se dibuja en este orden: cuerpo, arma, brazos. Así parecen sostener el arma. De espaldas, en las tres filas de arriba, el arma va detrás del cuerpo.
+- El arma va por separado: 32 ángulos en `sprites/generados/armas/`, en sentido antihorario desde la derecha. No traen borde: el juego les agrega el mismo que llevan los personajes. A los personajes sin capa de brazos les flota al lado.
 
 ## Colores de los jugadores
 

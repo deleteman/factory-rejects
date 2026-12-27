@@ -9,23 +9,18 @@ import type { AnimationStep, SpriteLibrary } from '../sprites/sprite-library';
 import { coveredParts } from './covered-parts';
 import { jumpStretch } from './jump-stretch';
 import { Silhouette } from './silhouette';
+import { WeaponView } from './weapon-view';
 
 // El prototipo tiene dos personajes. Elegir con quién se juega llega en la fase 10.
 const CHARACTERS = ['personajes/jitters', 'personajes/tantrum'] as const;
 
 export const CHARACTER_SPRITES: readonly string[] = CHARACTERS;
-// La única que hay por ahora. Las otras dos llegan en la fase 2.
-export const WEAPON_SPRITE = 'armas/pistol';
 export const SHADOW_SPRITE = 'efectos/sombra';
 
 // Encima del piso y debajo de los personajes, que se ordenan por su altura en la pantalla.
 const SHADOW_DEPTH = -0.5;
 // Arriba de algo tiene que verse sobre eso, pero siempre detrás de su personaje.
 const SHADOW_BEHIND = 0.001;
-const WEAPON_BEHIND = 0.0005;
-// Del centro del cuerpo al mango: el que tiene brazos la agarra, y a los demás les flota al lado.
-const HELD_DISTANCE = 12;
-const FLOATING_DISTANCE = 16;
 const PIXELS_PER_RUN_FRAME = 13;
 const TICKS_PER_IDLE_FRAME = 10;
 /** En el aire se queda en un cuadro con las piernas abiertas. */
@@ -42,9 +37,8 @@ export class PlayerView {
   readonly #sprites: SpriteLibrary;
   readonly #shadow: Phaser.GameObjects.Image;
   readonly #layers: readonly Layer[];
-  readonly #weapon: Layer;
-  /** Si tiene brazos para sostener el arma. */
-  readonly #holdsWeapon: boolean;
+  readonly #weapon: WeaponView;
+  readonly #hiddenWeapon: Silhouette;
   #distance = 0;
   #last: { x: number; y: number } | undefined;
 
@@ -60,9 +54,9 @@ export class PlayerView {
     // A la misma altura en la pantalla, se dibuja encima lo que se creó después.
     const [body = character, ...arms] = sprites.layersOf(character);
     const bodyLayer = addLayer(body);
-    this.#weapon = addLayer(WEAPON_SPRITE);
+    this.#weapon = new WeaponView(scene, sprites, arms.length > 0);
+    this.#hiddenWeapon = new Silhouette(scene);
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
-    this.#holdsWeapon = arms.length > 0;
   }
 
   update(
@@ -85,26 +79,17 @@ export class PlayerView {
         .setDepth(y)
         .setScale(stretch.x, stretch.y);
     }
-    this.#placeWeapon(player.facing, position, view.content.players.handHeight);
+    const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
+    this.#weapon.update(player.facing, hand, y);
     this.#showCovered(y, view.content);
-  }
-
-  #placeWeapon(facing: Vector, { x, y, height }: DrawPosition, handHeight: number): void {
-    const { name, image } = this.#weapon;
-    const distance = this.#holdsWeapon ? HELD_DISTANCE : FLOATING_DISTANCE;
-    const behind = !this.#holdsWeapon && facing.y < 0;
-    image
-      .setFrame(this.#sprites.weaponFrame(name, facing))
-      .setPosition(
-        Math.round(x) + Math.round(facing.x * distance),
-        Math.round(Math.round(y) - height) + Math.round(facing.y * distance - handHeight),
-      )
-      .setDepth(behind ? y - WEAPON_BEHIND : y);
   }
 
   /** Lo que tapa una plataforma se ve como silueta. */
   #showCovered(depth: number, { room, players }: GameContent): void {
-    for (const { image, hidden } of [...this.#layers, this.#weapon]) {
+    for (const { image, hidden } of [
+      ...this.#layers,
+      { image: this.#weapon.image, hidden: this.#hiddenWeapon },
+    ]) {
       const { x: left, y: top } = image.getTopLeft();
       const body = { x: left, y: top, width: image.displayWidth, height: image.displayHeight };
       hidden.show(image, coveredParts({ ...body, depth }, room.platforms, players.bodyRadius));

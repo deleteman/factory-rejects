@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
-const INK = 0x0e0b18;
-const SIDES = [
+export const INK = 0x0e0b18;
+export const SIDES = [
   { x: -1, y: 0 },
   { x: 1, y: 0 },
   { x: 0, y: -1 },

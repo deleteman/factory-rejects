@@ -42,6 +42,8 @@ El tiro va derecho a donde se apunta en la pantalla. Desde el piso cruza las pla
 
 El mouse apunta desde el arma, a 12 px de los pies, así el clavo pasa por el puntero. Hay un tope de 256 balas: si se llena, desaparece la más vieja.
 
+De espaldas, el cuerpo tapa el arma. El arma lleva el mismo borde que los personajes, y lo pone el juego. Las dos cosas las pidió el autor.
+
 Para la 7: sumar el daño del clavo a `content/piezas.json`, que todavía no lo tiene porque nada recibe daño. Si se rompe lo que pisa, el jugador ya cae solo. Para la 8: las Rats también suben a las cajas. Un clavo tiene que pegarle a una Rat donde se la ve: se compara `y - height` de los dos.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
