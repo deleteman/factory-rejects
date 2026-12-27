@@ -11,11 +11,20 @@ const sheetSchema = z.object({
   ancla: z.tuple([z.number(), z.number()]),
   // Las armas no tienen filas por dirección ni animaciones.
   filas: z.array(z.string()).optional(),
-  animaciones: z.object({ quieto: z.array(z.int()).min(1) }).optional(),
+  animaciones: z
+    .object({ quieto: z.array(z.int()).min(1), correr: z.array(z.int()).min(1) })
+    .optional(),
   /** PNG de la capa de brazos, en la misma carpeta. */
   brazos: z.string().optional(),
 });
 type Sheet = z.infer<typeof sheetSchema>;
+export type AnimationName = keyof NonNullable<Sheet['animaciones']>;
+
+export interface AnimationStep {
+  animation: AnimationName;
+  /** Cuántos cuadros avanzó. Al pasar el último, vuelve a empezar. */
+  step: number;
+}
 
 const imageUrls = resolveSprites(
   import.meta.glob<string>('/sprites/*/**/*.png', {
@@ -58,12 +67,13 @@ export class SpriteLibrary {
     return [name, name.replace(/[^/]+$/, arms.replace(/\.png$/, ''))];
   }
 
-  /** Primer cuadro quieto, mirando hacia esa dirección. */
-  idleFrame(name: string, direction: DirectionName): number {
+  /** El cuadro de una animación, mirando hacia esa dirección. */
+  frame(name: string, direction: DirectionName, { animation, step }: AnimationStep): number {
     const sheet = this.#sheets.get(name);
     const row = sheet?.filas?.indexOf(direction) ?? -1;
     if (!sheet || row < 0) return 0;
-    return row * sheet.columnas + (sheet.animaciones?.quieto[0] ?? 0);
+    const columns = sheet.animaciones?.[animation] ?? [0];
+    return row * sheet.columnas + (columns[step % columns.length] ?? 0);
   }
 
   /** Pone el sprite con su ancla, que es el punto donde pisa. */

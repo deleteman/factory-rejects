@@ -30,6 +30,16 @@ describe('mandos', () => {
     expect(readGamepads(pads).map(({ pressed }) => pressed)).toEqual([true, false]);
   });
 
+  it('salta con LB, y no con otro botón', () => {
+    const buttons = Array.from({ length: 17 }, () => ({
+      pressed: false,
+      touched: false,
+      value: 0,
+    }));
+    const pads = [gamepad({ buttons: buttons.with(4, PRESSED) }), gamepad({ buttons: [PRESSED] })];
+    expect(readGamepads(pads).map(({ jump }) => jump)).toEqual([true, false]);
+  });
+
   it('saltea los lugares vacíos y los desconectados, sin cambiar de número a los demás', () => {
     const pads = [null, gamepad({ index: 1, connected: false }), gamepad({ index: 2 })];
     expect(readGamepads(pads).map(({ device }) => device)).toEqual(['gamepad-2']);

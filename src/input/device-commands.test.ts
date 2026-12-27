@@ -5,7 +5,7 @@ import type { DeviceReading } from './device-reading';
 const STILL = { x: 0, y: 0 };
 
 function reading(device: DeviceReading['device'], changes: Partial<DeviceReading> = {}) {
-  return { device, pressed: false, move: STILL, aim: STILL, ...changes };
+  return { device, pressed: false, jump: false, move: STILL, aim: STILL, ...changes };
 }
 const joins = (commands: ReturnType<DeviceCommands['read']>) =>
   commands.filter(({ type }) => type === 'join').map(({ playerId }) => playerId);
@@ -40,12 +40,12 @@ describe('asignación de dispositivos', () => {
   it('teclado y mando mueven cada uno a su jugador en el mismo paso', () => {
     const commands = new DeviceCommands();
     const right = reading('keyboard', { pressed: true, move: { x: 1, y: 0 } });
-    const up = reading('gamepad-0', { pressed: true, move: { x: 0, y: -1 } });
+    const up = reading('gamepad-0', { pressed: true, move: { x: 0, y: -1 }, jump: true });
     expect(commands.read([right, up], [])).toEqual([
       { type: 'join', playerId: 0 },
-      { type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: STILL },
+      { type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: STILL, jump: false },
       { type: 'join', playerId: 1 },
-      { type: 'control', playerId: 1, move: { x: 0, y: -1 }, aim: STILL },
+      { type: 'control', playerId: 1, move: { x: 0, y: -1 }, aim: STILL, jump: true },
     ]);
   });
 
@@ -69,6 +69,7 @@ describe('apuntar con el mouse', () => {
       playerId: 0,
       move: STILL,
       aim: { x: 0.6, y: 0.8 },
+      jump: false,
     });
   });
 

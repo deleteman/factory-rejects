@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { testContent as content } from '../../core/content/test-content';
 import { parseReplay } from '../../core/replay/parse-replay';
 import { playReplay } from '../../core/replay/play-replay';
 import type { SimulationCommand } from '../../core/simulation/commands';
@@ -7,14 +8,10 @@ import { Recording } from './recording';
 
 function runRight(tick: number): SimulationCommand[] {
   if (tick === 0) return [{ type: 'join', playerId: 0 }];
-  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 } }];
+  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 }, jump: false }];
 }
 
 function startGame() {
-  const content = {
-    players: { runSpeed: 165, bodyRadius: 8 },
-    testRoom: { width: 640, height: 360 },
-  };
   const runner = new SimulationRunner({ seed: 1, content, readCommands: runRight });
   const advance = (steps: number) => {
     for (let step = 0; step < steps; step++) runner.advance(1000 / 60);

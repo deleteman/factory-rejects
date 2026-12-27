@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { GameContent } from '../content/schemas';
+import { testContent as content } from '../content/test-content';
 import type { Vector } from '../math/vector';
 import type { PlayerId, SimulationCommand } from './commands';
 import { createSimulation, type PlayerState, type SimulationState } from './simulation-state';
 import { stepSimulation } from './step-simulation';
-
-const content: GameContent = {
-  players: { runSpeed: 165, bodyRadius: 8 },
-  testRoom: { width: 640, height: 360 },
-};
 
 function simulationWith(...playerIds: PlayerId[]): SimulationState {
   const state = createSimulation(1);
@@ -18,7 +13,7 @@ function simulationWith(...playerIds: PlayerId[]): SimulationState {
 }
 
 function control(playerId: PlayerId, move: Vector, aim: Vector = { x: 0, y: 0 }) {
-  return { type: 'control', playerId, move, aim } satisfies SimulationCommand;
+  return { type: 'control', playerId, move, aim, jump: false } satisfies SimulationCommand;
 }
 
 function playerOf(state: SimulationState, id: PlayerId): PlayerState {

@@ -43,9 +43,11 @@ export class RoomScene extends Phaser.Scene {
   override update(): void {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     for (const event of this.#runner.advance(this.game.loop.rawDelta)) this.#onEvent(event);
-    for (const { id, facing } of this.#runner.state.players) {
-      const position = this.#runner.drawPosition(id);
-      if (position) this.#players.get(id)?.update(position, facing);
+    const { tick, players } = this.#runner.state;
+    const view = { tick, content: this.#runner.content.players };
+    for (const player of players) {
+      const position = this.#runner.drawPosition(player.id);
+      if (position) this.#players.get(player.id)?.update(player, position, view);
     }
   }
 

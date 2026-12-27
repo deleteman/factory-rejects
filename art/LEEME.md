@@ -27,6 +27,10 @@ Las hojas de `personajes/` salen con los colores de p1. Para los otros jugadores
 
 `sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego.
 
+## Efectos
+
+`sprites/generados/efectos/` tiene lo que no sale de un modelo, como la sombra. Lo escribe `art/scripts/efectos.py`, que no necesita Blender.
+
 ## Rehacer el arte
 
 Probado en Linux con Python 3.13:

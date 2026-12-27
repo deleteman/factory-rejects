@@ -12,6 +12,12 @@ const MAX_STEPS_PER_FRAME = 6;
 // Sumar fracciones de paso deja errores mínimos: sin este margen, un paso se correría un cuadro tarde.
 const ROUNDING_MARGIN = 1e-6;
 
+export interface DrawPosition extends Vector {
+  height: number;
+  /** Si se desplazó por el piso en el último paso. */
+  moving: boolean;
+}
+
 interface RunnerOptions {
   seed: number;
   content: GameContent;
@@ -30,7 +36,7 @@ export class SimulationRunner {
   /** Avisa cada paso ya dado, con las acciones que recibió. */
   onStep: ((commands: readonly SimulationCommand[]) => void) | undefined;
   readonly #readCommands: RunnerOptions['readCommands'];
-  readonly #previousPositions = new Map<PlayerId, Vector>();
+  readonly #previousPositions = new Map<PlayerId, Vector & { height: number }>();
   #pendingSteps = 0;
   #requestedSteps = 0;
 
@@ -65,21 +71,25 @@ export class SimulationRunner {
   }
 
   /** Dónde dibujar a un jugador: entre el paso anterior y el actual, para que no vaya a saltos. */
-  drawPosition(id: PlayerId): Vector | undefined {
-    const current = this.state.players.find((player) => player.id === id)?.position;
-    if (!current) return undefined;
-    // En pausa se ve el estado exacto, no un punto intermedio.
-    if (this.paused) return { ...current };
+  drawPosition(id: PlayerId): DrawPosition | undefined {
+    const player = this.state.players.find((candidate) => candidate.id === id);
+    if (!player) return undefined;
+    const current = { ...player.position, height: player.height };
     const previous = this.#previousPositions.get(id) ?? current;
+    const moving = previous.x !== current.x || previous.y !== current.y;
+    // En pausa se ve el estado exacto, no un punto intermedio.
+    const progress = this.paused ? 1 : this.#pendingSteps;
     return {
-      x: previous.x + (current.x - previous.x) * this.#pendingSteps,
-      y: previous.y + (current.y - previous.y) * this.#pendingSteps,
+      x: previous.x + (current.x - previous.x) * progress,
+      y: previous.y + (current.y - previous.y) * progress,
+      height: previous.height + (current.height - previous.height) * progress,
+      moving,
     };
   }
 
   #step(): SimulationEvent[] {
-    for (const { id, position } of this.state.players) {
-      this.#previousPositions.set(id, { ...position });
+    for (const { id, position, height } of this.state.players) {
+      this.#previousPositions.set(id, { ...position, height });
     }
     const commands = this.#readCommands(this.state.tick);
     const events = stepSimulation(this.state, commands, this.content);

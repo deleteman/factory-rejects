@@ -1,21 +1,35 @@
 import type Phaser from 'phaser';
-import type { Vector } from '../../core/math/vector';
-import type { PlayerId } from '../../core/simulation/commands';
+import type { PlayerContent } from '../../core/content/schemas';
+import type { PlayerState } from '../../core/simulation/simulation-state';
+import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
-import type { SpriteLibrary } from '../sprites/sprite-library';
+import type { AnimationStep, SpriteLibrary } from '../sprites/sprite-library';
+import { jumpStretch } from './jump-stretch';
 
 // El prototipo tiene dos personajes. Elegir con quién se juega llega en la fase 10.
 const CHARACTERS = ['personajes/jitters', 'personajes/tantrum'] as const;
 
 export const CHARACTER_SPRITES: readonly string[] = CHARACTERS;
+export const SHADOW_SPRITE = 'efectos/sombra';
 
-/** Lo que se ve de un jugador: el cuerpo y, si tiene, la capa de brazos encima. */
+// Encima del piso y debajo de los personajes, que se ordenan por su altura en la pantalla.
+const SHADOW_DEPTH = -0.5;
+const PIXELS_PER_RUN_FRAME = 13;
+const TICKS_PER_IDLE_FRAME = 10;
+/** En el aire se queda en un cuadro con las piernas abiertas. */
+const AIR_POSE: AnimationStep = { animation: 'correr', step: 2 };
+
+/** Lo que se ve de un jugador: la sombra, el cuerpo y, si tiene, la capa de brazos encima. */
 export class PlayerView {
   readonly #sprites: SpriteLibrary;
+  readonly #shadow: Phaser.GameObjects.Image;
   readonly #layers: { name: string; image: Phaser.GameObjects.Image }[];
+  #distance = 0;
+  #last: { x: number; y: number } | undefined;
 
-  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerId) {
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
+    this.#shadow = scene.add.image(0, 0, SHADOW_SPRITE).setDepth(SHADOW_DEPTH);
     const character = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
     this.#layers = sprites.layersOf(character).map((name) => {
       const image = scene.add.image(0, 0, name);
@@ -24,12 +38,35 @@ export class PlayerView {
     });
   }
 
-  update(position: Vector, facing: Vector): void {
-    const direction = directionName(facing);
+  update(
+    player: PlayerState,
+    position: DrawPosition,
+    view: { tick: number; content: PlayerContent },
+  ): void {
+    const { x, y, height } = position;
+    const direction = directionName(player.facing);
+    const pose = this.#pose(player, position, view.tick);
+    const stretch = jumpStretch(player.motion, view.content);
+    this.#shadow.setPosition(x, y);
     for (const { name, image } of this.#layers) {
-      image.setFrame(this.#sprites.idleFrame(name, direction));
+      image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.
-      image.setPosition(position.x, position.y).setDepth(position.y);
+      image
+        .setPosition(x, y - height)
+        .setDepth(y)
+        .setScale(stretch.x, stretch.y);
     }
+  }
+
+  /** Las piernas avanzan con la distancia: si va más lento, también da pasos más lentos. */
+  #pose(player: PlayerState, { x, y, moving }: DrawPosition, tick: number): AnimationStep {
+    const last = this.#last ?? { x, y };
+    this.#distance += Math.hypot(x - last.x, y - last.y);
+    this.#last = { x, y };
+    if (player.motion.type === 'airborne') return AIR_POSE;
+    if (moving) {
+      return { animation: 'correr', step: Math.floor(this.#distance / PIXELS_PER_RUN_FRAME) };
+    }
+    return { animation: 'quieto', step: Math.floor(tick / TICKS_PER_IDLE_FRAME) };
   }
 }

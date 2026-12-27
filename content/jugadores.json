@@ -1,1 +1,11 @@
-{ "runSpeed": 165, "bodyRadius": 8 }
+{
+  "runSpeed": 165,
+  "bodyRadius": 8,
+  "jump": {
+    "airSpeed": 190,
+    "duration": 0.45,
+    "height": 36,
+    "landingSpeed": 110,
+    "landingDuration": 0.3
+  }
+}

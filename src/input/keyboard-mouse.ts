@@ -2,6 +2,7 @@ import { limitLength, type Vector } from '../core/math/vector';
 import type { DeviceReading } from './device-reading';
 
 // Por lugar físico y no por letra: en un teclado francés, WASD sigue estando en el mismo sitio.
+const JUMP_KEY = 'Space';
 const MOVE_KEYS = { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD' } as const;
 
 function isBrowserKey(event: KeyboardEvent): boolean {
@@ -15,6 +16,7 @@ export class KeyboardMouse {
   readonly #held = new Set<string>();
   // Queda anotado hasta la próxima lectura: un toque rápido puede empezar y terminar entre dos pasos.
   #pressed = false;
+  #jumped = false;
   #mouse: Vector | undefined;
 
   constructor(page: Window, canvas: HTMLCanvasElement) {
@@ -52,10 +54,13 @@ export class KeyboardMouse {
 
   read(): DeviceReading {
     const pressed = this.#pressed;
+    const jump = this.#jumped || this.#held.has(JUMP_KEY);
     this.#pressed = false;
+    this.#jumped = false;
     return {
       device: 'keyboard',
       pressed,
+      jump,
       move: this.#move(),
       aim: { x: 0, y: 0 },
       pointer: this.#pointer(),
@@ -70,6 +75,7 @@ export class KeyboardMouse {
     if (isBrowserKey(event)) return;
     this.#held.add(event.code);
     this.#pressed = true;
+    if (event.code === JUMP_KEY) this.#jumped = true;
   }
 
   #move(): Vector {

@@ -13,14 +13,28 @@ const commandSchema = z.discriminatedUnion('type', [
     playerId: playerIdSchema,
     move: vectorSchema,
     aim: vectorSchema,
+    jump: z.boolean(),
   }),
 ]);
 
+const ticksSchema = z.int().nonnegative();
+const motionSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('grounded') }),
+  z.strictObject({ type: z.literal('airborne'), ticks: ticksSchema }),
+  z.strictObject({ type: z.literal('landing'), ticks: ticksSchema }),
+]);
+
 const stateSchema = z.strictObject({
-  tick: z.int().nonnegative(),
+  tick: ticksSchema,
   random: z.strictObject({ value: z.int() }),
   players: z.array(
-    z.strictObject({ id: playerIdSchema, position: vectorSchema, facing: vectorSchema }),
+    z.strictObject({
+      id: playerIdSchema,
+      position: vectorSchema,
+      height: z.number(),
+      motion: motionSchema,
+      facing: vectorSchema,
+    }),
   ),
 });
 

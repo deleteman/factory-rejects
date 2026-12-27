@@ -23,7 +23,7 @@ describe('un dato inválido nombra el archivo y el campo', () => {
   it.each([
     ['un texto en lugar de un número', { ...players, runSpeed: '165' }, 'runSpeed'],
     ['una velocidad negativa', { ...players, runSpeed: -1 }, 'runSpeed'],
-    ['un campo que falta', { runSpeed: 165 }, 'bodyRadius'],
+    ['un campo que falta', { ...players, bodyRadius: undefined }, 'bodyRadius'],
     ['un campo mal escrito', { ...players, runSped: 165 }, 'runSped'],
   ])('%s', (_name, invalidPlayers, field) => {
     const parse = () => parseContent({ ...validFiles, 'jugadores.json': invalidPlayers });

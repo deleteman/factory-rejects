@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { GameContent } from '../../core/content/schemas';
+import { testContent as content } from '../../core/content/test-content';
 import type { SimulationCommand } from '../../core/simulation/commands';
 import { SimulationRunner } from './simulation-runner';
-
-const content: GameContent = {
-  players: { runSpeed: 165, bodyRadius: 8 },
-  testRoom: { width: 640, height: 360 },
-};
 
 /** El jugador se suma en el primer paso y corre a la derecha. */
 function runRight(tick: number): SimulationCommand[] {
   if (tick === 0) return [{ type: 'join', playerId: 0 }];
-  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 } }];
+  return [{ type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: { x: 0, y: 0 }, jump: false }];
 }
 
 function createRunner(): SimulationRunner {
@@ -54,10 +49,31 @@ describe('dibujar entre dos pasos', () => {
     expect(runner.drawPosition(0)?.x).toBeCloseTo(start + 1.375, 6);
   });
 
+  it('la altura del salto también se dibuja entre dos pasos', () => {
+    const jump: SimulationCommand = {
+      type: 'control',
+      playerId: 0,
+      move: { x: 0, y: 0 },
+      aim: { x: 0, y: 0 },
+      jump: true,
+    };
+    const runner = new SimulationRunner({
+      seed: 1,
+      content,
+      readCommands: () => [{ type: 'join', playerId: 0 }, jump],
+    });
+    runner.advance(1000 / 60);
+    const low = runner.state.players[0]?.height ?? 0;
+    runner.advance(1500 / 60);
+    const high = runner.state.players[0]?.height ?? 0;
+    expect(runner.drawPosition(0)).toMatchObject({ moving: false });
+    expect(runner.drawPosition(0)?.height).toBeCloseTo((low + high) / 2, 6);
+  });
+
   it('el que recién se suma se dibuja donde aparece', () => {
     const runner = createRunner();
     runner.advance(1500 / 60);
-    expect(runner.drawPosition(0)).toEqual(runner.state.players[0]?.position);
+    expect(runner.drawPosition(0)).toMatchObject(runner.state.players[0]?.position ?? {});
   });
 
   it('el que no está no tiene posición', () => {
@@ -76,7 +92,7 @@ describe('pausa y paso a paso', () => {
     runner.advance(1000 / 60);
     runner.advance(1000 / 60);
     expect(runner.state.tick).toBe(2);
-    expect(runner.drawPosition(0)).toEqual(runner.state.players[0]?.position);
+    expect(runner.drawPosition(0)).toMatchObject(runner.state.players[0]?.position ?? {});
   });
 
   it('al seguir no recupera el tiempo de la pausa ni los pasos pedidos sin pausa', () => {

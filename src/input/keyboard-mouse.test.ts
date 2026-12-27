@@ -64,6 +64,18 @@ describe('teclado', () => {
     expect(keyboard.read().pressed).toBe(false);
   });
 
+  it('salta con el espacio mientras está apretado, y un toque entre dos pasos también cuenta', () => {
+    press('Space');
+    expect(keyboard.read().jump).toBe(true);
+    expect(keyboard.read().jump).toBe(true);
+    send(page, 'keyup', { code: 'Space' });
+    expect(keyboard.read().jump).toBe(false);
+    press('Space');
+    send(page, 'keyup', { code: 'Space' });
+    expect(keyboard.read().jump).toBe(true);
+    expect(keyboard.read().jump).toBe(false);
+  });
+
   it('los atajos y las teclas de función son del navegador, no del juego', () => {
     press('F12');
     send(page, 'keydown', { code: 'KeyD', ctrlKey: true });

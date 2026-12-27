@@ -28,7 +28,13 @@ export class DeviceCommands {
         commands.push({ type: 'join', playerId });
       }
       const player = players.find(({ id }) => id === playerId);
-      commands.push({ type: 'control', playerId, move: reading.move, aim: aimOf(reading, player) });
+      commands.push({
+        type: 'control',
+        playerId,
+        move: reading.move,
+        aim: aimOf(reading, player),
+        jump: reading.jump,
+      });
     }
     return commands;
   }

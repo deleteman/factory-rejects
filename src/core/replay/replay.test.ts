@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GameContent } from '../content/schemas';
+import { testContent as content } from '../content/test-content';
 import type { SimulationCommand } from '../simulation/commands';
 import { createSimulation, type SimulationState } from '../simulation/simulation-state';
 import { stepSimulation } from '../simulation/step-simulation';
@@ -7,16 +7,11 @@ import { parseReplay } from './parse-replay';
 import { playReplay } from './play-replay';
 import { createReplay, recordStep, type Replay } from './replay';
 
-const content: GameContent = {
-  players: { runSpeed: 165, bodyRadius: 8 },
-  testRoom: { width: 640, height: 360 },
-};
-
 /** Se suma en el paso 1, espera quieto y empieza a correr en el paso 11. */
 function commandsAt(tick: number): SimulationCommand[] {
   if (tick === 1) return [{ type: 'join', playerId: 0 }];
   const move = tick > 10 ? { x: 1, y: -0.3 } : { x: 0, y: 0 };
-  return [{ type: 'control', playerId: 0, move, aim: { x: 0, y: 0 } }];
+  return [{ type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false }];
 }
 
 function recordGame(ticks: number): { replay: Replay; state: SimulationState } {
@@ -67,7 +62,7 @@ describe('partida grabada', () => {
     const replay = createReplay(42, content);
     const move = { x: 1, y: 0 };
     const commands: SimulationCommand[] = [
-      { type: 'control', playerId: 0, move, aim: { x: 0, y: 0 } },
+      { type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false },
     ];
     recordStep(replay, commands, state);
     move.x = -1;
