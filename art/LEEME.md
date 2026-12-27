@@ -25,7 +25,7 @@ Las hojas de `personajes/` salen con los colores de p1. Para los otros jugadores
 
 ## Escenario
 
-`sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego. Los que empiezan con `platform_` arman las plataformas y los escribe `art/scripts/efectos.py`: las losas `top` se pintan en Tiled, y el juego agrega el frente, el contorno negro y la sombra.
+`sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. El contorno oscuro lo agrega el juego: no hace falta dibujarlo. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego. Los que empiezan con `platform_` arman las plataformas y los escribe `art/scripts/efectos.py`: las losas `top` se pintan en Tiled, y el juego agrega el frente, el contorno negro y la sombra.
 
 ## Efectos
 

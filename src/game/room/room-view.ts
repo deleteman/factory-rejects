@@ -1,20 +1,22 @@
 import type Phaser from 'phaser';
-import type { Room } from '../../core/content/room-schema';
+import type { Room, RoomPiece } from '../../core/content/room-schema';
 import {
   PLATFORM_SHADOW,
   PLATFORM_SPRITES,
   platformTiles,
   type PlatformTile,
 } from './platform-tiles';
+import { addOutline } from './outline';
 import { pieceDepth, raisedDepth } from './room-depth';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 // Los personajes y las piezas se ordenan por su altura en la pantalla, que nunca es negativa.
 const FLOOR_DEPTH = -1;
 // Encima del piso, y debajo de la sombra de los personajes.
-const PLATFORM_SHADOW_DEPTH = -0.9;
+const SHADOW_DEPTH = -0.9;
 // La luz viene de arriba a la izquierda.
 const PLATFORM_SHADOW_OFFSET = { x: 10, y: 8 };
+const PIECE_SHADOW_OFFSET = { x: 5, y: 3 };
 
 const piecesOf = ({ walls, covers, decorations }: Room) => [...walls, ...covers, ...decorations];
 
@@ -46,12 +48,25 @@ export class RoomView {
     this.#images = [];
     this.#addFloor(room);
     this.#addPlatforms(platformTiles(room), bodyRadius);
-    for (const piece of piecesOf(room)) {
-      const { sprite, x, y, base = 0 } = piece;
-      this.#add(sprite, x, y - base)
-        .setOrigin(0.5, 1)
-        .setDepth(pieceDepth(piece, bodyRadius));
-    }
+    for (const piece of piecesOf(room)) this.#addPiece(piece, bodyRadius);
+  }
+
+  #addPiece(piece: RoomPiece, bodyRadius: number): void {
+    const { sprite, x, y, base = 0, footprint } = piece;
+    const image = this.#add(sprite, x, y - base)
+      .setOrigin(0.5, 1)
+      .setDepth(pieceDepth(piece, bodyRadius));
+    this.#images.push(...addOutline(image));
+    if (!footprint) return;
+    // La sombra es de un solo color: estirarla al tamaño de la pieza no la deforma.
+    this.#add(
+      PLATFORM_SHADOW,
+      footprint.x + PIECE_SHADOW_OFFSET.x,
+      footprint.y + PIECE_SHADOW_OFFSET.y,
+    )
+      .setOrigin(0, 0)
+      .setDisplaySize(footprint.width, footprint.height)
+      .setDepth(SHADOW_DEPTH);
   }
 
   #addPlatforms(tiles: readonly PlatformTile[], bodyRadius: number): void {
@@ -60,7 +75,7 @@ export class RoomView {
     for (const { x, y } of cells.values()) {
       this.#add(PLATFORM_SHADOW, x + PLATFORM_SHADOW_OFFSET.x, y + PLATFORM_SHADOW_OFFSET.y)
         .setOrigin(0, 1)
-        .setDepth(PLATFORM_SHADOW_DEPTH);
+        .setDepth(SHADOW_DEPTH);
     }
     for (const { sprite, x, y, area } of tiles) {
       this.#add(sprite, x, y).setOrigin(0, 1).setDepth(raisedDepth(area, bodyRadius));
