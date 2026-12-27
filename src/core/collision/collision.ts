@@ -47,6 +47,11 @@ export function overlap(center: Vector, radius: number, solid: Rect): number {
   return vectorLength(pushOut(center, radius, solid));
 }
 
+/** Si un círculo pisa un rectángulo. Apoyarse contra su borde no cuenta. */
+export function overlaps(center: Vector, radius: number, solid: Rect): boolean {
+  return overlap(center, radius, solid) > TOUCHING;
+}
+
 /** El empujón más grande: así, en la junta de dos paredes gana la de enfrente y no la esquina. */
 function deepestPush(center: Vector, radius: number, solids: readonly Rect[]): Vector | null {
   let deepest: Vector | null = null;

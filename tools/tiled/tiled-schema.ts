@@ -65,6 +65,7 @@ export const tilesetSchema = z.object({
       image: z.string(),
       imagewidth: z.int(),
       imageheight: z.int(),
+      properties: z.array(z.object({ name: z.string(), value: z.unknown() })).default([]),
       /** Las formas del editor de colisiones de Tiled. */
       objectgroup: z.object({ objects: z.array(shapeSchema) }).optional(),
     }),

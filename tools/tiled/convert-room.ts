@@ -1,5 +1,7 @@
 import { roomSchema, type Room, type RoomPiece } from '../../src/core/content/room-schema.ts';
 import { spanishErrors } from '../../src/core/content/spanish-errors.ts';
+import type { Rect } from '../../src/core/collision/collision.ts';
+import { platformAreas } from './platform-areas.ts';
 import {
   mapSchema,
   tilesetSchema,
@@ -13,6 +15,8 @@ import {
 const FLIP_START = 0x20000000;
 const PLAYERS = 4;
 
+type TileLayer = Extract<TiledLayer, { type: 'tilelayer' }>;
+
 interface Tile {
   sprite: string;
   type: string;
@@ -21,6 +25,8 @@ interface Tile {
   anchoredAtBottom: boolean;
   /** Las formas de colisión, medidas desde la esquina de arriba a la izquierda de la imagen. */
   shapes: TiledShape[];
+  /** A qué altura queda quien se le sube. En cero, no se puede. */
+  top: unknown;
 }
 
 function spriteName(image: string): string {
@@ -34,6 +40,7 @@ class RoomConverter {
   readonly errors: string[] = [];
   readonly #map: TiledMap;
   readonly #tiles = new Map<number, Tile>();
+  #platforms: Room['platforms'] = { height: 1, cells: [], areas: [] };
 
   constructor(map: TiledMap, tilesets: Readonly<Record<string, unknown>>) {
     this.#map = map;
@@ -47,22 +54,27 @@ class RoomConverter {
           height: tile.imageheight,
           anchoredAtBottom: tileset.objectalignment === 'bottom',
           shapes: tile.objectgroup?.objects ?? [],
+          top: tile.properties.find(({ name }) => name === 'altura')?.value ?? 0,
         });
       }
     }
   }
 
   convert(): unknown {
-    const known = new Set(['piso', 'paredes', 'coberturas', 'decorado', 'apariciones']);
+    const known = new Set(['piso', 'altura', 'paredes', 'coberturas', 'decorado', 'apariciones']);
     for (const { name, offsetx = 0, offsety = 0 } of this.#map.layers) {
       if (!known.has(name)) this.errors.push(`capa ${name}: el juego no la conoce`);
       if (offsetx !== 0 || offsety !== 0) this.errors.push(`capa ${name}: está corrida`);
     }
     const { width, height, tilewidth, tileheight } = this.#map;
+    const floor = this.#floor();
+    // Las piezas y las apariciones miran dónde hay plataformas.
+    this.#platforms = this.#convertPlatforms(floor.sprites);
     return {
       width: width * tilewidth,
       height: height * tileheight,
-      floor: this.#floor(),
+      floor,
+      platforms: this.#platforms,
       walls: this.#pieces('paredes', 'Pared'),
       covers: this.#pieces('coberturas', 'Cobertura'),
       decorations: this.#pieces('decorado', 'Decorado'),
@@ -88,18 +100,55 @@ class RoomConverter {
     const sprites: string[] = [];
     let cells: (number | null)[] = [];
     if (layer?.type === 'tilelayer') {
-      cells = layer.data.map((gid, index) => this.#floorCell(gid, index, sprites));
+      cells = this.#cells(layer, sprites);
     } else this.errors.push('capa piso: falta, o no es una capa de patrones');
     return { cellWidth, cellHeight, columns, sprites, cells };
   }
 
-  #floorCell(gid: number, index: number, sprites: string[]): number | null {
+  #convertPlatforms(sprites: string[]): Room['platforms'] {
+    const layer = this.#layer('altura');
+    const { width: columns, height: rows, tilewidth: cellWidth, tileheight: height } = this.#map;
+    if (!layer) return { height, cells: [], areas: [] };
+    if (layer.type !== 'tilelayer') {
+      this.errors.push('capa altura: no es una capa de patrones');
+      return { height, cells: [], areas: [] };
+    }
+    const cells = this.#cells(layer, sprites);
+    if (cells.slice((rows - 1) * columns).some((cell) => cell !== null)) {
+      this.errors.push('capa altura: en la última fila no entra el frente de la plataforma');
+    }
+    return {
+      height,
+      cells,
+      areas: platformAreas(cells, { columns, cellWidth, cellHeight: height }),
+    };
+  }
+
+  /** Si en ese punto de la pantalla se ve la parte de arriba de una plataforma. */
+  #isRaised({ x, y }: { x: number; y: number }): boolean {
+    const { width, tilewidth, tileheight } = this.#map;
+    // Lo que apoya justo en la línea entre dos filas está en la de arriba.
+    const row = Math.ceil(y / tileheight) - 1;
+    const cell = this.#platforms.cells[row * width + Math.floor(x / tilewidth)];
+    return cell !== undefined && cell !== null;
+  }
+
+  #cells({ name, data }: TileLayer, sprites: string[]): (number | null)[] {
+    return data.map((gid, index) =>
+      this.#cell(gid, `capa ${name} → ${this.#place(index)}`, sprites),
+    );
+  }
+
+  #place(index: number): string {
+    const { width } = this.#map;
+    return `columna ${index % width}, fila ${Math.floor(index / width)}`;
+  }
+
+  #cell(gid: number, place: string, sprites: string[]): number | null {
     if (gid === 0) return null;
     const tile = this.#tiles.get(gid);
     if (!tile) {
-      const { width } = this.#map;
-      const place = `columna ${index % width}, fila ${Math.floor(index / width)}`;
-      this.errors.push(`capa piso → ${place}: la baldosa no existe, o está espejada`);
+      this.errors.push(`${place}: la baldosa no existe, o está espejada`);
       return null;
     }
     if (!sprites.includes(tile.sprite)) sprites.push(tile.sprite);
@@ -111,13 +160,29 @@ class RoomConverter {
       const tile = object.gid === undefined ? undefined : this.#tiles.get(object.gid);
       const problem = pieceProblem(object, tile, type);
       if (problem !== null) this.errors.push(`capa ${layer} → objeto ${object.id}: ${problem}`);
-      return tile ? [pieceAt(object, tile)] : [];
+      if (!tile) return [];
+      const piece = pieceAt(object, tile);
+      if (piece.footprint) {
+        const solid = piece.footprint;
+        const buried = this.#platforms.areas.some((area) => rectsOverlap(area, solid));
+        if (buried || this.#isRaised(piece)) {
+          this.errors.push(`capa ${layer} → objeto ${object.id}: ocupa el lugar de una plataforma`);
+        }
+        return [piece];
+      }
+      if (!this.#isRaised(piece)) return [piece];
+      const { height } = this.#platforms;
+      return [{ ...piece, y: piece.y + height, base: height }];
     });
   }
 
   #playerSpawns(): { x: number; y: number }[] {
     const objects = this.#objects('apariciones');
-    for (const { id, type, point } of objects) {
+    for (const object of objects) {
+      const { id, type, point } = object;
+      if (this.#isRaised(object)) {
+        this.errors.push(`capa apariciones → objeto ${id}: está sobre una plataforma`);
+      }
       if (type !== 'Jugador' || !point) {
         this.errors.push(`capa apariciones → objeto ${id}: tiene que ser un punto de tipo Jugador`);
       }
@@ -127,6 +192,12 @@ class RoomConverter {
     }
     return objects.toSorted((a, b) => a.id - b.id).map(({ x, y }) => ({ x, y }));
   }
+}
+
+function rectsOverlap(a: Rect, b: Rect): boolean {
+  const apart =
+    a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+  return !apart;
 }
 
 /** Lo que Tiled permite y el juego no dibuja igual. `null` si la pieza está bien. */
@@ -141,7 +212,10 @@ function pieceProblem(object: TiledObject, tile: Tile | undefined, type: string)
 }
 
 /** El piso que ocupa la pieza se dibuja una vez, en el editor de colisiones de su archivo. */
-function shapeProblem({ sprite, type, shapes }: Tile): string | null {
+function shapeProblem({ sprite, type, shapes, top }: Tile): string | null {
+  if (typeof top !== 'number' || top < 0) {
+    return `la altura de la pieza ${sprite} tiene que ser un número, o cero si no se puede subir`;
+  }
   const [shape, ...others] = shapes;
   if (!shape) {
     return type === 'Decorado' ? null : `a la pieza ${sprite} le falta la forma de colisión`;
@@ -154,7 +228,7 @@ function shapeProblem({ sprite, type, shapes }: Tile): string | null {
   return null;
 }
 
-function pieceAt({ x, y }: TiledObject, { sprite, width, height, shapes }: Tile): RoomPiece {
+function pieceAt({ x, y }: TiledObject, { sprite, width, height, shapes, top }: Tile): RoomPiece {
   const [shape] = shapes;
   if (!shape) return { sprite, x, y };
   const footprint = {
@@ -163,7 +237,9 @@ function pieceAt({ x, y }: TiledObject, { sprite, width, height, shapes }: Tile)
     width: shape.width,
     height: shape.height,
   };
-  return { sprite, x, y, footprint };
+  return typeof top === 'number' && top > 0
+    ? { sprite, x, y, footprint, top }
+    : { sprite, x, y, footprint };
 }
 
 /**

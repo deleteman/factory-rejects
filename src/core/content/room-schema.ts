@@ -2,13 +2,20 @@ import { z } from 'zod';
 
 const pixels = z.number().positive();
 const pointSchema = z.strictObject({ x: z.number(), y: z.number() });
+const rectSchema = z.strictObject({ ...pointSchema.shape, width: pixels, height: pixels });
+/** Por filas, el número de cada baldosa en `floor.sprites`, o `null` si no hay. */
+const cellsSchema = z.array(z.int().nonnegative().nullable());
 
 /** Una pieza de la sala. `x` e `y` son el punto donde apoya: el medio de su borde de abajo. */
 const pieceSchema = z.strictObject({
   sprite: z.string(),
   ...pointSchema.shape,
   /** El pedazo de piso que ocupa, en la sala. Sin esto, se le pasa por encima. */
-  footprint: z.strictObject({ ...pointSchema.shape, width: pixels, height: pixels }).optional(),
+  footprint: rectSchema.optional(),
+  /** A qué altura queda quien se le sube. Sin esto, no se puede subir. */
+  top: pixels.optional(),
+  /** A qué altura apoya. Sin esto, en el piso. */
+  base: pixels.optional(),
 });
 
 /** El formato propio de sala: el juego nunca lee archivos de Tiled. */
@@ -20,8 +27,14 @@ export const roomSchema = z.strictObject({
     cellHeight: pixels,
     columns: z.int().positive(),
     sprites: z.array(z.string()),
-    /** Por filas, el número de cada baldosa en `sprites`, o `null` si no hay piso. */
-    cells: z.array(z.int().nonnegative().nullable()),
+    cells: cellsSchema,
+  }),
+  platforms: z.strictObject({
+    height: pixels,
+    /** La parte de arriba, en el lugar de la pantalla donde se ve. */
+    cells: cellsSchema,
+    /** El piso que ocupan: queda más abajo que lo que se ve, justo lo que miden de alto. */
+    areas: z.array(rectSchema),
   }),
   walls: z.array(pieceSchema),
   covers: z.array(pieceSchema),

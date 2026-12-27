@@ -26,7 +26,13 @@
    "type": "class",
    "color": "#ffc87840",
    "drawFill": true,
-   "members": [],
+   "members": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 0
+    }
+   ],
    "useAs": [
     "tile",
     "object"

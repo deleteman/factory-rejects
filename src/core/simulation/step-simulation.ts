@@ -38,7 +38,7 @@ export function stepSimulation(
     movePlayer(player, command.move, content);
     facePlayer(player, command.move, command.aim);
   }
-  for (const player of state.players) advanceMotion(player, content.players);
+  for (const player of state.players) advanceMotion(player, content);
   state.tick++;
   return events;
 }

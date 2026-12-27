@@ -47,11 +47,11 @@ export class RoomScene extends Phaser.Scene {
       },
     });
     const roomView = new RoomView(this, this.#sprites);
-    roomView.show(content.room);
+    roomView.show(content.room, content.players.bodyRadius);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
       await this.#sprites.loadMissing(roomSprites(room));
-      roomView.show(room);
+      roomView.show(room, this.#runner.content.players.bodyRadius);
     });
   }
 
@@ -60,7 +60,7 @@ export class RoomScene extends Phaser.Scene {
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
     const { tick, players } = this.#runner.state;
-    const view = { tick, content: this.#runner.content.players };
+    const view = { tick, content: this.#runner.content };
     const positions: Vector[] = [];
     for (const player of players) {
       const position = this.#runner.drawPosition(player.id);

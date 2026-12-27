@@ -40,7 +40,14 @@
     "visible": true,
     "x": 0,
     "y": 0
-   }
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 18
+    }
+   ]
   },
   {
    "id": 1,
@@ -69,7 +76,14 @@
     "visible": true,
     "x": 0,
     "y": 0
-   }
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 13
+    }
+   ]
   },
   {
    "id": 2,
@@ -98,7 +112,14 @@
     "visible": true,
     "x": 0,
     "y": 0
-   }
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 14
+    }
+   ]
   },
   {
    "id": 3,
@@ -127,7 +148,14 @@
     "visible": true,
     "x": 0,
     "y": 0
-   }
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 18
+    }
+   ]
   },
   {
    "id": 4,
@@ -156,7 +184,14 @@
     "visible": true,
     "x": 0,
     "y": 0
-   }
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 16
+    }
+   ]
   },
   {
    "id": 5,
@@ -243,7 +278,14 @@
     "visible": true,
     "x": 0,
     "y": 0
-   }
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 18
+    }
+   ]
   },
   {
    "id": 8,

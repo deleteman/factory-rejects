@@ -2,15 +2,21 @@ import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
 
-/** En qué parte del salto está. `ticks` cuenta los pasos desde que empezó esa parte. */
+/**
+ * En qué parte del salto está. `ticks` cuenta los pasos desde que empezó esa parte, y `from` es la
+ * altura desde donde saltó o cayó. `falling` es bajar caminando: no termina en un aterrizaje lento.
+ */
 export type PlayerMotion =
-  { type: 'grounded' } | { type: 'airborne'; ticks: number } | { type: 'landing'; ticks: number };
+  | { type: 'grounded' }
+  | { type: 'airborne'; ticks: number; from: number }
+  | { type: 'falling'; ticks: number; from: number }
+  | { type: 'landing'; ticks: number };
 
 export interface PlayerState {
   id: PlayerId;
   /** Centro del cuerpo, en los pies. */
   position: Vector;
-  /** Cuánto se despegó del piso, en píxeles. */
+  /** A cuántos píxeles del piso está, parado en una plataforma o en el aire. */
   height: number;
   motion: PlayerMotion;
   /** Hacia dónde mira, con largo 1. */

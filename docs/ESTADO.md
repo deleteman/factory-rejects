@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 5, las dos plataformas.
+**Próximo paso:** tarea 6, el Pistol y los clavos.
 
 ## Hecho
 
@@ -17,7 +17,7 @@
 - [x] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
 - [x] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
 - [x] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
-- [ ] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
+- [x] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
 - [ ] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
 - [ ] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
 - [ ] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
@@ -30,7 +30,11 @@ El autor probó el salto con un mando real y lo aprobó.
 
 La cámara encuadra el medio entre los más alejados. Si dos se separan más que la pantalla, salen de cuadro: el arrastre del rezagado es de la fase 5.
 
-Chocan las paredes, las coberturas y, del decorado, las jaulas, los escombros y la lápida. Falta que el autor lo confirme.
+Chocan las paredes, las coberturas y, del decorado, las jaulas, los escombros y la lápida. El autor lo probó y lo aprobó.
+
+La altura de la plataforma es la de una fila del mapa, 24 px: el frente se dibuja en esa fila. A cada caja y barril se queda a la altura que tiene en el dibujo, de 13 a 18 px.
+
+Para la tarea 6: los tiros hechos desde una caja o un barril también pasan por encima de las coberturas. Para la 7: si se rompe lo que pisa, el jugador ya cae solo. Para la 8: las Rats también suben a las cajas.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 
@@ -39,7 +43,7 @@ Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió 
 - Números de partida, ajustables en `content/`: salto de 0,45 s y 36 px; plataforma de 24 px; jugador con 100 de vida y 0,5 s sin recibir daño tras un golpe; Rat con 20 de vida, 120 px/s y 10 de daño; clavo de 10 de daño a 600 px/s; cobertura con 40 de vida.
 - La altura se pinta en Tiled en una capa de celdas elevadas.
 - Las Rats suben a las plataformas con un brinco y medio segundo de aviso.
-- Las coberturas no se cruzan saltando. Solo los tiros hechos desde una plataforma les pasan por encima, no los de pleno salto.
+- Se sube saltando a las cajas sueltas y los barriles, que cuentan como plataforma. Las pilas altas, el ataúd y las paredes no se cruzan. Solo los tiros hechos desde una plataforma les pasan por encima, no los de pleno salto.
 - Provisorio: munición infinita hasta la fase 3. El caído espera, la sala se reinicia si caen todos y las Rats vuelven en grupo. El panel las puede apagar.
 - Los barriles rojos llegan en la fase 2, con las explosiones.
 - Un script chico suma tres PNG a `sprites/generados/`: sombra, clavo y frente de la plataforma.
@@ -76,7 +80,7 @@ Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió 
 
 ## Arte que falta
 
-- Fase 1: clavo y frente de la plataforma.
+- Fase 1: clavo.
 - Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), explosiones, íconos de piezas, HUD y charcos.
 - Management, Crank y The Press como jefe.
 

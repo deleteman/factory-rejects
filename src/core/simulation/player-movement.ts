@@ -1,9 +1,11 @@
 import { resolvePosition } from '../collision/collision';
-import { roomObstacles } from '../collision/room-obstacles';
+import { roomObstacles, supportHeight } from '../collision/room-solids';
 import type { GameContent, PlayerContent } from '../content/schemas';
 import { limitLength, vectorLength, type Vector } from '../math/vector';
 import { secondsToTicks, TICKS_PER_SECOND } from '../simulation-constants';
-import type { PlayerState } from './simulation-state';
+import type { PlayerMotion, PlayerState } from './simulation-state';
+
+type AirMotion = Extract<PlayerMotion, { type: 'airborne' | 'falling' }>;
 
 function speedOf({ motion }: PlayerState, { runSpeed, jump }: PlayerContent): number {
   if (motion.type === 'airborne') return jump.airSpeed;
@@ -11,7 +13,8 @@ function speedOf({ motion }: PlayerState, { runSpeed, jump }: PlayerContent): nu
 }
 
 export function startJump(player: PlayerState): void {
-  if (player.motion.type === 'grounded') player.motion = { type: 'airborne', ticks: 0 };
+  if (player.motion.type !== 'grounded') return;
+  player.motion = { type: 'airborne', ticks: 0, from: player.height };
 }
 
 export function movePlayer(player: PlayerState, move: Vector, content: GameContent): void {
@@ -20,13 +23,13 @@ export function movePlayer(player: PlayerState, move: Vector, content: GameConte
   const distance = speedOf(player, content.players) / TICKS_PER_SECOND;
   const { x, y } = player.position;
   const target = { x: x + direction.x * distance, y: y + direction.y * distance };
-  // En el aire choca igual: saltando no se cruzan ni las paredes ni las coberturas.
+  // Solo frena lo que es más alto que sus pies: por eso saltando se sube a una plataforma.
   const { bodyRadius } = content.players;
   player.position = resolvePosition(
     player.position,
     target,
     bodyRadius,
-    roomObstacles(content.room),
+    roomObstacles(content.room, player.height),
   );
 }
 
@@ -38,18 +41,42 @@ export function facePlayer(player: PlayerState, move: Vector, aim: Vector): void
   player.facing.y = target.y / length;
 }
 
+/** La altura en este punto del salto o de la caída. Las dos caen con la misma gravedad. */
+function heightOf(motion: AirMotion, { duration, height }: PlayerContent['jump']): number {
+  const progress = motion.ticks / secondsToTicks(duration);
+  const rise = motion.type === 'airborne' ? progress : 0;
+  return motion.from + 4 * height * (rise - progress * progress);
+}
+
 /** Avanza el salto o el aterrizaje. Va aparte de los controles: sin mando también se cae. */
-export function advanceMotion(player: PlayerState, { jump }: PlayerContent): void {
-  const { motion } = player;
-  if (motion.type === 'grounded') return;
-  motion.ticks++;
-  if (motion.type === 'landing') {
+export function advanceMotion(player: PlayerState, { players, room }: GameContent): void {
+  const { bodyRadius: radius, jump } = players;
+  const { motion, position, height } = player;
+  const support = supportHeight(room, position, { radius, height });
+  if (motion.type === 'airborne' || motion.type === 'falling') {
+    advanceAir(player, motion, { jump, support });
+  } else if (support < height) {
+    // Se terminó lo que pisaba.
+    const falling: AirMotion = { type: 'falling', ticks: 0, from: height };
+    player.motion = falling;
+    advanceAir(player, falling, { jump, support });
+  } else if (motion.type === 'landing') {
+    motion.ticks++;
     if (motion.ticks >= secondsToTicks(jump.landingDuration)) player.motion = { type: 'grounded' };
-    return;
   }
-  const progress = motion.ticks / secondsToTicks(jump.duration);
-  if (progress >= 1) {
-    player.height = 0;
-    player.motion = { type: 'landing', ticks: 0 };
-  } else player.height = 4 * jump.height * progress * (1 - progress);
+}
+
+function advanceAir(
+  player: PlayerState,
+  motion: AirMotion,
+  { jump, support }: { jump: PlayerContent['jump']; support: number },
+): void {
+  motion.ticks++;
+  const height = heightOf(motion, jump);
+  const descending = height < player.height;
+  if (descending && height <= support) {
+    player.height = support;
+    player.motion =
+      motion.type === 'airborne' ? { type: 'landing', ticks: 0 } : { type: 'grounded' };
+  } else player.height = height;
 }

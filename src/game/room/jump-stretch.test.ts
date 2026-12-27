@@ -9,7 +9,7 @@ it('en el piso no se deforma', () => {
 });
 
 it('al despegar se estira a lo alto, y al caer se aplasta', () => {
-  const up = jumpStretch({ type: 'airborne', ticks: 1 }, players);
+  const up = jumpStretch({ type: 'airborne', ticks: 1, from: 0 }, players);
   expect(up.y).toBeGreaterThan(1);
   expect(up.x).toBeLessThan(1);
   const down = jumpStretch({ type: 'landing', ticks: 0 }, players);

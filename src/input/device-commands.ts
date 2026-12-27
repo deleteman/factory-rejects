@@ -5,7 +5,7 @@ import type { DeviceId, DeviceReading } from './device-reading';
 
 const PLACES: readonly PlayerId[] = [0, 1, 2, 3];
 
-type PlacedPlayer = Pick<PlayerState, 'id' | 'position'>;
+type PlacedPlayer = Pick<PlayerState, 'id' | 'position' | 'height'>;
 
 interface Placement {
   players: readonly PlacedPlayer[];
@@ -19,7 +19,8 @@ function aimOf({ aim, pointer }: DeviceReading, playerId: PlayerId, placement: P
   if (!pointer || !player) return aim;
   const offset = {
     x: pointer.x + camera.x - player.position.x,
-    y: pointer.y + camera.y - player.position.y,
+    // Se apunta desde donde se lo ve, y arriba de una plataforma se lo ve más alto.
+    y: pointer.y + camera.y - (player.position.y - player.height),
   };
   const length = vectorLength(offset);
   return length === 0 ? aim : { x: offset.x / length, y: offset.y / length };

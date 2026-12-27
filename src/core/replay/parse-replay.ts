@@ -20,7 +20,11 @@ const commandSchema = z.discriminatedUnion('type', [
 const ticksSchema = z.int().nonnegative();
 const motionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('grounded') }),
-  z.strictObject({ type: z.literal('airborne'), ticks: ticksSchema }),
+  z.strictObject({
+    type: z.literal(['airborne', 'falling']),
+    ticks: ticksSchema,
+    from: z.number(),
+  }),
   z.strictObject({ type: z.literal('landing'), ticks: ticksSchema }),
 ]);
 

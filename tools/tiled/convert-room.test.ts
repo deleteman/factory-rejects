@@ -20,6 +20,7 @@ const tilesets = {
         imagewidth: 26,
         imageheight: 34,
         ...shape(24),
+        properties: [{ name: 'altura', type: 'float', value: 18 }],
       },
       {
         id: 4,
@@ -81,6 +82,7 @@ describe('una sala de Tiled', () => {
         sprites: ['escenario/floor'],
         cells: [0, 0, null, 0],
       },
+      platforms: { height: 24, cells: [], areas: [] },
       walls: [],
       covers: [
         {
@@ -89,6 +91,7 @@ describe('una sala de Tiled', () => {
           y: 30,
           // La imagen mide 26 × 34 y apoya en (40, 30): su esquina está en (27, -4).
           footprint: { x: 28, y: 16, width: 24, height: 14 },
+          top: 18,
         },
       ],
       decorations: [{ sprite: 'escenario/bone', x: 9, y: 9 }],
@@ -99,6 +102,43 @@ describe('una sala de Tiled', () => {
         { x: 40, y: 5 },
       ],
     });
+  });
+});
+
+describe('plataformas', () => {
+  const raised = (...data: number[]) => ({ name: 'altura', type: 'tilelayer', data });
+  const bone = { ...box, gid: 11, x: 50, y: 20, width: 16, height: 6 };
+  const far = spawns.map((spawn) => ({ ...spawn, x: 5, y: 40 }));
+
+  it('lo pintado es la parte de arriba, y lo que apoya ahí queda en altura', () => {
+    const extra = [
+      raised(0, 1, 0, 0),
+      { name: 'decorado', type: 'objectgroup', objects: [bone, { ...bone, id: 8, x: 10 }] },
+    ];
+    const room = convertRoom(mapWith({ covers: [], players: far, extra }), tilesets);
+    expect(room.platforms).toEqual({
+      height: 24,
+      cells: [null, 0, null, null],
+      areas: [{ x: 32, y: 24, width: 32, height: 24 }],
+    });
+    expect(room.decorations).toEqual([
+      // Se ve en el mismo lugar, pero apoya en el piso de una fila más abajo.
+      { sprite: 'escenario/bone', x: 50, y: 44, base: 24 },
+      { sprite: 'escenario/bone', x: 10, y: 20 },
+    ]);
+  });
+
+  it.each([
+    ['una caja encima', { extra: [raised(1, 1, 0, 0)] }, 'objeto 7: ocupa el lugar'],
+    [
+      'una caja metida en el frente',
+      { covers: [{ ...box, y: 48 }], extra: [raised(0, 1, 0, 0)] },
+      'objeto 7: ocupa el lugar',
+    ],
+    ['un jugador encima', { extra: [raised(1, 0, 0, 0)] }, 'objeto 1: está sobre una plataforma'],
+    ['pintada en la última fila', { extra: [raised(0, 0, 1, 0)] }, 'no entra el frente'],
+  ])('%s es un error', (_name, changes, message) => {
+    expect(() => convertRoom(mapWith(changes), tilesets)).toThrow(message);
   });
 });
 

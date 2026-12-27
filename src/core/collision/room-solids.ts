@@ -1,0 +1,42 @@
+import type { Room } from '../content/room-schema';
+import type { Vector } from '../math/vector';
+import { overlaps, type Obstacles, type Rect } from './collision';
+
+interface Solid extends Rect {
+  /** A qué altura se puede pisar. Lo que no se puede subir llega hasta el infinito. */
+  top: number;
+}
+
+function roomSolids({ platforms, walls, covers, decorations }: Room): Solid[] {
+  const pieces = [...walls, ...covers, ...decorations];
+  return [
+    ...platforms.areas.map((area) => ({ ...area, top: platforms.height })),
+    ...pieces.flatMap(({ footprint, top = Infinity }) =>
+      footprint ? [{ ...footprint, top }] : [],
+    ),
+  ];
+}
+
+/** Lo que frena a un cuerpo que está a esa altura: los límites de la sala y lo que es más alto. */
+export function roomObstacles(room: Room, height: number): Obstacles {
+  const solids = roomSolids(room).filter(({ top }) => top > height);
+  return { width: room.width, height: room.height, solids };
+}
+
+/**
+ * Lo más alto que tiene debajo un cuerpo: una plataforma, una caja o el piso.
+ * Alcanza con que la pise un borde del cuerpo. Así solo cae cuando entra entero en el hueco, y nunca
+ * queda trabado entre dos cajas.
+ */
+export function supportHeight(
+  room: Room,
+  position: Vector,
+  { radius, height }: { radius: number; height: number },
+): number {
+  let support = 0;
+  for (const solid of roomSolids(room)) {
+    const reachable = solid.top > support && solid.top <= height;
+    if (reachable && overlaps(position, radius, solid)) support = solid.top;
+  }
+  return support;
+}

@@ -64,7 +64,7 @@ describe('asignación de dispositivos', () => {
 describe('apuntar con el mouse', () => {
   it('apunta desde su jugador hacia el puntero, con largo 1', () => {
     const commands = new DeviceCommands();
-    const player = { id: 0 as const, position: { x: 100, y: 100 } };
+    const player = { id: 0 as const, position: { x: 100, y: 100 }, height: 0 };
     const keyboard = reading('keyboard', { pressed: true, pointer: { x: 130, y: 140 } });
     expect(commands.read([keyboard], { players: [player], camera: ORIGIN })).toContainEqual({
       type: 'control',
@@ -76,7 +76,7 @@ describe('apuntar con el mouse', () => {
   });
 
   it('con la cámara corrida, apunta a lo que se ve bajo el puntero', () => {
-    const player = { id: 0 as const, position: { x: 500, y: 300 } };
+    const player = { id: 0 as const, position: { x: 500, y: 300 }, height: 0 };
     const keyboard = reading('keyboard', { pressed: true, pointer: { x: 330, y: 220 } });
     const placement = { players: [player], camera: { x: 200, y: 120 } };
     expect(new DeviceCommands().read([keyboard], placement)).toContainEqual(
@@ -84,8 +84,17 @@ describe('apuntar con el mouse', () => {
     );
   });
 
+  it('arriba de una plataforma, apunta desde donde se lo ve', () => {
+    const player = { id: 0 as const, position: { x: 100, y: 124 }, height: 24 };
+    const keyboard = reading('keyboard', { pressed: true, pointer: { x: 160, y: 100 } });
+    const placement = { players: [player], camera: ORIGIN };
+    expect(new DeviceCommands().read([keyboard], placement)).toContainEqual(
+      expect.objectContaining({ type: 'control', aim: { x: 1, y: 0 } }),
+    );
+  });
+
   it('con el puntero justo encima del jugador, no apunta', () => {
-    const player = { id: 0 as const, position: { x: 100, y: 100 } };
+    const player = { id: 0 as const, position: { x: 100, y: 100 }, height: 0 };
     const keyboard = reading('keyboard', { pressed: true, pointer: { x: 100, y: 100 } });
     expect(
       new DeviceCommands().read([keyboard], { players: [player], camera: ORIGIN }),
