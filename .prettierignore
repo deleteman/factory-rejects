@@ -10,3 +10,5 @@ art/
 sprites/
 # Archivos que escribe Tiled.
 content/salas/
+# Partidas grabadas: una sola línea, las escribe el juego.
+tests/replays/*.json

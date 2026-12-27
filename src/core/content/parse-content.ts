@@ -1,8 +1,6 @@
 import type { z } from 'zod';
-import { es } from 'zod/locales';
 import { contentFiles, contentSchema, type GameContent } from './schemas.ts';
-
-const spanishErrors = es().localeError;
+import { spanishErrors } from './spanish-errors.ts';
 
 function describeIssue(issue: z.core.$ZodIssue): string {
   const [part, ...fields] = issue.path;

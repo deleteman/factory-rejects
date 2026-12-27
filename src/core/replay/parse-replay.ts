@@ -1,0 +1,38 @@
+import { z } from 'zod';
+import { contentSchema } from '../content/schemas';
+import { spanishErrors } from '../content/spanish-errors';
+import { REPLAY_VERSION, type Replay } from './replay';
+
+const vectorSchema = z.strictObject({ x: z.number(), y: z.number() });
+const playerIdSchema = z.literal([0, 1, 2, 3]);
+
+const commandSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('join'), playerId: playerIdSchema }),
+  z.strictObject({
+    type: z.literal('control'),
+    playerId: playerIdSchema,
+    move: vectorSchema,
+    aim: vectorSchema,
+  }),
+]);
+
+const replaySchema = z
+  .strictObject({
+    version: z.literal(REPLAY_VERSION),
+    seed: z.int(),
+    content: contentSchema,
+    runs: z.array(z.strictObject({ ticks: z.int().positive(), commands: z.array(commandSchema) })),
+    checksums: z.array(z.int()),
+  })
+  .refine(
+    ({ runs, checksums }) => runs.reduce((sum, run) => sum + run.ticks, 0) === checksums.length,
+    { path: ['checksums'], error: 'no hay uno por paso: la partida está cortada' },
+  );
+
+/** Valida una partida leída de un archivo. */
+export function parseReplay(data: unknown): Replay {
+  const result = replaySchema.safeParse(data, { error: spanishErrors });
+  if (result.success) return result.data;
+  const errors = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+  throw new Error(`Partida grabada inválida:\n${errors.join('\n')}`);
+}
