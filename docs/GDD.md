@@ -771,6 +771,7 @@ El juego es multi idioma desde el primer día. Sale en español e inglés, y sum
 - **Lugar de sobra.** Los carteles soportan textos 40% más largos que en español.
 - **Números y plurales por idioma:** 1.180 en español, 1,180 en inglés.
 - **Los títulos se adaptan, no se traducen literal.** “Manos largas” sería “Sticky Fingers”.
+- **En español, el juego tutea.** Nada de voseo.
 - **Tipografía pixel con acentos, ñ y signos de apertura.** Japonés, chino, coreano o ruso necesitan otra tipografía, que se elige por idioma.
 - **Detección automática** del idioma del sistema, con selector en el menú. Si el juego no tiene ese idioma, sale en inglés.
 - **Idioma de prueba.** Uno falso, con textos alargados y símbolos raros, muestra enseguida qué quedó sin traducir o se corta.
