@@ -1,3 +1,4 @@
+import type { Vector } from '../math/vector';
 import type { PlayerId } from './commands';
 
 /** Lo que pasó en un paso. Pantalla, sonido y estadísticas escuchan. */
@@ -5,4 +6,7 @@ export type SimulationEvent =
   | { type: 'playerJoined'; playerId: PlayerId }
   /** `cover` es su lugar en la lista de coberturas de la sala. */
   | { type: 'coverHit'; cover: number }
-  | { type: 'coverBroken'; cover: number };
+  | { type: 'coverBroken'; cover: number }
+  | { type: 'ratHit'; rat: number }
+  /** Ya no está en el estado: acá va lo que hace falta para mostrar sus huesos. */
+  | { type: 'ratKilled'; rat: number; position: Vector; height: number; cause: 'shot' | 'crushed' };

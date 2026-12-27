@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 8, la Rat.
+**Próximo paso:** tarea 9, la vida.
 
 ## Hecho
 
@@ -20,7 +20,7 @@
 - [x] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
 - [x] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
 - [x] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
-- [ ] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
+- [x] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
 - [ ] 9. **Vida.** Golpe, caída y reinicio.
 - [ ] 10. **Partidas grabadas y rendimiento.** Grabar de nuevo las de Chrome y medir con 4 jugadores.
 
@@ -46,7 +46,11 @@ De espaldas, el cuerpo tapa el arma. El arma lleva el mismo borde que los person
 
 Todas las coberturas aguantan 40, o sea 4 clavos, y no vuelven a aparecer. Guardar el mapa en Tiled las repone. El tiro también les pega en los 12 px de abajo, donde se lo ve pasar. Los pedazos, las chispas y el sonido son de la fase 3.
 
-Para la 8: las Rats también suben a las cajas. Un clavo tiene que pegarle a una Rat donde se la ve: se compara `y - height` de los dos.
+Las Rats vienen de a 6, a 1,5 s de que no queda ninguna, y salen del punto `Enemigos` más lejano a los jugadores. Esos puntos se ponen en Tiled, en la capa `apariciones`. Buscan el camino más corto: rodean paredes y cajas, y suben solo si hace falta.
+
+Un clavo le pega a una Rat donde se la ve en la pantalla, a cualquier altura. Aplastar alcanza a todas las que quedan debajo de los pies, y vale en cualquier caída. Las que están abajo, contra el borde de una plataforma, se salvan.
+
+Todavía no hacen daño: rodean al jugador y lo tapan. Para la 9: el golpe tiene que abrirle lugar. En el panel, `Rats` las apaga y las vuelve a prender.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 

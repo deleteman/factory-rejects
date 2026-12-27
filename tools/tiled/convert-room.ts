@@ -17,6 +17,11 @@ const PLAYERS = 4;
 
 type TileLayer = Extract<TiledLayer, { type: 'tilelayer' }>;
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 interface Tile {
   sprite: string;
   type: string;
@@ -80,7 +85,7 @@ class RoomConverter {
       walls: this.#pieces('paredes', 'Pared'),
       covers: this.#pieces('coberturas', 'Cobertura'),
       decorations: this.#pieces('decorado', 'Decorado'),
-      playerSpawns: this.#playerSpawns(),
+      ...this.#spawns(),
     };
   }
 
@@ -127,7 +132,7 @@ class RoomConverter {
   }
 
   /** Si en ese punto de la pantalla se ve la parte de arriba de una plataforma. */
-  #isRaised({ x, y }: { x: number; y: number }): boolean {
+  #isRaised({ x, y }: Point): boolean {
     const { width, tilewidth, tileheight } = this.#map;
     // Lo que apoya justo en la línea entre dos filas está en la de arriba.
     const row = Math.ceil(y / tileheight) - 1;
@@ -178,21 +183,32 @@ class RoomConverter {
     });
   }
 
-  #playerSpawns(): { x: number; y: number }[] {
+  #spawns(): { playerSpawns: Point[]; enemySpawns: Point[] } {
     const objects = this.#objects('apariciones');
     for (const object of objects) {
       const { id, type, point } = object;
       if (this.#isRaised(object)) {
         this.errors.push(`capa apariciones → objeto ${id}: está sobre una plataforma`);
       }
-      if (type !== 'Jugador' || !point) {
-        this.errors.push(`capa apariciones → objeto ${id}: tiene que ser un punto de tipo Jugador`);
+      if ((type !== 'Jugador' && type !== 'Enemigos') || !point) {
+        this.errors.push(
+          `capa apariciones → objeto ${id}: tiene que ser un punto de tipo Jugador o Enemigos`,
+        );
       }
     }
-    if (objects.filter(({ type }) => type === 'Jugador').length !== PLAYERS) {
+    const pointsOf = (wanted: string): Point[] =>
+      objects
+        .filter(({ type }) => type === wanted)
+        .toSorted((a, b) => a.id - b.id)
+        .map(({ x, y }) => ({ x, y }));
+    const [playerSpawns, enemySpawns] = [pointsOf('Jugador'), pointsOf('Enemigos')];
+    if (playerSpawns.length !== PLAYERS) {
       this.errors.push(`capa apariciones: hacen falta ${PLAYERS} puntos de tipo Jugador`);
     }
-    return objects.toSorted((a, b) => a.id - b.id).map(({ x, y }) => ({ x, y }));
+    if (enemySpawns.length === 0) {
+      this.errors.push('capa apariciones: hace falta por lo menos un punto de tipo Enemigos');
+    }
+    return { playerSpawns, enemySpawns };
   }
 }
 

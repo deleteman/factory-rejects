@@ -1,10 +1,11 @@
-import { entryInto } from '../collision/collision';
-import { bulletTargets, type BulletTarget } from '../collision/room-solids';
+import { entryInto, type Rect } from '../collision/collision';
+import { bulletTargets } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
 import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
+import { damageRat, ratTarget } from './rats/rat-damage';
 import type { BulletState, PlayerState, SimulationState } from './simulation-state';
 
 /** Un límite técnico, no de balance: cuatro jugadores con la Pistol no pasan de unos 25. */
@@ -25,19 +26,45 @@ function targetsNow({ covers }: SimulationState, content: GameContent, overCover
   );
 }
 
-/** Lo primero que choca en el camino. */
-function firstHit(from: Vector, to: Vector, targets: readonly BulletTarget[]) {
-  let first: BulletTarget | undefined;
-  let nearest = Infinity;
+interface Path {
+  from: Vector;
+  to: Vector;
+}
+
+/** Lo primero que choca en el camino, y en qué parte. */
+function firstHit<Target extends { areas: readonly Rect[] }>(
+  targets: readonly Target[],
+  entry: (area: Rect) => number | null,
+): { target: Target; at: number } | null {
+  let first: { target: Target; at: number } | null = null;
   for (const target of targets) {
     for (const area of target.areas) {
-      const entry = entryInto(from, to, area);
-      if (entry === null || entry >= nearest) continue;
-      first = target;
-      nearest = entry;
+      const at = entry(area);
+      if (at !== null && (!first || at < first.at)) first = { target, at };
     }
   }
   return first;
+}
+
+/** A diferencia de una caja, a una Rat que ya está encima del arma también le pega. */
+function entryIntoBody({ from, to }: Path, area: Rect): number | null {
+  const inside =
+    from.x > area.x &&
+    from.x < area.x + area.width &&
+    from.y > area.y &&
+    from.y < area.y + area.height;
+  return inside ? 0 : entryInto(from, to, area);
+}
+
+function firstRat(
+  { rats }: SimulationState,
+  bullet: BulletState,
+  to: Vector,
+  content: GameContent,
+) {
+  const path = { from: bullet.position, to };
+  const targets = rats.alive.map((rat) => ({ rat, areas: [ratTarget(rat, bullet, content)] }));
+  return firstHit(targets, (area) => entryIntoBody(path, area));
 }
 
 /** Dispara hacia donde mira, si ya pasó el tiempo desde el tiro anterior. */
@@ -89,11 +116,18 @@ function moveBullet(
   { bullet, to }: { bullet: BulletState; to: Vector },
   content: GameContent,
 ): { flying: boolean; events: SimulationEvent[] } {
-  const { room, pieces, covers } = content;
-  const hit = firstHit(bullet.position, to, targetsNow(state, content, bullet.overCovers));
-  if (hit?.cover !== undefined) {
-    const blow = { damage: pieces.nail.damage, fullHealth: covers.health };
-    return { flying: false, events: [damageCover(state, hit.cover, blow)] };
+  const { room, covers } = content;
+  const { damage } = content.pieces.nail;
+  const hit = firstHit(targetsNow(state, content, bullet.overCovers), (area) =>
+    entryInto(bullet.position, to, area),
+  );
+  const ratHit = firstRat(state, bullet, to, content);
+  if (ratHit && (!hit || ratHit.at < hit.at)) {
+    return { flying: false, events: [damageRat(state, ratHit.target.rat, damage)] };
+  }
+  if (hit?.target.cover !== undefined) {
+    const blow = { damage, fullHealth: covers.health };
+    return { flying: false, events: [damageCover(state, hit.target.cover, blow)] };
   }
   bullet.position = to;
   const outside = to.x < 0 || to.y < 0 || to.x > room.width || to.y > room.height;

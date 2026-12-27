@@ -17,6 +17,17 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'pieces.nail.speed', value: 600 },
     { path: 'pieces.nail.damage', value: 10 },
     { path: 'covers.health', value: 40 },
+    { path: 'enemies.rat.health', value: 20 },
+    { path: 'enemies.rat.runSpeed', value: 120 },
+    { path: 'enemies.rat.bodyRadius', value: 8 },
+    { path: 'enemies.rat.body.width', value: 20 },
+    { path: 'enemies.rat.body.height', value: 26 },
+    { path: 'enemies.rat.hop.warning', value: 0.5 },
+    { path: 'enemies.rat.hop.duration', value: 0.4 },
+    { path: 'enemies.rat.hop.height', value: 30 },
+    { path: 'enemies.groups.size', value: 0 },
+    { path: 'enemies.groups.delay', value: 1.5 },
+    { path: 'enemies.groups.spread', value: 24 },
   ]);
 });
 

@@ -43,6 +43,8 @@ export const roomSchema = z.strictObject({
   decorations: z.array(pieceSchema),
   /** Dónde aparece cada uno de los cuatro jugadores. */
   playerSpawns: z.tuple([pointSchema, pointSchema, pointSchema, pointSchema]),
+  /** Alrededor de dónde puede aparecer un grupo de enemigos. */
+  enemySpawns: z.array(pointSchema).min(1),
 });
 
 export type Room = z.infer<typeof roomSchema>;

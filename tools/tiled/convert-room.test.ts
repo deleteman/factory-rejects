@@ -42,7 +42,11 @@ for (const tile of tilesets['piezas/objetos.tsj'].tiles) {
 }
 
 const box = { id: 7, gid: 13, x: 40, y: 30, width: 26, height: 34, rotation: 0, type: '' };
-const spawns = [1, 2, 3, 4].map((id) => ({ id, type: 'Jugador', point: true, x: id * 10, y: 5 }));
+const enemies = { id: 5, type: 'Enemigos', point: true, x: 12, y: 7 };
+const spawns = [
+  enemies,
+  ...[1, 2, 3, 4].map((id) => ({ id, type: 'Jugador', point: true, x: id * 10, y: 5 })),
+];
 
 interface MapChanges {
   covers?: object[];
@@ -105,6 +109,7 @@ describe('una sala de Tiled', () => {
         { x: 30, y: 5 },
         { x: 40, y: 5 },
       ],
+      enemySpawns: [{ x: 12, y: 7 }],
     });
   });
 });
@@ -168,7 +173,12 @@ describe('un mapa mal hecho nombra la capa y el objeto', () => {
       { covers: [{ ...box, gid: 14 }] },
       'objeto 7: la colisión de la pieza escenario/barrel',
     ],
-    ['tres jugadores', { players: spawns.slice(1) }, 'apariciones: hacen falta 4'],
+    [
+      'sin lugar para los enemigos',
+      { players: spawns.slice(1) },
+      'por lo menos un punto de tipo Enemigos',
+    ],
+    ['tres jugadores', { players: spawns.slice(0, 4) }, 'apariciones: hacen falta 4'],
     [
       'una aparición desconocida',
       { players: [...spawns, { ...spawns[0], id: 9, type: 'Dragon' }] },

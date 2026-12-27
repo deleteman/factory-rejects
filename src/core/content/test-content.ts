@@ -11,6 +11,17 @@ export const testContent: GameContent = {
   chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
   pieces: { nail: { speed: 600, damage: 10 } },
   covers: { health: 40 },
+  enemies: {
+    rat: {
+      health: 20,
+      runSpeed: 120,
+      bodyRadius: 8,
+      body: { width: 20, height: 26 },
+      hop: { warning: 0.5, duration: 0.4, height: 30 },
+    },
+    // Sin Rats: cada prueba que las necesita las pone.
+    groups: { size: 0, delay: 1.5, spread: 24 },
+  },
   room: {
     width: 640,
     height: 360,
@@ -25,5 +36,6 @@ export const testContent: GameContent = {
       { x: 384, y: 180 },
       { x: 512, y: 180 },
     ],
+    enemySpawns: [{ x: 40, y: 40 }],
   },
 };

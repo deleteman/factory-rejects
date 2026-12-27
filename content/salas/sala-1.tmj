@@ -2486,6 +2486,54 @@
      "width": 0,
      "x": 560,
      "y": 372
+    },
+    {
+     "height": 0,
+     "id": 69,
+     "name": "",
+     "point": true,
+     "rotation": 0,
+     "type": "Enemigos",
+     "visible": true,
+     "width": 0,
+     "x": 160,
+     "y": 180
+    },
+    {
+     "height": 0,
+     "id": 70,
+     "name": "",
+     "point": true,
+     "rotation": 0,
+     "type": "Enemigos",
+     "visible": true,
+     "width": 0,
+     "x": 880,
+     "y": 330
+    },
+    {
+     "height": 0,
+     "id": 71,
+     "name": "",
+     "point": true,
+     "rotation": 0,
+     "type": "Enemigos",
+     "visible": true,
+     "width": 0,
+     "x": 170,
+     "y": 510
+    },
+    {
+     "height": 0,
+     "id": 72,
+     "name": "",
+     "point": true,
+     "rotation": 0,
+     "type": "Enemigos",
+     "visible": true,
+     "width": 0,
+     "x": 760,
+     "y": 530
     }
    ],
    "opacity": 1,
@@ -2496,7 +2544,7 @@
   }
  ],
  "nextlayerid": 7,
- "nextobjectid": 69,
+ "nextobjectid": 73,
  "orientation": "orthogonal",
  "renderorder": "right-down",
  "tiledversion": "1.12.2",

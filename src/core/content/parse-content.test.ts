@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import players from '../../../content/jugadores.json';
 import chassis from '../../../content/chasis.json';
 import covers from '../../../content/coberturas.json';
+import enemies from '../../../content/enemigos.json';
 import pieces from '../../../content/piezas.json';
 import { parseContent } from './parse-content';
 import { testContent } from './test-content';
@@ -13,6 +14,7 @@ const validFiles = {
   'chasis.json': chassis,
   'piezas.json': pieces,
   'coberturas.json': covers,
+  'enemigos.json': enemies,
   'salas/sala-1.tmj': room,
 };
 
@@ -36,6 +38,19 @@ describe('contenido del juego', () => {
     expect(content.chassis.pistol.shotsPerSecond).toBe(3);
     expect(content.pieces.nail.speed).toBeGreaterThanOrEqual(430);
     expect(content.pieces.nail.speed).toBeLessThanOrEqual(640);
+  });
+});
+
+describe('la Rat', () => {
+  it('aguanta 20, o sea 2 clavos, y corre a 120 píxeles por segundo', () => {
+    const { rat } = parseContent(validFiles).enemies;
+    expect(rat).toMatchObject({ health: 20, runSpeed: 120 });
+  });
+
+  it('avisa medio segundo antes del brinco, que alcanza para subir a una plataforma', () => {
+    const { hop } = parseContent(validFiles).enemies.rat;
+    expect(hop.warning).toBe(0.5);
+    expect(hop.height).toBeGreaterThan(24);
   });
 });
 

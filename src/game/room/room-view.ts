@@ -6,7 +6,8 @@ import {
   platformTiles,
   type PlatformTile,
 } from './platform-tiles';
-import { collapseCover, flashCover, type PieceImages } from './cover-view';
+import { collapseCover, type PieceImages } from './cover-view';
+import { flash } from './flash';
 import { addOutline } from './outline';
 import { pieceDepth, raisedDepth } from './room-depth';
 import type { SpriteLibrary } from '../sprites/sprite-library';
@@ -60,7 +61,7 @@ export class RoomView {
 
   hitCover(index: number): void {
     const cover = this.#covers[index];
-    if (cover) flashCover(cover);
+    if (cover) flash(cover.body);
   }
 
   breakCover(index: number): void {

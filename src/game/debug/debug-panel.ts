@@ -67,11 +67,14 @@ class DebugPanel {
   readonly #message = element('output');
   readonly #root: HTMLElement;
   readonly #showRoom: ShowRoom;
+  /** De a cuántas venían antes de apagarlas. */
+  #groupSize: number;
   #saveTimeout: number | undefined;
 
   constructor(scene: Phaser.Scene, runner: SimulationRunner, showRoom: ShowRoom) {
     this.#runner = runner;
     this.#showRoom = showRoom;
+    this.#groupSize = runner.content.enemies.groups.size;
     this.#recording = new Recording(runner);
     this.#collisions = new CollisionView(scene, runner);
     this.#root = this.#build();
@@ -103,6 +106,13 @@ class DebugPanel {
         this.#collisions.visible = collisions.checked;
       },
     });
+    const rats = element('input', {
+      type: 'checkbox',
+      checked: this.#groupSize > 0,
+      onchange: () => {
+        this.#toggleRats(rats.checked);
+      },
+    });
     return element(
       'details',
       { className: 'debug', open: true },
@@ -112,6 +122,7 @@ class DebugPanel {
       this.#pauseButton,
       this.#stepButton,
       element('label', {}, 'Ver colisiones', collisions),
+      element('label', {}, 'Rats', rats),
       ...contentNumbers(this.#runner.content).map(({ path }) => this.#numberField(path)),
       element('button', {
         textContent: 'Empezar otra grabación',
@@ -149,6 +160,18 @@ class DebugPanel {
       },
     });
     return element('label', {}, path, input);
+  }
+
+  /** Al apagarlas se van también las que ya están. */
+  #toggleRats(on: boolean): void {
+    const path = 'enemies.groups.size';
+    if (!on) {
+      this.#groupSize = this.#runner.content.enemies.groups.size;
+      this.#runner.removeRats();
+    }
+    const content = withNumber(this.#runner.content, path, on ? this.#groupSize : 0);
+    this.#recording.changeContent(content);
+    this.#message.textContent = `${on ? 'Vuelven' : 'Se fueron'} las Rats. Empezó otra grabación.`;
   }
 
   #listen(): void {

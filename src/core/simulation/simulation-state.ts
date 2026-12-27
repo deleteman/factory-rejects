@@ -47,6 +47,34 @@ export interface CoverState {
   health: number;
 }
 
+/** `warning` es el aviso antes del brinco: se agacha y no camina. */
+export type RatMotion =
+  | { type: 'grounded' }
+  | { type: 'warning'; ticks: number }
+  | { type: 'airborne'; ticks: number; from: number }
+  | { type: 'falling'; ticks: number; from: number };
+
+export interface RatState {
+  /** No se repite en toda la partida. */
+  id: number;
+  /** Centro del cuerpo, en los pies. */
+  position: Vector;
+  height: number;
+  motion: RatMotion;
+  /** Hacia dónde mira, con largo 1. */
+  facing: Vector;
+  health: number;
+}
+
+export interface RatsState {
+  /** Las vivas, de la más vieja a la más nueva. */
+  alive: RatState[];
+  /** El número de la próxima. */
+  nextId: number;
+  /** Hace cuántos pasos que no queda ninguna. */
+  emptyTicks: number;
+}
+
 /** La partida entera. Son datos simples, que se pueden copiar, comparar y guardar. */
 export interface SimulationState {
   tick: number;
@@ -57,8 +85,16 @@ export interface SimulationState {
   bullets: BulletState[];
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
+  rats: RatsState;
 }
 
 export function createSimulation(seed: number): SimulationState {
-  return { tick: 0, random: createRandom(seed), players: [], bullets: [], covers: [] };
+  return {
+    tick: 0,
+    random: createRandom(seed),
+    players: [],
+    bullets: [],
+    covers: [],
+    rats: { alive: [], nextId: 0, emptyTicks: 0 },
+  };
 }

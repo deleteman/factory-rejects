@@ -19,15 +19,30 @@ const commandSchema = z.discriminatedUnion('type', [
 ]);
 
 const ticksSchema = z.int().nonnegative();
+const groundedSchema = z.strictObject({ type: z.literal('grounded') });
+const airSchema = z.strictObject({
+  type: z.literal(['airborne', 'falling']),
+  ticks: ticksSchema,
+  from: z.number(),
+});
 const motionSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('grounded') }),
-  z.strictObject({
-    type: z.literal(['airborne', 'falling']),
-    ticks: ticksSchema,
-    from: z.number(),
-  }),
+  groundedSchema,
+  airSchema,
   z.strictObject({ type: z.literal('landing'), ticks: ticksSchema }),
 ]);
+
+const ratSchema = z.strictObject({
+  id: z.int().nonnegative(),
+  position: vectorSchema,
+  height: z.number(),
+  motion: z.discriminatedUnion('type', [
+    groundedSchema,
+    airSchema,
+    z.strictObject({ type: z.literal('warning'), ticks: ticksSchema }),
+  ]),
+  facing: vectorSchema,
+  health: z.number(),
+});
 
 const stateSchema = z.strictObject({
   tick: ticksSchema,
@@ -51,6 +66,11 @@ const stateSchema = z.strictObject({
     }),
   ),
   covers: z.array(z.strictObject({ index: z.int().nonnegative(), health: z.number() })),
+  rats: z.strictObject({
+    alive: z.array(ratSchema),
+    nextId: z.int().nonnegative(),
+    emptyTicks: ticksSchema,
+  }),
 });
 
 const replaySchema = z

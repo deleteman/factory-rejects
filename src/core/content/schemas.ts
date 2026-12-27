@@ -38,12 +38,36 @@ const projectileSchema = z.strictObject({
 /** Todas las coberturas aguantan lo mismo. */
 const coversSchema = z.strictObject({ health: z.number().positive() });
 
+const ratSchema = z.strictObject({
+  health: z.number().positive(),
+  runSpeed: pixelsPerSecond,
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  /** Lo que se ve de ella, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
+  body: z.strictObject({ width: pixels, height: pixels }),
+  /** El brinco para subirse a algo, con su aviso. */
+  hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
+});
+
+/** Provisorio, hasta que la fase 4 traiga las oleadas: al morir todas, llega otro grupo. */
+const groupsSchema = z.strictObject({
+  /** En cero, no viene nadie. */
+  size: z.int().nonnegative(),
+  delay: seconds,
+  /** A cuánto del punto de aparición pueden salir, para cada lado. */
+  spread: pixels,
+});
+
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
   chassis: { file: 'chasis.json', schema: z.strictObject({ pistol: chassisSchema }) },
   pieces: { file: 'piezas.json', schema: z.strictObject({ nail: projectileSchema }) },
   covers: { file: 'coberturas.json', schema: coversSchema },
+  enemies: {
+    file: 'enemigos.json',
+    schema: z.strictObject({ rat: ratSchema, groups: groupsSchema }),
+  },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
@@ -52,8 +76,10 @@ export const contentSchema = z.object({
   chassis: contentFiles.chassis.schema,
   pieces: contentFiles.pieces.schema,
   covers: contentFiles.covers.schema,
+  enemies: contentFiles.enemies.schema,
   room: contentFiles.room.schema,
 });
 
 export type GameContent = z.infer<typeof contentSchema>;
 export type PlayerContent = GameContent['players'];
+export type RatContent = GameContent['enemies']['rat'];

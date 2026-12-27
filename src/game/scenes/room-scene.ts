@@ -8,7 +8,9 @@ import { GroupCamera } from '../camera/group-camera';
 import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
+import { scatterBones } from '../room/bones-view';
 import { PlayerView } from '../room/player-view';
+import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
@@ -20,6 +22,7 @@ export class RoomScene extends Phaser.Scene {
   #runner!: SimulationRunner;
   #camera!: GroupCamera;
   #bullets!: BulletsView;
+  #rats!: RatsView;
   #room!: RoomView;
   readonly #players = new Map<PlayerId, PlayerView>();
 
@@ -52,6 +55,7 @@ export class RoomScene extends Phaser.Scene {
       },
     });
     this.#bullets = new BulletsView(this);
+    this.#rats = new RatsView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#room.show(content.room, content.players.bodyRadius);
     if (!import.meta.env.DEV) return;
@@ -65,7 +69,7 @@ export class RoomScene extends Phaser.Scene {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
-    const { tick, players, bullets } = this.#runner.state;
+    const { tick, players, bullets, rats } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     const positions: Vector[] = [];
     for (const player of players) {
@@ -74,6 +78,7 @@ export class RoomScene extends Phaser.Scene {
       positions.push(position);
       this.#players.get(player.id)?.update(player, position, view);
     }
+    this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
     this.#bullets.update(bullets, view.content, (bullet) => this.#runner.drawBullet(bullet));
     this.#follow(positions, elapsedMs);
   }
@@ -97,6 +102,12 @@ export class RoomScene extends Phaser.Scene {
         break;
       case 'coverBroken':
         this.#room.breakCover(event.cover);
+        break;
+      case 'ratHit':
+        this.#rats.hit(event.rat);
+        break;
+      case 'ratKilled':
+        scatterBones(this, event);
         break;
     }
   }

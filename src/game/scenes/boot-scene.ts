@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { loadContent } from '../content/load-content';
 import { NAIL_SPRITE } from '../room/bullets-view';
-import { CHARACTER_SPRITES, SHADOW_SPRITE } from '../room/player-view';
+import { BONE_SPRITES } from '../room/bones-view';
+import { SHADOW_SPRITE } from '../room/ground-shadow';
+import { CHARACTER_SPRITES } from '../room/player-view';
+import { RAT_SPRITE } from '../room/rats-view';
 import { roomSprites } from '../room/room-view';
 import { WEAPON_SPRITE } from '../room/weapon-view';
 import { SpriteLibrary } from '../sprites/sprite-library';
@@ -25,6 +28,8 @@ export class BootScene extends Phaser.Scene {
       SHADOW_SPRITE,
       WEAPON_SPRITE,
       NAIL_SPRITE,
+      RAT_SPRITE,
+      ...BONE_SPRITES,
       ...CHARACTER_SPRITES,
     ]);
     this.scene.start('room', { sprites, content });

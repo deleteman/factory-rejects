@@ -77,6 +77,17 @@
    "useAs": [
     "object"
    ]
+  },
+  {
+   "id": 5,
+   "name": "Enemigos",
+   "type": "class",
+   "color": "#ffff5050",
+   "drawFill": true,
+   "members": [],
+   "useAs": [
+    "object"
+   ]
   }
  ]
 }

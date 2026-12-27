@@ -7,6 +7,8 @@ import type { SimulationEvent } from '../../core/simulation/events';
 import {
   createSimulation,
   type BulletState,
+  type PlayerState,
+  type RatState,
   type SimulationState,
 } from '../../core/simulation/simulation-state';
 import { stepSimulation } from '../../core/simulation/step-simulation';
@@ -23,6 +25,8 @@ export interface DrawPosition extends Vector {
   /** Si se desplazó por el piso en el último paso. */
   moving: boolean;
 }
+
+type Body = PlayerState | RatState;
 
 interface RunnerOptions {
   seed: number;
@@ -42,7 +46,8 @@ export class SimulationRunner {
   /** Avisa cada paso ya dado, con las acciones que recibió. */
   onStep: ((commands: readonly SimulationCommand[]) => void) | undefined;
   readonly #readCommands: RunnerOptions['readCommands'];
-  readonly #previousPositions = new Map<PlayerId, Vector & { height: number }>();
+  /** De cada cuerpo, dónde estaba en el paso anterior. */
+  readonly #previousPositions = new WeakMap<Body, Vector & { height: number }>();
   #pendingSteps = 0;
   #requestedSteps = 0;
 
@@ -58,10 +63,20 @@ export class SimulationRunner {
     return standingRoom(this.state, this.content.room);
   }
 
-  /** Cambia la sala sin cortar la partida. Las coberturas vuelven enteras: pueden ser otras. */
+  /**
+   * Cambia la sala sin cortar la partida. Las coberturas vuelven enteras, porque pueden ser
+   * otras, y las Rats se van, porque donde estaban puede haber una pared.
+   */
   changeRoom(room: Room): void {
     this.content = { ...this.content, room };
     this.state.covers = [];
+    this.removeRats();
+  }
+
+  /** Saca las que hay. Si el contenido lo permite, después llega otro grupo. */
+  removeRats(): void {
+    this.state.rats.alive = [];
+    this.state.rats.emptyTicks = 0;
   }
 
   /** Avanza lo que haya pasado desde el último cuadro y devuelve los eventos de esos pasos. */
@@ -90,9 +105,16 @@ export class SimulationRunner {
   /** Dónde dibujar a un jugador: entre el paso anterior y el actual, para que no vaya a saltos. */
   drawPosition(id: PlayerId): DrawPosition | undefined {
     const player = this.state.players.find((candidate) => candidate.id === id);
-    if (!player) return undefined;
-    const current = { ...player.position, height: player.height };
-    const previous = this.#previousPositions.get(id) ?? current;
+    return player && this.#drawBody(player);
+  }
+
+  drawRat(rat: RatState): DrawPosition {
+    return this.#drawBody(rat);
+  }
+
+  #drawBody(body: Body): DrawPosition {
+    const current = { ...body.position, height: body.height };
+    const previous = this.#previousPositions.get(body) ?? current;
     const moving = previous.x !== current.x || previous.y !== current.y;
     const progress = this.#progress;
     return {
@@ -115,8 +137,8 @@ export class SimulationRunner {
   }
 
   #step(): SimulationEvent[] {
-    for (const { id, position, height } of this.state.players) {
-      this.#previousPositions.set(id, { ...position, height });
+    for (const body of [...this.state.players, ...this.state.rats.alive]) {
+      this.#previousPositions.set(body, { ...body.position, height: body.height });
     }
     const commands = this.#readCommands(this.state.tick);
     const events = stepSimulation(this.state, commands, this.content);

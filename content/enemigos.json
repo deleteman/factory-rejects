@@ -1,0 +1,10 @@
+{
+  "rat": {
+    "health": 20,
+    "runSpeed": 120,
+    "bodyRadius": 8,
+    "body": { "width": 20, "height": 26 },
+    "hop": { "warning": 0.5, "duration": 0.4, "height": 30 }
+  },
+  "groups": { "size": 6, "delay": 1.5, "spread": 24 }
+}

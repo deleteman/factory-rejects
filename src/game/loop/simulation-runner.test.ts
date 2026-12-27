@@ -150,3 +150,13 @@ it('un contenido nuevo vale desde el paso siguiente, sin reiniciar', () => {
   runner.advance(1000 / 60);
   expect(runner.state.players[0]?.position.x).toBeCloseTo(start + 5.5);
 });
+
+it('al cambiar la sala se van las Rats: donde estaban puede haber una pared', () => {
+  const groups = { ...content.enemies.groups, size: 3 };
+  const withRats = { ...content, enemies: { ...content.enemies, groups } };
+  const runner = new SimulationRunner({ seed: 1, content: withRats, readCommands: runRight });
+  for (let step = 0; step < 100; step++) runner.advance(1000 / 60);
+  expect(runner.state.rats.alive).toHaveLength(3);
+  runner.changeRoom(content.room);
+  expect(runner.state.rats).toMatchObject({ alive: [], emptyTicks: 0 });
+});

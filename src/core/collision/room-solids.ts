@@ -2,12 +2,13 @@ import type { Room } from '../content/room-schema';
 import type { Vector } from '../math/vector';
 import { overlaps, type Obstacles, type Rect } from './collision';
 
-interface Solid extends Rect {
+export interface Solid extends Rect {
   /** A qué altura se puede pisar. Lo que no se puede subir llega hasta el infinito. */
   top: number;
 }
 
-function roomSolids({ platforms, walls, covers, decorations }: Room): Solid[] {
+/** Todo lo que ocupa piso en la sala. */
+export function roomSolids({ platforms, walls, covers, decorations }: Room): Solid[] {
   const pieces = [...walls, ...covers, ...decorations];
   return [
     ...platforms.areas.map((area) => ({ ...area, top: platforms.height })),
@@ -68,4 +69,15 @@ export function supportHeight(
     if (reachable && overlaps(position, radius, solid)) support = solid.top;
   }
   return support;
+}
+
+/** Si ese cuerpo se apoya contra algo más alto que sus pies a lo que se puede subir. */
+export function touchesStep(
+  room: Room,
+  position: Vector,
+  { radius, height }: { radius: number; height: number },
+): boolean {
+  return roomSolids(room).some(
+    (solid) => solid.top > height && solid.top < Infinity && overlaps(position, radius, solid),
+  );
 }

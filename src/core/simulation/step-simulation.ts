@@ -4,6 +4,9 @@ import type { PlayerId, SimulationCommand } from './commands';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
 import { advanceMotion, facePlayer, movePlayer, startJump } from './player-movement';
+import { crushRats } from './rats/rat-damage';
+import { advanceGroups } from './rats/rat-groups';
+import { advanceRats } from './rats/rat-movement';
 import { advanceBullets, shoot } from './shooting';
 import type { SimulationState } from './simulation-state';
 
@@ -46,9 +49,13 @@ export function stepSimulation(
     if (command.shoot) events.push(...shoot(state, player, content));
   }
   for (const player of state.players) {
+    const { height } = player;
     advanceMotion(player, current);
+    if (player.height < height) events.push(...crushRats(state, player, current));
     if (player.shotCooldown > 0) player.shotCooldown--;
   }
+  advanceRats(state, current);
+  advanceGroups(state, current);
   state.tick++;
   return events;
 }
