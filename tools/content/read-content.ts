@@ -1,18 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { parseContent } from '../../src/core/content/parse-content.ts';
-import type { GameContent } from '../../src/core/content/schemas.ts';
+import { contentFiles, type GameContent } from '../../src/core/content/schemas.ts';
+import { readRooms } from '../tiled/read-rooms.ts';
+import { readJson } from './read-json.ts';
 
-export function readJson(directory: string, file: string): unknown {
-  try {
-    return JSON.parse(readFileSync(join(directory, file), 'utf8'));
-  } catch (cause) {
-    throw new Error(`content/${file}: no es un JSON válido. ${String(cause)}`, { cause });
-  }
-}
-
-/** Lee y valida los archivos sueltos de `content/`. Las subcarpetas tienen su propio lector. */
+/** Lee y valida el contenido del juego. Los textos tienen su propio lector. */
 export function readContent(directory: string): GameContent {
-  const files = readdirSync(directory).filter((file) => file.endsWith('.json'));
-  return parseContent(Object.fromEntries(files.map((file) => [file, readJson(directory, file)])));
+  const names = readdirSync(directory).filter((file) => file.endsWith('.json'));
+  const files = Object.fromEntries(names.map((file) => [file, readJson(directory, file)]));
+  // Se validan todas las salas, aunque por ahora se juegue en una.
+  const { file } = contentFiles.room;
+  return parseContent({ ...files, [file]: readRooms(directory)[file] });
 }

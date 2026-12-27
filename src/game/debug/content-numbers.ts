@@ -7,12 +7,19 @@ export interface ContentNumber {
   value: number;
 }
 
-/** Todos los números del contenido. Uno nuevo en `content/` aparece solo en el panel. */
-export function contentNumbers(data: object, parent = ''): ContentNumber[] {
+/**
+ * Los números del contenido. Uno nuevo en `content/` aparece solo en el panel.
+ * Los de la sala no: se cambian en Tiled.
+ */
+export function contentNumbers(content: GameContent): ContentNumber[] {
+  return numbersIn({ ...content, room: undefined });
+}
+
+function numbersIn(data: object, parent = ''): ContentNumber[] {
   return Object.entries(data).flatMap(([field, value]: [string, unknown]) => {
     const path = parent + field;
     if (typeof value === 'number') return [{ path, value }];
-    return typeof value === 'object' && value !== null ? contentNumbers(value, `${path}.`) : [];
+    return typeof value === 'object' && value !== null ? numbersIn(value, `${path}.`) : [];
   });
 }
 

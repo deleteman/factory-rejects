@@ -1,0 +1,83 @@
+{
+ "columns": 0,
+ "grid": {
+  "height": 1,
+  "orientation": "orthogonal",
+  "width": 1
+ },
+ "margin": 0,
+ "name": "coberturas",
+ "spacing": 0,
+ "tilecount": 9,
+ "tiledversion": "1.12.2",
+ "tileheight": 61,
+ "tilewidth": 52,
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../../../sprites/generados/escenario/barrel_large.png",
+   "imageheight": 34,
+   "imagewidth": 28,
+   "type": "Cobertura"
+  },
+  {
+   "id": 1,
+   "image": "../../../sprites/generados/escenario/barrel_small.png",
+   "imageheight": 24,
+   "imagewidth": 20,
+   "type": "Cobertura"
+  },
+  {
+   "id": 2,
+   "image": "../../../sprites/generados/escenario/barrel_small_stack.png",
+   "imageheight": 26,
+   "imagewidth": 28,
+   "type": "Cobertura"
+  },
+  {
+   "id": 3,
+   "image": "../../../sprites/generados/escenario/box_large.png",
+   "imageheight": 34,
+   "imagewidth": 26,
+   "type": "Cobertura"
+  },
+  {
+   "id": 4,
+   "image": "../../../sprites/generados/escenario/box_small.png",
+   "imageheight": 30,
+   "imagewidth": 22,
+   "type": "Cobertura"
+  },
+  {
+   "id": 5,
+   "image": "../../../sprites/generados/escenario/box_stacked.png",
+   "imageheight": 61,
+   "imagewidth": 52,
+   "type": "Cobertura"
+  },
+  {
+   "id": 6,
+   "image": "../../../sprites/generados/escenario/crates_stacked.png",
+   "imageheight": 38,
+   "imagewidth": 30,
+   "type": "Cobertura"
+  },
+  {
+   "id": 7,
+   "image": "../../../sprites/generados/escenario/keg.png",
+   "imageheight": 35,
+   "imagewidth": 28,
+   "type": "Cobertura"
+  },
+  {
+   "id": 8,
+   "image": "../../../sprites/generados/escenario/hw_coffin.png",
+   "imageheight": 43,
+   "imagewidth": 32,
+   "type": "Cobertura"
+  }
+ ],
+ "type": "tileset",
+ "version": "1.10",
+ "objectalignment": "bottom"
+}

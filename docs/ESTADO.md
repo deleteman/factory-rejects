@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** tarea 2, la sala de Tiled.
+**Próximo paso:** tarea 3, recargar la sala al guardar el mapa.
 
 ## Hecho
 
@@ -14,7 +14,7 @@
 **Meta:** correr, saltar y dispararles a Rats en una sala dibujada en Tiled, que se recarga al guardar.
 
 - [x] 1. **Salto en la sala actual.** Sombra, estirado y cuadros de correr.
-- [ ] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
+- [x] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
 - [ ] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
 - [ ] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
 - [ ] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
@@ -25,6 +25,10 @@
 - [ ] 10. **Partidas grabadas y rendimiento.** Grabar de nuevo las de Chrome y medir con 4 jugadores.
 
 Mantener apretado saltar vuelve a saltar apenas se puede. Así no se pierde un salto por apretar un poco antes.
+
+El autor probó el salto con un mando real y lo aprobó.
+
+Hasta la tarea 4 no hay cámara ni choques con paredes: se puede salir de cuadro.
 
 Las dos partidas grabadas en Chrome se quitaron en la tarea 1: el salto cambió el estado, y hay que grabarlas de nuevo.
 

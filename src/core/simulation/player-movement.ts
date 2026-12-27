@@ -14,7 +14,7 @@ export function startJump(player: PlayerState): void {
 
 export function movePlayer(player: PlayerState, move: Vector, content: GameContent): void {
   const { bodyRadius } = content.players;
-  const { width, height } = content.testRoom;
+  const { width, height } = content.room;
   // En diagonal el teclado da un vector más largo que 1: sin el límite se correría más rápido.
   const direction = limitLength(move, 1);
   const distance = speedOf(player, content.players) / TICKS_PER_SECOND;

@@ -1,18 +1,19 @@
 import Phaser from 'phaser';
+import type { GameContent } from '../../core/content/schemas';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { PlayerInput } from '../../input/player-input';
-import { loadContent } from '../content/load-content';
 import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { PlayerView } from '../room/player-view';
-import { addFloor } from '../room/room-floor';
+import { addRoom } from '../room/room-view';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 const SEED = 1;
 
 export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
+  #content!: GameContent;
   #runner!: SimulationRunner;
   readonly #players = new Map<PlayerId, PlayerView>();
 
@@ -20,13 +21,14 @@ export class RoomScene extends Phaser.Scene {
     super('room');
   }
 
-  init({ sprites }: { sprites: SpriteLibrary }): void {
+  init({ sprites, content }: { sprites: SpriteLibrary; content: GameContent }): void {
     this.#sprites = sprites;
+    this.#content = content;
     this.#players.clear();
   }
 
   create(): void {
-    const content = loadContent();
+    const content = this.#content;
     const input = new PlayerInput(this.game.canvas);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       input.dispose();
@@ -36,7 +38,7 @@ export class RoomScene extends Phaser.Scene {
       content,
       readCommands: () => input.readCommands(this.#runner.state.players),
     });
-    addFloor(this, this.#sprites, content.testRoom);
+    addRoom(this, this.#sprites, content.room);
     if (import.meta.env.DEV) attachDebugPanel(this, this.#runner);
   }
 

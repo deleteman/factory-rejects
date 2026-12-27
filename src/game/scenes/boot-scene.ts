@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
+import { loadContent } from '../content/load-content';
 import { CHARACTER_SPRITES, SHADOW_SPRITE } from '../room/player-view';
-import { FLOOR_SPRITE } from '../room/room-floor';
+import { roomSprites } from '../room/room-view';
 import { SpriteLibrary } from '../sprites/sprite-library';
 
 /** Primera escena: carga los sprites y pasa a la sala. */
@@ -16,7 +17,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   async #start(sprites: SpriteLibrary): Promise<void> {
-    await sprites.load([FLOOR_SPRITE, SHADOW_SPRITE, ...CHARACTER_SPRITES]);
-    this.scene.start('room', { sprites });
+    const content = loadContent();
+    await sprites.load([...roomSprites(content.room), SHADOW_SPRITE, ...CHARACTER_SPRITES]);
+    this.scene.start('room', { sprites, content });
   }
 }

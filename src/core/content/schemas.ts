@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { roomSchema } from './room-schema.ts';
 import { TICKS_PER_SECOND } from '../simulation-constants.ts';
 
 const pixels = z.number().positive();
@@ -20,20 +21,15 @@ const playersSchema = z.strictObject({
   }),
 });
 
-const roomSizeSchema = z.strictObject({
-  width: pixels,
-  height: pixels,
-});
-
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
-  testRoom: { file: 'sala-de-prueba.json', schema: roomSizeSchema },
+  room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
 export const contentSchema = z.object({
   players: contentFiles.players.schema,
-  testRoom: contentFiles.testRoom.schema,
+  room: contentFiles.room.schema,
 });
 
 export type GameContent = z.infer<typeof contentSchema>;

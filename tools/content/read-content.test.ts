@@ -5,15 +5,20 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { readContent } from './read-content';
 import { readTexts } from './read-texts';
 
+let root: string;
 let directory: string;
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), 'content-'));
+  root = mkdtempSync(join(tmpdir(), 'content-'));
+  directory = join(root, 'content');
   cpSync('content', directory, { recursive: true });
+  // Las salas comprueban que existan sus imágenes.
+  const scenery = join('sprites', 'generados', 'escenario');
+  cpSync(scenery, join(root, scenery), { recursive: true });
 });
 
 afterEach(() => {
-  rmSync(directory, { recursive: true });
+  rmSync(root, { recursive: true });
 });
 
 it('lee y valida los archivos de la carpeta', () => {
@@ -28,6 +33,11 @@ it('un dato inválido en el disco nombra el archivo y el campo', () => {
 it('un JSON mal escrito nombra el archivo', () => {
   writeFileSync(join(directory, 'jugadores.json'), '{ "runSpeed": 165,');
   expect(() => readContent(directory)).toThrow('content/jugadores.json: no es un JSON válido');
+});
+
+it('una sala con una imagen que no existe nombra el mapa y la imagen', () => {
+  rmSync(join(root, 'sprites', 'generados', 'escenario', 'box_large.png'));
+  expect(() => readContent(directory)).toThrow(/content\/salas\/sala-1\.tmj.*box_large\.png/);
 });
 
 it('un texto sin traducir en el disco nombra el archivo y la clave', () => {

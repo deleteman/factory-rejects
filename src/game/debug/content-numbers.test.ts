@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { testContent as content } from '../../core/content/test-content';
 import { contentNumbers, withNumber } from './content-numbers';
 
-it('encuentra todos los números del contenido', () => {
+it('encuentra los números del contenido, sin los de la sala', () => {
   expect(contentNumbers(content)).toEqual([
     { path: 'players.runSpeed', value: 165 },
     { path: 'players.bodyRadius', value: 8 },
@@ -11,8 +11,6 @@ it('encuentra todos los números del contenido', () => {
     { path: 'players.jump.height', value: 36 },
     { path: 'players.jump.landingSpeed', value: 110 },
     { path: 'players.jump.landingDuration', value: 0.3 },
-    { path: 'testRoom.width', value: 640 },
-    { path: 'testRoom.height', value: 360 },
   ]);
 });
 

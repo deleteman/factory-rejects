@@ -7,5 +7,18 @@ export const testContent: GameContent = {
     bodyRadius: 8,
     jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
   },
-  testRoom: { width: 640, height: 360 },
+  room: {
+    width: 640,
+    height: 360,
+    floor: { cellWidth: 32, cellHeight: 24, columns: 20, sprites: [], cells: [] },
+    walls: [],
+    covers: [],
+    decorations: [],
+    playerSpawns: [
+      { x: 128, y: 180 },
+      { x: 256, y: 180 },
+      { x: 384, y: 180 },
+      { x: 512, y: 180 },
+    ],
+  },
 };

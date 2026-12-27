@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { convertRoom } from './convert-room';
+
+const FLOOR = '../../sprites/generados/escenario/floor.png';
+const tilesets = {
+  'piezas/piso.tsj': { tiles: [{ id: 0, image: FLOOR, imagewidth: 32, imageheight: 24 }] },
+  'piezas/objetos.tsj': {
+    objectalignment: 'bottom',
+    tiles: [
+      { id: 0, type: 'Pared', image: '../wall.png', imagewidth: 64, imageheight: 56 },
+      { id: 3, type: 'Cobertura', image: '../box.png', imagewidth: 26, imageheight: 34 },
+    ],
+  },
+};
+// Tiled guarda la ruta relativa al archivo de piezas.
+for (const tile of tilesets['piezas/objetos.tsj'].tiles) {
+  tile.image = tile.image.replace('..', '../../../sprites/generados/escenario');
+}
+
+const box = { id: 7, gid: 13, x: 40, y: 30, width: 26, height: 34, rotation: 0, type: '' };
+const spawns = [1, 2, 3, 4].map((id) => ({ id, type: 'Jugador', point: true, x: id * 10, y: 5 }));
+
+interface MapChanges {
+  covers?: object[];
+  players?: object[];
+  extra?: object[];
+}
+
+function mapWith({ covers = [box], players = spawns, extra = [] }: MapChanges = {}) {
+  return {
+    orientation: 'orthogonal',
+    infinite: false,
+    width: 2,
+    height: 2,
+    tilewidth: 32,
+    tileheight: 24,
+    tilesets: [
+      { firstgid: 1, source: 'piezas/piso.tsj' },
+      { firstgid: 10, source: 'piezas/objetos.tsj' },
+    ],
+    layers: [
+      { name: 'piso', type: 'tilelayer', data: [1, 1, 0, 1] },
+      { name: 'coberturas', type: 'objectgroup', objects: covers },
+      { name: 'apariciones', type: 'objectgroup', objects: players },
+      ...extra,
+    ],
+  };
+}
+
+describe('una sala de Tiled', () => {
+  it('se convierte al formato del juego', () => {
+    expect(convertRoom(mapWith(), tilesets)).toEqual({
+      width: 64,
+      height: 48,
+      floor: {
+        cellWidth: 32,
+        cellHeight: 24,
+        columns: 2,
+        sprites: ['escenario/floor'],
+        cells: [0, 0, null, 0],
+      },
+      walls: [],
+      covers: [{ sprite: 'escenario/box', x: 40, y: 30 }],
+      decorations: [],
+      playerSpawns: [
+        { x: 10, y: 5 },
+        { x: 20, y: 5 },
+        { x: 30, y: 5 },
+        { x: 40, y: 5 },
+      ],
+    });
+  });
+});
+
+describe('un mapa mal hecho nombra la capa y el objeto', () => {
+  const wall = { ...box, gid: 10, width: 64, height: 56 };
+  it.each([
+    [
+      'una pared entre las coberturas',
+      { covers: [wall] },
+      'coberturas → objeto 7: es de tipo Pared',
+    ],
+    ['un objeto sin pieza', { covers: [{ ...box, gid: undefined }] }, 'coberturas → objeto 7'],
+    ['un objeto estirado', { covers: [{ ...box, width: 50 }] }, 'objeto 7: cambió de tamaño'],
+    ['un objeto girado', { covers: [{ ...box, rotation: 90 }] }, 'objeto 7: está girado'],
+    ['un objeto espejado', { covers: [{ ...box, gid: 0x8000000d }] }, 'objeto 7: está espejado'],
+    ['tres jugadores', { players: spawns.slice(1) }, 'apariciones: hacen falta 4'],
+    [
+      'una aparición desconocida',
+      { players: [...spawns, { ...spawns[0], id: 9, type: 'Dragon' }] },
+      'apariciones → objeto 9',
+    ],
+    [
+      'una capa desconocida',
+      { extra: [{ name: 'techo', type: 'tilelayer', data: [] }] },
+      'capa techo',
+    ],
+    [
+      'una capa corrida',
+      { extra: [{ name: 'paredes', type: 'objectgroup', objects: [], offsetx: 5 }] },
+      'capa paredes: está corrida',
+    ],
+  ])('%s', (_name, changes, message) => {
+    expect(() => convertRoom(mapWith(changes), tilesets)).toThrow(message);
+  });
+
+  it('junta todos los errores', () => {
+    const convert = () =>
+      convertRoom(mapWith({ covers: [{ ...box, rotation: 90 }], players: [] }), tilesets);
+    expect(convert).toThrow('objeto 7');
+    expect(convert).toThrow('apariciones');
+  });
+
+  it('una capa que falta', () => {
+    const map = mapWith();
+    expect(() => convertRoom({ ...map, layers: map.layers.slice(1) }, tilesets)).toThrow(
+      'capa piso: falta',
+    );
+  });
+
+  it('un mapa guardado con otras opciones dice cuál cambiar', () => {
+    expect(() => convertRoom({ ...mapWith(), infinite: true }, tilesets)).toThrow('infinite');
+  });
+});

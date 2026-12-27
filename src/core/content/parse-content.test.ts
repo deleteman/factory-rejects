@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import players from '../../../content/jugadores.json';
-import testRoom from '../../../content/sala-de-prueba.json';
 import { parseContent } from './parse-content';
+import { testContent } from './test-content';
 
-const validFiles = { 'jugadores.json': players, 'sala-de-prueba.json': testRoom };
+const { room } = testContent;
+
+const validFiles = { 'jugadores.json': players, 'salas/sala-1.tmj': room };
 
 describe('contenido del juego', () => {
   it('un jugador corre a 165 píxeles por segundo', () => {
@@ -12,10 +14,6 @@ describe('contenido del juego', () => {
 
   it('el cuerpo de un jugador es un círculo de 8 píxeles de radio', () => {
     expect(parseContent(validFiles).players.bodyRadius).toBe(8);
-  });
-
-  it('la sala de prueba ocupa una pantalla de 640 × 360', () => {
-    expect(parseContent(validFiles).testRoom).toEqual({ width: 640, height: 360 });
   });
 });
 
@@ -35,7 +33,7 @@ describe('un dato inválido nombra el archivo y el campo', () => {
     const parse = () =>
       parseContent({
         'jugadores.json': { ...players, runSpeed: 0 },
-        'sala-de-prueba.json': { ...testRoom, width: 0 },
+        'salas/sala-1.tmj': { ...room, width: 0 },
       });
     expect(parse).toThrow('runSpeed');
     expect(parse).toThrow('width');
@@ -43,7 +41,7 @@ describe('un dato inválido nombra el archivo y el campo', () => {
 
   it('un archivo que falta', () => {
     expect(() => parseContent({ 'jugadores.json': players })).toThrow(
-      'content/sala-de-prueba.json: falta el archivo',
+      'content/salas/sala-1.tmj: falta el archivo',
     );
   });
 

@@ -19,9 +19,9 @@ export class CollisionView {
   update(): void {
     this.#graphics.clear();
     if (!this.visible) return;
-    const { players, testRoom } = this.#runner.content;
+    const { players, room } = this.#runner.content;
     this.#graphics.lineStyle(1, ROOM_COLOR);
-    this.#graphics.strokeRect(0.5, 0.5, testRoom.width - 1, testRoom.height - 1);
+    this.#graphics.strokeRect(0.5, 0.5, room.width - 1, room.height - 1);
     this.#graphics.lineStyle(1, BODY_COLOR);
     for (const { id } of this.#runner.state.players) {
       const position = this.#runner.drawPosition(id);
