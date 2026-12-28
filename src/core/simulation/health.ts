@@ -65,6 +65,7 @@ export function restartWhenAllDown(
     build,
   }));
   state.bullets = [];
+  state.shots.active = [];
   state.covers = [];
   state.rats.alive = [];
   state.rats.emptyTicks = 0;

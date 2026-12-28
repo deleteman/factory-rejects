@@ -58,15 +58,21 @@ const chassisSchema = z.strictObject({
 
 const projectileNumbers = { speed: pixelsPerSecond, damage: z.number().positive() };
 
+/** Qué tiene que hacerle el proyectil a un enemigo para que salga lo que sigue en la cadena. */
+export const triggerSchema = z.literal(['hit', 'kill']);
+
 const pieceSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('projectile'), ...projectileNumbers }),
   z.strictObject({ type: z.literal('modifier'), bounces: z.int().positive() }),
   z.strictObject({ type: z.literal('multiplier'), copies: z.int().min(2) }),
+  z.strictObject({ type: z.literal('trigger'), on: triggerSchema }),
 ]);
 
 const chainSchema = z.strictObject({
   /** Cuántos grados abre un disparo de varios proyectiles, del primero al último. */
   fan: z.number().nonnegative().max(90),
+  /** Cuántos grados se abre, hacia un lado al azar, lo que sale al pegar o al matar. */
+  hitTurn: z.number().nonnegative().max(90),
   /** Lo que sale cuando la cadena no tiene ningún proyectil. */
   weakNail: z.strictObject(projectileNumbers),
 });
@@ -135,4 +141,5 @@ export type PlayerContent = GameContent['players'];
 export type BuildContent = z.infer<typeof buildSchema>;
 export type PieceContent = z.infer<typeof pieceSchema>;
 export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
+export type Trigger = z.infer<typeof triggerSchema>;
 export type RatContent = GameContent['enemies']['rat'];

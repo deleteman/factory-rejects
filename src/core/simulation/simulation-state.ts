@@ -1,4 +1,4 @@
-import type { Build } from '../chain/chain';
+import type { Build, PlannedProjectile } from '../chain/chain';
 import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
@@ -50,6 +50,21 @@ export interface BulletState {
   damage: number;
   /** Cuántas veces más puede rebotar. */
   bounces: number;
+  /** De qué disparo es, y qué paso de su plan. */
+  shot: number;
+  step: number;
+  /** La Rat de la que salió, hasta que termina de atravesarla: mientras tanto no le pega. */
+  leaving: number | null;
+}
+
+/** Una ejecución de la cadena que todavía tiene tiros volando. */
+export interface ShotState {
+  /** No se repite en toda la partida. */
+  id: number;
+  /** Lo que se dispara, y lo que sale después al pegar o al matar. */
+  plan: PlannedProjectile[];
+  /** Cuántos proyectiles más puede sacar, entre todos sus tiros. */
+  executionsLeft: number;
 }
 
 /** Una cobertura que ya recibió algún tiro. */
@@ -98,6 +113,11 @@ export interface SimulationState {
   players: PlayerState[];
   /** Del más viejo al más nuevo. */
   bullets: BulletState[];
+  shots: {
+    active: ShotState[];
+    /** El número del próximo. */
+    nextId: number;
+  };
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
   rats: RatsState;
@@ -111,6 +131,7 @@ export function createSimulation(seed: number): SimulationState {
     random: createRandom(seed),
     players: [],
     bullets: [],
+    shots: { active: [], nextId: 0 },
     covers: [],
     rats: { alive: [], nextId: 0, emptyTicks: 0 },
     allDownTicks: 0,

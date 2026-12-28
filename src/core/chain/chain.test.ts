@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 import chain from '../../../content/cadena.json';
 import pieces from '../../../content/piezas.json';
 import { contentFiles } from '../content/schemas';
-import { planChain, projectileOf } from './chain';
+import { executionsFrom, planChain, projectileOf } from './chain';
 
 const content = { pieces: contentFiles.pieces.schema.parse(pieces), chain };
 
-/** Lo que sale de un disparo, en pocas palabras: `2 nail +3` son dos clavos con 3 rebotes. */
+/**
+ * Lo que sale de un disparo, en pocas palabras: `2 nail +3` son dos clavos con 3 rebotes. Con
+ * `(hit)`, lo que viene después en la lista sale recién cuando ese pega.
+ */
 function plan(slots: readonly (string | null)[], weapon: readonly string[]): string[] {
   return planChain({ slots, weapon }, content).map(
-    ({ piece, copies, bounces }) => `${copies} ${piece} +${bounces}`,
+    ({ piece, copies, bounces, triggers }) =>
+      `${copies} ${piece} +${bounces}${triggers.map((on) => ` (${on})`).join('')}`,
   );
 }
 
@@ -31,7 +35,7 @@ describe('la cadena', () => {
 
   it('cada pieza conserva sus números', () => {
     expect(planChain({ slots: [], weapon: ['nail'] }, content)).toEqual([
-      { piece: 'nail', speed: 600, damage: 10, copies: 1, bounces: 0 },
+      { piece: 'nail', speed: 600, damage: 10, copies: 1, bounces: 0, triggers: [] },
     ]);
   });
 });
@@ -55,13 +59,80 @@ describe('modificadores y multiplicadores', () => {
   });
 });
 
+describe('disparadores', () => {
+  it('se enganchan al proyectil anterior, y lo que sigue sale cuando ese pega', () => {
+    expect(plan([], ['nail', 'onHit', 'nail'])).toEqual(['1 nail +0 (hit)', '1 nail +0']);
+    expect(plan([], ['nail', 'onKill', 'nail'])).toEqual(['1 nail +0 (kill)', '1 nail +0']);
+  });
+
+  it('sin ninguno antes, se enganchan al siguiente: así funcionan desde un slot fijo', () => {
+    expect(plan(['onHit', null, null], ['nail', 'bounce', 'nail'])).toEqual([
+      '1 nail +0 (hit)',
+      '1 nail +3',
+    ]);
+  });
+
+  it('si después no queda nada, repiten una vez el proyectil, sin modificadores', () => {
+    // El ejemplo del GDD con la Pistol, con Nail en vez de Saw.
+    expect(plan(['double', 'bounce', 'onHit'], ['nail'])).toEqual(['2 nail +3 (hit)', '1 nail +0']);
+    expect(plan([], ['nail', 'onKill'])).toEqual(['1 nail +0 (kill)', '1 nail +0']);
+  });
+
+  it('un modificador no cuenta como algo para ejecutar: va al proyectil anterior', () => {
+    expect(plan([], ['nail', 'onHit', 'double'])).toEqual(['2 nail +0 (hit)', '1 nail +0']);
+  });
+
+  it('los modificadores de después del disparador son para lo que sale al pegar', () => {
+    expect(plan([], ['nail', 'onHit', 'double', 'bounce', 'nail'])).toEqual([
+      '1 nail +0 (hit)',
+      '2 nail +3',
+    ]);
+  });
+
+  it('dos seguidos se enganchan al mismo proyectil y comparten lo que sigue', () => {
+    const shared = ['1 nail +0 (hit) (kill)', '1 nail +0'];
+    expect(plan([], ['nail', 'onHit', 'onKill', 'nail'])).toEqual(shared);
+    expect(plan(['onHit', null, null], ['nail', 'onKill', 'nail'])).toEqual(shared);
+  });
+
+  it('uno puede ir adentro de otro', () => {
+    expect(plan([], ['nail', 'onHit', 'nail', 'onKill', 'nail'])).toEqual([
+      '1 nail +0 (hit)',
+      '1 nail +0 (kill)',
+      '1 nail +0',
+    ]);
+  });
+
+  it('sin ningún proyectil, se enganchan al clavo débil', () => {
+    expect(plan(['onHit', null, null], [])).toEqual(['1 weakNail +0 (hit)', '1 weakNail +0']);
+  });
+});
+
+describe('lo que sale junto', () => {
+  const executions = (weapon: readonly string[], first = 0, limit = 64) =>
+    executionsFrom(planChain({ slots: [], weapon }, content), first, limit);
+
+  it('es todo hasta el primer proyectil con un disparador, incluido', () => {
+    const weapon = ['nail', 'double', 'nail', 'onHit', 'nail', 'nail'];
+    expect(executions(weapon)).toEqual([0, 1, 1]);
+    expect(executions(weapon, 2)).toEqual([2, 3]);
+  });
+
+  it('nunca pasa del límite, por más Double que haya', () => {
+    const doubles = Array.from({ length: 40 }, () => 'double');
+    expect(executions([...doubles, 'nail'])).toHaveLength(64);
+    expect(executions(['nail', 'nail', 'nail'], 0, 2)).toEqual([0, 1]);
+    expect(executions(['nail'], 0, 0)).toEqual([]);
+  });
+});
+
 describe('una cadena sin ningún proyectil', () => {
   it.each([
     ['vacía', [null, null, null]],
     ['sin slots', []],
   ])('%s, dispara un clavo débil', (_name, slots) => {
     expect(planChain({ slots, weapon: [] }, content)).toEqual([
-      { piece: 'weakNail', speed: 600, damage: 5, copies: 1, bounces: 0 },
+      { piece: 'weakNail', speed: 600, damage: 5, copies: 1, bounces: 0, triggers: [] },
     ]);
   });
 

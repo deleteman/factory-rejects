@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 3, On Hit, On Kill y el tope de 64.
+**Próximo paso:** tarea 4, Blast y las explosiones.
 
 ## Hecho
 
@@ -16,7 +16,7 @@
 
 - [x] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
 - [x] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
-- [ ] 3. **On Hit, On Kill y el tope de 64.**
+- [x] 3. **On Hit, On Kill y el tope de 64.**
 - [ ] 4. **Blast y las explosiones.**
 - [ ] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
 - [ ] 6. **Saw y Giant.**
@@ -30,7 +30,11 @@ El abanico es de 8° en total, sin importar cuántos tiros salgan (`chain.fan` e
 
 Los tiros rebotan en paredes, coberturas, decorado que choca, bordes de plataforma y límites de la sala. Contra una Rat se terminan.
 
-Las tres partidas grabadas se regeneraron dos veces: por los campos nuevos del estado y por el borde de las plataformas. Sin esas dos cosas, cada paso da igual que antes.
+Con On Hit o On Kill, lo que sigue en la cadena sale desde donde pegó el tiro, a 45° hacia un lado al azar (`chain.hitTurn` en el panel). Falta que el autor lo juzgue. Si un proyectil tiene los dos y el golpe mata, lo que sigue sale dos veces, una por cada uno.
+
+El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar. Que On Hit actúe una sola vez ya se cumple porque el clavo se termina en la Rat: con Saw, que atraviesa, hay que recordarlo en cada tiro (tarea 6).
+
+Las tres partidas grabadas se regeneraron tres veces: dos por campos nuevos del estado (tareas 2 y 3) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.
 
 ### Decidido por el autor (28 dic 2026)
 

@@ -17,8 +17,10 @@ export const testContent: GameContent = {
     nail: { type: 'projectile', speed: 600, damage: 10 },
     bounce: { type: 'modifier', bounces: 3 },
     double: { type: 'multiplier', copies: 2 },
+    onHit: { type: 'trigger', on: 'hit' },
+    onKill: { type: 'trigger', on: 'kill' },
   },
-  chain: { fan: 8, weakNail: { speed: 600, damage: 5 } },
+  chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5 } },
   covers: { health: 40 },
   enemies: {
     rat: {

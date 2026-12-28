@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { buildSchema, contentSchema } from '../content/schemas';
+import { buildSchema, contentSchema, triggerSchema } from '../content/schemas';
 import { spanishErrors } from '../content/spanish-errors';
 import { REPLAY_VERSION, type Replay } from './replay';
 
@@ -45,6 +45,15 @@ const ratSchema = z.strictObject({
   push: vectorSchema,
 });
 
+const plannedSchema = z.strictObject({
+  piece: z.string(),
+  speed: z.number(),
+  damage: z.number(),
+  copies: z.int().positive(),
+  bounces: z.int().nonnegative(),
+  triggers: z.array(triggerSchema),
+});
+
 const stateSchema = z.strictObject({
   tick: ticksSchema,
   random: z.strictObject({ value: z.int() }),
@@ -71,8 +80,21 @@ const stateSchema = z.strictObject({
       overPlatforms: z.boolean(),
       damage: z.number(),
       bounces: z.int().nonnegative(),
+      shot: z.int().nonnegative(),
+      step: z.int().nonnegative(),
+      leaving: z.int().nonnegative().nullable(),
     }),
   ),
+  shots: z.strictObject({
+    active: z.array(
+      z.strictObject({
+        id: z.int().nonnegative(),
+        plan: z.array(plannedSchema),
+        executionsLeft: z.int().nonnegative(),
+      }),
+    ),
+    nextId: z.int().nonnegative(),
+  }),
   covers: z.array(z.strictObject({ index: z.int().nonnegative(), health: z.number() })),
   rats: z.strictObject({
     alive: z.array(ratSchema),

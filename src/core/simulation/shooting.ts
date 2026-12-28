@@ -2,12 +2,14 @@ import { planChain } from '../chain/chain';
 import { bounceOff, entryInto, type Rect } from '../collision/collision';
 import { bulletTargets, type BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
-import { rotate, type Vector } from '../math/vector';
+import { rotate, vectorLength, type Vector } from '../math/vector';
+import { nextRandom } from '../random/random';
 import { TICKS_PER_SECOND } from '../simulation-constants';
 import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
 import { damageRat, ratTarget } from './rats/rat-damage';
-import type { BulletState, PlayerState, SimulationState } from './simulation-state';
+import type { BulletState, PlayerState, RatState, SimulationState } from './simulation-state';
+import { closeShots, launch, openShot } from './volley';
 
 /** Un límite técnico, no de balance: cuatro jugadores tirando de a cuatro clavos no llegan a 100. */
 export const MAX_BULLETS = 256;
@@ -56,14 +58,13 @@ function firstHit<Target extends { areas: readonly Rect[] }>(
   return first;
 }
 
+function isInside({ x, y }: Vector, area: Rect): boolean {
+  return x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.height;
+}
+
 /** A diferencia de una caja, a una Rat que ya está encima del arma también le pega. */
 function entryIntoBody({ from, to }: Path, area: Rect): number | null {
-  const inside =
-    from.x > area.x &&
-    from.x < area.x + area.width &&
-    from.y > area.y &&
-    from.y < area.y + area.height;
-  return inside ? 0 : entryInto(from, to, area);
+  return isInside(from, area) ? 0 : entryInto(from, to, area);
 }
 
 function firstRat(
@@ -73,16 +74,15 @@ function firstRat(
   content: GameContent,
 ) {
   const path = { from: bullet.position, to };
-  const targets = rats.alive.map((rat) => ({ rat, areas: [ratTarget(rat, bullet, content)] }));
+  const targets = rats.alive
+    .filter(({ id }) => id !== bullet.leaving)
+    .map((rat) => ({ rat, areas: [ratTarget(rat, bullet, content)] }));
   return firstHit(targets, (area) => entryIntoBody(path, area));
 }
 
-/** Hacia dónde sale cada proyectil: en abanico, parejo a los dos lados de donde se apunta. */
-function fanOut(facing: Vector, count: number, degrees: number): Vector[] {
-  if (count === 1) return [facing];
-  return Array.from({ length: count }, (_shot, index) =>
-    rotate(facing, degrees * (index / (count - 1) - 0.5)),
-  );
+/** Suma tiros. Si no entran, desaparecen los más viejos. */
+function addBullets(state: SimulationState, bullets: readonly BulletState[]): void {
+  state.bullets = [...state.bullets, ...bullets].slice(-MAX_BULLETS);
 }
 
 /** Ejecuta la cadena hacia donde mira, si ya pasó el tiempo desde el tiro anterior. */
@@ -94,42 +94,75 @@ export function shoot(
   if (player.shotCooldown > 0) return [];
   const { shotsPerSecond, muzzleDistance } = content.chassis.pistol;
   player.shotCooldown = Math.round(TICKS_PER_SECOND / shotsPerSecond);
-  const projectiles = planChain(player.build, content).flatMap((projectile) =>
-    Array.from({ length: projectile.copies }, () => projectile),
-  );
-  const directions = fanOut(player.facing, projectiles.length, content.chain.fan);
-  return projectiles.flatMap(({ speed, damage, bounces }, index) => {
-    const direction = directions[index] ?? player.facing;
-    const bullet: BulletState = {
-      position: { ...player.position },
-      height: player.height,
-      velocity: { x: direction.x * speed, y: direction.y * speed },
-      ...reachOf(player),
-      damage,
-      bounces,
-    };
-    // Pegado a una caja, la punta del arma queda del otro lado: el clavo le pega antes de salir.
-    const muzzle = { x: direction.x * muzzleDistance, y: direction.y * muzzleDistance };
-    const { flying, events } = moveBullet(state, { bullet, distance: muzzle }, content);
-    if (flying) {
-      if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
-      state.bullets.push(bullet);
-    }
-    return events;
+  const { position, height, facing } = player;
+  const bullets = launch({
+    ...{ shot: openShot(state, planChain(player.build, content)), step: 0 },
+    ...{ position, height, facing, fan: content.chain.fan, leaving: null },
+    ...reachOf(player),
   });
+  // Pegado a una caja, la punta del arma queda del otro lado: el clavo le pega antes de salir.
+  return moveAll(state, { bullets, distance: muzzleDistance }, content);
 }
 
 /** Mueve los clavos un paso y saca los que se terminaron. */
 export function advanceBullets(state: SimulationState, content: GameContent): SimulationEvent[] {
-  const events: SimulationEvent[] = [];
-  state.bullets = state.bullets.filter((bullet) => {
-    const { x, y } = bullet.velocity;
-    const distance = { x: x / TICKS_PER_SECOND, y: y / TICKS_PER_SECOND };
-    const moved = moveBullet(state, { bullet, distance }, content);
-    events.push(...moved.events);
-    return moved.flying;
-  });
+  const { bullets } = state;
+  state.bullets = [];
+  const events = moveAll(state, { bullets }, content);
+  closeShots(state);
   return events;
+}
+
+/**
+ * Mueve esos tiros, y suma a la partida los que siguen volando y los que salieron de un golpe, que
+ * se mueven recién en el próximo paso. Sin una distancia, avanzan lo que les toca en un paso.
+ */
+function moveAll(
+  state: SimulationState,
+  { bullets, distance }: { bullets: readonly BulletState[]; distance?: number },
+  content: GameContent,
+): SimulationEvent[] {
+  const events: SimulationEvent[] = [];
+  const flying: BulletState[] = [];
+  const released: BulletState[] = [];
+  for (const bullet of bullets) {
+    const { x, y } = bullet.velocity;
+    const time = distance === undefined ? 1 / TICKS_PER_SECOND : distance / vectorLength({ x, y });
+    const moved = moveBullet(state, { bullet, distance: { x: x * time, y: y * time } }, content);
+    events.push(...moved.events);
+    if (moved.flying) flying.push(bullet);
+    released.push(...moved.released);
+  }
+  addBullets(state, [...flying, ...released]);
+  return events;
+}
+
+/** Si ese golpe cumple sus disparadores, saca lo que sigue en la cadena, una vez por cada uno. */
+function release(
+  state: SimulationState,
+  { bullet, rat, killed }: { bullet: BulletState; rat: RatState; killed: boolean },
+  { chain }: GameContent,
+): BulletState[] {
+  const shot = state.shots.active.find(({ id }) => id === bullet.shot);
+  if (!shot) return [];
+  const triggers = shot.plan[bullet.step]?.triggers ?? [];
+  const { position, height, overCovers, overPlatforms, velocity } = bullet;
+  const speed = vectorLength(velocity);
+  const ahead = { x: velocity.x / speed, y: velocity.y / speed };
+  return triggers.flatMap((on) => {
+    if (on === 'kill' && !killed) return [];
+    const side = nextRandom(state.random) < 0.5 ? -1 : 1;
+    return launch({
+      ...{ shot, step: bullet.step + 1, facing: rotate(ahead, side * chain.hitTurn) },
+      ...{ position, height, overCovers, overPlatforms, fan: chain.fan, leaving: rat.id },
+    });
+  });
+}
+
+/** Si ya terminó de atravesar a la Rat de la que salió, le puede volver a pegar. */
+function finishLeaving({ rats }: SimulationState, bullet: BulletState, content: GameContent) {
+  const rat = rats.alive.find(({ id }) => id === bullet.leaving);
+  if (!rat || !isInside(bullet.position, ratTarget(rat, bullet, content))) bullet.leaving = null;
 }
 
 /** Recorre esa distancia. Si rebota, lo que le faltaba lo hace para el otro lado. */
@@ -137,7 +170,7 @@ function moveBullet(
   state: SimulationState,
   { bullet, distance }: { bullet: BulletState; distance: Vector },
   content: GameContent,
-): { flying: boolean; events: SimulationEvent[] } {
+): { flying: boolean; events: SimulationEvent[]; released: BulletState[] } {
   const { damage } = bullet;
   const events: SimulationEvent[] = [];
   let left = distance;
@@ -148,18 +181,23 @@ function moveBullet(
     const hit = firstHit(targetsNow(state, content, bullet), (area) => entryInto(from, to, area));
     const ratHit = firstRat(state, bullet, to, content);
     if (ratHit && (!hit || ratHit.at < hit.at)) {
-      events.push(damageRat(state, ratHit.target.rat, damage));
-      return { flying: false, events };
+      const { rat } = ratHit.target;
+      bullet.position = { x: from.x + left.x * ratHit.at, y: from.y + left.y * ratHit.at };
+      const event = damageRat(state, rat, damage);
+      events.push(event);
+      const killed = event.type === 'ratKilled';
+      return { flying: false, events, released: release(state, { bullet, rat, killed }, content) };
     }
     if (!hit) {
       bullet.position = to;
-      return { flying: true, events };
+      finishLeaving(state, bullet, content);
+      return { flying: true, events, released: [] };
     }
     const { target, area, at } = hit;
     if (target.cover !== undefined) {
       events.push(damageCover(state, target.cover, { damage, fullHealth: content.covers.health }));
     }
-    if (bullet.bounces === 0) return { flying: false, events };
+    if (bullet.bounces === 0) return { flying: false, events, released: [] };
     bullet.bounces--;
     const turn = bounceOff(from, to, area);
     const { velocity } = bullet;

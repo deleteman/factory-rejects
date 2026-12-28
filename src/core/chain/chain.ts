@@ -1,4 +1,10 @@
-import type { BuildContent, GameContent, PieceContent, ProjectilePiece } from '../content/schemas';
+import type {
+  BuildContent,
+  GameContent,
+  PieceContent,
+  ProjectilePiece,
+  Trigger,
+} from '../content/schemas';
 
 /** Lo mismo que en los datos, pero nadie la modifica: una build nueva reemplaza a la anterior. */
 export interface Build {
@@ -8,6 +14,9 @@ export interface Build {
 
 /** Lo que sale cuando la cadena no tiene ningún proyectil. No es una pieza: nadie lo puede llevar. */
 export const WEAK_NAIL = 'weakNail';
+
+/** Un límite técnico del GDD: que los combos rotos no congelen el juego. */
+export const MAX_EXECUTIONS = 64;
 
 /** Lo que cambian los modificadores y los multiplicadores. */
 interface Changes {
@@ -22,6 +31,8 @@ export interface PlannedProjectile extends Changes {
   piece: string;
   speed: number;
   damage: number;
+  /** Si tiene alguno, lo que viene después en el plan no sale con él: sale cuando se cumple. */
+  triggers: Trigger[];
 }
 
 type ChainContent = Pick<GameContent, 'pieces' | 'chain'>;
@@ -53,20 +64,47 @@ export function planChain(
   const planned: PlannedProjectile[] = [];
   // Lo que espera al próximo proyectil.
   let waiting = UNCHANGED;
+  let triggers: Trigger[] = [];
   for (const name of [...slots, ...weapon]) {
     if (name === null) continue;
     const piece = pieceOf(pieces, name);
     if (piece.type === 'projectile') {
       const { speed, damage } = piece;
-      planned.push({ piece: name, speed, damage, ...waiting });
+      planned.push({ piece: name, speed, damage, ...waiting, triggers });
       waiting = UNCHANGED;
-    } else waiting = combine(waiting, { ...UNCHANGED, ...changesOf(piece) });
+      triggers = [];
+    } else if (piece.type === 'trigger') (planned.at(-1)?.triggers ?? triggers).push(piece.on);
+    else waiting = combine(waiting, { ...UNCHANGED, ...changesOf(piece) });
   }
   // Sin otro proyectil después, lo que quedó esperando es para el último.
-  const last = planned.pop() ?? { piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED };
-  return [...planned, { ...last, ...combine(last, waiting) }];
+  const last = planned.pop() ?? { piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED, triggers };
+  planned.push({ ...last, ...combine(last, waiting) });
+  // Un disparador sin nada para ejecutar repite su proyectil, sin modificadores ni disparadores.
+  if (last.triggers.length > 0) planned.push({ ...last, ...UNCHANGED, triggers: [] });
+  return planned;
 }
 
-function changesOf(piece: Exclude<PieceContent, ProjectilePiece>): Partial<Changes> {
+/**
+ * Qué pasos del plan salen juntos desde `first`, repetidos por cada copia: hasta el primero que tiene
+ * un disparador, incluido. Nunca más que `limit`.
+ */
+export function executionsFrom(
+  plan: readonly PlannedProjectile[],
+  first: number,
+  limit: number,
+): number[] {
+  const steps: number[] = [];
+  for (const [step, { copies, triggers }] of plan.entries()) {
+    if (step < first) continue;
+    const count = Math.min(copies, limit - steps.length);
+    for (let copy = 0; copy < count; copy++) steps.push(step);
+    if (triggers.length > 0) break;
+  }
+  return steps;
+}
+
+function changesOf(
+  piece: Extract<PieceContent, { type: 'modifier' | 'multiplier' }>,
+): Partial<Changes> {
   return piece.type === 'multiplier' ? { copies: piece.copies } : { bounces: piece.bounces };
 }

@@ -101,6 +101,9 @@ it('un tiro se dibuja entre el paso anterior y el actual, y en pausa donde está
     overPlatforms: false,
     damage: 10,
     bounces: 0,
+    shot: 0,
+    step: 0,
+    leaving: null,
   };
   runner.advance(1500 / 60);
   expect(runner.drawBullet(bullet).x).toBeCloseTo(95);

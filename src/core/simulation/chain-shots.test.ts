@@ -7,7 +7,7 @@ import type { Vector } from '../math/vector';
 import type { SimulationCommand } from './commands';
 import type { SimulationEvent } from './events';
 import { MAX_BULLETS } from './shooting';
-import { createSimulation } from './simulation-state';
+import { createSimulation, type RatState } from './simulation-state';
 import { stepSimulation } from './step-simulation';
 
 const STILL = { x: 0, y: 0 };
@@ -111,8 +111,7 @@ describe('el abanico', () => {
     state.bullets = Array.from({ length: MAX_BULLETS }, () => ({
       ...old,
       ...reach,
-      damage: 1,
-      bounces: 0,
+      ...{ damage: 1, bounces: 0, shot: 0, step: 0, leaving: null },
     }));
     fire();
     expect(state.bullets).toHaveLength(MAX_BULLETS);
@@ -222,5 +221,141 @@ describe('Bounce', () => {
     fire(UP);
     step(18);
     expect(state.bullets[0]?.velocity).toEqual({ x: 0, y: 600 });
+  });
+});
+
+describe('On Hit y On Kill', () => {
+  const ratAt = (id: number, x: number, health = 20): RatState => ({
+    ...{ id, position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
+    ...{ facing: RIGHT, health, push: STILL },
+  });
+
+  /** Dispara a una Rat a 100 px y frena apenas le pega. */
+  function hitRat(build: Partial<Build>, health = 20) {
+    const game = shooter(build);
+    game.state.rats.alive = [ratAt(0, 200, health)];
+    game.events.length = 0;
+    game.fire();
+    for (let tick = 0; tick < 20 && game.events.length === 0; tick++) game.step();
+    return game;
+  }
+
+  it('al pegar sale lo que sigue, desde donde pegó', () => {
+    const { state, events } = hitRat({ weapon: ['nail', 'onHit', 'bounce'] });
+    expect(events).toEqual([{ type: 'ratHit', rat: 0 }]);
+    expect(state.bullets).toHaveLength(1);
+    // En el borde de la Rat, que mide 20 de ancho y después del golpe dio un paso de 2 px.
+    const rat = state.rats.alive[0]?.position.x ?? 0;
+    expect(state.bullets[0]?.position.x).toBeCloseTo(rat + 2 - 10, 6);
+    // El que se repite no lleva modificadores.
+    expect(state.bullets[0]?.bounces).toBe(0);
+  });
+
+  it('sale abierto unos 45° hacia un lado, que decide la semilla', () => {
+    const angles = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => {
+      const { state, step, fire } = shooter({ weapon: ['nail', 'onHit'] });
+      state.random.value = seed;
+      state.rats.alive = [ratAt(0, 200)];
+      fire();
+      step(7);
+      return Math.round(degreesOf(state.bullets[0]?.velocity ?? STILL));
+    });
+    expect(new Set(angles)).toEqual(new Set([-45, 45]));
+  });
+
+  it('no le vuelve a pegar a la Rat de la que sale, pero sí a otra', () => {
+    const { state, events, step } = hitRat({ weapon: ['nail', 'onHit'] });
+    const { position, velocity } = state.bullets[0] ?? { position: STILL, velocity: STILL };
+    // En el camino del que salió.
+    state.rats.alive.push(ratAt(1, 200));
+    const other = state.rats.alive[1];
+    if (other)
+      other.position = { x: position.x + velocity.x / 10, y: position.y + velocity.y / 10 };
+    step(10);
+    expect(events).toEqual([
+      { type: 'ratHit', rat: 0 },
+      { type: 'ratHit', rat: 1 },
+    ]);
+  });
+
+  it('después de salir de ella, un rebote sí le puede pegar', () => {
+    const { state, step } = hitRat({ weapon: ['nail', 'onHit', 'nail'] });
+    expect(state.bullets[0]?.leaving).toBe(0);
+    step(6);
+    expect(state.bullets[0]?.leaving).toBeNull();
+  });
+
+  it('On Hit no actúa contra una pared', () => {
+    const { state, step, fire } = shooter({ weapon: ['nail', 'onHit'] }, { walls: [inFront] });
+    fire();
+    step(20);
+    expect(state.bullets).toEqual([]);
+  });
+
+  it('On Kill actúa solo si mata', () => {
+    expect(hitRat({ weapon: ['nail', 'onKill'] }, 20).state.bullets).toEqual([]);
+    const { state, events } = hitRat({ weapon: ['nail', 'onKill'] }, 10);
+    expect(events).toMatchObject([{ type: 'ratKilled', rat: 0 }]);
+    expect(state.bullets).toHaveLength(1);
+  });
+
+  it('con los dos, el golpe que mata suelta lo que sigue dos veces', () => {
+    const weapon = ['nail', 'onHit', 'onKill'];
+    expect(hitRat({ weapon }, 20).state.bullets).toHaveLength(1);
+    expect(hitRat({ weapon }, 10).state.bullets).toHaveLength(2);
+  });
+
+  it('también con la Rat pegada al arma', () => {
+    const { state, events, fire } = shooter({ weapon: ['nail', 'onHit'] });
+    state.rats.alive = [ratAt(0, 116)];
+    events.length = 0;
+    fire();
+    expect(events).toContainEqual({ type: 'ratHit', rat: 0 });
+    expect(state.bullets).toHaveLength(1);
+  });
+
+  it('lo que sale vuela a la misma altura y por encima de lo mismo que el primero', () => {
+    const { state, player, step, fire } = shooter({ weapon: ['nail', 'onHit'] });
+    player.height = 24;
+    player.motion = { type: 'airborne', ticks: 5, from: 24 };
+    state.rats.alive = [{ ...ratAt(0, 200), height: 24 }];
+    fire();
+    const [first] = state.bullets;
+    step(7);
+    const { height, overCovers, overPlatforms } = first ?? {};
+    expect(state.bullets).toMatchObject([{ height, overCovers, overPlatforms, leaving: 0 }]);
+    expect(overCovers).toBe(true);
+  });
+
+  it('el tope de 64 es de todo el disparo, con lo que sale al pegar', () => {
+    const doubles = ['double', 'double', 'double', 'double', 'double'];
+    const weapon = [...doubles, 'nail', 'onHit', ...doubles, 'nail'];
+    const { state, step, fire } = shooter({ weapon });
+    state.rats.alive = [ratAt(0, 170, 10_000)];
+    const seen = new Set<object>();
+    fire();
+    state.bullets.forEach((bullet) => seen.add(bullet));
+    expect(seen.size).toBe(32);
+    for (let tick = 0; tick < 90; tick++) {
+      step();
+      state.bullets.forEach((bullet) => seen.add(bullet));
+    }
+    expect(seen.size).toBe(64);
+  });
+
+  it('cambiar la build no cambia lo que ya salió', () => {
+    const { state, player, step, fire } = shooter({ weapon: ['nail', 'onHit'] });
+    state.rats.alive = [ratAt(0, 200)];
+    fire();
+    player.build = { slots: [null, null, null], weapon: ['nail'] };
+    step(7);
+    expect(state.bullets).toHaveLength(1);
+  });
+
+  it('un disparo se olvida cuando no le queda ningún tiro', () => {
+    const { state, step } = hitRat({ weapon: ['nail', 'onHit'] });
+    expect(state.shots.active).toHaveLength(1);
+    step(90);
+    expect(state.shots.active).toEqual([]);
   });
 });

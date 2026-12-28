@@ -25,6 +25,7 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'pieces.bounce.bounces', value: 3 },
     { path: 'pieces.double.copies', value: 2 },
     { path: 'chain.fan', value: 8 },
+    { path: 'chain.hitTurn', value: 45 },
     { path: 'chain.weakNail.speed', value: 600 },
     { path: 'chain.weakNail.damage', value: 5 },
     { path: 'covers.health', value: 40 },
