@@ -36,7 +36,7 @@ Con On Hit o On Kill, lo que sigue en la cadena sale desde donde pegó el tiro, 
 
 El GDD ya lo dice así.
 
-**Un modificador no cruza un disparador** (29 dic 2026): lo de antes es del tiro, y lo de después es de lo que sale. `nail`, `bounce`, `onHit`, `blast` saca un clavo que rebota. Si antes no hay ningún proyectil, sí lo cruza, como en `double`, `bounce`, `onHit`, `nail`. Falta en el GDD, y lo cambia el autor. Texto propuesto, en modificadores: “Si antes de ese proyectil hay un disparador, se aplican al anterior, si lo hay”.
+**Un modificador no cruza un disparador** (29 dic 2026): lo de antes es del tiro, y lo de después es de lo que sale. `nail`, `bounce`, `onHit`, `blast` saca un clavo que rebota. Si antes no hay ningún proyectil, sí lo cruza, como en `double`, `bounce`, `onHit`, `nail`. El GDD ya lo dice así.
 
 Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada. Falta que el autor lo juzgue.
 
