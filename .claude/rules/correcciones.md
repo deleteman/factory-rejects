@@ -21,4 +21,8 @@ Formato de cada entrada:
 
 ---
 
-Todavía no hay ninguna.
+## La cadena se lee en orden, de izquierda a derecha
+
+- **Pasó:** dos veces una build hizo algo distinto de lo que se lee, por aplicar la regla del GDD al pie de la letra: `onHit`, `double`, `bounce` duplicaba el tiro de entrada, y con `nail`, `bounce`, `onHit`, `blast` el clavo no rebotaba (29 dic 2026).
+- **Vale para:** toda pieza nueva y toda regla sobre qué modifica a qué.
+- **Comprobar:** armar la pieza antes y después de un proyectil y de un disparador, y leer cada build como la leería quien juega. Lo de antes del disparador es del tiro, y lo de después es de lo que sale. Si una pieza se pierde sin hacer nada, o la regla del GDD sorprende, avisarlo antes de dar la tarea por terminada.

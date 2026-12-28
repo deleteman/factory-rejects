@@ -148,3 +148,18 @@ describe('disparadores en una explosión', () => {
     expect(events.filter(({ type }) => type === 'explosion')).toHaveLength(64);
   });
 });
+
+it('un clavo con Bounce antes de On Hit rebota en la pared, y explota al pegarle a una Rat', () => {
+  const footprint = { x: 200, y: 100, width: 30, height: 160 };
+  const wall = { sprite: 'pieza', x: 200, y: 260, footprint };
+  const build = { slots: ['nail', 'bounce', null], weapon: ['onHit', 'blast'] };
+  const { state, events, step, fire } = shooter(build, { walls: [wall] });
+  events.length = 0;
+  fire();
+  step(8);
+  expect(state.bullets).toMatchObject([{ velocity: { x: -600, y: 0 }, bounces: 2 }]);
+  expect(events).toEqual([]);
+  state.rats.alive = [ratAt(0, 140, 100)];
+  step(10);
+  expect(events.slice(0, 3).map(({ type }) => type)).toEqual(['ratHit', 'explosion', 'ratHit']);
+});

@@ -73,33 +73,34 @@ export function planChain(
   const planned: PlannedProjectile[] = pieceList.some(({ piece }) => isExecuted(piece))
     ? []
     : [{ type: 'projectile', piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED, triggers: [] }];
-  // Lo que espera al próximo proyectil. Si no llega ninguno, lo que vino después de un disparador es
-  // para lo que sale al cumplirse, y lo demás es para el último.
+  // Lo que espera al próximo proyectil.
   let waiting = UNCHANGED;
-  let waitingAfterTrigger = UNCHANGED;
   let triggers: Trigger[] = [];
+  /** Lo que esperaba es para el último, porque no llegó otro. */
+  const giveToLast = (last: PlannedProjectile) => {
+    Object.assign(last, combine(last, waiting));
+    waiting = UNCHANGED;
+  };
   for (const { name, piece } of pieceList) {
     const last = planned.at(-1);
     if (isExecuted(piece)) {
-      const changes = combine(waiting, waitingAfterTrigger);
-      planned.push({ ...piece, piece: name, ...changes, triggers });
-      waiting = waitingAfterTrigger = UNCHANGED;
+      planned.push({ ...piece, piece: name, ...waiting, triggers });
+      waiting = UNCHANGED;
       triggers = [];
-    } else if (piece.type === 'trigger') (last?.triggers ?? triggers).push(piece.on);
-    else {
-      const changes = { ...UNCHANGED, ...changesOf(piece) };
-      if (last?.triggers.length) waitingAfterTrigger = combine(waitingAfterTrigger, changes);
-      else waiting = combine(waiting, changes);
-    }
+    } else if (piece.type !== 'trigger') {
+      waiting = combine(waiting, { ...UNCHANGED, ...changesOf(piece) });
+    } else if (last) {
+      // Lo de antes del disparador es del tiro, y lo de después es de lo que sale.
+      if (last.triggers.length === 0) giveToLast(last);
+      last.triggers.push(piece.on);
+    } else triggers.push(piece.on);
   }
-  return planned.flatMap((projectile, index) => {
-    if (index < planned.length - 1) return projectile;
-    const last = { ...projectile, ...combine(projectile, waiting) };
-    // Un disparador sin otro proyectil para ejecutar repite el suyo, sin los modificadores que tenía.
-    return last.triggers.length > 0
-      ? [last, { ...projectile, ...waitingAfterTrigger, triggers: [] }]
-      : last;
-  });
+  const last = planned.at(-1);
+  if (last?.triggers.length) {
+    // Un disparador sin otro proyectil para ejecutar repite el suyo, con lo que vino después.
+    planned.push({ ...last, ...waiting, triggers: [] });
+  } else if (last) giveToLast(last);
+  return planned;
 }
 
 /**

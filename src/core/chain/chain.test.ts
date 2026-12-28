@@ -117,6 +117,24 @@ describe('disparadores', () => {
     ]);
   });
 
+  it('no cruzan el disparador, aunque después haya otro proyectil', () => {
+    expect(plan(['nail', 'bounce', null], ['onHit', 'blast'])).toEqual([
+      '1 nail +3 (hit)',
+      '1 blast +0',
+    ]);
+    expect(plan([], ['nail', 'double', 'onKill', 'bounce', 'nail'])).toEqual([
+      '2 nail +0 (kill)',
+      '1 nail +3',
+    ]);
+  });
+
+  it('sin un proyectil antes, lo cruzan: son para el que engancha el disparador', () => {
+    expect(plan(['double', 'bounce', 'onHit'], ['nail', 'blast'])).toEqual([
+      '2 nail +3 (hit)',
+      '1 blast +0',
+    ]);
+  });
+
   it('entre dos disparadores, también son para lo que sale', () => {
     expect(plan([], ['nail', 'onHit', 'double', 'onKill'])).toEqual([
       '1 nail +0 (hit) (kill)',
