@@ -1,15 +1,16 @@
 # Estado del proyecto
 
-**Fase actual:** 1. Moverse y pelear.
-**Próximo paso:** cerrar la fase 1 con `/cerrar-fase`.
+**Fase actual:** 2. La cadena.
+**Próximo paso:** planificarla con `/planificar-fase 2`.
 
 ## Hecho
 
 - Entorno: Phaser 4, TypeScript estricto, linter con reglas de arquitectura, pruebas y `npm run check`.
 - Arte: packs CC0, scripts y PNG generados de los seis personajes, los tres enemigos, las tres armas y el escenario. Ver `art/LEEME.md`.
 - **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
+- **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 
-## Tareas de la fase 1
+## Tareas de la fase 1 (cerrada)
 
 **Meta:** correr, saltar y dispararles a Rats en una sala dibujada en Tiled, que se recarga al guardar.
 

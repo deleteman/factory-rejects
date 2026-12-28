@@ -114,8 +114,8 @@ Las balas enemigas son más lentas a propósito: apenas más rápidas que correr
 El salto reemplaza al dash, así que no suma botones. Es corto, rápido y va hacia donde te movés. Se puede disparar y tirar armas en el aire. Al aterrizar hay 0,3 segundos más lentos y sin poder saltar: saltar sirve para esquivar y subir, no para ir más rápido.
 
 - **Esquiva:** las balas al ras del piso, los charcos y las Rats pasan por debajo.
-- **Sube:** es la forma de llegar a una plataforma. Para bajar alcanza con caminar.
-- **Pega:** caer sobre una Rat la aplasta.
+- **Sube:** es la forma de llegar a una plataforma. Para bajar alcanza con caminar, y así no hay 0,3 segundos lentos.
+- **Pega:** caer sobre una Rat la aplasta, venga de un salto o de bajar caminando.
 
 ### Dos alturas
 
@@ -354,6 +354,19 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 | Brick | Lento, con escudo adelante | Tirarle un arma o rodearlo |
 
 Entre runs se desbloquean chasis y piezas nuevas, que se suman a lo que puede caer. Lo único permanente son las cartas y el estómago de cada personaje, explicado en Personajes y builds.
+
+### Vida y daño
+
+Son números de partida, para ajustar jugando.
+
+| Quién | Vida | Daño | Velocidad, en píxeles por segundo |
+| --- | --- | --- | --- |
+| Jugador | 100 | Según su arma | 165 |
+| Rat | 20 | 10 al tocar | 120 |
+| Cobertura | 40 |  |  |
+
+- **Un clavo hace 10 de daño:** una Rat cae con 2 y una cobertura se rompe con 4.
+- **Tras un golpe**, el jugador pasa medio segundo sin recibir daño.
 
 ## Personajes y builds
 

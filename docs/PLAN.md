@@ -164,6 +164,7 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 - Una función pura: recibe slots fijos y piezas del arma, y devuelve qué se ejecuta.
 - Primero Nail, Bounce y Double. Después las otras ocho, cada una como dato.
 - Orden de modificadores y disparadores, y el tope de 64 ejecuciones.
+- Barriles rojos, con su explosión.
 
 **Listo cuando:** cada ejemplo del GDD es una prueba automática que pasa, y miles de cadenas al azar no cuelgan ni pasan el tope.
 
