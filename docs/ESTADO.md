@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** planificarla con `/planificar-fase 2`.
+**Próximo paso:** tarea 1, la cadena como función pura.
 
 ## Hecho
 
@@ -9,6 +9,34 @@
 - Arte: packs CC0, scripts y PNG generados de los seis personajes, los tres enemigos, las tres armas y el escenario. Ver `art/LEEME.md`.
 - **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+
+## Tareas de la fase 2
+
+**Meta:** elegir cualquier combinación de piezas en el panel y que la Pistol dispare eso.
+
+- [ ] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
+- [ ] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
+- [ ] 3. **On Hit, On Kill y el tope de 64.**
+- [ ] 4. **Blast y las explosiones.**
+- [ ] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
+- [ ] 6. **Saw y Giant.**
+- [ ] 7. **Magnet.**
+- [ ] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
+- [ ] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
+
+### Decidido por el autor (28 dic 2026)
+
+- Dos disparadores seguidos se enganchan al mismo proyectil y comparten lo que sigue.
+- On Kill actúa con cada baja, también si la Rat muere después por el ácido.
+- Sin proyectiles sale un clavo débil, de 5 de daño, que sí recibe los modificadores y disparadores.
+- Double abre un abanico de unos 8°.
+- Lo que sale al pegar sigue la dirección del tiro, abierto unos 45° a un lado al azar, y no le pega enseguida al mismo enemigo. Blast estalla ahí mismo y sí lo daña.
+- Bounce da 3 rebotes, también contra coberturas, a las que daña en cada golpe.
+- Los barriles rojos empujan a todos los jugadores sin dañarlos, y dañan a enemigos y coberturas.
+- Blast no empuja a quien dispara.
+- Números de partida: Saw 430 px/s y 10 de daño, una vez por enemigo. Acid 520 px/s, 5 de daño y 5 por segundo durante 3 s, sin acumularse. Lava 430 px/s y 20. Blast 15 en 40 px. Giant × 1,5 de daño, × 1,75 de tamaño y un empujón chico. Magnet busca a 160 px. Barril rojo 40 en 64 px, y enciende a otros con 0,1 s de demora.
+- Provisorio: todos empiezan con Nail en la Pistol y los slots fijos vacíos.
+- Las sombras y las plataformas se generan con `plataformas.py`, y `clavo.png` se borró.
 
 ## Tareas de la fase 1 (cerrada)
 

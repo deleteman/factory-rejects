@@ -25,11 +25,23 @@ Las hojas de `personajes/` salen con los colores de p1. Para los otros jugadores
 
 ## Escenario
 
-`sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. El contorno oscuro lo agrega el juego: no hace falta dibujarlo. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego. Los que empiezan con `platform_` arman las plataformas y los escribe `art/scripts/efectos.py`: las losas `top` se pintan en Tiled, y el juego agrega el frente, el contorno negro y la sombra.
+`sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. El contorno oscuro lo agrega el juego: no hace falta dibujarlo. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego. Los que empiezan con `platform_` arman las plataformas y los escribe `art/scripts/plataformas.py`, junto con las sombras de `efectos/`: las losas `top` se pintan en Tiled, y el juego agrega el frente, el contorno negro y la sombra.
 
-## Efectos
+## Balas, charcos y efectos
 
-`sprites/generados/efectos/` tiene lo que no sale de un modelo, como la sombra y el clavo. El clavo apunta a la derecha y el juego lo gira. Lo escribe `art/scripts/efectos.py`, que no necesita Blender.
+Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `cuadrosPorSegundo`).
+
+| Archivo | Uso |
+| --- | --- |
+| `balas/` nail, saw, acid, lava, enemy | Apuntan a la derecha; el código las gira. `saw` se anima sola y no hace falta girarla |
+| `charcos/` acid y lava, en small, medium y large | Tamaño según el enemigo: Rat, Gunner, Brick. Animaciones: `aparecer`, `quieto` (en bucle) y `apagarse`, que ya incluye el parpadeo |
+| `efectos/` acid_splash, lava_splash | 4 filas = 4 variantes, elegir una al azar |
+| `efectos/` acid_stain, lava_stain | Mancha sin daño que queda en el piso, 4 variantes. Es opcional |
+| `efectos/` blast, saw_spark | Explosión y chispas de la sierra |
+| `escenario/` barrel_red_small, barrel_red_large | 3 cuadros: entero, avisa (alternar con entero antes de explotar) y roto |
+| `escenario/lava_terrain` | Terreno para Tiled: 16 combinaciones de esquinas de 32 x 32, y 4 filas de animación. Usarlo como Terrain Set de tipo Corner |
+
+El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre encima de todo esto.
 
 ## Rehacer el arte
 
@@ -46,7 +58,7 @@ Nunca escribe en `sprites/editados/`.
 ## Qué falta
 
 - Animaciones de salto, golpe y muerte.
-- Las otras balas, explosiones, charcos, lava, íconos de piezas y HUD: en los videos de muestra se dibujaban por código. En el juego tienen que ser PNG.
+- Laser, Lightning y Black Hole, íconos de piezas y HUD.
 - Management, Crank y The Press como jefe. `press.png` es solo la prensa del escenario.
 
 ## Origen y licencias
