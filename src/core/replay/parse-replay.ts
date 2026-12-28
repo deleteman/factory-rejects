@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { contentSchema } from '../content/schemas';
+import { buildSchema, contentSchema } from '../content/schemas';
 import { spanishErrors } from '../content/spanish-errors';
 import { REPLAY_VERSION, type Replay } from './replay';
 
@@ -59,6 +59,7 @@ const stateSchema = z.strictObject({
       health: z.number(),
       safeTicks: ticksSchema,
       push: vectorSchema,
+      build: buildSchema,
     }),
   ),
   bullets: z.array(
@@ -67,6 +68,8 @@ const stateSchema = z.strictObject({
       height: z.number(),
       velocity: vectorSchema,
       overCovers: z.boolean(),
+      damage: z.number(),
+      bounces: z.int().nonnegative(),
     }),
   ),
   covers: z.array(z.strictObject({ index: z.int().nonnegative(), health: z.number() })),

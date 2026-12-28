@@ -9,6 +9,7 @@ export const testContent: GameContent = {
     health: 100,
     hit: { protection: 0.5, push: 24, clearRadius: 32, clearPush: 40 },
     restartDelay: 1.5,
+    startingBuild: { slots: [null, null, null], weapon: ['nail'] },
     jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
   },
   chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
@@ -17,7 +18,7 @@ export const testContent: GameContent = {
     bounce: { type: 'modifier', bounces: 3 },
     double: { type: 'multiplier', copies: 2 },
   },
-  chain: { weakNail: { speed: 600, damage: 5 } },
+  chain: { fan: 8, weakNail: { speed: 600, damage: 5 } },
   covers: { health: 40 },
   enemies: {
     rat: {

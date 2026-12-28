@@ -1,3 +1,4 @@
+import type { Build } from '../chain/chain';
 import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
@@ -29,6 +30,7 @@ export interface PlayerState {
   safeTicks: number;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
+  build: Build;
 }
 
 export interface BulletState {
@@ -43,6 +45,9 @@ export interface BulletState {
   velocity: Vector;
   /** Si se hizo desde arriba de algo: pasa por encima de las coberturas. */
   overCovers: boolean;
+  damage: number;
+  /** Cuántas veces más puede rebotar. */
+  bounces: number;
 }
 
 /** Una cobertura que ya recibió algún tiro. */

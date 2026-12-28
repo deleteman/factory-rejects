@@ -7,6 +7,18 @@ const pixelsPerSecond = z.number().positive();
 // Menos de un paso de simulación no existe.
 const seconds = z.number().min(1 / TICKS_PER_SECOND);
 
+// Son reglas del juego y no balance: el panel, los controles y la pantalla cuentan con estos lugares.
+export const FIXED_SLOTS = 3;
+export const WEAPON_SLOTS = 3;
+
+/** Las piezas que dispara un jugador, en el orden en que se ejecutan. */
+export const buildSchema = z.strictObject({
+  /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
+  slots: z.array(z.string().nullable()).length(FIXED_SLOTS),
+  /** Las piezas del arma. */
+  weapon: z.array(z.string()).max(WEAPON_SLOTS),
+});
+
 // strictObject: un campo mal escrito es un error, no un dato que se ignora en silencio.
 const playersSchema = z.strictObject({
   runSpeed: pixelsPerSecond,
@@ -25,6 +37,8 @@ const playersSchema = z.strictObject({
   }),
   /** Provisorio: con todos caídos, cuánto falta para que la sala vuelva a empezar. */
   restartDelay: seconds,
+  /** Provisorio, hasta que cada monstruo traiga la suya: con qué piezas empieza cada uno. */
+  startingBuild: buildSchema,
   jump: z.strictObject({
     airSpeed: pixelsPerSecond,
     duration: seconds,
@@ -51,6 +65,8 @@ const pieceSchema = z.discriminatedUnion('type', [
 ]);
 
 const chainSchema = z.strictObject({
+  /** Cuántos grados abre un disparo de varios proyectiles, del primero al último. */
+  fan: z.number().nonnegative().max(90),
   /** Lo que sale cuando la cadena no tiene ningún proyectil. */
   weakNail: z.strictObject(projectileNumbers),
 });
@@ -94,18 +110,29 @@ export const contentFiles = {
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
-export const contentSchema = z.object({
-  players: contentFiles.players.schema,
-  chassis: contentFiles.chassis.schema,
-  pieces: contentFiles.pieces.schema,
-  chain: contentFiles.chain.schema,
-  covers: contentFiles.covers.schema,
-  enemies: contentFiles.enemies.schema,
-  room: contentFiles.room.schema,
-});
+export const contentSchema = z
+  .object({
+    players: contentFiles.players.schema,
+    chassis: contentFiles.chassis.schema,
+    pieces: contentFiles.pieces.schema,
+    chain: contentFiles.chain.schema,
+    covers: contentFiles.covers.schema,
+    enemies: contentFiles.enemies.schema,
+    room: contentFiles.room.schema,
+  })
+  .superRefine(({ players, pieces }, context) => {
+    for (const [part, names] of Object.entries(players.startingBuild)) {
+      for (const [index, name] of names.entries()) {
+        if (name === null || Object.hasOwn(pieces, name)) continue;
+        const path = ['players', 'startingBuild', part, index];
+        context.addIssue({ code: 'custom', path, message: `no existe la pieza ${name}` });
+      }
+    }
+  });
 
 export type GameContent = z.infer<typeof contentSchema>;
 export type PlayerContent = GameContent['players'];
+export type BuildContent = z.infer<typeof buildSchema>;
 export type PieceContent = z.infer<typeof pieceSchema>;
 export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type RatContent = GameContent['enemies']['rat'];

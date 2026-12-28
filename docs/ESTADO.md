@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 2, la Pistol dispara su cadena y el panel arma builds.
+**Próximo paso:** tarea 3, On Hit, On Kill y el tope de 64.
 
 ## Hecho
 
@@ -15,7 +15,7 @@
 **Meta:** elegir cualquier combinación de piezas en el panel y que la Pistol dispare eso.
 
 - [x] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
-- [ ] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
+- [x] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
 - [ ] 3. **On Hit, On Kill y el tope de 64.**
 - [ ] 4. **Blast y las explosiones.**
 - [ ] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
@@ -23,6 +23,14 @@
 - [ ] 7. **Magnet.**
 - [ ] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
 - [ ] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
+
+Cada jugador tiene su build, que sale de `startingBuild`, en `content/jugadores.json`, y se conserva cuando la sala vuelve a empezar. Cambiarla desde el panel empieza otra grabación.
+
+El abanico es de 8° en total, sin importar cuántos tiros salgan (`chain.fan` en el panel). También separa a dos proyectiles distintos de la misma cadena, para que no vuelen encimados. Falta que el autor lo juzgue.
+
+Los tiros rebotan en paredes, coberturas, decorado que choca y límites de la sala. Contra una Rat se terminan.
+
+Las tres partidas grabadas se regeneraron por los campos nuevos del estado. Sin contar esos campos, cada paso dio igual que antes.
 
 ### Decidido por el autor (28 dic 2026)
 

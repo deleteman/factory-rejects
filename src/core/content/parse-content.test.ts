@@ -89,6 +89,20 @@ describe('un dato inválido nombra el archivo y el campo', () => {
     expect(parse).toThrow('content/piezas.json → nail.type');
   });
 
+  it.each([
+    ['una pieza que no existe', { slots: [null, null, null], weapon: ['clavo'] }, 'weapon.0'],
+    ['una pieza inexistente en un slot', { slots: [null, 'x', null], weapon: [] }, 'slots.1'],
+    ['un slot de menos', { slots: [null, null], weapon: ['nail'] }, 'slots'],
+    [
+      'cuatro piezas en el arma',
+      { slots: [null, null, null], weapon: Array(4).fill('nail') },
+      'weapon',
+    ],
+  ])('en la build inicial, %s', (_name, startingBuild, field) => {
+    const files = { ...validFiles, 'jugadores.json': { ...players, startingBuild } };
+    expect(() => parseContent(files)).toThrow(`content/jugadores.json → startingBuild.${field}`);
+  });
+
   it('avisa todos los errores juntos, no solo el primero', () => {
     const parse = () =>
       parseContent({

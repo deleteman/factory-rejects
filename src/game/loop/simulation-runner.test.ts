@@ -98,11 +98,53 @@ it('un tiro se dibuja entre el paso anterior y el actual, y en pausa donde está
     height: 0,
     velocity: { x: 600, y: 0 },
     overCovers: false,
+    damage: 10,
+    bounces: 0,
   };
   runner.advance(1500 / 60);
   expect(runner.drawBullet(bullet).x).toBeCloseTo(95);
   runner.paused = true;
   expect(runner.drawBullet(bullet)).toEqual(bullet.position);
+});
+
+it('un tiro que rebota se dibuja entre sus dos posiciones, sin meterse en la pared', () => {
+  const wall = {
+    ...{ sprite: 'pared', x: 200, y: 260 },
+    footprint: { x: 200, y: 100, width: 30, height: 160 },
+  };
+  const shoot = (tick: number): SimulationCommand[] => {
+    if (tick === 0) return [{ type: 'join', playerId: 0 }];
+    const controls = { move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, jump: false };
+    return [{ type: 'control', playerId: 0, ...controls, shoot: tick === 1 }];
+  };
+  const room = { ...content.room, walls: [wall] };
+  const runner = new SimulationRunner({
+    seed: 1,
+    content: { ...content, room },
+    readCommands: shoot,
+  });
+  runner.advance(1000 / 60);
+  runner.setBuild(0, { slots: ['bounce', null, null], weapon: ['nail'] });
+  const drawn: number[] = [];
+  for (let frame = 0; frame < 60; frame++) {
+    runner.advance(1000 / 240);
+    drawn.push(...runner.state.bullets.map((bullet) => runner.drawBullet(bullet).x));
+  }
+  expect(Math.max(...drawn)).toBeGreaterThan(190);
+  expect(Math.max(...drawn)).toBeLessThanOrEqual(200);
+});
+
+it('cambiar la build de un jugador no toca la de los demás', () => {
+  const join: SimulationCommand[] = [
+    { type: 'join', playerId: 0 },
+    { type: 'join', playerId: 1 },
+  ];
+  const runner = new SimulationRunner({ seed: 1, content, readCommands: () => join });
+  runner.advance(1000 / 60);
+  const build = { slots: ['double', null, null], weapon: ['nail', 'bounce'] };
+  runner.setBuild(1, build);
+  const { startingBuild } = content.players;
+  expect(runner.state.players.map((player) => player.build)).toEqual([startingBuild, build]);
 });
 
 describe('pausa y paso a paso', () => {

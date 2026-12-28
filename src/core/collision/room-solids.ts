@@ -31,17 +31,30 @@ export interface BulletTarget {
   cover?: number;
 }
 
+/** Los cuatro bordes de la sala, del lado de afuera. */
+function roomEdges({ width, height }: Room): BulletTarget {
+  const areas = [
+    { x: -1, y: -1, width: width + 2, height: 1 },
+    { x: -1, y: height, width: width + 2, height: 1 },
+    { x: -1, y: -1, width: 1, height: height + 2 },
+    { x: width, y: -1, width: 1, height: height + 2 },
+  ];
+  return { areas };
+}
+
 /**
  * Lo que frena un tiro. Las plataformas no: el tiro sube solo hasta el blanco. Los hechos desde
- * arriba pasan por encima de todo, menos de las paredes.
+ * arriba pasan por encima de todo, menos de las paredes y los bordes de la sala.
  */
 export function bulletTargets(
-  { walls, covers, decorations }: Room,
+  room: Room,
   { overCovers, handHeight }: { overCovers: boolean; handHeight: number },
 ): BulletTarget[] {
-  const solid = (overCovers ? walls : [...walls, ...decorations]).flatMap(({ footprint }) =>
+  const { walls, covers, decorations } = room;
+  const pieces = (overCovers ? walls : [...walls, ...decorations]).flatMap(({ footprint }) =>
     footprint ? [{ areas: [footprint] }] : [],
   );
+  const solid = [roomEdges(room), ...pieces];
   if (overCovers) return solid;
   const breakable = covers.flatMap(({ footprint }, cover) => {
     if (!footprint) return [];

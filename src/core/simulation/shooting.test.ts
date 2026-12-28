@@ -119,6 +119,8 @@ describe('disparar', () => {
       height: 0,
       velocity: STILL,
       overCovers: false,
+      damage: 10,
+      bounces: 0,
     }));
     step({ aim: RIGHT, shoot: true });
     expect(state.bullets).toHaveLength(MAX_BULLETS);

@@ -1,3 +1,4 @@
+import type { Build } from '../../core/chain/chain';
 import type { GameContent } from '../../core/content/schemas';
 import type { Room } from '../../core/content/room-schema';
 import type { Vector } from '../../core/math/vector';
@@ -48,6 +49,7 @@ export class SimulationRunner {
   readonly #readCommands: RunnerOptions['readCommands'];
   /** De cada cuerpo, dónde estaba en el paso anterior. */
   readonly #previousPositions = new WeakMap<Body, Vector & { height: number }>();
+  readonly #previousBullets = new WeakMap<BulletState, Vector>();
   #pendingSteps = 0;
   #requestedSteps = 0;
 
@@ -71,6 +73,12 @@ export class SimulationRunner {
     this.content = { ...this.content, room };
     this.state.covers = [];
     this.removeRats();
+  }
+
+  /** Las piezas de un jugador. Los tiros que ya salieron no cambian. */
+  setBuild(id: PlayerId, build: Build): void {
+    const player = this.state.players.find((candidate) => candidate.id === id);
+    if (player) player.build = build;
   }
 
   /** Saca las que hay. Si el contenido lo permite, después llega otro grupo. */
@@ -125,10 +133,18 @@ export class SimulationRunner {
     };
   }
 
-  /** Lo mismo para un tiro. Va siempre derecho, así que alcanza con volver un poco atrás. */
-  drawBullet({ position, velocity }: BulletState): Vector {
-    const back = (1 - this.#progress) / TICKS_PER_SECOND;
-    return { x: position.x - velocity.x * back, y: position.y - velocity.y * back };
+  /** Lo mismo para un tiro. El recién salido no tiene paso anterior: se lo dibuja un poco atrás. */
+  drawBullet(bullet: BulletState): Vector {
+    const { position, velocity } = bullet;
+    const back = 1 - this.#progress;
+    const previous = this.#previousBullets.get(bullet) ?? {
+      x: position.x - velocity.x / TICKS_PER_SECOND,
+      y: position.y - velocity.y / TICKS_PER_SECOND,
+    };
+    return {
+      x: position.x + (previous.x - position.x) * back,
+      y: position.y + (previous.y - position.y) * back,
+    };
   }
 
   /** Cuánto del último paso ya se ve. En pausa se ve el estado exacto, no un punto intermedio. */
@@ -139,6 +155,9 @@ export class SimulationRunner {
   #step(): SimulationEvent[] {
     for (const body of [...this.state.players, ...this.state.rats.alive]) {
       this.#previousPositions.set(body, { ...body.position, height: body.height });
+    }
+    for (const bullet of this.state.bullets) {
+      this.#previousBullets.set(bullet, { ...bullet.position });
     }
     const commands = this.#readCommands(this.state.tick);
     const events = stepSimulation(this.state, commands, this.content);

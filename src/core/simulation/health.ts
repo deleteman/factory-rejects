@@ -60,7 +60,10 @@ export function restartWhenAllDown(
   }
   state.allDownTicks++;
   if (state.allDownTicks < secondsToTicks(players.restartDelay)) return [];
-  state.players = state.players.map(({ id }) => createPlayer(id, { players, room }));
+  state.players = state.players.map(({ id, build }) => ({
+    ...createPlayer(id, { players, room }),
+    build,
+  }));
   state.bullets = [];
   state.covers = [];
   state.rats.alive = [];
@@ -83,5 +86,6 @@ export function createPlayer(
     health: players.health,
     safeTicks: 0,
     push: { x: 0, y: 0 },
+    build: players.startingBuild,
   };
 }

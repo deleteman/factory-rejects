@@ -95,12 +95,28 @@ export function resolvePosition(
  * `null` si no entra. Salir de adentro no cuenta.
  */
 export function entryInto(from: Vector, to: Vector, solid: Rect): number | null {
-  // Qué parte del camino ya hizo al entrar y al salir. Está adentro cuando entró en los dos ejes.
-  const horizontal = crossing(from.x, to.x, solid.x, solid.width);
-  const vertical = crossing(from.y, to.y, solid.y, solid.height);
+  const { horizontal, vertical } = crossings(from, to, solid);
   const enter = Math.max(horizontal.enter, vertical.enter);
   const exit = Math.min(horizontal.exit, vertical.exit);
   return enter >= 0 && enter <= 1 && enter < exit ? enter : null;
+}
+
+/** Por cuánto se multiplica cada eje de lo que falta recorrer, si rebota en vez de entrar. */
+export function bounceOff(from: Vector, to: Vector, solid: Rect) {
+  const { horizontal, vertical } = crossings(from, to, solid);
+  // Choca con el lado del eje en el que entra último. En una esquina exacta, con los dos.
+  return {
+    x: horizontal.enter >= vertical.enter ? -1 : 1,
+    y: vertical.enter >= horizontal.enter ? -1 : 1,
+  } as const;
+}
+
+/** Qué parte del camino ya hizo al entrar y al salir. Está adentro cuando entró en los dos ejes. */
+function crossings(from: Vector, to: Vector, solid: Rect) {
+  return {
+    horizontal: crossing(from.x, to.x, solid.x, solid.width),
+    vertical: crossing(from.y, to.y, solid.y, solid.height),
+  };
 }
 
 function crossing(from: number, to: number, start: number, size: number) {

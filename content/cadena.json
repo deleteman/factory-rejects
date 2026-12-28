@@ -1,3 +1,4 @@
 {
+  "fan": 8,
   "weakNail": { "speed": 600, "damage": 5 }
 }

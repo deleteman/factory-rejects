@@ -3,8 +3,10 @@ import type { Room } from '../../core/content/room-schema';
 import { contentFiles } from '../../core/content/schemas';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SimulationRunner } from '../loop/simulation-runner';
+import { BuildFields } from './build-fields';
 import { CollisionView } from './collision-view';
 import { contentNumbers, withNumber } from './content-numbers';
+import { element } from './element';
 import { Recording } from './recording';
 import { REPLAY_SAVED, SAVE_REPLAY, type ReplaySaved } from './replay-messages';
 import { ROOMS_CHANGED, type RoomsChanged } from './room-messages';
@@ -20,6 +22,9 @@ const STYLE = `
   .debug button { width: 100%; margin-top: 4px; }
   .debug label { display: flex; justify-content: space-between; margin-top: 4px; }
   .debug input[type='number'] { width: 80px; }
+  .debug .build { display: grid; grid-template-columns: 5ch repeat(3, 1fr); gap: 2px 4px;
+    margin-top: 4px; }
+  .debug .build select { min-width: 0; padding: 0; font-size: 11px; }
   .debug output { display: block; margin-top: 4px; white-space: pre-wrap; }
 `;
 
@@ -27,16 +32,6 @@ const STYLE = `
 const PAUSE_KEY = 'F8';
 const STEP_KEY = 'F9';
 const SAVE_TIMEOUT_MS = 5000;
-
-function element<Tag extends keyof HTMLElementTagNameMap>(
-  tag: Tag,
-  properties: Partial<HTMLElementTagNameMap[Tag]> = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[Tag] {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
-}
 
 function describeSaved(saved: ReplaySaved): string {
   if ('error' in saved) return `No se guardó. ${saved.error}`;
@@ -66,6 +61,7 @@ class DebugPanel {
   });
   readonly #status = element('output');
   readonly #message = element('output');
+  readonly #builds: BuildFields;
   readonly #root: HTMLElement;
   readonly #showRoom: ShowRoom;
   /** De a cuántas venían antes de apagarlas. */
@@ -78,6 +74,10 @@ class DebugPanel {
     this.#groupSize = runner.content.enemies.groups.size;
     this.#recording = new Recording(runner);
     this.#collisions = new CollisionView(scene, runner);
+    this.#builds = new BuildFields((id, build) => {
+      this.#recording.changeBuild(id, build);
+      this.#message.textContent = `Cambió la build de J${id + 1}. Empezó otra grabación.`;
+    });
     this.#root = this.#build();
     document.body.append(this.#root);
     this.#listen();
@@ -92,6 +92,7 @@ class DebugPanel {
       ({ id, health }) => `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'}`,
     );
     this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
+    this.#builds.update(state.players, this.#runner.content);
     this.#collisions.update();
   }
 
@@ -127,6 +128,7 @@ class DebugPanel {
       this.#stepButton,
       element('label', {}, 'Ver colisiones', collisions),
       element('label', {}, 'Rats', rats),
+      this.#builds.root,
       ...contentNumbers(this.#runner.content).map(({ path }) => this.#numberField(path)),
       element('button', {
         textContent: 'Empezar otra grabación',
@@ -192,17 +194,21 @@ class DebugPanel {
       },
       { signal },
     );
-    // Escribir un número no tiene que sumar ni mover a nadie.
+    // Escribir un número o elegir una pieza no tiene que sumar ni mover a nadie.
     this.#root.addEventListener('keydown', (event) => {
-      if (!(event.target instanceof HTMLInputElement) || /^F\d+$/.test(event.code)) return;
+      const { target } = event;
+      const inField = target instanceof HTMLInputElement || target instanceof HTMLSelectElement;
+      if (!inField || /^F\d+$/.test(event.code)) return;
       event.stopPropagation();
-      if (event.code === 'Enter') event.target.blur();
+      if (event.code === 'Enter') target.blur();
     });
     // Un botón con el foco se volvería a apretar con el espacio, y un campo se quedaría con WASD.
     window.addEventListener(
       'mouseup',
       ({ target }) => {
-        const inField = target instanceof HTMLInputElement && target.type === 'number';
+        const inField =
+          target instanceof HTMLSelectElement ||
+          (target instanceof HTMLInputElement && target.type === 'number');
         if (!inField && document.activeElement instanceof HTMLElement)
           document.activeElement.blur();
       },

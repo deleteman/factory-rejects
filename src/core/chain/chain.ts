@@ -1,11 +1,9 @@
-import type { GameContent, PieceContent, ProjectilePiece } from '../content/schemas';
+import type { BuildContent, GameContent, PieceContent, ProjectilePiece } from '../content/schemas';
 
-/** Las piezas que dispara un jugador, en el orden en que se ejecutan. */
+/** Lo mismo que en los datos, pero nadie la modifica: una build nueva reemplaza a la anterior. */
 export interface Build {
-  /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
-  slots: readonly (string | null)[];
-  /** Las piezas del arma. */
-  weapon: readonly string[];
+  slots: Readonly<BuildContent['slots']>;
+  weapon: Readonly<BuildContent['weapon']>;
 }
 
 /** Lo que sale cuando la cadena no tiene ningún proyectil. No es una pieza: nadie lo puede llevar. */
