@@ -20,6 +20,8 @@ const sheetSchema = z.object({
     .optional(),
   /** De los que se animan solos, como los efectos. */
   cuadrosPorSegundo: z.number().positive().optional(),
+  /** Cómo se ve una pieza según lo que le pasa. */
+  cuadros: z.record(z.string(), z.int().nonnegative()).optional(),
   /** PNG de la capa de brazos, en la misma carpeta. */
   brazos: z.string().optional(),
 });
@@ -91,6 +93,13 @@ export class SpriteLibrary {
   weaponFrame(name: string, direction: Vector): number {
     const angles = this.#sheets.get(name)?.angulos;
     return angles === undefined ? 0 : weaponFrame(direction, angles);
+  }
+
+  /** El cuadro con ese nombre, como `avisa` en un barril rojo. */
+  namedFrame(name: string, frame: string): number {
+    const index = this.#sheets.get(name)?.cuadros?.[frame];
+    if (index === undefined) throw new Error(`A ${name}.json le falta el cuadro ${frame}`);
+    return index;
   }
 
   /** Los efectos son una tira de cuadros que pasa una vez. El ancho es el de un cuadro. */

@@ -16,6 +16,8 @@ const pieceSchema = z.strictObject({
   top: pixels.optional(),
   /** Si su sombra es ovalada. No cambia cómo choca. */
   round: z.literal(true).optional(),
+  /** Si explota al romperse. */
+  explosive: z.literal(true).optional(),
   /** A qué altura apoya. Sin esto, en el piso. */
   base: pixels.optional(),
 });

@@ -81,11 +81,11 @@ describe('Blast', () => {
       { weapon: ['blast'] },
       { covers: [coverAt(150), coverAt(300), coverAt(155)] },
     );
-    state.covers = [{ index: 2, health: 0 }];
+    state.covers = [{ index: 2, health: 0, fuse: null }];
     events.length = 0;
     fire();
     expect(events.slice(1)).toEqual([{ type: 'coverHit', cover: 0 }]);
-    expect(state.covers).toContainEqual({ index: 0, health: 40 - 15 });
+    expect(state.covers).toContainEqual({ index: 0, health: 40 - 15, fuse: null });
   });
 });
 

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 5, barriles rojos.
+**Próximo paso:** tarea 6, Saw y Giant.
 
 ## Hecho
 
@@ -18,7 +18,7 @@
 - [x] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
 - [x] 3. **On Hit, On Kill y el tope de 64.**
 - [x] 4. **Blast y las explosiones.**
-- [ ] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
+- [x] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
 - [ ] 6. **Saw y Giant.**
 - [ ] 7. **Magnet.**
 - [ ] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
@@ -40,9 +40,11 @@ El GDD ya lo dice así.
 
 Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada. Falta que el autor lo juzgue.
 
+Un barril rojo aguanta 40, como las demás coberturas. Al quedarse sin vida arde 0,1 s, avisando, y explota: 40 de daño en 64 px a Rats y coberturas, y corre 48 px a todos los jugadores, también a quien lo rompió (`covers.explosive` en el panel). Si su daño rompe a otro barril rojo, ese se enciende y explota 0,1 s después. Sus restos quedan en el piso y no estorban. En Tiled son dos piezas más de `coberturas`, con la propiedad `explosiva`. Hay tres en la sala: dos juntos, a la derecha de los jugadores, y uno a la izquierda.
+
 El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar. Que On Hit actúe una sola vez ya se cumple porque el clavo se termina en la Rat: con Saw, que atraviesa, hay que recordarlo en cada tiro (tarea 6).
 
-Las tres partidas grabadas se regeneraron cuatro veces: tres por campos nuevos del estado (tareas 2, 3 y 4) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.
+Las tres partidas grabadas se regeneraron cinco veces: cuatro por campos nuevos del estado o del contenido (tareas 2 a 5) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.
 
 ### Decidido por el autor (28 dic 2026)
 

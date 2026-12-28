@@ -22,7 +22,7 @@ export const testContent: GameContent = {
     onKill: { type: 'trigger', on: 'kill' },
   },
   chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5 } },
-  covers: { health: 40 },
+  covers: { health: 40, explosive: { damage: 40, radius: 64, push: 48, fuse: 0.1 } },
   enemies: {
     rat: {
       health: 20,

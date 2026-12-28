@@ -10,6 +10,8 @@ export type SimulationEvent =
   | { type: 'roomRestarted' }
   /** `cover` es su lugar en la lista de coberturas de la sala. */
   | { type: 'coverHit'; cover: number }
+  /** Un barril rojo que está por explotar. */
+  | { type: 'coverLit'; cover: number }
   | { type: 'coverBroken'; cover: number }
   /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */
   | { type: 'explosion'; position: Vector; height: number; radius: number }

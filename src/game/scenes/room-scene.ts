@@ -116,6 +116,9 @@ export class RoomScene extends Phaser.Scene {
       case 'coverHit':
         this.#room.hitCover(event.cover);
         break;
+      case 'coverLit':
+        this.#room.lightCover(event.cover);
+        break;
       case 'coverBroken':
         this.#room.breakCover(event.cover);
         break;

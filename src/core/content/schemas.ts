@@ -82,7 +82,11 @@ const chainSchema = z.strictObject({
 });
 
 /** Todas las coberturas aguantan lo mismo. */
-const coversSchema = z.strictObject({ health: z.number().positive() });
+const coversSchema = z.strictObject({
+  health: z.number().positive(),
+  /** Los barriles rojos. `fuse` es cuánto arden desde que se rompen hasta que explotan. */
+  explosive: z.strictObject({ ...explosionNumbers, fuse: seconds }),
+});
 
 const ratSchema = z.strictObject({
   health: z.number().positive(),

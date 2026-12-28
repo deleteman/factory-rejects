@@ -33,6 +33,19 @@ const tilesets = {
         imageheight: 34,
         ...shape(24, { ellipse: true }),
       },
+      {
+        id: 5,
+        type: 'Cobertura',
+        image: '../barrel_red.png',
+        // Una tira de tres cuadros: en Tiled se ve el primero.
+        ...{ imagewidth: 78, imageheight: 34, width: 26, height: 34 },
+        ...shape(24),
+        properties: [{ name: 'explosiva', type: 'bool', value: true }],
+      },
+      {
+        ...{ id: 6, type: 'Decorado', image: '../red_bone.png', imagewidth: 16, imageheight: 6 },
+        properties: [{ name: 'explosiva', type: 'bool', value: true }],
+      },
     ],
   },
 };
@@ -112,6 +125,22 @@ describe('una sala de Tiled', () => {
       enemySpawns: [{ x: 12, y: 7 }],
     });
   });
+});
+
+it('un barril rojo es una cobertura explosiva, del tamaño de un cuadro', () => {
+  const { covers } = convertRoom(mapWith({ covers: [{ ...box, gid: 15 }] }), tilesets);
+  expect(covers).toEqual([
+    {
+      ...{ sprite: 'escenario/barrel_red', x: 40, y: 30, explosive: true },
+      footprint: { x: 28, y: 16, width: 24, height: 14 },
+    },
+  ]);
+});
+
+it('un decorado no puede ser explosivo', () => {
+  const objects = [{ ...box, gid: 16, width: 16, height: 6 }];
+  const extra = [{ name: 'decorado', type: 'objectgroup', objects }];
+  expect(() => convertRoom(mapWith({ extra }), tilesets)).toThrow('solo una cobertura');
 });
 
 describe('plataformas', () => {

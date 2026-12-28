@@ -8,7 +8,7 @@
  "margin": 0,
  "name": "coberturas",
  "spacing": 0,
- "tilecount": 9,
+ "tilecount": 11,
  "tiledversion": "1.12.2",
  "tileheight": 61,
  "tilewidth": 52,
@@ -335,6 +335,106 @@
     "x": 0,
     "y": 0
    }
+  },
+  {
+   "id": 9,
+   "image": "../../../sprites/generados/escenario/barrel_red_large.png",
+   "imageheight": 34,
+   "imagewidth": 84,
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 16,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 24,
+      "x": 2,
+      "y": 18
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 18
+    },
+    {
+     "name": "explosiva",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": true
+    }
+   ],
+   "x": 0,
+   "y": 0,
+   "width": 28,
+   "height": 34
+  },
+  {
+   "id": 10,
+   "image": "../../../sprites/generados/escenario/barrel_red_small.png",
+   "imageheight": 24,
+   "imagewidth": 60,
+   "type": "Cobertura",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 12,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 18,
+      "x": 1,
+      "y": 12
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   },
+   "properties": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 13
+    },
+    {
+     "name": "explosiva",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": true
+    }
+   ],
+   "x": 0,
+   "y": 0,
+   "width": 20,
+   "height": 24
   }
  ],
  "type": "tileset",

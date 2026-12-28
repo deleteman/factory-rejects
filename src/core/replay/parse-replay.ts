@@ -104,7 +104,13 @@ const stateSchema = z.strictObject({
     ),
     nextId: z.int().nonnegative(),
   }),
-  covers: z.array(z.strictObject({ index: z.int().nonnegative(), health: z.number() })),
+  covers: z.array(
+    z.strictObject({
+      index: z.int().nonnegative(),
+      health: z.number(),
+      fuse: ticksSchema.nullable(),
+    }),
+  ),
   rats: z.strictObject({
     alive: z.array(ratSchema),
     nextId: z.int().nonnegative(),

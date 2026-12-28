@@ -25,6 +25,7 @@ interface Point {
 interface Tile {
   sprite: string;
   type: string;
+  /** Lo que mide un cuadro, si la imagen trae varios. */
   width: number;
   height: number;
   anchoredAtBottom: boolean;
@@ -33,12 +34,20 @@ interface Tile {
   /** A qué altura queda quien se le sube. En cero, no se puede. */
   top: unknown;
   round: boolean;
+  explosive: boolean;
 }
 
 function spriteName(image: string): string {
   const name = /sprites\/(?:generados|editados)\/(.+)\.png$/.exec(image)?.[1];
   if (name === undefined) throw new Error(`la imagen ${image} no está en sprites/`);
   return name;
+}
+
+function isMarked(
+  { properties }: { properties: { name: string; value: unknown }[] },
+  name: string,
+) {
+  return properties.some((property) => property.name === name && property.value === true);
 }
 
 /** Convierte un mapa de Tiled. Junta los errores para poder arreglarlos de una vez. */
@@ -56,11 +65,12 @@ class RoomConverter {
         this.#tiles.set(firstgid + tile.id, {
           sprite: spriteName(tile.image),
           type: tile.type,
-          width: tile.imagewidth,
-          height: tile.imageheight,
+          width: tile.width ?? tile.imagewidth,
+          height: tile.height ?? tile.imageheight,
           anchoredAtBottom: tileset.objectalignment === 'bottom',
           shapes: tile.objectgroup?.objects ?? [],
-          round: tile.properties.some(({ name, value }) => name === 'redonda' && value === true),
+          round: isMarked(tile, 'redonda'),
+          explosive: isMarked(tile, 'explosiva'),
           top: tile.properties.find(({ name }) => name === 'altura')?.value ?? 0,
         });
       }
@@ -226,6 +236,7 @@ function pieceProblem(object: TiledObject, tile: Tile | undefined, type: string)
   if (object.rotation !== 0) return 'está girado';
   if (object.width !== tile.width || object.height !== tile.height) return 'cambió de tamaño';
   if (!tile.anchoredAtBottom) return 'sus piezas no están alineadas abajo';
+  if (tile.explosive && type !== 'Cobertura') return 'solo una cobertura puede ser explosiva';
   return shapeProblem(tile);
 }
 
@@ -248,7 +259,7 @@ function shapeProblem({ sprite, type, shapes, top }: Tile): string | null {
 
 function pieceAt(
   { x, y }: TiledObject,
-  { sprite, width, height, shapes, top, round }: Tile,
+  { sprite, width, height, shapes, top, round, explosive }: Tile,
 ): RoomPiece {
   const [shape] = shapes;
   if (!shape) return { sprite, x, y };
@@ -262,6 +273,7 @@ function pieceAt(
     ...{ sprite, x, y, footprint },
     ...(typeof top === 'number' && top > 0 && { top }),
     ...(round && { round }),
+    ...(explosive && { explosive }),
   };
 }
 

@@ -4,7 +4,7 @@ import { bulletTargets, type BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import { vectorLength, type Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
-import { damageCover } from './covers';
+import { damageCover, isBroken } from './covers';
 import type { SimulationEvent } from './events';
 import type { RatHit } from './explosions';
 import { damageRat, ratTarget } from './rats/rat-damage';
@@ -22,11 +22,10 @@ function reachOf({ motion, height }: PlayerState): BulletReach {
 }
 
 /** Lo que un tiro puede chocar en este momento, según desde dónde se hizo. */
-function targetsNow({ covers }: SimulationState, content: GameContent, reach: BulletReach) {
-  const broken = new Set(covers.filter(({ health }) => health <= 0).map(({ index }) => index));
+function targetsNow(state: SimulationState, content: GameContent, reach: BulletReach) {
   const { handHeight } = content.players;
   return bulletTargets(content.room, { ...reach, handHeight }).filter(
-    ({ cover }) => cover === undefined || !broken.has(cover),
+    ({ cover }) => cover === undefined || !isBroken(state, cover),
   );
 }
 
@@ -212,7 +211,7 @@ function moveBullet(
     }
     const { target, area, at } = hit;
     if (target.cover !== undefined) {
-      events.push(damageCover(state, target.cover, { damage, fullHealth: content.covers.health }));
+      events.push(damageCover(state, { cover: target.cover, damage }, content));
     }
     if (bullet.bounces === 0) return { flying: false, events, released: [] };
     bullet.bounces--;

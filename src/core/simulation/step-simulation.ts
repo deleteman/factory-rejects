@@ -1,5 +1,6 @@
 import type { GameContent } from '../content/schemas';
 import type { PlayerId, SimulationCommand } from './commands';
+import { advanceFuses } from './barrels';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
 import { createPlayer, isDown, ratsBite, restartWhenAllDown } from './health';
@@ -57,7 +58,7 @@ export function stepSimulation(
   content: GameContent,
 ): SimulationEvent[] {
   // Antes que los controles: un clavo nuevo se ve primero en la punta del arma.
-  const events = advanceBullets(state, content);
+  const events = [...advanceFuses(state, content), ...advanceBullets(state, content)];
   const current = { ...content, room: standingRoom(state, content.room) };
   for (const command of commands) {
     events.push(

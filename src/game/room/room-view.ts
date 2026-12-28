@@ -6,7 +6,7 @@ import {
   platformTiles,
   type PlatformTile,
 } from './platform-tiles';
-import { collapseCover, type PieceImages } from './cover-view';
+import { blinkCover, collapseCover, leaveRemains, type PieceImages } from './cover-view';
 import { flash } from './flash';
 import { addOutline } from './outline';
 import { pieceDepth, raisedDepth } from './room-depth';
@@ -51,6 +51,7 @@ export class RoomView {
   /** Reemplaza lo que se ve. Los sprites de `roomSprites` ya tienen que estar cargados. */
   show(room: Room, bodyRadius: number): void {
     this.#scene.tweens.killTweensOf(this.#images);
+    for (const { blink } of this.#covers) blink?.remove();
     for (const image of this.#images) image.destroy();
     this.#images = [];
     this.#addFloor(room);
@@ -66,7 +67,15 @@ export class RoomView {
 
   breakCover(index: number): void {
     const cover = this.#covers[index];
-    if (cover) collapseCover(cover);
+    if (!cover) return;
+    if (cover.blink) leaveRemains(cover, this.#sprites);
+    else collapseCover(cover);
+  }
+
+  /** Un barril rojo por explotar: titila hasta que se rompe. */
+  lightCover(index: number): void {
+    const cover = this.#covers[index];
+    if (cover) blinkCover(cover, this.#sprites);
   }
 
   #addPiece(piece: RoomPiece, bodyRadius: number): PieceImages {

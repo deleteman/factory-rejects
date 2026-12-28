@@ -72,8 +72,10 @@ export interface ShotState {
 export interface CoverState {
   /** Su lugar en la lista de coberturas de la sala. */
   index: number;
-  /** En cero o menos, está rota. */
+  /** En cero o menos, está rota, salvo que todavía arda. */
   health: number;
+  /** Cuántos pasos faltan para que explote. `null` si no está encendida. */
+  fuse: number | null;
 }
 
 /** `warning` es el aviso antes del brinco: se agacha y no camina. */

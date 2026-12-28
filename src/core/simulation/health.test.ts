@@ -153,7 +153,7 @@ describe('caer', () => {
 describe('si caen todos', () => {
   it('a los 1,5 segundos la sala vuelve a empezar, con todos enteros', () => {
     const { state, player, step } = fight({ players: 2, rats: [BESIDE] });
-    state.covers = [{ index: 0, health: 0 }];
+    state.covers = [{ index: 0, health: 0, fuse: null }];
     player(0).health = 0;
     player(1).health = 0;
     expect(step(89)).toEqual([]);

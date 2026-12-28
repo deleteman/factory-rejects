@@ -19,8 +19,8 @@ interface Explosion {
   radius: number;
   /** Cuánto corre a los jugadores que alcanza. */
   push: number;
-  /** Al que la causó no lo empuja. */
-  playerId: PlayerId;
+  /** Al que la causó no lo empuja. `null` si es de un barril: empuja a todos. */
+  playerId: PlayerId | null;
 }
 
 /** Una Rat a la que le pegó algo de la cadena. */
@@ -53,7 +53,7 @@ export function explode(
   { position, height, damage, radius, push, playerId }: Explosion,
   content: GameContent,
 ): { events: SimulationEvent[]; hits: RatHit[] } {
-  const { players, covers, room } = content;
+  const { players, room } = content;
   const events: SimulationEvent[] = [
     { type: 'explosion', position: { ...position }, height, radius },
   ];
@@ -75,7 +75,7 @@ export function explode(
   for (const { cover, areas } of bulletTargets(room, reach)) {
     if (cover === undefined || isBroken(state, cover)) continue;
     if (!areas.some((area) => overlaps(center, radius, area))) continue;
-    events.push(damageCover(state, cover, { damage, fullHealth: covers.health }));
+    events.push(damageCover(state, { cover, damage }, content));
   }
   for (const player of standing(state.players)) {
     const seen = { x: player.position.x, y: player.position.y - player.height };
