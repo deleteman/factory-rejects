@@ -30,6 +30,8 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'pieces.blast.radius', value: 40 },
     { path: 'pieces.blast.push', value: 32 },
     { path: 'pieces.bounce.bounces', value: 3 },
+    { path: 'pieces.magnet.homing.range', value: 160 },
+    { path: 'pieces.magnet.homing.turn', value: 270 },
     { path: 'pieces.giant.damageFactor', value: 1.5 },
     { path: 'pieces.giant.sizeFactor', value: 1.75 },
     { path: 'pieces.giant.knockback', value: 12 },

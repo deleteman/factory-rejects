@@ -29,6 +29,25 @@ export function rotate({ x, y }: Vector, degrees: number): Vector {
   return { x: x * cosine - y * sine, y: x * sine + y * cosine };
 }
 
+/** Positivo si el segundo queda hacia el lado en el que gira `rotate`. */
+function cross(one: Vector, other: Vector): number {
+  return one.x * other.y - one.y * other.x;
+}
+
+export function dot(one: Vector, other: Vector): number {
+  return one.x * other.x + one.y * other.y;
+}
+
+/** Gira un vector hacia `way`, hasta esos grados y sin pasarse. El largo no cambia. */
+export function turnTowards(vector: Vector, way: Vector, degrees: number): Vector {
+  const side = Math.sign(cross(vector, way));
+  if (side === 0) return vector;
+  const turned = rotate(vector, side * degrees);
+  if (Math.sign(cross(turned, way)) === side) return turned;
+  const scale = vectorLength(vector) / vectorLength(way);
+  return { x: way.x * scale, y: way.y * scale };
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }

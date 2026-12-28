@@ -73,7 +73,7 @@ const pieceSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('projectile'),
     ...projectileNumbers,
-    /** Sigue de largo después de pegarle a un enemigo. Le pega una sola vez a cada uno. */
+    /** Sigue de largo después de pegarle a un enemigo. A cada uno le pega una vez por rebote. */
     pierces: z.literal(true).optional(),
   }),
   z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
@@ -85,6 +85,8 @@ const pieceSchema = z.discriminatedUnion('type', [
       sizeFactor: z.number().positive().optional(),
       /** Cuánto corre a los enemigos a los que les pega. */
       knockback: pixels.optional(),
+      /** Dobla hacia los enemigos que tenga a esa distancia, hasta esos grados por segundo. */
+      homing: z.strictObject({ range: pixels, turn: z.number().positive() }).optional(),
     })
     .refine((piece) => Object.keys(piece).length > 1, 'un modificador tiene que cambiar algo'),
   z.strictObject({ type: z.literal('multiplier'), copies: z.int().min(2) }),

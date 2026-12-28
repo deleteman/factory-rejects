@@ -53,6 +53,8 @@ const plannedFields = {
   damageFactor: z.number(),
   sizeFactor: z.number(),
   knockback: z.number(),
+  homingRange: z.number(),
+  homingTurn: z.number(),
   triggers: z.array(triggerSchema),
 };
 const plannedSchema = z.discriminatedUnion('type', [
@@ -100,6 +102,9 @@ const stateSchema = z.strictObject({
       knockback: z.number(),
       pierces: z.boolean(),
       hits: z.array(z.int().nonnegative()),
+      hasHit: z.boolean(),
+      homingRange: z.number(),
+      homingTurn: z.number(),
       bounces: z.int().nonnegative(),
       shot: z.int().nonnegative(),
       step: z.int().nonnegative(),

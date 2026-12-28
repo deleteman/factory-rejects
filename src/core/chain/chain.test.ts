@@ -6,7 +6,15 @@ import { executionsFrom, planChain, projectileOf } from './chain';
 
 const content = { pieces: contentFiles.pieces.schema.parse(pieces), chain };
 
-const unchanged = { copies: 1, bounces: 0, damageFactor: 1, sizeFactor: 1, knockback: 0 };
+const unchanged = {
+  copies: 1,
+  bounces: 0,
+  damageFactor: 1,
+  sizeFactor: 1,
+  knockback: 0,
+  homingRange: 0,
+  homingTurn: 0,
+};
 
 /**
  * Lo que sale de un disparo, en pocas palabras: `2 nail +3` son dos clavos con 3 rebotes. Con
@@ -212,6 +220,29 @@ describe('Giant', () => {
     expect(saw).toMatchObject({ damageFactor: 2.25, sizeFactor: 3.0625, knockback: 24 });
     // Los números de la pieza no se tocan: por eso lo que se repite sale normal.
     expect(saw).toMatchObject({ damage: 10, radius: 8 });
+  });
+});
+
+describe('Magnet', () => {
+  const homing = (weapon: readonly string[]) =>
+    planChain({ slots: [], weapon }, content).map(
+      ({ piece, homingRange, homingTurn }) => `${piece} ${homingRange} ${homingTurn}`,
+    );
+
+  it('va al próximo proyectil o, si no hay, al anterior', () => {
+    expect(homing(['magnet', 'nail', 'saw'])).toEqual(['nail 160 270', 'saw 0 0']);
+    expect(homing(['nail', 'magnet'])).toEqual(['nail 160 270']);
+    expect(homing(['magnet'])).toEqual(['weakNail 160 270']);
+  });
+
+  it('antes de un disparador es del tiro, y después es de lo que sale', () => {
+    expect(homing(['nail', 'magnet', 'onHit'])).toEqual(['nail 160 270', 'nail 0 0']);
+    expect(homing(['nail', 'onHit', 'magnet'])).toEqual(['nail 0 0', 'nail 160 270']);
+    expect(homing(['magnet', 'onHit', 'nail'])).toEqual(['nail 160 270', 'nail 0 0']);
+  });
+
+  it('dos doblan el doble, pero no buscan más lejos', () => {
+    expect(homing(['magnet', 'magnet', 'nail'])).toEqual(['nail 160 540']);
   });
 });
 

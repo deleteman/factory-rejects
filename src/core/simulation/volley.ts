@@ -84,7 +84,7 @@ export function launch(
   const directions = fanOut(facing, flying.length, content.chain.fan);
   launched.bullets = flying.map(({ step, projectile }, index) => {
     const direction = directions[index] ?? facing;
-    const { speed, bounces, knockback } = projectile;
+    const { speed, bounces, knockback, homingRange, homingTurn } = projectile;
     return {
       ...origin,
       position: { ...origin.position },
@@ -93,7 +93,8 @@ export function launch(
       radius: projectile.radius * projectile.sizeFactor,
       pierces: projectile.pierces === true,
       hits: [],
-      ...{ bounces, knockback, shot: shot.id, step },
+      hasHit: false,
+      ...{ bounces, knockback, homingRange, homingTurn, shot: shot.id, step },
     };
   });
   return launched;

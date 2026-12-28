@@ -54,8 +54,14 @@ export interface BulletState {
   knockback: number;
   /** Si sigue de largo después de pegarle a un enemigo. */
   pierces: boolean;
-  /** Las Rats a las que ya les pegó, si atraviesa: no les vuelve a pegar. */
+  /** Las Rats que atravesó desde el último rebote: no les vuelve a pegar hasta el próximo. */
   hits: number[];
+  /** Si ya le pegó a alguna: On Hit actúa solo la primera vez. */
+  hasHit: boolean;
+  /** A cuántos píxeles busca Rats para doblar hacia ellas. En cero, no busca. */
+  homingRange: number;
+  /** Cuántos grados por segundo puede doblar. */
+  homingTurn: number;
   /** Cuántas veces más puede rebotar. */
   bounces: number;
   /** De qué disparo es, y qué paso de su plan. */

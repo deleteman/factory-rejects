@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 7, Magnet.
+**Próximo paso:** tarea 8, Acid y Lava.
 
 ## Hecho
 
@@ -20,7 +20,7 @@
 - [x] 4. **Blast y las explosiones.**
 - [x] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
 - [x] 6. **Saw y Giant.**
-- [ ] 7. **Magnet.**
+- [x] 7. **Magnet.**
 - [ ] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
 - [ ] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
 
@@ -44,13 +44,15 @@ Un barril rojo aguanta 40, como las demás coberturas. Al quedarse sin vida arde
 
 El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar.
 
-Saw atraviesa a las Rats y le pega una sola vez a cada una, también si rebota y vuelve a pasar. Contra paredes y coberturas choca como un clavo. On Hit actúa solo con la primera, y On Kill con cada baja. Suelta chispas donde pega. Falta que el autor lo juzgue.
+Saw atraviesa a las Rats y le pega una vez a cada una. **Cada rebote le permite volver a pegarles** (decidido por el autor, 29 dic 2026). Contra paredes y coberturas choca como un clavo. On Hit actúa una sola vez por sierra, también si rebota, y On Kill con cada baja. Suelta chispas donde pega. Falta que el autor lo juzgue.
 
 Giant multiplica el daño por 1,5 y el tamaño por 1,75, y corre 12 px a la Rat (`pieces.giant` en el panel). Con Blast agranda el círculo y corre a las Rats hacia afuera. Dos Giant se multiplican. Falta que el autor lo juzgue.
 
+Magnet dobla el tiro hasta 270° por segundo hacia la Rat más cercana a menos de 160 px (`pieces.magnet` en el panel). Solo busca a las que tiene adelante, para no quedar dando vueltas, y a la vista: no dobla hacia una tapada por una pared o una cobertura. Dos Magnet doblan el doble, pero no buscan más lejos. A Blast solo no le hace nada, como Bounce. Falta que el autor lo juzgue.
+
 **Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
 
-Las tres partidas grabadas se regeneraron seis veces: cinco por campos nuevos del estado o del contenido (tareas 2 a 6) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14. En ellas el clavo conserva radio 0: el nuevo queda grabado en la tarea 9.
+Las tres partidas grabadas se regeneraron siete veces: seis por campos nuevos del estado o del contenido (tareas 2 a 7) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14. En ellas el clavo conserva radio 0: el nuevo queda grabado en la tarea 9.
 
 ### Decidido por el autor (28 dic 2026)
 
@@ -62,7 +64,7 @@ Las tres partidas grabadas se regeneraron seis veces: cinco por campos nuevos de
 - Bounce da 3 rebotes, también contra coberturas, a las que daña en cada golpe.
 - Los barriles rojos empujan a todos los jugadores sin dañarlos, y dañan a enemigos y coberturas.
 - Blast no empuja a quien dispara.
-- Números de partida: Saw 430 px/s y 10 de daño, una vez por enemigo. Acid 520 px/s, 5 de daño y 5 por segundo durante 3 s, sin acumularse. Lava 430 px/s y 20. Blast 15 en 40 px. Giant × 1,5 de daño, × 1,75 de tamaño y un empujón chico. Magnet busca a 160 px. Barril rojo 40 en 64 px, y enciende a otros con 0,1 s de demora.
+- Números de partida: Saw 430 px/s y 10 de daño, una vez por enemigo en cada rebote. Acid 520 px/s, 5 de daño y 5 por segundo durante 3 s, sin acumularse. Lava 430 px/s y 20. Blast 15 en 40 px. Giant × 1,5 de daño, × 1,75 de tamaño y un empujón chico. Magnet busca a 160 px. Barril rojo 40 en 64 px, y enciende a otros con 0,1 s de demora.
 - El borde de una plataforma frena los tiros hechos desde el piso, haya o no un enemigo arriba, y ahí rebotan los de Bounce. Los hechos en cualquier momento de un salto pasan por encima: así se le pega a quien está arriba. Las coberturas siguen frenando los tiros de un salto desde el piso.
 - Provisorio: todos empiezan con Nail en la Pistol y los slots fijos vacíos.
 - Las sombras y las plataformas se generan con `plataformas.py`, y `clavo.png` se borró.

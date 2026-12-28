@@ -28,6 +28,10 @@ interface Changes {
   sizeFactor: number;
   /** Cuántos píxeles corre a los enemigos a los que les pega. */
   knockback: number;
+  /** A cuántos píxeles busca enemigos para doblar hacia ellos. En cero, no busca. */
+  homingRange: number;
+  /** Cuántos grados por segundo puede doblar. */
+  homingTurn: number;
 }
 
 /** Un proyectil o una explosión que hay que sacar: los números de su pieza, y lo que se los cambia. */
@@ -47,6 +51,8 @@ const UNCHANGED: Changes = {
   damageFactor: 1,
   sizeFactor: 1,
   knockback: 0,
+  homingRange: 0,
+  homingTurn: 0,
 };
 
 function pieceOf(pieces: GameContent['pieces'], name: string): PieceContent {
@@ -66,17 +72,27 @@ function isExecuted(piece: PieceContent): piece is ProjectilePiece | ExplosionPi
   return piece.type === 'projectile' || piece.type === 'explosion';
 }
 
-/** Los rebotes y los empujones se suman. Lo demás se multiplica: dos Double sacan cuatro. */
-function combine(
-  one: Changes,
-  other: { [Field in keyof Changes]?: Changes[Field] | undefined },
-): Changes {
+/** Lo que cambia una pieza. */
+function changesOf(piece: Extract<PieceContent, { type: 'modifier' | 'multiplier' }>): Changes {
+  if (piece.type === 'multiplier') return { ...UNCHANGED, copies: piece.copies };
+  const { bounces = 0, damageFactor = 1, sizeFactor = 1, knockback = 0, homing } = piece;
+  const { range: homingRange = 0, turn: homingTurn = 0 } = homing ?? {};
+  return { copies: 1, bounces, damageFactor, sizeFactor, knockback, homingRange, homingTurn };
+}
+
+/**
+ * Las copias, el daño y el tamaño se multiplican: dos Double sacan cuatro. Lo demás se suma, salvo la
+ * distancia de búsqueda: dos Magnet doblan más, pero no ven más lejos.
+ */
+function combine(one: Changes, other: Changes): Changes {
   return {
-    copies: one.copies * (other.copies ?? 1),
-    bounces: one.bounces + (other.bounces ?? 0),
-    damageFactor: one.damageFactor * (other.damageFactor ?? 1),
-    sizeFactor: one.sizeFactor * (other.sizeFactor ?? 1),
-    knockback: one.knockback + (other.knockback ?? 0),
+    copies: one.copies * other.copies,
+    bounces: one.bounces + other.bounces,
+    damageFactor: one.damageFactor * other.damageFactor,
+    sizeFactor: one.sizeFactor * other.sizeFactor,
+    knockback: one.knockback + other.knockback,
+    homingRange: Math.max(one.homingRange, other.homingRange),
+    homingTurn: one.homingTurn + other.homingTurn,
   };
 }
 
@@ -107,7 +123,7 @@ export function planChain(
       waiting = UNCHANGED;
       triggers = [];
     } else if (piece.type !== 'trigger') {
-      waiting = combine(waiting, piece);
+      waiting = combine(waiting, changesOf(piece));
     } else if (last) {
       // Lo de antes del disparador es del tiro, y lo de después es de lo que sale.
       if (last.triggers.length === 0) giveToLast(last);

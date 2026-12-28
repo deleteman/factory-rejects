@@ -57,7 +57,7 @@ describe('Saw', () => {
     expect(state.bullets).toEqual([]);
   });
 
-  it('con Bounce vuelve, y a la que ya le pegó no le pega de nuevo', () => {
+  it('con Bounce vuelve, y cada rebote le permite pegarle otra vez a la misma', () => {
     const { state, events, fire, step } = shooter(
       { slots: ['bounce', null, null], weapon: ['saw'] },
       { walls: [wall] },
@@ -67,7 +67,19 @@ describe('Saw', () => {
     fire();
     step(70);
     expect(state.bullets[0]?.velocity.x).toBeLessThan(0);
-    expect(events).toEqual([{ type: 'ratHit', rat: 0 }]);
+    const hit = { type: 'ratHit', rat: 0 };
+    expect(events).toEqual([hit, hit]);
+  });
+
+  it('On Hit no vuelve a actuar cuando le pega de nuevo a la vuelta', () => {
+    const build = { slots: ['bounce', null, null], weapon: ['saw', 'onHit', 'nail'] };
+    const { state, events, fire, step } = shooter(build, { walls: [wall] });
+    state.rats.alive = [ratAt(0, 330, 1000)];
+    events.length = 0;
+    fire();
+    step(70);
+    expect(events.length).toBeGreaterThan(1);
+    expect(state.shots.active[0]?.executionsLeft).toBe(64 - 1 - 1);
   });
 
   it('On Hit actúa solo con la primera, aunque atraviese a tres', () => {

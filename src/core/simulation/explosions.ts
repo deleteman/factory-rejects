@@ -35,7 +35,7 @@ export interface RatHit {
   position: Vector;
 }
 
-function middleOf({ x, y, width, height }: Rect): Vector {
+export function middleOf({ x, y, width, height }: Rect): Vector {
   return { x: x + width / 2, y: y + height / 2 };
 }
 

@@ -84,6 +84,7 @@ describe('el abanico', () => {
       ...old,
       ...reach,
       ...{ damage: 1, radius: 3, knockback: 0, pierces: false, hits: [] },
+      ...{ hasHit: false, homingRange: 0, homingTurn: 0 },
       ...{ bounces: 0, shot: 0, step: 0, leaving: null },
     }));
     fire();
