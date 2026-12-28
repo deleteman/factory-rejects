@@ -32,6 +32,13 @@ Los tiros rebotan en paredes, coberturas, decorado que choca, bordes de platafor
 
 Con On Hit o On Kill, lo que sigue en la cadena sale desde donde pegó el tiro, a 45° hacia un lado al azar (`chain.hitTurn` en el panel). Falta que el autor lo juzgue. Si un proyectil tiene los dos y el golpe mata, lo que sigue sale dos veces, una por cada uno.
 
+**Regla nueva, a pedido del autor (29 dic 2026).** Un modificador va al próximo proyectil. Si no hay ninguno y antes hubo un disparador, va a lo que sale al pegar o al matar: `nail`, `onHit`, `double` saca 1 y suelta 2. Sin ningún proyectil, el clavo débil cuenta como si estuviera al principio de la cadena: `onHit`, `double`, `bounce` saca 1 débil y suelta 2 que rebotan.
+
+El GDD todavía dice otra cosa, y lo cambia el autor. Textos propuestos:
+
+- Disparadores: “Si después del disparador no queda ningún proyectil, repite una vez el que tiene enganchado, solo con los modificadores que vengan después del disparador”.
+- Clavo débil: “Si la cadena completa no tiene ningún proyectil, dispara un clavo débil, como si estuviera al principio”.
+
 El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar. Que On Hit actúe una sola vez ya se cumple porque el clavo se termina en la Rat: con Saw, que atraviesa, hay que recordarlo en cada tiro (tarea 6).
 
 Las tres partidas grabadas se regeneraron tres veces: dos por campos nuevos del estado (tareas 2 y 3) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.

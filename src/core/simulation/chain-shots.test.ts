@@ -247,8 +247,8 @@ describe('On Hit y On Kill', () => {
     // En el borde de la Rat, que mide 20 de ancho y después del golpe dio un paso de 2 px.
     const rat = state.rats.alive[0]?.position.x ?? 0;
     expect(state.bullets[0]?.position.x).toBeCloseTo(rat + 2 - 10, 6);
-    // El que se repite no lleva modificadores.
-    expect(state.bullets[0]?.bounces).toBe(0);
+    // Bounce viene después de On Hit: es para el que sale.
+    expect(state.bullets[0]?.bounces).toBe(3);
   });
 
   it('sale abierto unos 45° hacia un lado, que decide la semilla', () => {

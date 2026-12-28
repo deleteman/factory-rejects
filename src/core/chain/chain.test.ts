@@ -78,8 +78,37 @@ describe('disparadores', () => {
     expect(plan([], ['nail', 'onKill'])).toEqual(['1 nail +0 (kill)', '1 nail +0']);
   });
 
-  it('un modificador no cuenta como algo para ejecutar: va al proyectil anterior', () => {
-    expect(plan([], ['nail', 'onHit', 'double'])).toEqual(['2 nail +0 (hit)', '1 nail +0']);
+  it('sin otro proyectil, los modificadores de después del disparador son para el que se repite', () => {
+    expect(plan([], ['nail', 'onHit', 'double'])).toEqual(['1 nail +0 (hit)', '2 nail +0']);
+    expect(plan(['nail', null, null], ['onHit', 'double', 'bounce'])).toEqual([
+      '1 nail +0 (hit)',
+      '2 nail +3',
+    ]);
+    expect(plan(['onHit', null, null], ['nail', 'double'])).toEqual([
+      '1 nail +0 (hit)',
+      '2 nail +0',
+    ]);
+  });
+
+  it('los de antes del disparador siguen siendo para el proyectil anterior', () => {
+    expect(plan([], ['nail', 'double', 'onHit', 'bounce'])).toEqual([
+      '2 nail +0 (hit)',
+      '1 nail +3',
+    ]);
+  });
+
+  it('entre dos disparadores, también son para lo que sale', () => {
+    expect(plan([], ['nail', 'onHit', 'double', 'onKill'])).toEqual([
+      '1 nail +0 (hit) (kill)',
+      '2 nail +0',
+    ]);
+  });
+
+  it('con el proyectil al final, los modificadores van a ese y no a lo que sale', () => {
+    expect(plan(['onHit', null, null], ['double', 'bounce', 'nail'])).toEqual([
+      '2 nail +3 (hit)',
+      '1 nail +0',
+    ]);
   });
 
   it('los modificadores de después del disparador son para lo que sale al pegar', () => {
@@ -105,6 +134,17 @@ describe('disparadores', () => {
 
   it('sin ningún proyectil, se enganchan al clavo débil', () => {
     expect(plan(['onHit', null, null], [])).toEqual(['1 weakNail +0 (hit)', '1 weakNail +0']);
+  });
+
+  it('el clavo débil cuenta como si estuviera al principio', () => {
+    expect(plan([], ['onHit', 'double', 'bounce'])).toEqual([
+      '1 weakNail +0 (hit)',
+      '2 weakNail +3',
+    ]);
+    expect(plan([], ['double', 'onHit', 'bounce'])).toEqual([
+      '2 weakNail +0 (hit)',
+      '1 weakNail +3',
+    ]);
   });
 });
 

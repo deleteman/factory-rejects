@@ -61,27 +61,41 @@ export function planChain(
   { slots, weapon }: Build,
   { pieces, chain }: ChainContent,
 ): PlannedProjectile[] {
-  const planned: PlannedProjectile[] = [];
-  // Lo que espera al próximo proyectil.
+  const pieceList = [...slots, ...weapon].flatMap((name) =>
+    name === null ? [] : [{ name, ...pieceOf(pieces, name) }],
+  );
+  // Sin ningún proyectil, el clavo débil cuenta como si estuviera al principio.
+  const planned: PlannedProjectile[] = pieceList.some(({ type }) => type === 'projectile')
+    ? []
+    : [{ piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED, triggers: [] }];
+  // Lo que espera al próximo proyectil. Si no llega ninguno, lo que vino después de un disparador es
+  // para lo que sale al cumplirse, y lo demás es para el último.
   let waiting = UNCHANGED;
+  let waitingAfterTrigger = UNCHANGED;
   let triggers: Trigger[] = [];
-  for (const name of [...slots, ...weapon]) {
-    if (name === null) continue;
-    const piece = pieceOf(pieces, name);
+  for (const piece of pieceList) {
+    const last = planned.at(-1);
     if (piece.type === 'projectile') {
-      const { speed, damage } = piece;
-      planned.push({ piece: name, speed, damage, ...waiting, triggers });
-      waiting = UNCHANGED;
+      const { name, speed, damage } = piece;
+      const changes = combine(waiting, waitingAfterTrigger);
+      planned.push({ piece: name, speed, damage, ...changes, triggers });
+      waiting = waitingAfterTrigger = UNCHANGED;
       triggers = [];
-    } else if (piece.type === 'trigger') (planned.at(-1)?.triggers ?? triggers).push(piece.on);
-    else waiting = combine(waiting, { ...UNCHANGED, ...changesOf(piece) });
+    } else if (piece.type === 'trigger') (last?.triggers ?? triggers).push(piece.on);
+    else {
+      const changes = { ...UNCHANGED, ...changesOf(piece) };
+      if (last?.triggers.length) waitingAfterTrigger = combine(waitingAfterTrigger, changes);
+      else waiting = combine(waiting, changes);
+    }
   }
-  // Sin otro proyectil después, lo que quedó esperando es para el último.
-  const last = planned.pop() ?? { piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED, triggers };
-  planned.push({ ...last, ...combine(last, waiting) });
-  // Un disparador sin nada para ejecutar repite su proyectil, sin modificadores ni disparadores.
-  if (last.triggers.length > 0) planned.push({ ...last, ...UNCHANGED, triggers: [] });
-  return planned;
+  return planned.flatMap((projectile, index) => {
+    if (index < planned.length - 1) return projectile;
+    const last = { ...projectile, ...combine(projectile, waiting) };
+    // Un disparador sin otro proyectil para ejecutar repite el suyo, sin los modificadores que tenía.
+    return last.triggers.length > 0
+      ? [last, { ...projectile, ...waitingAfterTrigger, triggers: [] }]
+      : last;
+  });
 }
 
 /**
