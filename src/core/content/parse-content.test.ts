@@ -4,6 +4,8 @@ import chassis from '../../../content/chasis.json';
 import covers from '../../../content/coberturas.json';
 import enemies from '../../../content/enemigos.json';
 import pieces from '../../../content/piezas.json';
+import chain from '../../../content/cadena.json';
+import { projectileOf } from '../chain/chain';
 import { parseContent } from './parse-content';
 import { testContent } from './test-content';
 
@@ -13,6 +15,7 @@ const validFiles = {
   'jugadores.json': players,
   'chasis.json': chassis,
   'piezas.json': pieces,
+  'cadena.json': chain,
   'coberturas.json': covers,
   'enemigos.json': enemies,
   'salas/sala-1.tmj': room,
@@ -30,14 +33,15 @@ describe('contenido del juego', () => {
   it('una cobertura aguanta 40 de daño, y un clavo hace 10', () => {
     const content = parseContent(validFiles);
     expect(content.covers.health).toBe(40);
-    expect(content.pieces.nail.damage).toBe(10);
+    expect(projectileOf(content.pieces, 'nail').damage).toBe(10);
   });
 
   it('la Pistol tira 3 veces por segundo, y un clavo vuela entre 430 y 640', () => {
     const content = parseContent(validFiles);
     expect(content.chassis.pistol.shotsPerSecond).toBe(3);
-    expect(content.pieces.nail.speed).toBeGreaterThanOrEqual(430);
-    expect(content.pieces.nail.speed).toBeLessThanOrEqual(640);
+    const { speed } = projectileOf(content.pieces, 'nail');
+    expect(speed).toBeGreaterThanOrEqual(430);
+    expect(speed).toBeLessThanOrEqual(640);
   });
 });
 
@@ -77,6 +81,12 @@ describe('un dato inválido nombra el archivo y el campo', () => {
     const parse = () => parseContent({ ...validFiles, 'jugadores.json': invalidPlayers });
     expect(parse).toThrow('content/jugadores.json');
     expect(parse).toThrow(field);
+  });
+
+  it('una pieza de un tipo que no existe', () => {
+    const wrong = { ...pieces, nail: { ...pieces.nail, type: 'proyectil' } };
+    const parse = () => parseContent({ ...validFiles, 'piezas.json': wrong });
+    expect(parse).toThrow('content/piezas.json → nail.type');
   });
 
   it('avisa todos los errores juntos, no solo el primero', () => {

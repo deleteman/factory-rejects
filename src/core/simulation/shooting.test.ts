@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import chassis from '../../../content/chasis.json';
-import pieces from '../../../content/piezas.json';
+import piecesFile from '../../../content/piezas.json';
 import type { Rect } from '../collision/collision';
 import type { Room } from '../content/room-schema';
+import { contentFiles } from '../content/schemas';
 import { testContent } from '../content/test-content';
 import type { SimulationCommand } from './commands';
 import { MAX_BULLETS } from './shooting';
@@ -10,6 +11,7 @@ import { createSimulation } from './simulation-state';
 import { stepSimulation } from './step-simulation';
 
 const STILL = { x: 0, y: 0 };
+const pieces = contentFiles.pieces.schema.parse(piecesFile);
 const RIGHT = { x: 1, y: 0 };
 const DOWN = { x: 0, y: 1 };
 const PLATFORM = 24;

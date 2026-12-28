@@ -42,9 +42,17 @@ const chassisSchema = z.strictObject({
   muzzleDistance: pixels,
 });
 
-const projectileSchema = z.strictObject({
-  speed: pixelsPerSecond,
-  damage: z.number().positive(),
+const projectileNumbers = { speed: pixelsPerSecond, damage: z.number().positive() };
+
+const pieceSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('projectile'), ...projectileNumbers }),
+  z.strictObject({ type: z.literal('modifier'), bounces: z.int().positive() }),
+  z.strictObject({ type: z.literal('multiplier'), copies: z.int().min(2) }),
+]);
+
+const chainSchema = z.strictObject({
+  /** Lo que sale cuando la cadena no tiene ningún proyectil. */
+  weakNail: z.strictObject(projectileNumbers),
 });
 
 /** Todas las coberturas aguantan lo mismo. */
@@ -76,7 +84,8 @@ const groupsSchema = z.strictObject({
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
   chassis: { file: 'chasis.json', schema: z.strictObject({ pistol: chassisSchema }) },
-  pieces: { file: 'piezas.json', schema: z.strictObject({ nail: projectileSchema }) },
+  pieces: { file: 'piezas.json', schema: z.record(z.string(), pieceSchema) },
+  chain: { file: 'cadena.json', schema: chainSchema },
   covers: { file: 'coberturas.json', schema: coversSchema },
   enemies: {
     file: 'enemigos.json',
@@ -89,6 +98,7 @@ export const contentSchema = z.object({
   players: contentFiles.players.schema,
   chassis: contentFiles.chassis.schema,
   pieces: contentFiles.pieces.schema,
+  chain: contentFiles.chain.schema,
   covers: contentFiles.covers.schema,
   enemies: contentFiles.enemies.schema,
   room: contentFiles.room.schema,
@@ -96,4 +106,6 @@ export const contentSchema = z.object({
 
 export type GameContent = z.infer<typeof contentSchema>;
 export type PlayerContent = GameContent['players'];
+export type PieceContent = z.infer<typeof pieceSchema>;
+export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type RatContent = GameContent['enemies']['rat'];

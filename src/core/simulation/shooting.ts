@@ -1,4 +1,5 @@
 import { entryInto, type Rect } from '../collision/collision';
+import { projectileOf } from '../chain/chain';
 import { bulletTargets } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
@@ -75,7 +76,7 @@ export function shoot(
 ): SimulationEvent[] {
   if (player.shotCooldown > 0) return [];
   const { shotsPerSecond, muzzleDistance } = content.chassis.pistol;
-  const { speed } = content.pieces.nail;
+  const { speed } = projectileOf(content.pieces, 'nail');
   const { position, facing, height } = player;
   player.shotCooldown = Math.round(TICKS_PER_SECOND / shotsPerSecond);
   if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
@@ -117,7 +118,7 @@ function moveBullet(
   content: GameContent,
 ): { flying: boolean; events: SimulationEvent[] } {
   const { room, covers } = content;
-  const { damage } = content.pieces.nail;
+  const { damage } = projectileOf(content.pieces, 'nail');
   const hit = firstHit(targetsNow(state, content, bullet.overCovers), (area) =>
     entryInto(bullet.position, to, area),
   );

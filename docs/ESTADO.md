@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 1, la cadena como función pura.
+**Próximo paso:** tarea 2, la Pistol dispara su cadena y el panel arma builds.
 
 ## Hecho
 
@@ -14,7 +14,7 @@
 
 **Meta:** elegir cualquier combinación de piezas en el panel y que la Pistol dispare eso.
 
-- [ ] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
+- [x] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
 - [ ] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
 - [ ] 3. **On Hit, On Kill y el tope de 64.**
 - [ ] 4. **Blast y las explosiones.**
