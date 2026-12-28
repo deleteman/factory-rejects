@@ -110,6 +110,12 @@ export class SpriteLibrary {
     return { frames, perSecond, width };
   }
 
+  /** El cuadro que se ve en ese segundo, si se anima solo y sin fin. Si no, siempre el primero. */
+  loopFrame(name: string, seconds: number): number {
+    const { columnas = 1, cuadrosPorSegundo = 0 } = this.#sheets.get(name) ?? {};
+    return Math.floor(seconds * cuadrosPorSegundo) % columnas;
+  }
+
   /** Pone el sprite con su ancla, que es el punto donde pisa. */
   apply(image: Phaser.GameObjects.Image, name: string, frame: string | number = 0): void {
     const sheet = this.#sheets.get(name);

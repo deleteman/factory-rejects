@@ -83,7 +83,8 @@ describe('el abanico', () => {
     state.bullets = Array.from({ length: MAX_BULLETS }, () => ({
       ...old,
       ...reach,
-      ...{ damage: 1, bounces: 0, shot: 0, step: 0, leaving: null },
+      ...{ damage: 1, radius: 3, knockback: 0, pierces: false, hits: [] },
+      ...{ bounces: 0, shot: 0, step: 0, leaving: null },
     }));
     fire();
     expect(state.bullets).toHaveLength(MAX_BULLETS);
@@ -211,9 +212,10 @@ describe('On Hit y On Kill', () => {
     const { state, events } = hitRat({ weapon: ['nail', 'onHit', 'bounce'] });
     expect(events).toEqual([{ type: 'ratHit', rat: 0 }]);
     expect(state.bullets).toHaveLength(1);
-    // En el borde de la Rat, que mide 20 de ancho y después del golpe dio un paso de 2 px.
+    // Al borde de la Rat, que mide 20 de ancho y después del golpe dio un paso de 2 px. El clavo
+    // ocupa 3 más.
     const rat = state.rats.alive[0]?.position.x ?? 0;
-    expect(state.bullets[0]?.position.x).toBeCloseTo(rat + 2 - 10, 6);
+    expect(state.bullets[0]?.position.x).toBeCloseTo(rat + 2 - 10 - 3, 6);
     // Bounce viene después de On Hit: es para el que sale.
     expect(state.bullets[0]?.bounces).toBe(3);
   });

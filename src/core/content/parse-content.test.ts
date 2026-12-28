@@ -72,6 +72,11 @@ describe('la Rat', () => {
 });
 
 describe('un dato inválido nombra el archivo y el campo', () => {
+  it('un modificador que no cambia nada', () => {
+    const files = { ...validFiles, 'piezas.json': { ...pieces, nada: { type: 'modifier' } } };
+    expect(() => parseContent(files)).toThrow('un modificador tiene que cambiar algo');
+  });
+
   it.each([
     ['un texto en lugar de un número', { ...players, runSpeed: '165' }, 'runSpeed'],
     ['una velocidad negativa', { ...players, runSpeed: -1 }, 'runSpeed'],

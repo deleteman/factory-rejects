@@ -24,9 +24,13 @@ interface Changes {
   /** Cuántos salen a la vez. */
   copies: number;
   bounces: number;
+  damageFactor: number;
+  sizeFactor: number;
+  /** Cuántos píxeles corre a los enemigos a los que les pega. */
+  knockback: number;
 }
 
-/** Un proyectil o una explosión que hay que sacar, con todo ya aplicado. */
+/** Un proyectil o una explosión que hay que sacar: los números de su pieza, y lo que se los cambia. */
 export type PlannedProjectile = (ProjectilePiece | ExplosionPiece) &
   Changes & {
     /** El nombre de su pieza, o `WEAK_NAIL`. */
@@ -37,7 +41,13 @@ export type PlannedProjectile = (ProjectilePiece | ExplosionPiece) &
 
 type ChainContent = Pick<GameContent, 'pieces' | 'chain'>;
 
-const UNCHANGED: Changes = { copies: 1, bounces: 0 };
+const UNCHANGED: Changes = {
+  copies: 1,
+  bounces: 0,
+  damageFactor: 1,
+  sizeFactor: 1,
+  knockback: 0,
+};
 
 function pieceOf(pieces: GameContent['pieces'], name: string): PieceContent {
   const piece = pieces[name];
@@ -56,9 +66,18 @@ function isExecuted(piece: PieceContent): piece is ProjectilePiece | ExplosionPi
   return piece.type === 'projectile' || piece.type === 'explosion';
 }
 
-/** Los rebotes se suman y las copias se multiplican: dos Double sacan cuatro. */
-function combine(one: Changes, other: Changes): Changes {
-  return { copies: one.copies * other.copies, bounces: one.bounces + other.bounces };
+/** Los rebotes y los empujones se suman. Lo demás se multiplica: dos Double sacan cuatro. */
+function combine(
+  one: Changes,
+  other: { [Field in keyof Changes]?: Changes[Field] | undefined },
+): Changes {
+  return {
+    copies: one.copies * (other.copies ?? 1),
+    bounces: one.bounces + (other.bounces ?? 0),
+    damageFactor: one.damageFactor * (other.damageFactor ?? 1),
+    sizeFactor: one.sizeFactor * (other.sizeFactor ?? 1),
+    knockback: one.knockback + (other.knockback ?? 0),
+  };
 }
 
 /** Qué se ejecuta en un disparo: primero los slots fijos y después las piezas del arma. */
@@ -88,7 +107,7 @@ export function planChain(
       waiting = UNCHANGED;
       triggers = [];
     } else if (piece.type !== 'trigger') {
-      waiting = combine(waiting, { ...UNCHANGED, ...changesOf(piece) });
+      waiting = combine(waiting, piece);
     } else if (last) {
       // Lo de antes del disparador es del tiro, y lo de después es de lo que sale.
       if (last.triggers.length === 0) giveToLast(last);
@@ -120,10 +139,4 @@ export function executionsFrom(
     if (triggers.length > 0) break;
   }
   return steps;
-}
-
-function changesOf(
-  piece: Extract<PieceContent, { type: 'modifier' | 'multiplier' }>,
-): Partial<Changes> {
-  return piece.type === 'multiplier' ? { copies: piece.copies } : { bounces: piece.bounces };
 }

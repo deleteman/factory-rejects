@@ -6,14 +6,17 @@ import { executionsFrom, planChain, projectileOf } from './chain';
 
 const content = { pieces: contentFiles.pieces.schema.parse(pieces), chain };
 
+const unchanged = { copies: 1, bounces: 0, damageFactor: 1, sizeFactor: 1, knockback: 0 };
+
 /**
  * Lo que sale de un disparo, en pocas palabras: `2 nail +3` son dos clavos con 3 rebotes. Con
- * `(hit)`, lo que viene después en la lista sale recién cuando ese pega.
+ * `(hit)`, lo que viene después en la lista sale recién cuando ese pega. `x1.5` es su daño, con Giant.
  */
 function plan(slots: readonly (string | null)[], weapon: readonly string[]): string[] {
   return planChain({ slots, weapon }, content).map(
-    ({ piece, copies, bounces, triggers }) =>
-      `${copies} ${piece} +${bounces}${triggers.map((on) => ` (${on})`).join('')}`,
+    ({ piece, copies, bounces, damageFactor, triggers }) =>
+      `${copies} ${piece} +${bounces}${damageFactor === 1 ? '' : ` x${damageFactor}`}` +
+      triggers.map((on) => ` (${on})`).join(''),
   );
 }
 
@@ -52,8 +55,8 @@ describe('la cadena', () => {
         piece: 'nail',
         speed: 600,
         damage: 10,
-        copies: 1,
-        bounces: 0,
+        radius: 3,
+        ...unchanged,
         triggers: [],
       },
     ]);
@@ -186,6 +189,32 @@ describe('disparadores', () => {
   });
 });
 
+describe('Giant', () => {
+  it('va al próximo proyectil o, si no hay, al anterior', () => {
+    expect(plan(['giant', null, null], ['nail', 'saw'])).toEqual(['1 nail +0 x1.5', '1 saw +0']);
+    expect(plan([], ['saw', 'giant'])).toEqual(['1 saw +0 x1.5']);
+    expect(plan([], ['giant'])).toEqual(['1 weakNail +0 x1.5']);
+    expect(plan([], ['giant', 'blast'])).toEqual(['1 blast +0 x1.5']);
+  });
+
+  it('antes de un disparador es del tiro, y después es de lo que sale', () => {
+    expect(plan(['giant', 'onHit', null], ['saw'])).toEqual(['1 saw +0 x1.5 (hit)', '1 saw +0']);
+    expect(plan([], ['saw', 'giant', 'onHit'])).toEqual(['1 saw +0 x1.5 (hit)', '1 saw +0']);
+    expect(plan([], ['saw', 'onHit', 'giant'])).toEqual(['1 saw +0 (hit)', '1 saw +0 x1.5']);
+    expect(plan(['saw', 'giant', null], ['onKill', 'blast'])).toEqual([
+      '1 saw +0 x1.5 (kill)',
+      '1 blast +0',
+    ]);
+  });
+
+  it('dos se multiplican, y sus empujones se suman', () => {
+    const [saw] = planChain({ slots: ['giant', 'giant', null], weapon: ['saw'] }, content);
+    expect(saw).toMatchObject({ damageFactor: 2.25, sizeFactor: 3.0625, knockback: 24 });
+    // Los números de la pieza no se tocan: por eso lo que se repite sale normal.
+    expect(saw).toMatchObject({ damage: 10, radius: 8 });
+  });
+});
+
 describe('lo que sale junto', () => {
   const executions = (weapon: readonly string[], first = 0, limit = 64) =>
     executionsFrom(planChain({ slots: [], weapon }, content), first, limit);
@@ -215,8 +244,8 @@ describe('una cadena sin ningún proyectil', () => {
         piece: 'weakNail',
         speed: 600,
         damage: 5,
-        copies: 1,
-        bounces: 0,
+        radius: 3,
+        ...unchanged,
         triggers: [],
       },
     ]);

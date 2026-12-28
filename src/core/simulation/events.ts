@@ -13,6 +13,8 @@ export type SimulationEvent =
   /** Un barril rojo que está por explotar. */
   | { type: 'coverLit'; cover: number }
   | { type: 'coverBroken'; cover: number }
+  /** Un tiro pegó contra algo. `size` es cuántas veces más grande que su pieza es. */
+  | { type: 'bulletHit'; piece: string; position: Vector; height: number; size: number }
   /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */
   | { type: 'explosion'; position: Vector; height: number; radius: number }
   | { type: 'ratHit'; rat: number }

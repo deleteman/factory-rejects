@@ -10,6 +10,10 @@ import { stepSimulation } from './step-simulation';
 export const STILL = { x: 0, y: 0 };
 export const RIGHT = { x: 1, y: 0 };
 
+/** Los avisos de cada golpe de un tiro van aparte: casi ninguna prueba los mira. */
+export const withoutImpacts = (events: readonly SimulationEvent[]) =>
+  events.filter(({ type }) => type !== 'bulletHit');
+
 /** Un jugador en (100, 180) con esas piezas, en una sala de 640 × 360. */
 export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
   const content = { ...testContent, room: { ...testContent.room, ...room } };
@@ -20,19 +24,22 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
   player.position = { x: 100, y: 180 };
   player.build = { slots: [null, null, null], weapon: ['nail'], ...build };
   const events: SimulationEvent[] = [];
+  const impacts: SimulationEvent[] = [];
   const step = (ticks = 1, controls: { aim?: Vector; shoot?: boolean } = {}) => {
     const command: SimulationCommand = {
       ...{ type: 'control', playerId: 0, move: STILL, jump: false },
       ...{ aim: STILL, shoot: false, ...controls },
     };
     for (let tick = 0; tick < ticks; tick++) {
-      events.push(...stepSimulation(state, [command], content));
+      const happened = stepSimulation(state, [command], content);
+      events.push(...withoutImpacts(happened));
+      impacts.push(...happened.filter(({ type }) => type === 'bulletHit'));
     }
   };
   const fire = (aim: Vector = RIGHT) => {
     step(1, { aim, shoot: true });
   };
-  return { state, player, events, step, fire };
+  return { state, player, events, impacts, step, fire };
 }
 
 /** Una Rat parada a la altura del jugador de `shooter`. */

@@ -48,6 +48,14 @@ export interface BulletState {
   /** Si se hizo desde arriba o en un salto: pasa por encima de las plataformas. */
   overPlatforms: boolean;
   damage: number;
+  /** Lo que ocupa para pegarle a un enemigo. */
+  radius: number;
+  /** Cuánto corre a los enemigos a los que les pega. */
+  knockback: number;
+  /** Si sigue de largo después de pegarle a un enemigo. */
+  pierces: boolean;
+  /** Las Rats a las que ya les pegó, si atraviesa: no les vuelve a pegar. */
+  hits: number[];
   /** Cuántas veces más puede rebotar. */
   bounces: number;
   /** De qué disparo es, y qué paso de su plan. */

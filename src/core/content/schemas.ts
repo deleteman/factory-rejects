@@ -59,15 +59,34 @@ const chassisSchema = z.strictObject({
 /** Alcanza a todo lo que toca su círculo. A los jugadores los corre, sin dañarlos. */
 const explosionNumbers = { damage: z.number().positive(), radius: pixels, push: pixels };
 
-const projectileNumbers = { speed: pixelsPerSecond, damage: z.number().positive() };
+const projectileNumbers = {
+  speed: pixelsPerSecond,
+  damage: z.number().positive(),
+  /** Lo que ocupa para pegarle a un enemigo. Contra la sala no cuenta: ahí choca su centro. */
+  radius: z.number().nonnegative(),
+};
 
 /** Qué tiene que hacerle el proyectil a un enemigo para que salga lo que sigue en la cadena. */
 export const triggerSchema = z.literal(['hit', 'kill']);
 
 const pieceSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('projectile'), ...projectileNumbers }),
+  z.strictObject({
+    type: z.literal('projectile'),
+    ...projectileNumbers,
+    /** Sigue de largo después de pegarle a un enemigo. Le pega una sola vez a cada uno. */
+    pierces: z.literal(true).optional(),
+  }),
   z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
-  z.strictObject({ type: z.literal('modifier'), bounces: z.int().positive() }),
+  z
+    .strictObject({
+      type: z.literal('modifier'),
+      bounces: z.int().positive().optional(),
+      damageFactor: z.number().positive().optional(),
+      sizeFactor: z.number().positive().optional(),
+      /** Cuánto corre a los enemigos a los que les pega. */
+      knockback: pixels.optional(),
+    })
+    .refine((piece) => Object.keys(piece).length > 1, 'un modificador tiene que cambiar algo'),
   z.strictObject({ type: z.literal('multiplier'), copies: z.int().min(2) }),
   z.strictObject({ type: z.literal('trigger'), on: triggerSchema }),
 ]);

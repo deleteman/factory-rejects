@@ -8,6 +8,7 @@ import type { PlayerId, SimulationCommand } from '../commands';
 import type { SimulationEvent } from '../events';
 import { createSimulation, type RatState } from '../simulation-state';
 import { stepSimulation } from '../step-simulation';
+import { withoutImpacts } from '../test-shooter';
 
 const STILL = { x: 0, y: 0 };
 const RIGHT = { x: 1, y: 0 };
@@ -62,9 +63,10 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;
   const step = (ticks = 1, controls: Controls = {}): SimulationEvent[] => {
     const idle = { move: STILL, aim: STILL, jump: false, shoot: false };
-    return Array.from({ length: ticks }, () =>
+    const events = Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content),
-    ).flat();
+    );
+    return withoutImpacts(events.flat());
   };
   const player = (index = 0) => {
     const found = state.players[index];

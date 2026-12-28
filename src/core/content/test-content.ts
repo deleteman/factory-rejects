@@ -14,14 +14,16 @@ export const testContent: GameContent = {
   },
   chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
   pieces: {
-    nail: { type: 'projectile', speed: 600, damage: 10 },
+    nail: { type: 'projectile', speed: 600, damage: 10, radius: 3 },
+    saw: { type: 'projectile', speed: 430, damage: 10, radius: 8, pierces: true },
     blast: { type: 'explosion', damage: 15, radius: 40, push: 32 },
     bounce: { type: 'modifier', bounces: 3 },
+    giant: { type: 'modifier', damageFactor: 1.5, sizeFactor: 1.75, knockback: 12 },
     double: { type: 'multiplier', copies: 2 },
     onHit: { type: 'trigger', on: 'hit' },
     onKill: { type: 'trigger', on: 'kill' },
   },
-  chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5 } },
+  chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5, radius: 3 } },
   covers: { health: 40, explosive: { damage: 40, radius: 64, push: 48, fuse: 0.1 } },
   enemies: {
     rat: {

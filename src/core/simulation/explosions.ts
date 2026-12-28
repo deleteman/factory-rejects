@@ -19,6 +19,8 @@ interface Explosion {
   radius: number;
   /** Cuánto corre a los jugadores que alcanza. */
   push: number;
+  /** Cuánto corre a las Rats que alcanza. */
+  knockback: number;
   /** Al que la causó no lo empuja. `null` si es de un barril: empuja a todos. */
   playerId: PlayerId | null;
 }
@@ -27,6 +29,8 @@ interface Explosion {
 export interface RatHit {
   rat: number;
   killed: boolean;
+  /** Si es la primera a la que le pega ese tiro o esa explosión. */
+  first: boolean;
   /** Dónde estaba, contado igual que la posición de un tiro. */
   position: Vector;
 }
@@ -50,7 +54,7 @@ function distanceTo({ x, y }: Vector, area: Rect): number {
  */
 export function explode(
   state: SimulationState,
-  { position, height, damage, radius, push, playerId }: Explosion,
+  { position, height, damage, radius, push, knockback, playerId }: Explosion,
   content: GameContent,
 ): { events: SimulationEvent[]; hits: RatHit[] } {
   const { players, room } = content;
@@ -64,10 +68,12 @@ export function explode(
     })
     .filter(({ distance }) => distance < radius)
     .sort((one, other) => one.distance - other.distance);
-  const hits = reached.map(({ rat, position: middle }) => {
-    const event = damageRat(state, rat, damage);
+  const hits = reached.map(({ rat, position: middle }, index) => {
+    const away = knockback > 0 ? pushAway(position, middle, knockback) : null;
+    const event = damageRat(state, rat, { damage, push: away });
     events.push(event);
-    return { rat: rat.id, killed: event.type === 'ratKilled', position: middle };
+    const killed = event.type === 'ratKilled';
+    return { rat: rat.id, killed, first: index === 0, position: middle };
   });
   // Lo que sigue se mide en el piso: ahí, el centro está debajo de donde se la ve.
   const center = { x: position.x, y: position.y - height };

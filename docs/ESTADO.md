@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 6, Saw y Giant.
+**Próximo paso:** tarea 7, Magnet.
 
 ## Hecho
 
@@ -19,7 +19,7 @@
 - [x] 3. **On Hit, On Kill y el tope de 64.**
 - [x] 4. **Blast y las explosiones.**
 - [x] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
-- [ ] 6. **Saw y Giant.**
+- [x] 6. **Saw y Giant.**
 - [ ] 7. **Magnet.**
 - [ ] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
 - [ ] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
@@ -42,9 +42,15 @@ Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Da
 
 Un barril rojo aguanta 40, como las demás coberturas. Al quedarse sin vida arde 0,1 s, avisando, y explota: 40 de daño en 64 px a Rats y coberturas, y corre 48 px a todos los jugadores, también a quien lo rompió (`covers.explosive` en el panel). Si su daño rompe a otro barril rojo, ese se enciende y explota 0,1 s después. Sus restos quedan en el piso y no estorban. En Tiled son dos piezas más de `coberturas`, con la propiedad `explosiva`. Hay tres en la sala: dos juntos, a la derecha de los jugadores, y uno a la izquierda.
 
-El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar. Que On Hit actúe una sola vez ya se cumple porque el clavo se termina en la Rat: con Saw, que atraviesa, hay que recordarlo en cada tiro (tarea 6).
+El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar.
 
-Las tres partidas grabadas se regeneraron cinco veces: cuatro por campos nuevos del estado o del contenido (tareas 2 a 5) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.
+Saw atraviesa a las Rats y le pega una sola vez a cada una, también si rebota y vuelve a pasar. Contra paredes y coberturas choca como un clavo. On Hit actúa solo con la primera, y On Kill con cada baja. Suelta chispas donde pega. Falta que el autor lo juzgue.
+
+Giant multiplica el daño por 1,5 y el tamaño por 1,75, y corre 12 px a la Rat (`pieces.giant` en el panel). Con Blast agranda el círculo y corre a las Rats hacia afuera. Dos Giant se multiplican. Falta que el autor lo juzgue.
+
+**Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
+
+Las tres partidas grabadas se regeneraron seis veces: cinco por campos nuevos del estado o del contenido (tareas 2 a 6) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14. En ellas el clavo conserva radio 0: el nuevo queda grabado en la tarea 9.
 
 ### Decidido por el autor (28 dic 2026)
 

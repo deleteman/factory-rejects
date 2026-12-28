@@ -1,6 +1,7 @@
 import type { Rect } from '../../collision/collision';
 import { supportHeight } from '../../collision/room-solids';
 import type { GameContent } from '../../content/schemas';
+import type { Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import type { SimulationEvent } from '../events';
 import type { BulletState, PlayerState, RatState, SimulationState } from '../simulation-state';
@@ -25,8 +26,14 @@ function killRat({ rats }: SimulationState, rat: RatState, cause: 'shot' | 'crus
   return { type: 'ratKilled', rat: id, position: { ...position }, height, cause } as const;
 }
 
-export function damageRat(state: SimulationState, rat: RatState, damage: number): SimulationEvent {
+/** `push` es cuánto y hacia dónde la corre, si queda viva. */
+export function damageRat(
+  state: SimulationState,
+  rat: RatState,
+  { damage, push }: { damage: number; push: Vector | null },
+): SimulationEvent {
   rat.health -= damage;
+  if (push) rat.push = push;
   return rat.health > 0 ? { type: 'ratHit', rat: rat.id } : killRat(state, rat, 'shot');
 }
 

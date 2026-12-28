@@ -50,10 +50,19 @@ const plannedFields = {
   damage: z.number(),
   copies: z.int().positive(),
   bounces: z.int().nonnegative(),
+  damageFactor: z.number(),
+  sizeFactor: z.number(),
+  knockback: z.number(),
   triggers: z.array(triggerSchema),
 };
 const plannedSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('projectile'), speed: z.number(), ...plannedFields }),
+  z.strictObject({
+    type: z.literal('projectile'),
+    speed: z.number(),
+    radius: z.number(),
+    pierces: z.literal(true).optional(),
+    ...plannedFields,
+  }),
   z.strictObject({
     type: z.literal('explosion'),
     radius: z.number(),
@@ -87,6 +96,10 @@ const stateSchema = z.strictObject({
       overCovers: z.boolean(),
       overPlatforms: z.boolean(),
       damage: z.number(),
+      radius: z.number(),
+      knockback: z.number(),
+      pierces: z.boolean(),
+      hits: z.array(z.int().nonnegative()),
       bounces: z.int().nonnegative(),
       shot: z.int().nonnegative(),
       step: z.int().nonnegative(),

@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { loadContent } from '../content/load-content';
-import { NAIL_SPRITE } from '../room/bullets-view';
+import { bulletSprites } from '../room/bullets-view';
 import { BONE_SPRITES } from '../room/bones-view';
 import { BLAST_SPRITE } from '../room/explosions-view';
 import { SHADOW_SPRITE } from '../room/ground-shadow';
+import { IMPACT_SPRITES } from '../room/impacts-view';
 import { CHARACTER_SPRITES } from '../room/player-view';
 import { RAT_SPRITE } from '../room/rats-view';
 import { roomSprites } from '../room/room-view';
@@ -41,7 +42,8 @@ export class BootScene extends Phaser.Scene {
       ...roomSprites(content.room),
       SHADOW_SPRITE,
       WEAPON_SPRITE,
-      NAIL_SPRITE,
+      ...bulletSprites(content),
+      ...IMPACT_SPRITES,
       BLAST_SPRITE,
       RAT_SPRITE,
       ...BONE_SPRITES,

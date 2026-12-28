@@ -70,9 +70,11 @@ export function launch(
     const planned = shot.plan[step];
     if (planned?.type === 'projectile') flying.push({ step, projectile: planned });
     if (planned?.type !== 'explosion') continue;
-    const { damage, radius, push } = planned;
+    const { push, knockback } = planned;
     const position = blastAt ?? origin.position;
-    const explosion = { position, height: origin.height, damage, radius, push };
+    const damage = planned.damage * planned.damageFactor;
+    const radius = planned.radius * planned.sizeFactor;
+    const explosion = { position, height: origin.height, damage, radius, push, knockback };
     const { events, hits } = explode(state, { ...explosion, playerId: shot.playerId }, content);
     const next = release(state, { ...origin, shot, step, facing, hits }, content);
     launched.events.push(...events, ...next.events);
@@ -80,13 +82,18 @@ export function launch(
   }
   // Las explosiones no abren el abanico: estallan en el lugar.
   const directions = fanOut(facing, flying.length, content.chain.fan);
-  launched.bullets = flying.map(({ step, projectile: { speed, damage, bounces } }, index) => {
+  launched.bullets = flying.map(({ step, projectile }, index) => {
     const direction = directions[index] ?? facing;
+    const { speed, bounces, knockback } = projectile;
     return {
       ...origin,
       position: { ...origin.position },
       velocity: { x: direction.x * speed, y: direction.y * speed },
-      ...{ damage, bounces, shot: shot.id, step },
+      damage: projectile.damage * projectile.damageFactor,
+      radius: projectile.radius * projectile.sizeFactor,
+      pierces: projectile.pierces === true,
+      hits: [],
+      ...{ bounces, knockback, shot: shot.id, step },
     };
   });
   return launched;
@@ -104,7 +111,7 @@ export function release(
   const bullets: BulletState[] = [];
   const events: SimulationEvent[] = [];
   for (const on of shot.plan[step]?.triggers ?? []) {
-    const matching = on === 'hit' ? hits.slice(0, 1) : hits.filter(({ killed }) => killed);
+    const matching = hits.filter(({ first, killed }) => (on === 'hit' ? first : killed));
     for (const { rat, position } of matching) {
       const side = nextRandom(state.random) < 0.5 ? -1 : 1;
       const turned = rotate(facing, side * content.chain.hitTurn);

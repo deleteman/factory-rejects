@@ -1,5 +1,5 @@
 {
   "fan": 8,
   "hitTurn": 45,
-  "weakNail": { "speed": 600, "damage": 5 }
+  "weakNail": { "speed": 600, "damage": 5, "radius": 3 }
 }
