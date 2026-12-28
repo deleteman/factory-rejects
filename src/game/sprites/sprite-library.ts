@@ -13,7 +13,8 @@ const sheetSchema = z.object({
   ancla: z.tuple([z.number(), z.number()]),
   // Las armas no tienen filas por dirección ni animaciones: tienen un cuadro por ángulo.
   angulos: z.int().positive().optional(),
-  filas: z.array(z.string()).optional(),
+  // Los personajes nombran cada fila con su dirección. Las balas y los efectos solo dicen cuántas hay.
+  filas: z.union([z.array(z.string()), z.int().positive()]).optional(),
   animaciones: z
     .object({ quieto: z.array(z.int()).min(1), correr: z.array(z.int()).min(1) })
     .optional(),
@@ -78,7 +79,7 @@ export class SpriteLibrary {
   /** El cuadro de una animación, mirando hacia esa dirección. */
   frame(name: string, direction: DirectionName, { animation, step }: AnimationStep): number {
     const sheet = this.#sheets.get(name);
-    const row = sheet?.filas?.indexOf(direction) ?? -1;
+    const row = Array.isArray(sheet?.filas) ? sheet.filas.indexOf(direction) : -1;
     if (!sheet || row < 0) return 0;
     const columns = sheet.animaciones?.[animation] ?? [0];
     return row * sheet.columnas + (columns[step % columns.length] ?? 0);

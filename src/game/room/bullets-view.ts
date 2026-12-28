@@ -2,8 +2,9 @@ import type Phaser from 'phaser';
 import type { GameContent } from '../../core/content/schemas';
 import type { Vector } from '../../core/math/vector';
 import type { BulletState } from '../../core/simulation/simulation-state';
+import type { SpriteLibrary } from '../sprites/sprite-library';
 
-export const NAIL_SPRITE = 'efectos/clavo';
+export const NAIL_SPRITE = 'balas/nail';
 
 // Recién disparado, queda tapado por el arma y por quien lo tiró.
 const BEHIND_SHOOTER = 0.01;
@@ -11,10 +12,12 @@ const BEHIND_SHOOTER = 0.01;
 /** Dibuja los clavos. Las imágenes se reutilizan: nunca hay más que las que volaron a la vez. */
 export class BulletsView {
   readonly #scene: Phaser.Scene;
+  readonly #sprites: SpriteLibrary;
   readonly #images: Phaser.GameObjects.Image[] = [];
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
     this.#scene = scene;
+    this.#sprites = sprites;
   }
 
   update(
@@ -39,6 +42,7 @@ export class BulletsView {
     const existing = this.#images[index];
     if (existing) return existing;
     const image = this.#scene.add.image(0, 0, NAIL_SPRITE);
+    this.#sprites.apply(image, NAIL_SPRITE);
     this.#images.push(image);
     return image;
   }

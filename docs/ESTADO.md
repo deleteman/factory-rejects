@@ -107,7 +107,8 @@ Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms
 
 ## Arte que falta
 
-- Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), explosiones, íconos de piezas, HUD y charcos.
+- Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), íconos de piezas y HUD.
+- Ya están los PNG de balas, charcos, salpicaduras, explosión, terreno de lava y barriles rojos. El juego usa el clavo; los demás entran con su mecánica.
 - Management, Crank y The Press como jefe.
 
 ## Controles

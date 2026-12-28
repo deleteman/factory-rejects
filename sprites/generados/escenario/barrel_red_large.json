@@ -1,0 +1,15 @@
+{
+ "ancho": 28,
+ "alto": 34,
+ "columnas": 3,
+ "filas": 1,
+ "cuadros": {
+  "entero": 0,
+  "avisa": 1,
+  "roto": 2
+ },
+ "ancla": [
+  14,
+  32
+ ]
+}

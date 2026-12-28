@@ -56,7 +56,7 @@ export class RoomScene extends Phaser.Scene {
         return input.readCommands({ players: state.players, camera: { x, y }, handHeight });
       },
     });
-    this.#bullets = new BulletsView(this);
+    this.#bullets = new BulletsView(this, this.#sprites);
     this.#rats = new RatsView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#showRoom(content.room);
