@@ -28,9 +28,9 @@ Cada jugador tiene su build, que sale de `startingBuild`, en `content/jugadores.
 
 El abanico es de 8° en total, sin importar cuántos tiros salgan (`chain.fan` en el panel). También separa a dos proyectiles distintos de la misma cadena, para que no vuelen encimados. Falta que el autor lo juzgue.
 
-Los tiros rebotan en paredes, coberturas, decorado que choca y límites de la sala. Contra una Rat se terminan.
+Los tiros rebotan en paredes, coberturas, decorado que choca, bordes de plataforma y límites de la sala. Contra una Rat se terminan.
 
-Las tres partidas grabadas se regeneraron por los campos nuevos del estado. Sin contar esos campos, cada paso dio igual que antes.
+Las tres partidas grabadas se regeneraron dos veces: por los campos nuevos del estado y por el borde de las plataformas. Sin esas dos cosas, cada paso da igual que antes.
 
 ### Decidido por el autor (28 dic 2026)
 
@@ -43,6 +43,7 @@ Las tres partidas grabadas se regeneraron por los campos nuevos del estado. Sin 
 - Los barriles rojos empujan a todos los jugadores sin dañarlos, y dañan a enemigos y coberturas.
 - Blast no empuja a quien dispara.
 - Números de partida: Saw 430 px/s y 10 de daño, una vez por enemigo. Acid 520 px/s, 5 de daño y 5 por segundo durante 3 s, sin acumularse. Lava 430 px/s y 20. Blast 15 en 40 px. Giant × 1,5 de daño, × 1,75 de tamaño y un empujón chico. Magnet busca a 160 px. Barril rojo 40 en 64 px, y enciende a otros con 0,1 s de demora.
+- El borde de una plataforma frena los tiros hechos desde el piso, haya o no un enemigo arriba, y ahí rebotan los de Bounce. Los hechos en cualquier momento de un salto pasan por encima: así se le pega a quien está arriba. Las coberturas siguen frenando los tiros de un salto desde el piso.
 - Provisorio: todos empiezan con Nail en la Pistol y los slots fijos vacíos.
 - Las sombras y las plataformas se generan con `plataformas.py`, y `clavo.png` se borró.
 
@@ -75,7 +76,7 @@ El contorno negro de paredes, coberturas y decorado lo pone el juego solo, a ped
 
 La altura de la plataforma es la de una fila del mapa, 24 px: el frente se dibuja en esa fila. A cada caja y barril se queda a la altura que tiene en el dibujo, de 13 a 18 px.
 
-El tiro va derecho a donde se apunta en la pantalla. Desde el piso cruza las plataformas, y lo frenan paredes, coberturas y el decorado que choca. Desde arriba de una plataforma, una caja o un barril solo lo frenan las paredes, también si saltó desde ahí.
+El tiro va derecho a donde se apunta en la pantalla. Desde el piso lo frenan paredes, coberturas, el decorado que choca y, desde la fase 2, el borde de las plataformas. Desde arriba de una plataforma, una caja o un barril solo lo frenan las paredes, también si saltó desde ahí.
 
 El mouse apunta desde el arma, a 12 px de los pies, así el clavo pasa por el puntero. Hay un tope de 256 balas: si se llena, desaparece la más vieja.
 

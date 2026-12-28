@@ -45,6 +45,8 @@ export interface BulletState {
   velocity: Vector;
   /** Si se hizo desde arriba de algo: pasa por encima de las coberturas. */
   overCovers: boolean;
+  /** Si se hizo desde arriba o en un salto: pasa por encima de las plataformas. */
+  overPlatforms: boolean;
   damage: number;
   /** Cuántas veces más puede rebotar. */
   bounces: number;

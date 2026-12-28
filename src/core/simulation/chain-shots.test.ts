@@ -106,8 +106,14 @@ describe('el abanico', () => {
 
   it('con el tope de tiros lleno, cada copia saca a uno de los más viejos', () => {
     const { state, fire } = shooter({ slots: ['double', null, null] });
-    const old = { position: { x: 50, y: 50 }, height: 0, velocity: STILL, overCovers: false };
-    state.bullets = Array.from({ length: MAX_BULLETS }, () => ({ ...old, damage: 1, bounces: 0 }));
+    const old = { position: { x: 50, y: 50 }, height: 0, velocity: STILL };
+    const reach = { overCovers: false, overPlatforms: false };
+    state.bullets = Array.from({ length: MAX_BULLETS }, () => ({
+      ...old,
+      ...reach,
+      damage: 1,
+      bounces: 0,
+    }));
     fire();
     expect(state.bullets).toHaveLength(MAX_BULLETS);
     expect(state.bullets.slice(-2).every(({ damage }) => damage === 10)).toBe(true);
@@ -178,6 +184,15 @@ describe('Bounce', () => {
     player.position.x = 192;
     fire();
     expect(state.bullets).toMatchObject([{ position: { x: 184 }, velocity: { x: -600 } }]);
+  });
+
+  it('desde el piso rebota contra el borde de una plataforma', () => {
+    const areas = [{ x: 200, y: 100, width: 30, height: 160 }];
+    const platforms = { height: 24, cells: [], areas };
+    const { state, step, fire } = shooter(bouncing, { platforms });
+    fire();
+    step(8);
+    expect(state.bullets).toMatchObject([{ velocity: { x: -600, y: 0 }, bounces: 2 }]);
   });
 
   it('contra una Rat no rebota: le pega y se termina', () => {

@@ -1,6 +1,6 @@
 import { planChain } from '../chain/chain';
 import { bounceOff, entryInto, type Rect } from '../collision/collision';
-import { bulletTargets } from '../collision/room-solids';
+import { bulletTargets, type BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import { rotate, type Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
@@ -12,17 +12,18 @@ import type { BulletState, PlayerState, SimulationState } from './simulation-sta
 /** Un límite técnico, no de balance: cuatro jugadores tirando de a cuatro clavos no llegan a 100. */
 export const MAX_BULLETS = 256;
 
-/** Si está parado en algo más alto que el piso, o saltó desde ahí. */
-function shootsFromAbove({ motion, height }: PlayerState): boolean {
+/** Por encima de qué pasan sus tiros. En un salto desde el piso, solo de las plataformas. */
+function reachOf({ motion, height }: PlayerState): BulletReach {
   const inTheAir = motion.type === 'airborne' || motion.type === 'falling';
-  return (inTheAir ? motion.from : height) > 0;
+  const fromAbove = (inTheAir ? motion.from : height) > 0;
+  return { overCovers: fromAbove, overPlatforms: fromAbove || inTheAir };
 }
 
 /** Lo que un tiro puede chocar en este momento, según desde dónde se hizo. */
-function targetsNow({ covers }: SimulationState, content: GameContent, overCovers: boolean) {
+function targetsNow({ covers }: SimulationState, content: GameContent, bullet: BulletState) {
   const broken = new Set(covers.filter(({ health }) => health <= 0).map(({ index }) => index));
   const { handHeight } = content.players;
-  return bulletTargets(content.room, { overCovers, handHeight }).filter(
+  return bulletTargets(content.room, { ...bullet, handHeight }).filter(
     ({ cover }) => cover === undefined || !broken.has(cover),
   );
 }
@@ -103,7 +104,7 @@ export function shoot(
       position: { ...player.position },
       height: player.height,
       velocity: { x: direction.x * speed, y: direction.y * speed },
-      overCovers: shootsFromAbove(player),
+      ...reachOf(player),
       damage,
       bounces,
     };
@@ -144,9 +145,7 @@ function moveBullet(
   for (;;) {
     const from = bullet.position;
     const to = { x: from.x + left.x, y: from.y + left.y };
-    const hit = firstHit(targetsNow(state, content, bullet.overCovers), (area) =>
-      entryInto(from, to, area),
-    );
+    const hit = firstHit(targetsNow(state, content, bullet), (area) => entryInto(from, to, area));
     const ratHit = firstRat(state, bullet, to, content);
     if (ratHit && (!hit || ratHit.at < hit.at)) {
       events.push(damageRat(state, ratHit.target.rat, damage));

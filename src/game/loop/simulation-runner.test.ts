@@ -98,6 +98,7 @@ it('un tiro se dibuja entre el paso anterior y el actual, y en pausa donde está
     height: 0,
     velocity: { x: 600, y: 0 },
     overCovers: false,
+    overPlatforms: false,
     damage: 10,
     bounces: 0,
   };

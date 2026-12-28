@@ -68,6 +68,7 @@ const stateSchema = z.strictObject({
       height: z.number(),
       velocity: vectorSchema,
       overCovers: z.boolean(),
+      overPlatforms: z.boolean(),
       damage: z.number(),
       bounces: z.int().nonnegative(),
     }),

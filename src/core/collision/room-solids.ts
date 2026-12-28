@@ -1,5 +1,6 @@
 import type { Room } from '../content/room-schema';
 import type { Vector } from '../math/vector';
+import type { BulletState } from '../simulation/simulation-state';
 import { overlaps, type Obstacles, type Rect } from './collision';
 
 export interface Solid extends Rect {
@@ -31,6 +32,9 @@ export interface BulletTarget {
   cover?: number;
 }
 
+/** Por encima de qué pasa un tiro, según desde dónde se hizo. */
+export type BulletReach = Pick<BulletState, 'overCovers' | 'overPlatforms'>;
+
 /** Los cuatro bordes de la sala, del lado de afuera. */
 function roomEdges({ width, height }: Room): BulletTarget {
   const areas = [
@@ -43,27 +47,27 @@ function roomEdges({ width, height }: Room): BulletTarget {
 }
 
 /**
- * Lo que frena un tiro. Las plataformas no: el tiro sube solo hasta el blanco. Los hechos desde
- * arriba pasan por encima de todo, menos de las paredes y los bordes de la sala.
+ * Lo que frena un tiro. A las plataformas solo les pegan los hechos con los pies en el piso. Los
+ * hechos desde arriba pasan por encima de todo, menos de las paredes y los bordes de la sala.
  */
 export function bulletTargets(
   room: Room,
-  { overCovers, handHeight }: { overCovers: boolean; handHeight: number },
+  { overCovers, overPlatforms, handHeight }: BulletReach & { handHeight: number },
 ): BulletTarget[] {
-  const { walls, covers, decorations } = room;
+  const { platforms, walls, covers, decorations } = room;
   const pieces = (overCovers ? walls : [...walls, ...decorations]).flatMap(({ footprint }) =>
     footprint ? [{ areas: [footprint] }] : [],
   );
   const solid = [roomEdges(room), ...pieces];
   if (overCovers) return solid;
-  const breakable = covers.flatMap(({ footprint }, cover) => {
-    if (!footprint) return [];
-    // El tiro se ve a la altura de la mano, más arriba que el punto del piso con el que choca. Sin
-    // esta franja, cruzaría la parte de abajo de una caja sin pegarle.
-    const seen = { ...footprint, height: footprint.height + handHeight };
-    return [{ areas: [footprint, seen], cover }];
-  });
-  return [...solid, ...breakable];
+  // El tiro se ve a la altura de la mano, más arriba que el punto del piso con el que choca. Sin
+  // esta franja, cruzaría la parte de abajo de una caja o de una plataforma sin pegarle.
+  const withFront = (area: Rect) => [area, { ...area, height: area.height + handHeight }];
+  const raised = overPlatforms ? [] : platforms.areas.map((area) => ({ areas: withFront(area) }));
+  const breakable = covers.flatMap(({ footprint }, cover) =>
+    footprint ? [{ areas: withFront(footprint), cover }] : [],
+  );
+  return [...solid, ...raised, ...breakable];
 }
 
 /**

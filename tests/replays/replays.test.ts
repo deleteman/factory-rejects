@@ -10,8 +10,15 @@ it('hay partidas grabadas para repetir', () => {
   expect(files).not.toEqual([]);
 });
 
+// Son partidas enteras: con `npm run check`, que corre todo a la vez, no entran en los 5 s de siempre.
+const TIMEOUT_MS = 30_000;
+
 // Si una cambia, `divergedAt` dice el primer paso distinto. No se regenera sin saber por qué.
-it.each(files)('%s se repite idéntica sin abrir el juego', (file) => {
-  const replay = parseReplay(JSON.parse(readFileSync(`${DIRECTORY}/${file}`, 'utf8')));
-  expect(playReplay(replay).divergedAt).toBeNull();
-});
+it.each(files)(
+  '%s se repite idéntica sin abrir el juego',
+  (file) => {
+    const replay = parseReplay(JSON.parse(readFileSync(`${DIRECTORY}/${file}`, 'utf8')));
+    expect(playReplay(replay).divergedAt).toBeNull();
+  },
+  TIMEOUT_MS,
+);

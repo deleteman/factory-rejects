@@ -119,6 +119,7 @@ describe('disparar', () => {
       height: 0,
       velocity: STILL,
       overCovers: false,
+      overPlatforms: false,
       damage: 10,
       bounces: 0,
     }));
@@ -164,11 +165,37 @@ describe('hasta dónde llega', () => {
     expect(reach()).toBeGreaterThan(620);
   });
 
-  it('desde el piso cruza una plataforma: el tiro sube solo', () => {
+  describe('una plataforma', () => {
     const platforms = { height: PLATFORM, cells: [], areas: [inFront] };
-    const { step, reach } = shooter({ platforms });
-    step({ aim: RIGHT, shoot: true });
-    expect(reach()).toBeGreaterThan(620);
+
+    it('desde el piso, su borde lo frena', () => {
+      const { step, reach } = shooter({ platforms });
+      step({ aim: RIGHT, shoot: true });
+      expect(reach()).toBeLessThanOrEqual(200);
+    });
+
+    it('también en la parte de abajo de su frente, donde se ve pasar el clavo', () => {
+      const { player, step, reach } = shooter({ platforms });
+      player.position.y = 200 + 11;
+      step({ aim: RIGHT, shoot: true });
+      expect(reach()).toBeLessThanOrEqual(200);
+    });
+
+    it.each([1, 13, 25])('en el paso %d de un salto, le pasa por encima', (ticks) => {
+      const { player, step, reach } = shooter({ platforms });
+      step({ jump: true }, ticks);
+      expect(player.motion.type).toBe('airborne');
+      step({ aim: RIGHT, shoot: true });
+      expect(reach()).toBeGreaterThan(620);
+    });
+
+    it('al volver a pisar el piso, lo frena otra vez', () => {
+      const { step, reach } = shooter({ platforms });
+      step({ jump: true });
+      step({}, 40);
+      step({ aim: RIGHT, shoot: true });
+      expect(reach()).toBeLessThanOrEqual(200);
+    });
   });
 });
 

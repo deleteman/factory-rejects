@@ -234,25 +234,38 @@ describe('los clavos', () => {
     expect(step(15, shoot)).toEqual([{ type: 'coverHit', cover: 0 }]);
   });
 
-  it.each([
-    ['desde el piso, a una en una plataforma', 0, PLATFORM],
-    ['desde una plataforma, a una en el piso', PLATFORM, 0],
-  ])('%s: le pega donde se la ve', (_name, playerHeight, ratHeight) => {
-    // Las dos partes, cada una sobre su plataforma, si le toca.
-    const areaAround = (x: number) => ({ x: x - 40, y: 60, width: 80, height: 260 });
-    const areas = [
-      ...(playerHeight ? [areaAround(100)] : []),
-      ...(ratHeight ? [areaAround(300)] : []),
-    ];
-    const { player, rat, step } = fight({
+  const platformAround = (x: number) => ({
+    platforms: {
+      height: PLATFORM,
+      cells: [],
+      areas: [{ x: x - 40, y: 60, width: 80, height: 260 }],
+    },
+  });
+
+  it('desde una plataforma, a una en el piso: le pega donde se la ve', () => {
+    const { player, step } = fight({
       // A la misma altura en la pantalla: y - height da lo mismo.
-      players: [{ x: 100, y: 180 + playerHeight }],
-      rats: [{ x: 300, y: 180 + ratHeight }],
-      room: { platforms: { height: PLATFORM, cells: [], areas } },
+      players: [{ x: 100, y: 180 + PLATFORM }],
+      rats: [{ x: 300, y: 180 }],
+      room: platformAround(100),
     });
-    player().height = playerHeight;
-    rat().height = ratHeight;
+    player().height = PLATFORM;
     expect(step(20, shoot)).toContainEqual({ type: 'ratHit', rat: 0 });
+  });
+
+  it.each([
+    ['desde el piso, a una en una plataforma: el borde la cubre', 0, 0],
+    ['en un salto, a una en una plataforma: le pega', 10, 1],
+  ])('%s', (_name, jumpTicks, hits) => {
+    const { rat, step } = fight({
+      players: [{ x: 100, y: 180 }],
+      rats: [{ x: 300, y: 180 }],
+      room: platformAround(300),
+    });
+    rat().height = PLATFORM;
+    step(jumpTicks, { aim: RIGHT, jump: true });
+    const events = step(1, shoot).concat(step(18, { aim: RIGHT }));
+    expect(events.filter(({ type }) => type === 'ratHit')).toHaveLength(hits);
   });
 
   it('pasa de largo si en la pantalla no se cruzan', () => {
