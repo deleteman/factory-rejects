@@ -6,6 +6,9 @@ Roguelike shooter 2D en vista 3/4, de 1 a 4 jugadores en la misma pantalla. Phas
 - [docs/PLAN.md](docs/PLAN.md): orden de construcción. Leé la fase actual antes de planificar.
 - [docs/GDD.md](docs/GDD.md): reglas y números del juego. Es largo: buscá la sección que necesitás.
 - [docs/decisiones/](docs/decisiones/): decisiones técnicas y su porqué.
+- [.claude/rules/correcciones.md](.claude/rules/correcciones.md): errores que el autor ya corrigió. **Repasalo siempre antes de hacer nada.**
+
+**Cada vez que el autor te corrija, sacá el patrón y anotalo en ese archivo antes de seguir**, sin que te lo pida.
 
 Si el GDD y el código se contradicen, manda el GDD. Si el GDD es ambiguo o se contradice, preguntá. El GDD y el PLAN los cambia el autor: proponé el cambio, no lo hagas por tu cuenta.
 
