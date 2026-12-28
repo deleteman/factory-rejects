@@ -11,7 +11,7 @@ import type { BulletState, PlayerState, RatState, SimulationState } from '../sim
  */
 export function ratTarget(
   { position, height }: RatState,
-  bullet: BulletState,
+  bullet: Pick<BulletState, 'height'>,
   { enemies, players }: GameContent,
 ): Rect {
   const { body } = enemies.rat;

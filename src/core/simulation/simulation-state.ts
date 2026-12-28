@@ -61,6 +61,7 @@ export interface BulletState {
 export interface ShotState {
   /** No se repite en toda la partida. */
   id: number;
+  playerId: PlayerId;
   /** Lo que se dispara, y lo que sale después al pegar o al matar. */
   plan: PlannedProjectile[];
   /** Cuántos proyectiles más puede sacar, entre todos sus tiros. */

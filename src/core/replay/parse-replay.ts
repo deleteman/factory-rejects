@@ -45,14 +45,22 @@ const ratSchema = z.strictObject({
   push: vectorSchema,
 });
 
-const plannedSchema = z.strictObject({
+const plannedFields = {
   piece: z.string(),
-  speed: z.number(),
   damage: z.number(),
   copies: z.int().positive(),
   bounces: z.int().nonnegative(),
   triggers: z.array(triggerSchema),
-});
+};
+const plannedSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('projectile'), speed: z.number(), ...plannedFields }),
+  z.strictObject({
+    type: z.literal('explosion'),
+    radius: z.number(),
+    push: z.number(),
+    ...plannedFields,
+  }),
+]);
 
 const stateSchema = z.strictObject({
   tick: ticksSchema,
@@ -89,6 +97,7 @@ const stateSchema = z.strictObject({
     active: z.array(
       z.strictObject({
         id: z.int().nonnegative(),
+        playerId: playerIdSchema,
         plan: z.array(plannedSchema),
         executionsLeft: z.int().nonnegative(),
       }),

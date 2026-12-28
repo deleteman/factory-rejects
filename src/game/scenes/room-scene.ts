@@ -11,6 +11,7 @@ import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
 import { scatterBones } from '../room/bones-view';
+import { showExplosion } from '../room/explosions-view';
 import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
@@ -118,6 +119,11 @@ export class RoomScene extends Phaser.Scene {
       case 'coverBroken':
         this.#room.breakCover(event.cover);
         break;
+      case 'explosion': {
+        const { handHeight } = this.#runner.content.players;
+        showExplosion(this, this.#sprites, { ...event, handHeight });
+        break;
+      }
       case 'ratHit':
         this.#rats.hit(event.rat);
         break;

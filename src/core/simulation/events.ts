@@ -11,6 +11,8 @@ export type SimulationEvent =
   /** `cover` es su lugar en la lista de coberturas de la sala. */
   | { type: 'coverHit'; cover: number }
   | { type: 'coverBroken'; cover: number }
+  /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */
+  | { type: 'explosion'; position: Vector; height: number; radius: number }
   | { type: 'ratHit'; rat: number }
   /** Ya no está en el estado: acá va lo que hace falta para mostrar sus huesos. */
   | { type: 'ratKilled'; rat: number; position: Vector; height: number; cause: 'shot' | 'crushed' };

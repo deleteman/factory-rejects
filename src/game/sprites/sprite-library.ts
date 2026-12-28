@@ -18,6 +18,8 @@ const sheetSchema = z.object({
   animaciones: z
     .object({ quieto: z.array(z.int()).min(1), correr: z.array(z.int()).min(1) })
     .optional(),
+  /** De los que se animan solos, como los efectos. */
+  cuadrosPorSegundo: z.number().positive().optional(),
   /** PNG de la capa de brazos, en la misma carpeta. */
   brazos: z.string().optional(),
 });
@@ -89,6 +91,14 @@ export class SpriteLibrary {
   weaponFrame(name: string, direction: Vector): number {
     const angles = this.#sheets.get(name)?.angulos;
     return angles === undefined ? 0 : weaponFrame(direction, angles);
+  }
+
+  /** Los efectos son una tira de cuadros que pasa una vez. El ancho es el de un cuadro. */
+  clip(name: string): { frames: number; perSecond: number; width: number } {
+    const { columnas: frames, cuadrosPorSegundo: perSecond, ancho: width } =
+      this.#sheets.get(name) ?? {};
+    if (!frames || !perSecond || !width) throw new Error(`A ${name}.json le faltan sus cuadros`);
+    return { frames, perSecond, width };
   }
 
   /** Pone el sprite con su ancla, que es el punto donde pisa. */

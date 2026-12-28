@@ -1,0 +1,42 @@
+import type { Build } from '../chain/chain';
+import type { Room } from '../content/room-schema';
+import { testContent } from '../content/test-content';
+import type { Vector } from '../math/vector';
+import type { SimulationCommand } from './commands';
+import type { SimulationEvent } from './events';
+import { createSimulation, type RatState } from './simulation-state';
+import { stepSimulation } from './step-simulation';
+
+export const STILL = { x: 0, y: 0 };
+export const RIGHT = { x: 1, y: 0 };
+
+/** Un jugador en (100, 180) con esas piezas, en una sala de 640 × 360. */
+export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
+  const content = { ...testContent, room: { ...testContent.room, ...room } };
+  const state = createSimulation(1);
+  stepSimulation(state, [{ type: 'join', playerId: 0 }], content);
+  const [player] = state.players;
+  if (!player) throw new Error('El jugador no se sumó');
+  player.position = { x: 100, y: 180 };
+  player.build = { slots: [null, null, null], weapon: ['nail'], ...build };
+  const events: SimulationEvent[] = [];
+  const step = (ticks = 1, controls: { aim?: Vector; shoot?: boolean } = {}) => {
+    const command: SimulationCommand = {
+      ...{ type: 'control', playerId: 0, move: STILL, jump: false },
+      ...{ aim: STILL, shoot: false, ...controls },
+    };
+    for (let tick = 0; tick < ticks; tick++) {
+      events.push(...stepSimulation(state, [command], content));
+    }
+  };
+  const fire = (aim: Vector = RIGHT) => {
+    step(1, { aim, shoot: true });
+  };
+  return { state, player, events, step, fire };
+}
+
+/** Una Rat parada a la altura del jugador de `shooter`. */
+export const ratAt = (id: number, x: number, health = 20): RatState => ({
+  ...{ id, position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
+  ...{ facing: RIGHT, health, push: STILL },
+});

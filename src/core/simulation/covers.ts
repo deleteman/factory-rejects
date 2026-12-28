@@ -2,7 +2,7 @@ import type { Room } from '../content/room-schema';
 import type { SimulationEvent } from './events';
 import type { SimulationState } from './simulation-state';
 
-function isBroken({ covers }: SimulationState, cover: number): boolean {
+export function isBroken({ covers }: SimulationState, cover: number): boolean {
   return covers.some(({ index, health }) => index === cover && health <= 0);
 }
 

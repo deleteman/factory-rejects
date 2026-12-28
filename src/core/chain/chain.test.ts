@@ -33,9 +33,29 @@ describe('la cadena', () => {
     expect(plan(slots, ['nail'])).toEqual(['2 nail +3']);
   });
 
+  it('el ejemplo del GDD: dos clavos que rebotan y explotan al pegar', () => {
+    expect(plan(['double', 'bounce', null], ['nail', 'onHit', 'blast'])).toEqual([
+      '2 nail +3 (hit)',
+      '1 blast +0',
+    ]);
+  });
+
+  it('Blast cuenta como proyectil: con él no sale el clavo débil', () => {
+    expect(plan([], ['blast'])).toEqual(['1 blast +0']);
+    expect(plan([], ['blast', 'onKill'])).toEqual(['1 blast +0 (kill)', '1 blast +0']);
+  });
+
   it('cada pieza conserva sus números', () => {
     expect(planChain({ slots: [], weapon: ['nail'] }, content)).toEqual([
-      { piece: 'nail', speed: 600, damage: 10, copies: 1, bounces: 0, triggers: [] },
+      {
+        type: 'projectile',
+        piece: 'nail',
+        speed: 600,
+        damage: 10,
+        copies: 1,
+        bounces: 0,
+        triggers: [],
+      },
     ]);
   });
 });
@@ -172,7 +192,15 @@ describe('una cadena sin ningún proyectil', () => {
     ['sin slots', []],
   ])('%s, dispara un clavo débil', (_name, slots) => {
     expect(planChain({ slots, weapon: [] }, content)).toEqual([
-      { piece: 'weakNail', speed: 600, damage: 5, copies: 1, bounces: 0, triggers: [] },
+      {
+        type: 'projectile',
+        piece: 'weakNail',
+        speed: 600,
+        damage: 5,
+        copies: 1,
+        bounces: 0,
+        triggers: [],
+      },
     ]);
   });
 

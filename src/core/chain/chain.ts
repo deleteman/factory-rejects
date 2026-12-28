@@ -1,5 +1,6 @@
 import type {
   BuildContent,
+  ExplosionPiece,
   GameContent,
   PieceContent,
   ProjectilePiece,
@@ -25,15 +26,14 @@ interface Changes {
   bounces: number;
 }
 
-/** Un proyectil que hay que disparar, con todo ya aplicado. */
-export interface PlannedProjectile extends Changes {
-  /** El nombre de su pieza, o `WEAK_NAIL`. */
-  piece: string;
-  speed: number;
-  damage: number;
-  /** Si tiene alguno, lo que viene después en el plan no sale con él: sale cuando se cumple. */
-  triggers: Trigger[];
-}
+/** Un proyectil o una explosión que hay que sacar, con todo ya aplicado. */
+export type PlannedProjectile = (ProjectilePiece | ExplosionPiece) &
+  Changes & {
+    /** El nombre de su pieza, o `WEAK_NAIL`. */
+    piece: string;
+    /** Si tiene alguno, lo que viene después en el plan no sale con él: sale cuando se cumple. */
+    triggers: Trigger[];
+  };
 
 type ChainContent = Pick<GameContent, 'pieces' | 'chain'>;
 
@@ -51,6 +51,11 @@ export function projectileOf(pieces: GameContent['pieces'], name: string): Proje
   return piece;
 }
 
+/** Si es algo que sale, y no algo que cambia o encadena lo que sale. */
+function isExecuted(piece: PieceContent): piece is ProjectilePiece | ExplosionPiece {
+  return piece.type === 'projectile' || piece.type === 'explosion';
+}
+
 /** Los rebotes se suman y las copias se multiplican: dos Double sacan cuatro. */
 function combine(one: Changes, other: Changes): Changes {
   return { copies: one.copies * other.copies, bounces: one.bounces + other.bounces };
@@ -62,23 +67,22 @@ export function planChain(
   { pieces, chain }: ChainContent,
 ): PlannedProjectile[] {
   const pieceList = [...slots, ...weapon].flatMap((name) =>
-    name === null ? [] : [{ name, ...pieceOf(pieces, name) }],
+    name === null ? [] : [{ name, piece: pieceOf(pieces, name) }],
   );
   // Sin ningún proyectil, el clavo débil cuenta como si estuviera al principio.
-  const planned: PlannedProjectile[] = pieceList.some(({ type }) => type === 'projectile')
+  const planned: PlannedProjectile[] = pieceList.some(({ piece }) => isExecuted(piece))
     ? []
-    : [{ piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED, triggers: [] }];
+    : [{ type: 'projectile', piece: WEAK_NAIL, ...chain.weakNail, ...UNCHANGED, triggers: [] }];
   // Lo que espera al próximo proyectil. Si no llega ninguno, lo que vino después de un disparador es
   // para lo que sale al cumplirse, y lo demás es para el último.
   let waiting = UNCHANGED;
   let waitingAfterTrigger = UNCHANGED;
   let triggers: Trigger[] = [];
-  for (const piece of pieceList) {
+  for (const { name, piece } of pieceList) {
     const last = planned.at(-1);
-    if (piece.type === 'projectile') {
-      const { name, speed, damage } = piece;
+    if (isExecuted(piece)) {
       const changes = combine(waiting, waitingAfterTrigger);
-      planned.push({ piece: name, speed, damage, ...changes, triggers });
+      planned.push({ ...piece, piece: name, ...changes, triggers });
       waiting = waitingAfterTrigger = UNCHANGED;
       triggers = [];
     } else if (piece.type === 'trigger') (last?.triggers ?? triggers).push(piece.on);

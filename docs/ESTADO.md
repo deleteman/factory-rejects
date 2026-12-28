@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 4, Blast y las explosiones.
+**Próximo paso:** tarea 5, barriles rojos.
 
 ## Hecho
 
@@ -17,7 +17,7 @@
 - [x] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
 - [x] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
 - [x] 3. **On Hit, On Kill y el tope de 64.**
-- [ ] 4. **Blast y las explosiones.**
+- [x] 4. **Blast y las explosiones.**
 - [ ] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
 - [ ] 6. **Saw y Giant.**
 - [ ] 7. **Magnet.**
@@ -34,14 +34,13 @@ Con On Hit o On Kill, lo que sigue en la cadena sale desde donde pegó el tiro, 
 
 **Regla nueva, a pedido del autor (29 dic 2026).** Un modificador va al próximo proyectil. Si no hay ninguno y antes hubo un disparador, va a lo que sale al pegar o al matar: `nail`, `onHit`, `double` saca 1 y suelta 2. Sin ningún proyectil, el clavo débil cuenta como si estuviera al principio de la cadena: `onHit`, `double`, `bounce` saca 1 débil y suelta 2 que rebotan.
 
-El GDD todavía dice otra cosa, y lo cambia el autor. Textos propuestos:
+El GDD ya lo dice así.
 
-- Disparadores: “Si después del disparador no queda ningún proyectil, repite una vez el que tiene enganchado, solo con los modificadores que vengan después del disparador”.
-- Clavo débil: “Si la cadena completa no tiene ningún proyectil, dispara un clavo débil, como si estuviera al principio”.
+Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada. Falta que el autor lo juzgue.
 
 El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar. Que On Hit actúe una sola vez ya se cumple porque el clavo se termina en la Rat: con Saw, que atraviesa, hay que recordarlo en cada tiro (tarea 6).
 
-Las tres partidas grabadas se regeneraron tres veces: dos por campos nuevos del estado (tareas 2 y 3) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.
+Las tres partidas grabadas se regeneraron cuatro veces: tres por campos nuevos del estado (tareas 2, 3 y 4) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14.
 
 ### Decidido por el autor (28 dic 2026)
 

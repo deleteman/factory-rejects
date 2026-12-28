@@ -15,6 +15,7 @@ export const testContent: GameContent = {
   chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
   pieces: {
     nail: { type: 'projectile', speed: 600, damage: 10 },
+    blast: { type: 'explosion', damage: 15, radius: 40, push: 32 },
     bounce: { type: 'modifier', bounces: 3 },
     double: { type: 'multiplier', copies: 2 },
     onHit: { type: 'trigger', on: 'hit' },

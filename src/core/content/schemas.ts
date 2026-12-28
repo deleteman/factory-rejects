@@ -56,6 +56,9 @@ const chassisSchema = z.strictObject({
   muzzleDistance: pixels,
 });
 
+/** Alcanza a todo lo que toca su círculo. A los jugadores los corre, sin dañarlos. */
+const explosionNumbers = { damage: z.number().positive(), radius: pixels, push: pixels };
+
 const projectileNumbers = { speed: pixelsPerSecond, damage: z.number().positive() };
 
 /** Qué tiene que hacerle el proyectil a un enemigo para que salga lo que sigue en la cadena. */
@@ -63,6 +66,7 @@ export const triggerSchema = z.literal(['hit', 'kill']);
 
 const pieceSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('projectile'), ...projectileNumbers }),
+  z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
   z.strictObject({ type: z.literal('modifier'), bounces: z.int().positive() }),
   z.strictObject({ type: z.literal('multiplier'), copies: z.int().min(2) }),
   z.strictObject({ type: z.literal('trigger'), on: triggerSchema }),
@@ -141,5 +145,6 @@ export type PlayerContent = GameContent['players'];
 export type BuildContent = z.infer<typeof buildSchema>;
 export type PieceContent = z.infer<typeof pieceSchema>;
 export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
+export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
 export type Trigger = z.infer<typeof triggerSchema>;
 export type RatContent = GameContent['enemies']['rat'];

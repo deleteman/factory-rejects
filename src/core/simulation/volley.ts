@@ -1,10 +1,19 @@
 import { executionsFrom, MAX_EXECUTIONS, type PlannedProjectile } from '../chain/chain';
+import type { GameContent } from '../content/schemas';
 import { rotate, type Vector } from '../math/vector';
+import { nextRandom } from '../random/random';
+import type { PlayerId } from './commands';
+import type { SimulationEvent } from './events';
+import { explode, type RatHit } from './explosions';
 import type { BulletState, ShotState, SimulationState } from './simulation-state';
 
 /** Empieza un disparo. Lo que salga al pegar o al matar cuenta para el mismo tope. */
-export function openShot({ shots }: SimulationState, plan: PlannedProjectile[]): ShotState {
-  const shot = { id: shots.nextId, plan, executionsLeft: MAX_EXECUTIONS };
+export function openShot(
+  { shots }: SimulationState,
+  playerId: PlayerId,
+  plan: PlannedProjectile[],
+): ShotState {
+  const shot = { id: shots.nextId, playerId, plan, executionsLeft: MAX_EXECUTIONS };
   shots.nextId++;
   shots.active.push(shot);
   return shot;
@@ -24,6 +33,7 @@ function fanOut(facing: Vector, count: number, degrees: number): Vector[] {
   );
 }
 
+/** Desde dónde y hacia dónde se ejecuta una parte de la cadena. */
 interface Launch extends Pick<
   BulletState,
   'position' | 'height' | 'overCovers' | 'overPlatforms' | 'leaving'
@@ -33,20 +43,45 @@ interface Launch extends Pick<
   step: number;
   /** Con largo 1. */
   facing: Vector;
-  /** Los grados que abre el abanico. */
-  fan: number;
+  /** Dónde estallan las explosiones, si no es en `position`. */
+  blastAt?: Vector;
 }
 
-/** Los tiros que salen juntos, si al disparo todavía le quedan ejecuciones. */
-export function launch({ shot, step: first, facing, fan, ...origin }: Launch): BulletState[] {
+interface Launched {
+  /** Los que salieron de acá. */
+  bullets: BulletState[];
+  /** Los que soltaron las explosiones, al pegar o al matar. */
+  released: BulletState[];
+  events: SimulationEvent[];
+}
+
+/** Ejecuta lo que sale junto, si al disparo todavía le quedan ejecuciones. */
+export function launch(
+  state: SimulationState,
+  { shot, step: first, facing, blastAt, ...origin }: Launch,
+  content: GameContent,
+): Launched {
   const steps = executionsFrom(shot.plan, first, shot.executionsLeft);
   shot.executionsLeft -= steps.length;
-  const directions = fanOut(facing, steps.length, fan);
-  return steps.flatMap((step, index) => {
-    const projectile = shot.plan[step];
-    const direction = directions[index];
-    if (!projectile || !direction) return [];
-    const { speed, damage, bounces } = projectile;
+  const launched: Launched = { bullets: [], released: [], events: [] };
+  const flying: { step: number; projectile: Extract<PlannedProjectile, { type: 'projectile' }> }[] =
+    [];
+  for (const step of steps) {
+    const planned = shot.plan[step];
+    if (planned?.type === 'projectile') flying.push({ step, projectile: planned });
+    if (planned?.type !== 'explosion') continue;
+    const { damage, radius, push } = planned;
+    const position = blastAt ?? origin.position;
+    const explosion = { position, height: origin.height, damage, radius, push };
+    const { events, hits } = explode(state, { ...explosion, playerId: shot.playerId }, content);
+    const next = release(state, { ...origin, shot, step, facing, hits }, content);
+    launched.events.push(...events, ...next.events);
+    launched.released.push(...next.bullets);
+  }
+  // Las explosiones no abren el abanico: estallan en el lugar.
+  const directions = fanOut(facing, flying.length, content.chain.fan);
+  launched.bullets = flying.map(({ step, projectile: { speed, damage, bounces } }, index) => {
+    const direction = directions[index] ?? facing;
     return {
       ...origin,
       position: { ...origin.position },
@@ -54,4 +89,30 @@ export function launch({ shot, step: first, facing, fan, ...origin }: Launch): B
       ...{ damage, bounces, shot: shot.id, step },
     };
   });
+  return launched;
+}
+
+/**
+ * Si esos golpes cumplen los disparadores de ese paso, ejecuta lo que sigue en la cadena desde donde
+ * pegaron. On Hit actúa una vez, con el primero, y On Kill con cada baja.
+ */
+export function release(
+  state: SimulationState,
+  { step, facing, hits, shot, ...origin }: Launch & { hits: readonly RatHit[] },
+  content: GameContent,
+): { bullets: BulletState[]; events: SimulationEvent[] } {
+  const bullets: BulletState[] = [];
+  const events: SimulationEvent[] = [];
+  for (const on of shot.plan[step]?.triggers ?? []) {
+    const matching = on === 'hit' ? hits.slice(0, 1) : hits.filter(({ killed }) => killed);
+    for (const { rat, position } of matching) {
+      const side = nextRandom(state.random) < 0.5 ? -1 : 1;
+      const turned = rotate(facing, side * content.chain.hitTurn);
+      const next = { ...origin, shot, step: step + 1, facing: turned, position, leaving: rat };
+      const launched = launch(state, next, content);
+      bullets.push(...launched.bullets, ...launched.released);
+      events.push(...launched.events);
+    }
+  }
+  return { bullets, events };
 }
