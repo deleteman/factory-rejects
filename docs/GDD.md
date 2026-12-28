@@ -187,7 +187,7 @@ Tres reglas definen cómo se combinan:
 
 - **Modificadores y multiplicadores** se guardan hasta el próximo proyectil de la cadena y se aplican a ese. Si no queda ninguno después, se aplican al anterior.
 - **Los disparadores se enganchan a un proyectil:** al anterior o, si no hay ninguno antes, al siguiente. Así funcionan también desde un slot fijo.
-- **Si después del disparador no queda nada para ejecutar**, repite una vez el proyectil al que está enganchado, sin modificadores.
+- **Si después del disparador no queda ningún proyectil**, repite una vez el que tiene enganchado, solo con los modificadores que vengan después del disparador.
 
 | Pieza | Tipo | Efecto |
 | --- | --- | --- |
@@ -203,7 +203,7 @@ Tres reglas definen cómo se combinan:
 | On Hit | Disparador | La primera vez que el proyectil le pega a un enemigo, ejecuta lo que sigue |
 | On Kill | Disparador | Si el proyectil mata, ejecuta lo que sigue |
 
-Si la cadena completa no tiene ningún proyectil, dispara un clavo débil. Cada disparo tiene un tope de 64 ejecuciones, para que los combos rotos no congelen el juego.
+Si la cadena completa no tiene ningún proyectil, dispara un clavo débil, como si estuviera al principio. Cada disparo tiene un tope de 64 ejecuciones, para que los combos rotos no congelen el juego.
 
 ### Charcos
 
