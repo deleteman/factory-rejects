@@ -12,6 +12,7 @@ import { FloatingSigns, SECOND_ROW } from '../../ui/floating-signs';
 import { COLORS, STREAK_COLORS } from '../../ui/styles';
 import type { Texts } from '../../ui/text/texts';
 import { loadTexts } from '../../ui/text/load-texts';
+import { BotPlayers } from '../../input/bot-players';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
 import { isInView, Shake, shakeWithin } from '../camera/shake';
@@ -127,6 +128,7 @@ export class RoomScene extends Phaser.Scene {
   create(): void {
     const content = this.#content;
     const input = new PlayerInput(this.game.canvas);
+    const bots = new BotPlayers();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       input.dispose();
     });
@@ -139,7 +141,8 @@ export class RoomScene extends Phaser.Scene {
         const { x, y } = this.#scroll;
         const { state, content: current } = this.#runner;
         const { handHeight } = current.players;
-        return input.readCommands({ players: state.players, camera: { x, y }, handHeight });
+        const placement = { players: state.players, camera: { x, y }, handHeight, bots: bots.ids };
+        return [...bots.readCommands(state, current), ...input.readCommands(placement)];
       },
     });
     this.#bullets = new BulletsView(this, this.#sprites);
@@ -160,10 +163,11 @@ export class RoomScene extends Phaser.Scene {
     this.#damage = new DamageSigns(this, { sprites: this.#sprites, texts: this.#texts });
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
-    attachDebugPanel(this, this.#runner, async (room) => {
+    const showRoom = async (room: Room) => {
       await this.#sprites.loadMissing(roomSprites(room));
       this.#showRoom(room);
-    });
+    };
+    attachDebugPanel(this, { runner: this.#runner, bots, showRoom });
   }
 
   override update(): void {

@@ -51,6 +51,13 @@ describe('asignación de dispositivos', () => {
     expect(joins(new DeviceCommands().read(pressed, NOBODY))).toEqual([0, 1, 2, 3]);
   });
 
+  it('nadie toma el lugar de un bot', () => {
+    const devices = ['keyboard', 'gamepad-0', 'gamepad-1'] as const;
+    const pressed = devices.map((device) => reading(device, { pressed: true }));
+    const placement = { ...NOBODY, bots: [1, 2] as const };
+    expect(joins(new DeviceCommands().read(pressed, placement))).toEqual([0, 3]);
+  });
+
   it('teclado y mando mueven cada uno a su jugador en el mismo paso', () => {
     const commands = new DeviceCommands();
     const right = reading('keyboard', { pressed: true, move: { x: 1, y: 0 } });

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 5. De a dos, sin empezar. La fase 4 está cerrada.
-**Próximo paso:** planificar la fase 5 con `/planificar-fase 5`.
+**Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
+**Próximo paso:** tarea 2, los colores de los personajes.
 
 ## Hecho
 
@@ -12,6 +12,31 @@
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 - **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 4. Presión**, cerrada el 30 dic 2026 con la aprobación del autor. Con dos o más jugadores es mucho más fácil, según los bots: mirarlo al planificar la fase 5. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+
+## Tareas de la fase 5 (en curso)
+
+**Meta:** dos personas aguantan oleadas, el que cae vuelve del cielo, y cualquiera se suma o se va en plena pelea.
+
+- [x] 1. **Bots en la partida,** para probar de a varios con un solo mando. Tarea agregada por el autor.
+- [ ] 2. **Colores.** Celeste, amarillo, naranja y blanco, cambiando los cuatro tonos al cargar el PNG.
+- [ ] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
+- [ ] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
+- [ ] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
+- [ ] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
+- [ ] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
+- [ ] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
+
+En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. Todavía no se pueden sacar: llega con la tarea 5. Mientras tanto, se recarga la página.
+
+### Decidido por el autor (30 dic 2026)
+
+- **La corona entera pasa a la fase 6,** con los Fangs y el MVP. El PLAN y el GDD todavía la nombran en la 5 y en el prototipo: el cambio en el PLAN lo hace el autor.
+- **Bots jugables en esta fase,** para probar con un solo mando.
+- Aprobó el resto del plan:
+  - **Dificultad:** la misma meta que con un jugador, 30 a 70% de caídas y menos del 40% del tiempo en x3, subiendo `perPlayer` y los topes por oleada. Con dos bots y sin regreso caen los dos en el 4% de 48 partidas, y pasan el 41% en x3.
+  - **Volver:** 5 s, y 2 más por cada caída, con un tope provisorio de 11 s, porque esta sala no termina. La marca va a 165 px/s, sin salir de la pantalla ni quedar sobre paredes. El golpe saca 40 en 64 px, ignora el escudo, no rompe coberturas y sus bajas suman a la Streak. Los 1,5 s sin daño valen también para los charcos.
+  - **Irse:** mantener 1 s View/Select, o Retroceso en el teclado, con una barra que se llena. Su lugar se guarda hasta que termina la partida: si vuelve, sigue con su vida, sus piezas y su espera. Si se van todos, la sala vuelve a empezar.
+  - **Arrastre:** quien avanza arrastra al que está quieto, y si tiran para lados opuestos se frenan los dos. El que queda trabado 1 s cae del cielo junto al grupo, sin pegar.
 
 ## Tareas de la fase 4 (cerrada)
 

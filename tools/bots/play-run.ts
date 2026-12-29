@@ -5,7 +5,7 @@ import { createSimulation } from '../../src/core/simulation/simulation-state';
 import { stepSimulation } from '../../src/core/simulation/step-simulation';
 import { TICKS_PER_SECOND } from '../../src/core/simulation-constants';
 import { levelOf } from '../../src/core/streak/streak';
-import { createBot, playStep } from './bot';
+import { createBot, playStep } from '../../src/input/bot';
 
 export interface RunOptions {
   seed: number;

@@ -1,12 +1,8 @@
-import type { GameContent } from '../../src/core/content/schemas';
-import { dot, limitLength, rotate, vectorLength, type Vector } from '../../src/core/math/vector';
-import { createRandom, nextRandom, type RandomState } from '../../src/core/random/random';
-import type { PlayerId, SimulationCommand } from '../../src/core/simulation/commands';
-import type {
-  EnemyState,
-  PlayerState,
-  SimulationState,
-} from '../../src/core/simulation/simulation-state';
+import type { GameContent } from '../core/content/schemas';
+import { dot, limitLength, rotate, vectorLength, type Vector } from '../core/math/vector';
+import { createRandom, nextRandom, type RandomState } from '../core/random/random';
+import type { PlayerId, SimulationCommand } from '../core/simulation/commands';
+import type { EnemyState, PlayerState, SimulationState } from '../core/simulation/simulation-state';
 
 type Control = Extract<SimulationCommand, { type: 'control' }>;
 

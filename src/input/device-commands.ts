@@ -10,6 +10,8 @@ type PlacedPlayer = Pick<PlayerState, 'id' | 'position' | 'height'>;
 /** Cómo se ve la partida en este momento: hace falta para apuntar con el mouse. */
 export interface Placement {
   players: readonly PlacedPlayer[];
+  /** Los lugares que manejan los bots: ningún dispositivo los toma. */
+  bots?: readonly PlayerId[];
   /** Qué punto de la sala se ve en la esquina de arriba a la izquierda de la pantalla. */
   camera: Vector;
   /** A cuánto de los pies sale el tiro. */
@@ -39,7 +41,7 @@ export class DeviceCommands {
       let playerId = this.#owners.get(reading.device);
       const joining = playerId === undefined;
       if (playerId === undefined) {
-        playerId = reading.pressed ? this.#takePlace(reading.device) : undefined;
+        playerId = reading.pressed ? this.#takePlace(reading.device, placement) : undefined;
         if (playerId === undefined) continue;
         commands.push({ type: 'join', playerId });
       }
@@ -60,8 +62,8 @@ export class DeviceCommands {
     return commands;
   }
 
-  #takePlace(device: DeviceId): PlayerId | undefined {
-    const taken = new Set(this.#owners.values());
+  #takePlace(device: DeviceId, { bots = [] }: Placement): PlayerId | undefined {
+    const taken = new Set([...this.#owners.values(), ...bots]);
     const place = PLACES.find((id) => !taken.has(id));
     if (place !== undefined) this.#owners.set(device, place);
     return place;
