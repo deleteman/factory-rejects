@@ -8,7 +8,7 @@ import { ENEMY_BULLET_DEPTH } from '../../ui/styles';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
-import { coveredParts, type Cover } from './covered-parts';
+import type { Cover } from './covered-parts';
 import { ENEMY_BULLET_SPRITE } from './enemy-bullets-view';
 import { flash, isFlashing } from './flash';
 import { addShadow, placeShadow } from './ground-shadow';
@@ -108,10 +108,7 @@ class EnemyView {
         .setDepth(y)
         .setScale(scale.x, scale.y);
       if (!isFlashing(image)) image.setTint(tint);
-      const { x: left, y: top } = image.getTopLeft();
-      const { displayWidth: width, displayHeight } = image;
-      const body = { x: left, y: top, width, height: displayHeight, depth: y };
-      hidden.show(image, coveredParts(body, covers));
+      hidden.update(image, y, covers);
     }
     const feet = { x: at.x, y: Math.round(at.y - height) };
     this.#shield?.update({ facing: enemy.facing, feet, depth: y, scale, tint });

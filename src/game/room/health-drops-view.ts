@@ -5,10 +5,12 @@ import { secondsToTicks } from '../../core/simulation-constants';
 import { COLORS } from '../../ui/styles';
 import type { DrawPosition } from '../loop/simulation-runner';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import type { Cover } from './covered-parts';
 import { DropBeam } from './drop-beam';
 import { addShadow, placeShadow } from './ground-shadow';
 import { isShown, lingerInFront } from './health-drop-look';
 import { hover } from './hover';
+import { Silhouette } from './silhouette';
 
 export const HEALTH_SPRITE = 'drops/vida';
 /** Menos que un arma: el alto del haz dice cuánto importa. */
@@ -20,6 +22,7 @@ const CENTER_HEIGHT = 9;
 interface View {
   tick: number;
   content: GameContent;
+  covers: readonly Cover[];
 }
 
 class HealthDropView {
@@ -27,6 +30,7 @@ class HealthDropView {
   readonly #cross: Phaser.GameObjects.Image;
   readonly #beam: DropBeam;
   readonly #shadow: Phaser.GameObjects.Image;
+  readonly #hidden: Silhouette;
   #restingSince: number | null = null;
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
@@ -37,9 +41,10 @@ class HealthDropView {
     this.#shadow = addShadow(scene);
     this.#cross = scene.add.image(0, 0, HEALTH_SPRITE);
     sprites.apply(this.#cross, HEALTH_SPRITE);
+    this.#hidden = new Silhouette(scene, COLORS.health);
   }
 
-  update(drop: HealthDropState, position: DrawPosition, { tick, content }: View): void {
+  update(drop: HealthDropState, position: DrawPosition, { tick, content, covers }: View): void {
     if (drop.landed && drop.rise === 0) this.#restingSince ??= tick;
     else this.#restingSince = null;
     const { lift, facing } = hover(tick - (this.#restingSince ?? tick), 0);
@@ -55,12 +60,15 @@ class HealthDropView {
       .setDepth(position.y)
       .setFrame(this.#sprites.weaponFrame(HEALTH_SPRITE, lingerInFront(facing)))
       .setVisible(isShown(drop.ticks, secondsToTicks(duration)));
+    if (this.#cross.visible) this.#hidden.update(this.#cross, position.y, covers);
+    else this.#hidden.hide();
   }
 
   destroy(): void {
     this.#beam.destroy();
     this.#shadow.destroy();
     this.#cross.destroy();
+    this.#hidden.destroy();
   }
 }
 

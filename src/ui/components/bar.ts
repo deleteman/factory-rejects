@@ -4,7 +4,7 @@ import type { SpriteLibrary } from '../../game/sprites/sprite-library';
 const FRAME_SPRITE = 'marcos/barra';
 const FILL_SPRITE = 'marcos/barra_relleno';
 export const BAR_SPRITES: readonly string[] = [FRAME_SPRITE, FILL_SPRITE];
-export const BAR_HEIGHT = 8;
+const BAR_HEIGHT = 8;
 const PADDING = 1;
 
 /** Una barra que se llena de izquierda a derecha. `x` e `y` son su esquina de arriba a la izquierda. */

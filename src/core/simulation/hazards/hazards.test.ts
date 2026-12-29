@@ -80,6 +80,14 @@ describe('la cinta', () => {
     expect(player.position.x).toBeCloseTo(400);
   });
 
+  it('de un pedazo pasa al siguiente, aunque quede justo en la unión', () => {
+    const next = { type: 'belt', area: { ...BELT.area, x: 400 } } as const;
+    const { player, step } = game({ hazards: [BELT, next] });
+    player.position = { x: 390, y: 120 };
+    step(60);
+    expect(player.position.x).toBeCloseTo(450);
+  });
+
   it('una pared en el medio lo frena', () => {
     const wall = {
       sprite: 'pared',

@@ -1,4 +1,4 @@
-import { isInside, resolvePosition } from '../../collision/collision';
+import { resolvePosition, type Rect } from '../../collision/collision';
 import { roomObstacles } from '../../collision/room-solids';
 import type { Room } from '../../content/room-schema';
 import type { GameContent } from '../../content/schemas';
@@ -16,6 +16,11 @@ function restsOnFloor(body: Carried): boolean {
   return body.motion.type !== 'airborne' && body.motion.type !== 'falling';
 }
 
+/** El borde izquierdo cuenta: el que queda justo en la unión de dos pedazos sigue con el segundo. */
+function isOver({ x, y }: Vector, area: Rect): boolean {
+  return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
+}
+
 /** Cuánto lo corre en este paso la cinta que pisa. Cuenta el centro del cuerpo. */
 export function carriedBy(
   body: Carried,
@@ -23,7 +28,7 @@ export function carriedBy(
 ): number {
   const carries =
     restsOnFloor(body) &&
-    room.hazards.some(({ type, area }) => type === 'belt' && isInside(body.position, area));
+    room.hazards.some(({ type, area }) => type === 'belt' && isOver(body.position, area));
   return carries ? hazards.belt.speed / TICKS_PER_SECOND : 0;
 }
 

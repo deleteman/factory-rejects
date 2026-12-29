@@ -9,7 +9,7 @@ import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { comfort } from '../effects/comfort';
 import { Footfalls } from '../sound/footfalls';
 import { biteStretch } from './bite-stretch';
-import { coveredParts, type Cover } from './covered-parts';
+import type { Cover } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
 import { healTint, hurtLook, scaldTint, type HurtLook } from './hurt-look';
@@ -148,20 +148,18 @@ export class PlayerView {
   }
 
   #hideCovered(): void {
-    for (const { image, hidden } of this.#layers) hidden.show(image, []);
-    this.#hiddenWeapon.show(this.#weapon.image, []);
+    for (const { hidden } of this.#layers) hidden.hide();
+    this.#hiddenWeapon.hide();
   }
 
   /** Lo que tapa una plataforma o una prensa se ve como silueta. */
   #showCovered(depth: number, covers: readonly Cover[], armed: boolean): void {
-    if (!armed) this.#hiddenWeapon.show(this.#weapon.image, []);
+    if (!armed) this.#hiddenWeapon.hide();
     for (const { image, hidden } of [
       ...this.#layers,
       ...(armed ? [{ image: this.#weapon.image, hidden: this.#hiddenWeapon }] : []),
     ]) {
-      const { x: left, y: top } = image.getTopLeft();
-      const body = { x: left, y: top, width: image.displayWidth, height: image.displayHeight };
-      hidden.show(image, coveredParts({ ...body, depth }, covers));
+      hidden.update(image, depth, covers);
     }
   }
 }

@@ -117,13 +117,15 @@ Lo que no estaba escrito, para que el autor lo juzgue: la prensa también le peg
 
 Los peligros no guardan nada en el estado: las cinco partidas grabadas dan lo mismo en todos los pasos. A las cinco se les sumó el contenido nuevo; las que hayas guardado antes ya no sirven.
 
-Mirado en Chrome sin ventana: la cinta con un jugador, un Brick, un arma y una vida; la prensa sobre dos Rats y un Brick, sobre uno y sobre cuatro jugadores; el Gunner que la rodea, y el cambio de sala. En 15 minutos de bots en esa sala, ningún enemigo quedó trabado. Sin mirar: el salto sobre la cinta, un caído arriba de ella y mandos reales. Falta que el autor escuche `prensa`.
+Mirado en Chrome sin ventana: la cinta con un jugador, un Brick, un arma y una vida; la prensa sobre dos Rats y un Brick, sobre uno y sobre cuatro jugadores; el Gunner que la rodea, y el cambio de sala. En 15 minutos de bots en esa sala, ningún enemigo quedó trabado. Sin mirar: mandos reales. Falta que el autor escuche `prensa`.
 
 **Cierre técnico.** Hay dos partidas grabadas nuevas, jugadas por bots en Chrome con los números de ahora, y Node da lo mismo en todos los pasos. `chrome-tres-enemigos`, 70 segundos con cuatro jugadores, llega a la oleada 12: críticos y bajas de los tres enemigos, escudos, los dos charcos, vida y toda la Streak. `chrome-cinta-y-prensa`, 45 segundos con dos jugadores: la prensa les pega a enemigos y a un jugador, y la sala vuelve a empezar. Una prueba controla que no les falte nada de eso.
 
 Las cadenas y las armas tiradas al azar ahora también pegan contra Bricks. `random-fights.test.ts` suma 48 peleas enteras con cuatro jugadores que hacen cualquier cosa, los tres enemigos, charcos, una cinta y una prensa. En cada paso controla los topes, que nadie salga de la sala y que cada enemigo pierda justo la vida que se avisó. No encontró errores. Con dos fallas puestas a propósito, las detecta.
 
 **Rendimiento** con cuatro jugadores que no mueren, desde la oleada 15 y con hasta 58 enemigos, en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo, sin ninguno largo de 1500 en cada caso. De los 16,7 ms de cada cuadro, el código usa unos 4 con las armas que caen, en las dos salas; 5 a 6 con ácido o lava, 8 charcos y explosiones; y 7 en lo peor, sierras que rebotan con las 256 balas al tope, con un pico de 17. Falta medirlo con cuatro mandos reales y a pantalla completa.
+
+**Encontrado al empezar el cierre.** Quien quedaba quieto justo en la unión de dos pedazos de cinta se frenaba ahí, y también las armas y la vida. Está corregido, con su prueba, y las siete partidas grabadas dan lo mismo. Lo que cae detrás de una prensa o de una plataforma ahora se ve como silueta: antes la cabeza de la prensa tapaba la vida entera. Mirado en Chrome sin ventana, además: el salto sobre la cinta, un caído arriba de ella, el Brick que rompe una cobertura y Bounce contra el escudo.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 
