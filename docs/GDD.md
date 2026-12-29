@@ -306,7 +306,7 @@ La próxima pieza que conserves va a reemplazar a **Double**.
 
 ### Drops que se ven de lejos
 
-Todo lo que se agarra tiene haz de luz, y lo que no se agarra nunca lo tiene. Vale para cualquier drop que se sume después. Cada drop cae rebotando y levanta su haz. El color y la cantidad de anillos dicen qué es sin leer nada:
+Todo lo que se agarra tiene haz de luz, y lo que no se agarra nunca lo tiene. Vale para cualquier drop que se sume después. Cada drop cae rebotando y levanta su haz. Mientras espera, flota apenas sobre el piso y gira despacio. El color y la cantidad de anillos dicen qué es sin leer nada:
 
 | Haz | Qué es |
 | --- | --- |
