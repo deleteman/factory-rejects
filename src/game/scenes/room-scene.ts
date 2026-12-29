@@ -57,8 +57,8 @@ function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is Ene
   return 'enemy' in event;
 }
 
-/** Lo que sacude una prensa al pegar: chica, como un mordisco. */
-const PRESS_FORCE = 0.5;
+/** Lo que sacude una prensa al pegar: unos 3 píxeles. */
+const PRESS_FORCE = 0.6;
 
 /** De estos, lo que se ve ya sale del estado. */
 const HEARD_ONLY = [
