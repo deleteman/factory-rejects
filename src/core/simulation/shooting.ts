@@ -5,6 +5,7 @@ import { vectorLength, type Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
 import { firstHit, firstEnemy, grow, targetsNow } from './bullet-targets';
 import { damageCover } from './covers';
+import type { PlayerId } from './commands';
 import type { SimulationEvent } from './events';
 import { steer } from './homing';
 import { corrode, damageEnemy, enemyTarget } from './enemies/enemy-damage';
@@ -114,6 +115,10 @@ function moveAll(
   return events;
 }
 
+function ownerOf({ shots }: SimulationState, { shot }: BulletState): PlayerId | null {
+  return shots.active.find(({ id }) => id === shot)?.playerId ?? null;
+}
+
 function directionOf({ velocity: { x, y } }: BulletState): Vector {
   const speed = vectorLength({ x, y });
   return { x: x / speed, y: y / speed };
@@ -208,7 +213,9 @@ function moveBullet(
     }
     const { target, area, at } = hit;
     if (target.cover !== undefined) {
-      events.push(damageCover(state, { cover: target.cover, damage: bullet.damage }, content));
+      const by = ownerOf(state, bullet);
+      const { damage } = bullet;
+      events.push(damageCover(state, { cover: target.cover, damage, by }, content));
     }
     bullet.position = { x: from.x + left.x * at, y: from.y + left.y * at };
     events.push(...impactOf(state, bullet));

@@ -135,7 +135,17 @@ describe('qué arma cae', () => {
       state.floorWeapons = { lying: [], nextId: 0, waitedTicks: INTERVAL };
       dropWeapons(
         state,
-        [{ type: 'enemyKilled', enemy: 0, kind: 'rat', position: FAR, height: 0, cause: 'shot' }],
+        [
+          {
+            type: 'enemyKilled',
+            enemy: 0,
+            kind: 'rat',
+            position: FAR,
+            height: 0,
+            cause: 'shot',
+            killers: [],
+          },
+        ],
         content,
       );
       const [weapon] = state.floorWeapons.lying;
@@ -232,7 +242,17 @@ describe('la caída', () => {
       const position = positions[count % 2] ?? FAR;
       dropWeapons(
         state,
-        [{ type: 'enemyKilled', enemy: 0, kind: 'rat', position, height: 0, cause: 'shot' }],
+        [
+          {
+            type: 'enemyKilled',
+            enemy: 0,
+            kind: 'rat',
+            position,
+            height: 0,
+            cause: 'shot',
+            killers: [],
+          },
+        ],
         content,
       );
       step(40);
@@ -251,7 +271,7 @@ describe('la caída', () => {
     state.floorWeapons.lying = [weapon];
     step(5);
     expect(weapon.height).toBe(16);
-    state.covers = [{ index: 0, health: 0, fuse: null }];
+    state.covers = [{ index: 0, health: 0, fuse: null, litBy: null }];
     step(120);
     expect(weapon).toMatchObject({ height: 0, rise: 0 });
   });

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Room } from '../../core/content/room-schema';
 import { contentFiles, type GameContent } from '../../core/content/schemas';
 import type { PlayerState } from '../../core/simulation/simulation-state';
+import { levelOf } from '../../core/streak/streak';
 import { slotToFill } from '../../core/simulation/weapons/keep-piece';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SimulationRunner } from '../loop/simulation-runner';
@@ -47,11 +48,19 @@ function describeSaved(saved: ReplaySaved): string {
   return `Guardada en ${saved.file}\n${result}`;
 }
 
-function describePlayer(player: PlayerState): string {
+/** Hasta que tenga su lugar en la pantalla. */
+function describeStreak({ streak: { kills, left } }: PlayerState, content: GameContent): string {
+  const level = levelOf(kills, content);
+  if (level === null) return 'Streak: 0';
+  return `Streak: ${level}, ${kills} bajas, ${(left / TICKS_PER_SECOND).toFixed(1)} s`;
+}
+
+function describePlayer(player: PlayerState, content: GameContent): string {
   const { id, health, weapons, active } = player;
   const weapon = weapons[active];
   const held = weapon ? `${active} ${weapon.shots}` : 'sin arma';
-  const life = `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'} · ${held}`;
+  const condition = health > 0 ? `${Math.ceil(health)} de vida` : 'caído';
+  const life = `J${id + 1}: ${condition} · ${held}\n  ${describeStreak(player, content)}`;
   const marked = weapon?.pieces[weapon.marked ?? -1];
   if (marked === undefined) return life;
   return `${life}\n  marcada: ${marked} → slot ${slotToFill(player) + 1}`;
@@ -119,7 +128,7 @@ class DebugPanel {
     const seconds = (this.#recording.steps / TICKS_PER_SECOND).toFixed(1);
     this.#pauseButton.textContent = `${paused ? 'Seguir' : 'Pausar'} (${PAUSE_KEY})`;
     this.#stepButton.disabled = !paused;
-    const lives = state.players.map(describePlayer);
+    const lives = state.players.map((player) => describePlayer(player, this.#runner.content));
     this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
     this.#builds.update(state.players, this.#runner.content);
     this.#collisions.update();

@@ -215,6 +215,8 @@ const enemySchema = z.strictObject({
     .optional(),
   /** Avanza sobre las coberturas y rompe las que toca. */
   smashesCovers: z.literal(true).optional(),
+  /** Tarda en caer: pegarle vuelve a llenar el tiempo de la Streak. */
+  refillsStreak: z.literal(true).optional(),
   /** Muere si le caen encima. */
   crushable: z.literal(true).optional(),
 });
@@ -226,6 +228,32 @@ const groupsSchema = z.strictObject({
   delay: seconds,
   /** A cuánto del punto de aparición pueden salir, para cada lado. */
   spread: pixels,
+});
+
+/** Del más bajo al más alto. */
+export const STREAK_LEVELS = ['x1', 'x2', 'x3'] as const;
+export type StreakLevel = (typeof STREAK_LEVELS)[number];
+
+const streakLevelSchema = z
+  .strictObject({
+    /** Desde cuántas bajas seguidas. */
+    from: z.int().positive(),
+    /** Cuánto hay para la próxima baja. */
+    time: seconds,
+    /** Con cuántas queda si se corta. */
+    cutTo: z.int().nonnegative(),
+  })
+  .refine(({ from, cutTo }) => cutTo < from, 'cutTo tiene que ser menor que from');
+
+const streakSchema = z.strictObject({
+  /** Hasta cuánto después de pegarle a un enemigo cuenta la baja, si lo remata otro. */
+  sharedWindow: seconds,
+  levels: z
+    .strictObject({ x1: streakLevelSchema, x2: streakLevelSchema, x3: streakLevelSchema })
+    .refine(
+      ({ x1, x2, x3 }) => x1.from < x2.from && x2.from < x3.from,
+      'cada nivel tiene que empezar después del anterior',
+    ),
 });
 
 /** Las armas que caen y se agarran. */
@@ -302,6 +330,7 @@ export const contentFiles = {
     schema: z.strictObject({ kinds: z.record(z.string(), enemySchema), groups: groupsSchema }),
   },
   puddles: { file: 'charcos.json', schema: puddlesSchema },
+  streak: { file: 'streak.json', schema: streakSchema },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
   throwing: { file: 'tirar.json', schema: throwSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
@@ -316,6 +345,7 @@ export const contentSchema = z
     covers: contentFiles.covers.schema,
     enemies: contentFiles.enemies.schema,
     puddles: contentFiles.puddles.schema,
+    streak: contentFiles.streak.schema,
     floorWeapons: contentFiles.floorWeapons.schema,
     throwing: contentFiles.throwing.schema,
     room: contentFiles.room.schema,

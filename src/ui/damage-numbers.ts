@@ -5,6 +5,8 @@ import type { PlayerId } from '../core/simulation/commands';
 export interface Blow {
   /** `null` si no fue de nadie. */
   playerId: PlayerId | null;
+  /** Si es de la explosión de un barril. */
+  barrel: boolean;
   enemy: number;
   damage: number;
   critical: boolean;
@@ -12,14 +14,13 @@ export interface Blow {
   at: Vector;
 }
 
-/** `nobody` es el que no hizo ningún jugador, como el de un barril. */
-export type NumberStyle = 'normal' | 'critical' | 'nobody';
+export type NumberStyle = 'normal' | 'critical' | 'barrel';
 
 /**
  * Cuánto espera quieto desde el último golpe. Uno normal se suma mientras tanto. El de un barril
  * espera a que se vaya el fuego: antes no se lee.
  */
-const HOLD: Readonly<Record<NumberStyle, number>> = { normal: 8, critical: 22, nobody: 28 };
+const HOLD: Readonly<Record<NumberStyle, number>> = { normal: 8, critical: 22, barrel: 28 };
 /** Después sube cada vez más rápido, mientras se apaga. */
 const LEAVE = { ticks: 26, height: 40 };
 /** Dos críticos casi juntos son uno solo: los tiros de un mismo abanico, por ejemplo. */
@@ -33,7 +34,7 @@ export const MAX_SHOWN = 32;
 const DIGIT: Readonly<Record<NumberStyle, { width: number; height: number }>> = {
   normal: { width: 6, height: 9 },
   critical: { width: 16, height: 26 },
-  nobody: { width: 8, height: 13 },
+  barrel: { width: 8, height: 13 },
 };
 const GAP = 3;
 
@@ -46,6 +47,7 @@ export interface DamageNumber {
   /** No se repite. */
   id: number;
   playerId: PlayerId | null;
+  barrel: boolean;
   enemy: number;
   amount: number;
   critical: boolean;
@@ -58,10 +60,10 @@ export interface DamageNumber {
 
 export function styleOf({
   critical,
-  playerId,
-}: Pick<DamageNumber, 'critical' | 'playerId'>): NumberStyle {
+  barrel,
+}: Pick<DamageNumber, 'critical' | 'barrel'>): NumberStyle {
   if (critical) return 'critical';
-  return playerId === null ? 'nobody' : 'normal';
+  return barrel ? 'barrel' : 'normal';
 }
 
 /** Un daño nunca se muestra como cero. */
@@ -104,9 +106,9 @@ export class DamageNumbers {
     this.#shown = [];
   }
 
-  #create({ playerId, enemy, damage: amount, critical, at }: Blow, tick: number): void {
+  #create({ playerId, barrel, enemy, damage: amount, critical, at }: Blow, tick: number): void {
     const number: DamageNumber = {
-      ...{ id: this.#nextId++, playerId, enemy, amount, critical, at },
+      ...{ id: this.#nextId++, playerId, barrel, enemy, amount, critical, at },
       ...{ startedAt: tick, changedAt: tick, shoves: [] },
     };
     const others = this.shown(tick);
@@ -119,7 +121,12 @@ export class DamageNumbers {
 /** Uno normal se suma mientras espera quieto. Un crítico, solo con los que pegan a la vez. */
 function canGrow(number: DamageNumber, blow: Blow, tick: number): boolean {
   const { playerId, enemy, critical, startedAt, changedAt } = number;
-  if (playerId !== blow.playerId || enemy !== blow.enemy || critical !== blow.critical)
+  if (
+    number.barrel !== blow.barrel ||
+    playerId !== blow.playerId ||
+    enemy !== blow.enemy ||
+    critical !== blow.critical
+  )
     return false;
   return critical
     ? tick - startedAt < SAME_CRITICAL_TICKS
@@ -179,7 +186,7 @@ export function placeOf(number: DamageNumber, tick: number): Vector {
 
 /** Cuánto subió, cuánto se ve y de qué tamaño. `null` si ya se fue. */
 export function numberLook(
-  number: Pick<DamageNumber, 'critical' | 'playerId' | 'changedAt'>,
+  number: Pick<DamageNumber, 'critical' | 'barrel' | 'changedAt'>,
   tick: number,
 ): { lift: number; alpha: number; scale: number } | null {
   const waited = tick - number.changedAt - HOLD[styleOf(number)];

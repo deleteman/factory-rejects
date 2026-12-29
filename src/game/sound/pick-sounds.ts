@@ -51,6 +51,9 @@ const SOUND_OF: Readonly<
   enemyHit: null,
   // Llega un paso después de la última caída, que ya suena.
   roomRestarted: null,
+  // Van con su cartel, en la próxima tarea.
+  streakRaised: null,
+  streakCut: null,
 };
 
 export function soundOf(event: SimulationEvent): SoundName | null {

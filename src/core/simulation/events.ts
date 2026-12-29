@@ -1,4 +1,4 @@
-import type { ChassisName } from '../content/schemas';
+import type { ChassisName, StreakLevel } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import type { PlayerId } from './commands';
 
@@ -45,12 +45,14 @@ export type SimulationEvent =
   /** Cuánto le sacó un golpe a un enemigo. Llega antes que `enemyHit` o `enemyKilled`. */
   | {
       type: 'damageDealt';
-      /** De quién fue. `null` si no es de nadie, como el de un barril. */
+      /** De quién fue. `null` si no es de nadie, como el de un barril que encendió un enemigo. */
       playerId: PlayerId | null;
       enemy: number;
       kind: string;
       damage: number;
       critical: boolean;
+      /** Si es de la explosión de un barril. */
+      barrel: boolean;
       /** Dónde estaba parado: si murió, ya no está en el estado. */
       position: Vector;
       height: number;
@@ -63,4 +65,9 @@ export type SimulationEvent =
       position: Vector;
       height: number;
       cause: 'shot' | 'crushed';
-    };
+      /** A quiénes les suma: quien lo remató, y los que le pegaron hace poco. */
+      killers: PlayerId[];
+    }
+  | { type: 'streakRaised'; playerId: PlayerId; level: StreakLevel }
+  /** `level` es en el que quedó. `null` si perdió todo. */
+  | { type: 'streakCut'; playerId: PlayerId; level: StreakLevel | null };

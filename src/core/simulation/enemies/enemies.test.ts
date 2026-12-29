@@ -61,6 +61,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
     push: STILL,
     corrosion: null,
     gun: null,
+    hitBy: [],
   }));
   state.enemies.nextId = rats.length;
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;

@@ -215,7 +215,7 @@ it('cambiar la sala repone las coberturas rotas, y la partida sigue', () => {
   const cover = { sprite: 'caja', x: 10, y: 10 };
   runner.content = { ...content, room: { ...content.room, covers: [cover] } };
   runner.advance(1000 / 60);
-  runner.state.covers = [{ index: 0, health: 0, fuse: null }];
+  runner.state.covers = [{ index: 0, health: 0, fuse: null, litBy: null }];
   expect(runner.room.covers).toEqual([]);
   runner.changeRoom({ ...content.room, covers: [cover, cover] });
   expect(runner.room.covers).toHaveLength(2);

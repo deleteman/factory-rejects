@@ -21,8 +21,10 @@ interface Explosion {
   push: number;
   /** Cuánto más corre a los enemigos que alcanza, además de lo que se corre cada tipo. */
   knockback: number;
-  /** Al que la causó no lo empuja. `null` si es de un barril: empuja a todos. */
+  /** `null` si no es de nadie. */
   by: Attacker | null;
+  /** La de un barril empuja a todos. Las demás, a todos menos a quien la causó. */
+  barrel?: boolean;
 }
 
 /** Un enemigo al que le pegó algo de la cadena. */
@@ -54,10 +56,11 @@ function distanceTo({ x, y }: Vector, area: Rect): number {
  */
 export function explode(
   state: SimulationState,
-  { position, height, damage, radius, push, knockback, by }: Explosion,
+  { position, height, damage, radius, push, knockback, by, barrel = false }: Explosion,
   content: GameContent,
 ): { events: SimulationEvent[]; hits: EnemyHit[] } {
   const { players, room } = content;
+  const owner = by?.playerId ?? null;
   const events: SimulationEvent[] = [
     { type: 'explosion', position: { ...position }, height, radius },
   ];
@@ -76,7 +79,7 @@ export function explode(
       x: position.x - enemy.position.x,
       y: position.y - height - (enemy.position.y - enemy.height),
     };
-    const blow = { damage, push: away, by, from, puddle: null };
+    const blow = { damage, push: away, by, from, puddle: null, barrel };
     const { killed, events: hurt } = damageEnemy(state, enemy, blow, content);
     events.push(...hurt);
     return { enemy: enemy.id, killed, first: index === 0, position: middle };
@@ -87,11 +90,11 @@ export function explode(
   for (const { cover, areas } of bulletTargets(room, reach)) {
     if (cover === undefined || isBroken(state, cover)) continue;
     if (!areas.some((area) => overlaps(center, radius, area))) continue;
-    events.push(damageCover(state, { cover, damage }, content));
+    events.push(damageCover(state, { cover, damage, by: owner }, content));
   }
   for (const player of standing(state.players)) {
     const seen = { x: player.position.x, y: player.position.y - player.height };
-    if (player.id === by?.playerId) continue;
+    if (!barrel && player.id === owner) continue;
     if (distanceBetween(center, seen) >= radius + players.bodyRadius) continue;
     player.push = pushAway(center, seen, push);
   }

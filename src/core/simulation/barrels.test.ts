@@ -20,7 +20,7 @@ const barrelAt = (x: number): RoomPiece => ({
 /** Barriles rojos a la derecha del jugador. El primero está por romperse: le queda un clavo. */
 function withBarrels(...covers: RoomPiece[]) {
   const game = shooter({}, { covers });
-  game.state.covers = [{ index: 0, health: 10, fuse: null }];
+  game.state.covers = [{ index: 0, health: 10, fuse: null, litBy: null }];
   game.events.length = 0;
   const types = () => game.events.map(({ type }) => type);
   /** Dispara y espera hasta que el primero se enciende. */
@@ -51,7 +51,7 @@ describe('un barril rojo', () => {
     fire();
     step(20);
     expect(types()).toEqual(['coverHit']);
-    expect(state.covers).toEqual([{ index: 0, health: 30, fuse: null }]);
+    expect(state.covers).toEqual([{ index: 0, health: 30, fuse: null, litBy: null }]);
   });
 
   it('explota una sola vez, aunque le sigan pegando mientras arde', () => {

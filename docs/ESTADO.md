@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 6, la Streak en el núcleo, cuando el autor lo diga.
+**Próximo paso:** tarea 7, la Streak en pantalla, cuando el autor lo diga.
 
 ## Hecho
 
@@ -21,7 +21,7 @@
 - [x] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
 - [x] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
 - [x] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
-- [ ] 6. **Streak en el núcleo**, con bajas compartidas.
+- [x] 6. **Streak en el núcleo**, con bajas compartidas.
 - [ ] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
 - [ ] 8. **Director simple:** oleadas, y armas según la Streak.
 - [ ] 9. **Drops de vida.**
@@ -30,7 +30,7 @@
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
-La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánto multiplica, `critFactor`, en `content/cadena.json`. Las dos se cambian en el panel. Se sortea con la semilla, en cada golpe a cada enemigo, y con chance cero no se gasta azar. El núcleo avisa cada daño con `damageDealt`: de quién, cuánto y si fue crítico. El de un barril no es de nadie, y va en rojo claro hasta que la Streak sepa quién lo encendió. Al principio era gris y chico, y el autor no lo vio: el fuego lo tapaba. Ahora va con letra grande y espera a que se vaya.
+La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánto multiplica, `critFactor`, en `content/cadena.json`. Las dos se cambian en el panel. Se sortea con la semilla, en cada golpe a cada enemigo, y con chance cero no se gasta azar. El núcleo avisa cada daño con `damageDealt`: de quién, cuánto y si fue crítico. El de un barril es de quien lo encendió, también en cadena, y lleva su color. Si lo encendió un enemigo, no es de nadie y va en rojo claro. Al principio era gris y chico, y el autor no lo vio: el fuego lo tapaba. Ahora va con letra grande y espera a que se vaya.
 
 Un número normal espera quieto 8 pasos, mientras se suma, y después sube cada vez más rápido y se apaga. Con la SMG se junta en uno; con la Pistol y el Cannon, cada tiro tiene el suyo. El crítico aparece al doble, sin moverse, y corre hacia los costados a los que tapa. Aparecen hasta 12 por cuadro y se ven hasta 32. Están en `src/ui/damage-numbers.ts`. Falta que el autor los juzgue, y también el sonido `critico`.
 
@@ -67,6 +67,12 @@ El jugador que pisa uno se tiñe de a ratos con su color, y suena `quemadura`. A
 Sin charcos, las cinco partidas grabadas dan el mismo estado que antes en todos los pasos. Con charcos cambian las dos que matan con ácido o lava, y se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana: los seis charcos, sobre el piso, una plataforma y una caja, el jugador parado en los dos, el barril que explota, y peleas con Acid y con Lava. Con 32 enemigos y 8 charcos grandes, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima y cuánto frena el ácido; están cubiertos por pruebas del núcleo.
+
+La Streak de cada jugador está en `src/core/streak/`, y sus números en `content/streak.json` y en el panel (`streak`). Por ahora solo se lee arriba en el panel de depuración: nivel, bajas y segundos que quedan. El núcleo avisa `streakRaised`, `streakCut` y, en `enemyKilled`, a quiénes les suma (`killers`): eso es lo que usan las tareas 7 y 8. Sus sonidos van con el cartel, en la 7.
+
+Lo que no estaba escrito, para que el autor lo juzgue: al Brick hay que sacarle vida para que llene el tiempo, y lo que frena el escudo no cuenta, tampoco para compartir la baja; el ácido por segundo y los charcos sí. Una Streak en cero no empieza por pegarle a un Brick. Al cortarse, x3 queda en x2 con sus 2 segundos enteros. A un caído no le suman las bajas. Un barril que encendió un enemigo no le suma a quien lo mata, salvo que le haya pegado antes.
+
+La Streak no cambia nada de lo demás: sin sus campos, las cinco partidas grabadas dan el mismo estado que antes en todos los pasos. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

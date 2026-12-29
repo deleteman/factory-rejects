@@ -62,5 +62,6 @@ function addEnemy(
     push: { x: 0, y: 0 },
     corrosion: null,
     gun: gun ? loadGun(random, gun) : null,
+    hitBy: [],
   });
 }

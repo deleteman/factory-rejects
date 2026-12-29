@@ -50,7 +50,9 @@ function moveBullet(
   if (player) return [hurt(state, { player, from, damage: bullet.damage }, content)];
   if (!wall) return null;
   const { cover } = wall.target;
-  return cover === undefined ? [] : [damageCover(state, { cover, damage: bullet.damage }, content)];
+  return cover === undefined
+    ? []
+    : [damageCover(state, { cover, damage: bullet.damage, by: null }, content)];
 }
 
 /** Sube o baja hasta la altura de su blanco, sin meterse en lo que tiene debajo. */

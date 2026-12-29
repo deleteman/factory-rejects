@@ -95,5 +95,6 @@ export function createPlayer(
     ...createWeapons(players.startingBuild, { chassis }),
     unarmedTicks: 0,
     nextSlot: 0,
+    streak: { kills: 0, left: 0 },
   };
 }

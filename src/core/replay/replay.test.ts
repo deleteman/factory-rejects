@@ -84,7 +84,7 @@ describe('partida grabada', () => {
       stepSimulation(state, commands, fight);
     }
     expect(isCorroded()).toBe(true);
-    state.covers = [{ index: 0, health: 0, fuse: 3 }];
+    state.covers = [{ index: 0, health: 0, fuse: 3, litBy: null }];
     const replay = createReplay(42, fight, state);
     for (let tick = 0; tick < 120; tick++) {
       stepSimulation(state, commands, fight);

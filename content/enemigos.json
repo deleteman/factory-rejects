@@ -37,7 +37,8 @@
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "touch": { "damage": 20 },
       "shield": { "arc": 120, "turn": 90 },
-      "smashesCovers": true
+      "smashesCovers": true,
+      "refillsStreak": true
     }
   },
   "groups": { "sizes": { "rat": 4, "gunner": 2, "brick": 1 }, "delay": 1.5, "spread": 24 }

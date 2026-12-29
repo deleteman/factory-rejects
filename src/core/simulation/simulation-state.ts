@@ -50,6 +50,8 @@ export interface PlayerState {
   active: ChassisName;
   /** Cuántos pasos lleva sin ninguna arma, y sin que le haya caído otra. */
   unarmedTicks: number;
+  /** Sus bajas seguidas, y cuántos pasos quedan para la próxima. */
+  streak: { kills: number; left: number };
 }
 
 export interface BulletState {
@@ -115,6 +117,8 @@ export interface CoverState {
   health: number;
   /** Cuántos pasos faltan para que explote. `null` si no está encendida. */
   fuse: number | null;
+  /** Quién lo encendió: lo que mate es suyo. `null` si fue un enemigo. */
+  litBy: PlayerId | null;
 }
 
 /** `warning` es el aviso antes del brinco: se agacha y no camina. */
@@ -193,6 +197,8 @@ export interface EnemyState {
   corrosion: CorrosionState | null;
   /** `null` en los tipos que no disparan. */
   gun: EnemyGunState | null;
+  /** En qué paso le sacó vida cada jugador por última vez. */
+  hitBy: { playerId: PlayerId; at: number }[];
 }
 
 export interface EnemiesState {

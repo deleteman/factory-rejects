@@ -10,7 +10,15 @@ import {
 } from './damage-numbers';
 
 const blow = (changes: Partial<Blow> = {}): Blow => ({
-  ...{ playerId: 0, enemy: 0, damage: 10, critical: false, at: { x: 100, y: 100 }, ...changes },
+  ...{
+    playerId: 0,
+    barrel: false,
+    enemy: 0,
+    damage: 10,
+    critical: false,
+    at: { x: 100, y: 100 },
+    ...changes,
+  },
 });
 const CRITICAL = { damage: 20, critical: true };
 const amounts = (numbers: DamageNumbers, tick: number) =>
@@ -85,7 +93,7 @@ describe('qué números se ven', () => {
 
 describe('cómo se mueven', () => {
   const look = (critical: boolean, tick: number, changedAt = 0) =>
-    numberLook({ critical, playerId: 0, changedAt }, tick);
+    numberLook({ critical, barrel: false, changedAt }, tick);
 
   it('espera quieto, sube cada vez más rápido mientras se apaga, y desaparece', () => {
     expect(look(false, 8)).toEqual({ lift: 0, alpha: 1, scale: 1 });
@@ -105,9 +113,18 @@ describe('cómo se mueven', () => {
 
   it('el de un barril espera quieto a que se vaya el fuego', () => {
     // La explosión dura 27 pasos: 9 cuadros, a 20 por segundo.
-    const barrel = { critical: false, playerId: null, changedAt: 0 };
+    const barrel = { critical: false, barrel: true, changedAt: 0 };
     expect(numberLook(barrel, 27)).toEqual({ lift: 0, alpha: 1, scale: 1 });
     expect(numberLook(barrel, 54)).toBeNull();
+  });
+
+  it('el de un barril no se mezcla con los tiros de quien lo encendió', () => {
+    const numbers = new DamageNumbers();
+    numbers.add([blow(), blow({ barrel: true, damage: 40 })], 0);
+    expect(amounts(numbers, 0)).toEqual([
+      [0, 0, 40],
+      [0, 0, 10],
+    ]);
   });
 
   it('al aparecer empuja a los que tapa: el de la izquierda a la izquierda, y al revés', () => {

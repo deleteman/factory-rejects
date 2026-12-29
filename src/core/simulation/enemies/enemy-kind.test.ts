@@ -42,7 +42,10 @@ it('caerle encima mata solo al que se puede aplastar', () => {
   player.height = 30;
   player.motion = { type: 'falling', ticks: 0, from: 30 };
   player.safeTicks = 1000;
-  expect(step(30)).toMatchObject([{ type: 'enemyKilled', kind: 'rat', cause: 'crushed' }]);
+  expect(step(30)).toMatchObject([
+    { type: 'enemyKilled', kind: 'rat', cause: 'crushed' },
+    { type: 'streakRaised' },
+  ]);
   expect(state.enemies.alive.map(({ kind }) => kind)).toEqual(['plain']);
 });
 

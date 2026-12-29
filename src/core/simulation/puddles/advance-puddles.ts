@@ -42,8 +42,11 @@ function lightBarrels(state: SimulationState, content: GameContent): SimulationE
   for (const [cover, { footprint, explosive }] of content.room.covers.entries()) {
     if (!footprint || !explosive || isBroken(state, cover)) continue;
     if (state.covers.some(({ index, fuse }) => index === cover && fuse !== null)) continue;
-    if (!burning.some((puddle) => reachesArea(puddle, footprint, content))) continue;
-    events.push(damageCover(state, { cover, damage: content.covers.health }, content));
+    const touching = burning.find((puddle) => reachesArea(puddle, footprint, content));
+    if (!touching) continue;
+    events.push(
+      damageCover(state, { cover, damage: content.covers.health, by: touching.by }, content),
+    );
   }
   return events;
 }

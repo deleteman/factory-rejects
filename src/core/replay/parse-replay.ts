@@ -79,6 +79,7 @@ const enemySchema = z.strictObject({
       side: z.literal([-1, 1]),
     })
     .nullable(),
+  hitBy: z.array(z.strictObject({ playerId: playerIdSchema, at: ticksSchema })),
 });
 
 const plannedFields = {
@@ -147,6 +148,7 @@ const stateSchema = z.strictObject({
       weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
       active: z.literal(CHASSIS_NAMES),
       unarmedTicks: ticksSchema,
+      streak: z.strictObject({ kills: z.int().nonnegative(), left: ticksSchema }),
     }),
   ),
   bullets: z.array(
@@ -189,6 +191,7 @@ const stateSchema = z.strictObject({
       index: z.int().nonnegative(),
       health: z.number(),
       fuse: ticksSchema.nullable(),
+      litBy: playerIdSchema.nullable(),
     }),
   ),
   enemies: z.strictObject({

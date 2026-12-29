@@ -46,7 +46,15 @@ describe('qué suena', () => {
 
   it('un crítico suena además del golpe, y uno común no agrega nada', () => {
     const dealt = (critical: boolean): SimulationEvent => ({
-      ...{ type: 'damageDealt', playerId: 0, enemy: 1, kind: 'rat', damage: 10, critical },
+      ...{
+        type: 'damageDealt',
+        playerId: 0,
+        enemy: 1,
+        kind: 'rat',
+        damage: 10,
+        critical,
+        barrel: false,
+      },
       ...HERE,
     });
     expect([...heard([dealt(false), hit]).keys()]).toEqual(['golpe']);

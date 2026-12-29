@@ -15,7 +15,7 @@ export function smashCovers(state: SimulationState, content: GameContent): Simul
       if (!footprint || top <= enemy.height || isBroken(state, cover)) continue;
       if (state.covers.some(({ index, fuse }) => index === cover && fuse !== null)) continue;
       if (!overlaps(enemy.position, bodyRadius, footprint)) continue;
-      events.push(damageCover(state, { cover, damage: content.covers.health }, content));
+      events.push(damageCover(state, { cover, damage: content.covers.health, by: null }, content));
     }
   }
   return events;

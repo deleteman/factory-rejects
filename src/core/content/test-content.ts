@@ -69,6 +69,14 @@ export const testContent: GameContent = {
       lava: { duration: 2.5, damage: { enemies: 40, players: 12 }, lightsBarrels: true },
     },
   },
+  streak: {
+    sharedWindow: 2,
+    levels: {
+      x1: { from: 1, time: 2.5, cutTo: 0 },
+      x2: { from: 6, time: 2, cutTo: 0 },
+      x3: { from: 14, time: 1.5, cutTo: 6 },
+    },
+  },
   floorWeapons: {
     interval: 15,
     pieceChances: { one: 60, two: 30, three: 10 },

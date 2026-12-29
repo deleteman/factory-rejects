@@ -4,6 +4,7 @@ import chassis from '../../../content/chasis.json';
 import covers from '../../../content/coberturas.json';
 import enemies from '../../../content/enemigos.json';
 import puddles from '../../../content/charcos.json';
+import streak from '../../../content/streak.json';
 import pieces from '../../../content/piezas.json';
 import floorWeapons from '../../../content/armas-piso.json';
 import throwing from '../../../content/tirar.json';
@@ -21,6 +22,7 @@ const validFiles = {
   'coberturas.json': covers,
   'enemigos.json': enemies,
   'charcos.json': puddles,
+  'streak.json': streak,
   'armas-piso.json': floorWeapons,
   'tirar.json': throwing,
   'salas/sala-1.tmj': room,
@@ -131,6 +133,33 @@ describe('los charcos', () => {
   it('hasta el más grande se cruza de un salto', () => {
     const { airSpeed, duration } = content.players.jump;
     expect(content.puddles.sizes.large.width).toBeLessThan(airSpeed * duration);
+  });
+});
+
+describe('la Streak', () => {
+  it('sube con 1, 6 y 14 bajas, y da 2,5, 2 y 1,5 segundos. Cortada, x3 queda con 6', () => {
+    expect(parseContent(validFiles).streak).toEqual({
+      sharedWindow: 2,
+      levels: {
+        x1: { from: 1, time: 2.5, cutTo: 0 },
+        x2: { from: 6, time: 2, cutTo: 0 },
+        x3: { from: 14, time: 1.5, cutTo: 6 },
+      },
+    });
+  });
+
+  it.each([
+    ['un nivel que empieza antes que el anterior', { x2: { from: 20, time: 2, cutTo: 0 } }],
+    ['uno que al cortarse no baja', { x3: { from: 14, time: 1.5, cutTo: 14 } }],
+  ])('rechaza %s', (_name, change) => {
+    const levels = { ...streak.levels, ...change };
+    const files = { ...validFiles, 'streak.json': { ...streak, levels } };
+    expect(() => parseContent(files)).toThrow('content/streak.json → levels');
+  });
+
+  it('solo el Brick la vuelve a llenar', () => {
+    const { kinds } = parseContent(validFiles).enemies;
+    expect(Object.keys(kinds).filter((kind) => kinds[kind]?.refillsStreak)).toEqual(['brick']);
   });
 });
 

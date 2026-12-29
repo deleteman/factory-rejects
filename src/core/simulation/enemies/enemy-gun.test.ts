@@ -227,7 +227,7 @@ describe('las balas enemigas', () => {
 
   it('encienden un barril rojo', () => {
     const { state, step } = against({ covers: [boxAt(240, 165, { explosive: true })] });
-    state.covers = [{ index: 0, health: 10, fuse: null }];
+    state.covers = [{ index: 0, health: 10, fuse: null, litBy: null }];
     expect(step(60)).toContainEqual({ type: 'coverLit', cover: 0 });
   });
 

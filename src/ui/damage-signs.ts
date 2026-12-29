@@ -96,7 +96,7 @@ export class DamageSigns {
 }
 
 function blowOf(event: DamageDealt, content: GameContent): Blow {
-  const { playerId, enemy, damage, critical, position, height } = event;
+  const { playerId, barrel, enemy, damage, critical, position, height } = event;
   const head = position.y - height - contentOf(event, content).body.height;
-  return { playerId, enemy, damage, critical, at: { x: position.x, y: head - ABOVE_HEAD } };
+  return { playerId, barrel, enemy, damage, critical, at: { x: position.x, y: head - ABOVE_HEAD } };
 }

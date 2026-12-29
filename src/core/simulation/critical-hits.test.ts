@@ -148,7 +148,7 @@ it('un barril nunca pega crítico, y su daño no es de nadie', () => {
   const room = { ...content.room, covers: [barrel] };
   const state = createSimulation(1);
   state.enemies.alive = [ratAt(0, 215, 1000)];
-  state.covers = [{ index: 0, health: 0, fuse: 1 }];
+  state.covers = [{ index: 0, health: 0, fuse: 1, litBy: null }];
   const dealt = stepSimulation(state, [], { ...content, room }).filter(isDamage);
   expect(dealt).toMatchObject([{ playerId: null, damage: 40, critical: false }]);
 });

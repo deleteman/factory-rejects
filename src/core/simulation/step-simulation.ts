@@ -13,6 +13,7 @@ import {
 } from './player-movement';
 import { advanceCorrosion } from './enemies/corrosion';
 import { crushEnemies } from './enemies/enemy-damage';
+import { advanceStreaks } from '../streak/streak';
 import { advanceEnemyBullets } from './enemies/enemy-bullets';
 import { advanceGroups } from './enemies/enemy-groups';
 import { advanceEnemies } from './enemies/enemy-movement';
@@ -108,6 +109,7 @@ export function stepSimulation(
   events.push(...advancePuddles(state, content));
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));
+  events.push(...advanceStreaks(state, events, content));
   advanceGroups(state, current);
   events.push(...restartWhenAllDown(state, content));
   state.tick++;

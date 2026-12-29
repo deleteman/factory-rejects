@@ -167,7 +167,7 @@ describe('el lugar', () => {
     state.puddles.active = [puddleAt('lava', 200, { height: 16 })];
     hold(1);
     expect(state.puddles.active).toMatchObject([{ height: 16 }]);
-    state.covers = [{ index: 0, health: 0, fuse: null }];
+    state.covers = [{ index: 0, health: 0, fuse: null, litBy: null }];
     hold(1);
     expect(state.puddles.active).toMatchObject([{ height: 0 }]);
   });

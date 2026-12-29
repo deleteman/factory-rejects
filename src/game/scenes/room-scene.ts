@@ -53,14 +53,23 @@ function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is Ene
   return 'enemy' in event;
 }
 
+type StreakChange = 'streakRaised' | 'streakCut';
+
 /** De estos, lo que se ve ya sale del estado. */
 type HeardEvent = Extract<
   SimulationEvent,
-  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' }
+  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' | StreakChange }
 >;
 
 function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
-  return ['weaponFired', 'weaponThrown', 'enemyFired', 'puddleLeft'].includes(event.type);
+  return [
+    'weaponFired',
+    'weaponThrown',
+    'enemyFired',
+    'puddleLeft',
+    'streakRaised',
+    'streakCut',
+  ].includes(event.type);
 }
 
 type HurtEvent = Extract<SimulationEvent, { type: 'playerHit' | 'playerDown' | 'playerScalded' }>;

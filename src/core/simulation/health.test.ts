@@ -24,6 +24,7 @@ function ratAt(position: Vector, id = 0): EnemyState {
     push: STILL,
     corrosion: null,
     gun: null,
+    hitBy: [],
   };
 }
 
@@ -125,7 +126,10 @@ describe('un golpe', () => {
     const { state, player, step } = fight();
     step(8, { jump: true });
     state.enemies.alive = [ratAt(CENTER)];
-    expect(step(19)).toMatchObject([{ type: 'enemyKilled', cause: 'crushed' }]);
+    expect(step(19)).toMatchObject([
+      { type: 'enemyKilled', cause: 'crushed' },
+      { type: 'streakRaised' },
+    ]);
     expect(player().health).toBe(100);
   });
 });
@@ -165,7 +169,7 @@ describe('caer', () => {
 describe('si caen todos', () => {
   it('a los 1,5 segundos la sala vuelve a empezar, con todos enteros', () => {
     const { state, player, step } = fight({ players: 2, rats: [BESIDE] });
-    state.covers = [{ index: 0, health: 0, fuse: null }];
+    state.covers = [{ index: 0, health: 0, fuse: null, litBy: null }];
     player(0).health = 0;
     player(1).health = 0;
     expect(step(89)).toEqual([]);

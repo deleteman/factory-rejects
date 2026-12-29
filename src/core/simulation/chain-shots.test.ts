@@ -176,7 +176,15 @@ describe('Bounce', () => {
 
   it('contra una Rat no rebota: le pega y se termina', () => {
     const { state, events, step, fire } = shooter(bouncing);
-    const calm = { height: 0, facing: RIGHT, health: 20, push: STILL, corrosion: null, gun: null };
+    const calm = {
+      height: 0,
+      facing: RIGHT,
+      health: 20,
+      push: STILL,
+      corrosion: null,
+      gun: null,
+      hitBy: [],
+    };
     state.enemies.alive = [
       { id: 0, kind: 'rat', position: { x: 200, y: 180 }, motion: { type: 'grounded' }, ...calm },
     ];
