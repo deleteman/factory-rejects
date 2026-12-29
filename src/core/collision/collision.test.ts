@@ -128,4 +128,12 @@ describe('un tiro contra una caja', () => {
   ])('%s', (_name, from, to, expected) => {
     expect(entryInto(from, to, box)).toBe(expected);
   });
+
+  it('arrancar metido una nada en el borde, por redondeo, cuenta como tocarlo', () => {
+    const from = { x: 100 + 1e-12, y: 110 };
+    expect(entryInto(from, { x: 105, y: 110 }, box)).toBe(0);
+    expect(entryInto(from, { x: 95, y: 110 }, box)).toBeNull();
+    expect(entryInto({ x: 101, y: 110 }, { x: 105, y: 110 }, box)).toBeNull();
+    expect(entryInto(from, from, box)).toBeNull();
+  });
 });

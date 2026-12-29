@@ -92,13 +92,16 @@ export function resolvePosition(
 
 /**
  * En qué parte del camino, de 0 a 1, algo sin tamaño entra en un rectángulo al ir de `from` a `to`.
- * `null` si no entra. Salir de adentro no cuenta.
+ * `null` si no entra. Salir de adentro no cuenta, pero arrancar apoyado en el borde e ir hacia adentro
+ * sí, aunque el redondeo lo haya dejado metido una nada.
  */
 export function entryInto(from: Vector, to: Vector, solid: Rect): number | null {
   const { horizontal, vertical } = crossings(from, to, solid);
   const enter = Math.max(horizontal.enter, vertical.enter);
   const exit = Math.min(horizontal.exit, vertical.exit);
-  return enter >= 0 && enter <= 1 && enter < exit ? enter : null;
+  const length = vectorLength({ x: to.x - from.x, y: to.y - from.y });
+  const touching = length > 0 ? TOUCHING / length : 0;
+  return enter >= -touching && enter <= 1 && enter < exit ? Math.max(0, enter) : null;
 }
 
 /** Por cuánto se multiplica cada eje de lo que falta recorrer, si rebota en vez de entrar. */

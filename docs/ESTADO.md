@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 10, el cierre técnico. La fase termina en el Control A.
+**Próximo paso:** cerrar la fase con `/cerrar-fase` y decidir el Control A.
 
 ## Hecho
 
@@ -24,7 +24,7 @@
 - [x] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
 - [x] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
 - [x] 9. **Sonidos provisorios** atados a eventos: 17, con volumen en el panel. Con pasos y caída del salto, a pedido del autor.
-- [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
+- [x] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
 
 Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
 
@@ -68,7 +68,13 @@ Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 
 El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Encima del último anillo van los íconos chicos de las piezas, en el orden en que se ejecutan. Al agarrarla, un cartel con el color del jugador dice cuál es, un poco más de un segundo. Si alguien agarra dos a la vez, se ve solo el de la última. Falta que el autor lo juzgue.
 
-Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final, y en ellas no cae ningún arma. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
+Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final, y en ellas no cae ningún arma. Las que hayas guardado antes ya no sirven. Hay una quinta, `chrome-tirar-y-comer.json`: 75 segundos con cuatro jugadores que un bot maneja en Chrome, con los números de ahora. Usan las tres armas, las agarran, las reemplazan y las tiran, y comen piezas. Una prueba controla que no le falte nada de eso.
+
+**Tiradas al azar:** 2000, con hasta 10 piezas y cualquier cantidad de tiros, contra Rats, cajas, barriles y paredes. Todas terminan, ninguna ejecución saca más de 64 y la pieza marcada llega siempre.
+
+**Error encontrado con esas tiradas.** Un arma que explotaba contra un borde podía soltar tiros hacia afuera de la sala, que volaban para siempre. También podían atravesar una pared. Era un error de redondeo en el choque de los tiros. Ya está corregido, con pruebas.
+
+**Rendimiento con 4 SMG** disparando sin parar contra grupos de 30 Rats, y los cuatro tirando la SMG a la vez, en Chrome sin ventana y con la placa integrada de la máquina del autor: 60 cuadros por segundo siempre, sin ningún cuadro largo. De los 16,7 ms de cada cuadro, el código usa unos 6 con Nail, unos 7 a 8 con builds fuertes y unos 9 en el peor caso, 16 sierras que rebotan por tiro, con algún pico de más de 16. Con la SMG el tope de 256 balas se llena más: el 12% del tiempo con `double`, `nail` y `bounce`, y casi siempre con 16 sierras que rebotan. Ahí desaparecen los tiros más viejos. Falta medirlo con cuatro mandos reales y a pantalla completa.
 
 A pedido del autor, cada jugador tiene un óvalo en los pies, de su color, y una línea gruesa lo recorre mientras el arma no puede disparar. Se ve con la Pistol y el Cannon. Con la SMG no, porque espera 0,1 s y sería un parpadeo. En ese mismo óvalo, la línea fina es la munición: se vacía con los tiros, y titila en rojo desde un quinto del cargador. Los personajes todavía se ven todos en celeste: sus colores son de la fase 5. Falta que el autor lo juzgue.
 

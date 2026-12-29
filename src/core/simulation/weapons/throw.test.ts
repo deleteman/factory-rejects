@@ -163,6 +163,18 @@ describe('el vuelo', () => {
     expect(explosionOf(throwIt())?.position.x).toBeCloseTo(244);
   });
 
+  it('contra el borde de la sala, los tiros que salen hacia afuera se terminan ahí', () => {
+    // El redondeo deja el arma de un lado o del otro del borde según el ángulo: se prueban muchos.
+    for (let degrees = 0; degrees < 360; degrees++) {
+      const { state, player, throwIt, step } = game();
+      player.position = { x: 60, y: 70 };
+      const angle = (degrees * Math.PI) / 180;
+      throwIt({ aim: { x: Math.cos(angle), y: Math.sin(angle) } });
+      step({}, 120);
+      expect(state.bullets, `a ${degrees} grados`).toEqual([]);
+    }
+  });
+
   it('contra una pared explota antes, y no pasa del otro lado', () => {
     const { state, step, throwIt } = game(undefined, {
       room: { walls: [pieceAt(160, 100, 20, 160)] },
