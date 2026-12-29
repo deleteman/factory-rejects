@@ -23,6 +23,8 @@ const commandSchema = z.discriminatedUnion('type', [
     jump: z.boolean(),
     shoot: z.boolean(),
     swap: z.literal([...CHASSIS_NAMES, 'next', 'previous']).nullable(),
+    throw: z.boolean(),
+    replace: z.boolean(),
   }),
 ]);
 
@@ -117,6 +119,7 @@ const stateSchema = z.strictObject({
       slots: slotsSchema,
       weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
       active: z.literal(CHASSIS_NAMES),
+      unarmedTicks: ticksSchema,
     }),
   ),
   bullets: z.array(
@@ -170,16 +173,33 @@ const stateSchema = z.strictObject({
         id: z.int().nonnegative(),
         chassis: z.literal(CHASSIS_NAMES),
         pieces: weaponPiecesSchema,
+        shots: z.int().nonnegative(),
         position: vectorSchema,
         height: z.number(),
         velocity: vectorSchema,
         rise: z.number(),
         landed: z.boolean(),
+        basicOf: playerIdSchema.nullable(),
       }),
     ),
     nextId: z.int().nonnegative(),
     waitedTicks: ticksSchema,
   }),
+  thrown: z.array(
+    z.strictObject({
+      playerId: playerIdSchema,
+      chassis: z.literal(CHASSIS_NAMES),
+      pieces: weaponPiecesSchema,
+      slots: slotsSchema,
+      shots: z.int().nonnegative(),
+      position: vectorSchema,
+      height: z.number(),
+      facing: vectorSchema,
+      ticks: ticksSchema,
+      from: z.number(),
+      to: z.number(),
+    }),
+  ),
   allDownTicks: ticksSchema,
 });
 

@@ -42,8 +42,10 @@ export interface PlayerState {
   slots: (string | null)[];
   /** Una por chasis. `null` es la que no tiene. */
   weapons: Record<ChassisName, WeaponState | null>;
-  /** La que lleva en la mano. */
+  /** La que lleva en la mano. Si no tiene ninguna, el lugar de la última. */
   active: ChassisName;
+  /** Cuántos pasos lleva sin ninguna arma, y sin que le haya caído otra. */
+  unarmedTicks: number;
 }
 
 export interface BulletState {
@@ -164,6 +166,7 @@ export interface FloorWeaponState {
   chassis: ChassisName;
   /** En el orden en que se ejecutan. */
   pieces: string[];
+  shots: number;
   position: Vector;
   height: number;
   /** Hacia dónde se corre mientras rebota, en píxeles por segundo. */
@@ -172,6 +175,28 @@ export interface FloorWeaponState {
   rise: number;
   /** Si ya tocó el piso alguna vez. Antes no se puede agarrar: así se la ve caer. */
   landed: boolean;
+  /** Si es la pistola básica de alguien, de quién. Cualquiera la puede agarrar. */
+  basicOf: PlayerId | null;
+}
+
+/** Un arma tirada, que explota donde cae o contra lo primero que toca. */
+export interface ThrownWeaponState {
+  playerId: PlayerId;
+  chassis: ChassisName;
+  pieces: string[];
+  /** Los slots fijos de quien la tiró, como estaban en ese momento. */
+  slots: (string | null)[];
+  shots: number;
+  /** El punto del piso que tiene debajo. */
+  position: Vector;
+  height: number;
+  /** Hacia dónde va, con largo 1. */
+  facing: Vector;
+  /** Cuántos pasos lleva volando. */
+  ticks: number;
+  /** De qué altura a qué altura va, sin contar el arco. */
+  from: number;
+  to: number;
 }
 
 /** La partida entera. Son datos simples, que se pueden copiar, comparar y guardar. */
@@ -198,6 +223,8 @@ export interface SimulationState {
     /** Lo que pasó desde la última, sumado entre todos los que están en pie. */
     waitedTicks: number;
   };
+  /** En el orden en que se tiraron. */
+  thrown: ThrownWeaponState[];
   /** Hace cuántos pasos que no queda nadie en pie. */
   allDownTicks: number;
 }
@@ -212,6 +239,7 @@ export function createSimulation(seed: number): SimulationState {
     covers: [],
     rats: { alive: [], nextId: 0, emptyTicks: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
+    thrown: [],
     allDownTicks: 0,
   };
 }

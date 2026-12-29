@@ -4,6 +4,7 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { coveredParts } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
@@ -100,8 +101,9 @@ export class PlayerView {
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
     this.#weapon.update(player.active, player.facing, hand, y);
-    this.#weapon.show(look.fallen === 0, look.alpha);
-    if (look.fallen === 0) this.#showCovered(y, view.content);
+    const armed = activeWeapon(player) !== null;
+    this.#weapon.show(look.fallen === 0 && armed, look.alpha);
+    if (look.fallen === 0) this.#showCovered(y, view.content, armed);
     else this.#hideCovered();
   }
 
@@ -111,10 +113,11 @@ export class PlayerView {
   }
 
   /** Lo que tapa una plataforma se ve como silueta. */
-  #showCovered(depth: number, { room, players }: GameContent): void {
+  #showCovered(depth: number, { room, players }: GameContent, armed: boolean): void {
+    if (!armed) this.#hiddenWeapon.show(this.#weapon.image, []);
     for (const { image, hidden } of [
       ...this.#layers,
-      { image: this.#weapon.image, hidden: this.#hiddenWeapon },
+      ...(armed ? [{ image: this.#weapon.image, hidden: this.#hiddenWeapon }] : []),
     ]) {
       const { x: left, y: top } = image.getTopLeft();
       const body = { x: left, y: top, width: image.displayWidth, height: image.displayHeight };

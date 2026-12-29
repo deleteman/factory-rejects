@@ -90,7 +90,7 @@ class DebugPanel {
     this.#stepButton.disabled = !paused;
     const lives = state.players.map(
       ({ id, health, weapons, active }) =>
-        `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'} · ${active} ${weapons[active]?.shots ?? 0}`,
+        `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'} · ${weapons[active] ? `${active} ${weapons[active].shots}` : 'sin arma'}`,
     );
     this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
     this.#builds.update(state.players, this.#runner.content);

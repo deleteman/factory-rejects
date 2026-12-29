@@ -11,6 +11,7 @@ import {
   type PlayerState,
   type RatState,
   type SimulationState,
+  type ThrownWeaponState,
 } from '../../core/simulation/simulation-state';
 import { stepSimulation } from '../../core/simulation/step-simulation';
 import { createWeapons } from '../../core/simulation/weapons/weapons';
@@ -28,7 +29,7 @@ export interface DrawPosition extends Vector {
   moving: boolean;
 }
 
-type Body = PlayerState | RatState | FloorWeaponState;
+type Body = PlayerState | RatState | FloorWeaponState | ThrownWeaponState;
 
 interface RunnerOptions {
   seed: number;
@@ -74,6 +75,7 @@ export class SimulationRunner {
     this.content = { ...this.content, room };
     this.state.covers = [];
     this.state.floorWeapons.lying = [];
+    this.state.thrown = [];
     this.removeRats();
   }
 
@@ -125,7 +127,7 @@ export class SimulationRunner {
     return this.#drawBody(rat);
   }
 
-  drawFloorWeapon(weapon: FloorWeaponState): DrawPosition {
+  drawWeapon(weapon: FloorWeaponState | ThrownWeaponState): DrawPosition {
     return this.#drawBody(weapon);
   }
 
@@ -162,8 +164,8 @@ export class SimulationRunner {
   }
 
   #step(): SimulationEvent[] {
-    const { players, rats, floorWeapons } = this.state;
-    for (const body of [...players, ...rats.alive, ...floorWeapons.lying]) {
+    const { players, rats, floorWeapons, thrown } = this.state;
+    for (const body of [...players, ...rats.alive, ...floorWeapons.lying, ...thrown]) {
       this.#previousPositions.set(body, { ...body.position, height: body.height });
     }
     for (const bullet of this.state.bullets) {

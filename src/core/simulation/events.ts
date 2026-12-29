@@ -20,6 +20,15 @@ export type SimulationEvent =
   | { type: 'explosion'; position: Vector; height: number; radius: number }
   /** `weapon` es su número en el piso, donde ya no está. */
   | { type: 'weaponPicked'; playerId: PlayerId; weapon: number; chassis: ChassisName }
+  /** Un arma tirada. `executions` es cuántas veces ejecutó su cadena: más cuanto más llena. */
+  | {
+      type: 'weaponExploded';
+      playerId: PlayerId;
+      chassis: ChassisName;
+      executions: number;
+      position: Vector;
+      height: number;
+    }
   | { type: 'ratHit'; rat: number }
   /** Ya no está en el estado: acá va lo que hace falta para mostrar sus huesos. */
   | { type: 'ratKilled'; rat: number; position: Vector; height: number; cause: 'shot' | 'crushed' };

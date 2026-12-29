@@ -16,7 +16,14 @@ import { crushRats } from './rats/rat-damage';
 import { advanceGroups } from './rats/rat-groups';
 import { advanceRats } from './rats/rat-movement';
 import { advanceBullets, shoot } from './shooting';
-import { advanceFloorWeapons, dropWeapons, pickUpWeapons } from './weapons/floor-weapons';
+import {
+  advanceFloorWeapons,
+  dropBasicPistols,
+  dropWeapons,
+  pickUpWeapons,
+  replaceWeapon,
+} from './weapons/floor-weapons';
+import { advanceThrown, isSpent, throwActive } from './weapons/throw';
 import { coolWeapons, swapWeapon } from './weapons/weapons';
 import type { PlayerState, SimulationState } from './simulation-state';
 
@@ -32,7 +39,11 @@ function control(
   movePlayer(player, command.move, current);
   facePlayer(player, command.move, command.aim);
   if (command.swap) swapWeapon(player, command.swap);
-  return command.shoot ? shoot(state, player, content) : [];
+  const events = command.replace ? replaceWeapon(state, player, current) : [];
+  // Seguir apretando disparar con el cargador vacío también la tira.
+  if (command.throw || (command.shoot && isSpent(player))) throwActive(state, player, current);
+  if (command.shoot) events.push(...shoot(state, player, content));
+  return events;
 }
 
 function join(state: SimulationState, playerId: PlayerId, content: GameContent): SimulationEvent[] {
@@ -67,6 +78,7 @@ export function stepSimulation(
     ...advanceCorrosion(state, content),
     ...advanceBullets(state, content),
   ];
+  events.push(...advanceThrown(state, { ...content, room: standingRoom(state, content.room) }));
   const current = { ...content, room: standingRoom(state, content.room) };
   for (const command of commands) {
     events.push(
@@ -77,6 +89,7 @@ export function stepSimulation(
   }
   for (const player of state.players) events.push(...advancePlayer(state, player, current));
   advanceFloorWeapons(state, current);
+  dropBasicPistols(state, current);
   events.push(...pickUpWeapons(state, content));
   dropWeapons(state, events, content);
   advanceRats(state, current);

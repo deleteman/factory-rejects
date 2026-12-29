@@ -8,7 +8,8 @@ import { secondsToTicks, TICKS_PER_SECOND } from '../../simulation-constants';
 import type { SimulationEvent } from '../events';
 import { standing } from '../health';
 import type { FloorWeaponState, PlayerState, SimulationState } from '../simulation-state';
-import { activeWeapon, loadedWeapon } from './weapons';
+import { throwWeapon } from './throw';
+import { activeWeapon, readyWeapon } from './weapons';
 
 type RatKilled = Extract<SimulationEvent, { type: 'ratKilled' }>;
 
@@ -25,32 +26,44 @@ export function dropWeapons(
   content: GameContent,
 ): void {
   const { floorWeapons } = state;
-  const { interval, limit } = content.floorWeapons;
+  const { interval } = content.floorWeapons;
   floorWeapons.waitedTicks += standing(state.players).length;
   if (floorWeapons.waitedTicks < secondsToTicks(interval)) return;
   const killed = events.find((event): event is RatKilled => event.type === 'ratKilled');
   if (!killed) return;
   floorWeapons.waitedTicks = 0;
-  floorWeapons.lying.push(createFloorWeapon(state, killed, content));
-  floorWeapons.lying = floorWeapons.lying.slice(-limit);
+  addFloorWeapon(state, createFloorWeapon(state, killed, content), content);
+}
+
+/** Si no entra, se va la más vieja. */
+function addFloorWeapon(
+  { floorWeapons }: SimulationState,
+  weapon: Omit<FloorWeaponState, 'id'>,
+  content: GameContent,
+): void {
+  const { lying, nextId } = floorWeapons;
+  floorWeapons.nextId++;
+  floorWeapons.lying = [...lying, { id: nextId, ...weapon }].slice(-content.floorWeapons.limit);
 }
 
 function createFloorWeapon(
-  { floorWeapons, random }: SimulationState,
+  { random }: SimulationState,
   { position, height }: RatKilled,
   content: GameContent,
-): FloorWeaponState {
+): Omit<FloorWeaponState, 'id'> {
   const { launch, spread } = content.floorWeapons.fall;
   const sideways = () => (nextRandom(random) * 2 - 1) * spread;
+  const chassis = pickRandom(random, CHASSIS_NAMES);
   return {
-    id: floorWeapons.nextId++,
-    chassis: pickRandom(random, CHASSIS_NAMES),
+    chassis,
     pieces: randomPieces(random, content),
+    shots: content.chassis[chassis].shots,
     position: { ...position },
     height,
     velocity: { x: sideways(), y: sideways() },
     rise: launch,
     landed: false,
+    basicOf: null,
   };
 }
 
@@ -119,29 +132,97 @@ export function pickUpWeapons(state: SimulationState, content: GameContent): Sim
   const events: SimulationEvent[] = [];
   for (const weapon of [...state.floorWeapons.lying]) {
     const player = pickerOf(weapon, state, content);
-    if (!player) continue;
-    const { id, chassis, pieces } = weapon;
-    const emptyHanded = !activeWeapon(player);
-    player.weapons[chassis] = loadedWeapon(pieces, chassis, content);
-    if (emptyHanded) player.active = chassis;
-    state.floorWeapons.lying = state.floorWeapons.lying.filter((other) => other !== weapon);
-    events.push({ type: 'weaponPicked', playerId: player.id, weapon: id, chassis });
+    if (player) events.push(take(state, player, weapon));
   }
   return events;
 }
 
-function pickerOf(
-  { position, height, chassis, landed }: FloorWeaponState,
-  { players }: SimulationState,
+/** Pasa a la mano solo si no tenía ninguna, o si es la que reemplaza a la que usaba. */
+function take(
+  { floorWeapons }: SimulationState,
+  player: PlayerState,
+  weapon: FloorWeaponState,
+): SimulationEvent {
+  const { id, chassis, pieces, shots } = weapon;
+  if (!activeWeapon(player)) player.active = chassis;
+  player.weapons[chassis] = readyWeapon(pieces, shots);
+  floorWeapons.lying = floorWeapons.lying.filter((other) => other !== weapon);
+  return { type: 'weaponPicked', playerId: player.id, weapon: id, chassis };
+}
+
+/** La más cercana de un chasis que ya tiene va a su lugar, y la vieja sale volando. */
+export function replaceWeapon(
+  state: SimulationState,
+  player: PlayerState,
+  content: GameContent,
+): SimulationEvent[] {
+  let chosen: FloorWeaponState | null = null;
+  let nearest = Infinity;
+  for (const weapon of state.floorWeapons.lying) {
+    const distance = reachTo(weapon, player, content);
+    if (!player.weapons[weapon.chassis] || distance >= nearest) continue;
+    chosen = weapon;
+    nearest = distance;
+  }
+  const old = chosen && player.weapons[chosen.chassis];
+  if (!chosen || !old) return [];
+  throwWeapon(state, { player, chassis: chosen.chassis, weapon: old }, content);
+  return [take(state, player, chosen)];
+}
+
+/** A quien se queda sin ninguna arma le cae al lado una pistola básica. */
+export function dropBasicPistols(state: SimulationState, content: GameContent): void {
+  const { basic, bodyRadius, fall } = content.floorWeapons;
+  const falling = Math.ceil(Math.sqrt((2 * basic.fallHeight) / fall.gravity) * TICKS_PER_SECOND);
+  for (const player of standing(state.players)) {
+    const armed = CHASSIS_NAMES.some((chassis) => player.weapons[chassis]);
+    const waiting = state.floorWeapons.lying.some(({ basicOf }) => basicOf === player.id);
+    player.unarmedTicks = armed || waiting ? 0 : player.unarmedTicks + 1;
+    if (player.unarmedTicks === 0) continue;
+    if (player.unarmedTicks < secondsToTicks(basic.delay) - falling) continue;
+    player.unarmedTicks = 0;
+    const side = player.facing.x < 0 ? -1 : 1;
+    const obstacles = roomObstacles(content.room, player.height);
+    let position = { ...player.position };
+    // De a pasos cortos, para no aparecer del otro lado de una pared.
+    for (let moved = 0; moved < basic.distance; moved += bodyRadius) {
+      const wanted = { x: position.x + side * bodyRadius, y: position.y };
+      position = resolvePosition(position, wanted, bodyRadius, obstacles);
+    }
+    addFloorWeapon(
+      state,
+      {
+        ...{ chassis: 'pistol', pieces: [...basic.pieces], shots: basic.shots, position },
+        ...{ height: player.height + basic.fallHeight, velocity: { x: 0, y: 0 }, rise: 0 },
+        ...{ landed: false, basicOf: player.id },
+      },
+      content,
+    );
+  }
+}
+
+/** A cuánto le queda ese jugador, o `Infinity` si no la alcanza. */
+function reachTo(
+  { position, height, landed }: FloorWeaponState,
+  player: PlayerState,
   { floorWeapons: { pickup } }: GameContent,
+): number {
+  const distance = distanceBetween(player.position, position);
+  const reaches =
+    landed && distance < pickup.distance && Math.abs(player.height - height) < pickup.height;
+  return reaches ? distance : Infinity;
+}
+
+function pickerOf(
+  weapon: FloorWeaponState,
+  { players }: SimulationState,
+  content: GameContent,
 ): PlayerState | null {
-  if (!landed) return null;
   let picker: PlayerState | null = null;
-  let nearest = pickup.distance;
+  let nearest = Infinity;
   for (const player of standing(players)) {
-    const distance = distanceBetween(player.position, position);
-    const reaches = distance < nearest && Math.abs(player.height - height) < pickup.height;
-    if (!reaches || player.weapons[chassis]) continue;
+    const distance = reachTo(weapon, player, content);
+    if (player.weapons[weapon.chassis] || distance >= nearest) continue;
     picker = player;
     nearest = distance;
   }

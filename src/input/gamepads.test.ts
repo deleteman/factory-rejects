@@ -71,6 +71,19 @@ describe('mandos', () => {
     ]);
   });
 
+  it('LT tira el arma y X la reemplaza, una vez por toque', () => {
+    const released = { pressed: false, touched: false, value: 0 };
+    const buttons = Array.from({ length: 17 }, () => released);
+    const pads = new Gamepads();
+    const read = (button: number) =>
+      pads.read([gamepad({ buttons: buttons.with(button, PRESSED) })])[0];
+    expect(read(6)).toMatchObject({ throw: true, replace: false, shoot: false });
+    expect(read(6)).toMatchObject({ throw: false });
+    expect(read(2)).toMatchObject({ throw: false, replace: true });
+    expect(read(2)).toMatchObject({ replace: false });
+    expect(read(6)).toMatchObject({ throw: true });
+  });
+
   it('saltea los lugares vacíos y los desconectados, sin cambiar de número a los demás', () => {
     const pads = [null, gamepad({ index: 1, connected: false }), gamepad({ index: 2 })];
     expect(readGamepads(pads).map(({ device }) => device)).toEqual(['gamepad-2']);

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 3, tirar y reemplazar. La fase termina en el Control A.
+**Próximo paso:** tarea 4, marcar y comer. La fase termina en el Control A.
 
 ## Hecho
 
@@ -17,7 +17,7 @@
 
 - [x] 1. **Tres armas con munición.** Se cambia con RB, la rueda o 1/2/3, y cada una recuerda sus tiros.
 - [x] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
-- [ ] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
+- [x] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
 - [ ] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
 - [ ] 5. **Letras, íconos y marcos en PNG**, con un script nuevo.
 - [ ] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
@@ -26,7 +26,7 @@
 - [ ] 9. **Sonidos provisorios** atados a eventos.
 - [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
 
-Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Una vacía no dispara y ocupa su lugar, hasta que la tarea 3 la tire sola. Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
+Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
 
 El daño del chasis multiplica todo lo que sale del disparo: los tiros, las explosiones, el ácido, el clavo débil y lo que ponen los slots fijos.
 
@@ -37,6 +37,14 @@ El arma que suelta una Rat salta, rebota dos o tres veces y levanta su haz al to
 Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede tocar la misma dos veces, o Blast con Bounce o Magnet, que juntos no hacen nada distinto.
 
 A pedido del autor, un arma quieta levita: se despega del piso, sube y baja unos 5 px y gira, una vuelta cada 3,5 s. Es solo lo que se ve: se agarra en el mismo lugar. Falta que el autor lo juzgue.
+
+Se tira con LT o clic derecho, hacia donde se apunta. El arma pasa por encima de las coberturas y explota al caer, o antes si toca una Rat o una pared. Si cae sobre una plataforma, sus tiros salen desde arriba. La explosión no daña ni empuja a quien la tiró. Cada ejecución de una Pistol con Nail pega 45, y una Rat tiene 20 de vida: la que toca el arma muere con la primera, y las demás siguen de largo. El fuego que se ve es provisorio, hasta la tarea 8. Los números están en `content/tirar.json` y en el panel (`throwing`). Falta que el autor lo juzgue.
+
+Con el cargador vacío, seguir apretando disparar la tira sola, después de la espera del último tiro. Al tirar, pasa a la próxima que tenga tiros. Si todas están vacías, salen una atrás de otra.
+
+Reemplazar es con X o E, y actúa sobre el arma del piso más cercana de un chasis que ya se tiene. Si no es la que está en la mano, se tira igual la vieja de ese chasis, y la mano no cambia.
+
+La pistola básica toca el piso a los 1,5 s, a 24 px, del lado hacia donde se mira. La puede agarrar cualquiera: si se la lleva otro, cae una nueva.
 
 El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Los íconos de las piezas sobre el arma y el cartel al agarrarla llegan en la tarea 7. Mientras tanto, las piezas se ven en el panel.
 

@@ -186,6 +186,30 @@ const floorWeaponsSchema = z.strictObject({
     /** Hasta cuánta velocidad lleva hacia los costados. */
     spread: z.number().nonnegative(),
   }),
+  /** La Pistol que le cae al lado a quien se queda sin ninguna arma. */
+  basic: z.strictObject({
+    /** Cuánto tarda en tocar el piso. */
+    delay: seconds,
+    pieces: weaponPiecesSchema,
+    shots: z.int().positive(),
+    /** A cuánto del jugador cae, y desde qué altura. */
+    distance: pixels,
+    fallHeight: pixels,
+  }),
+});
+
+const throwSchema = z.strictObject({
+  /** Hasta dónde vuela, si no toca nada antes. */
+  distance: pixels,
+  duration: seconds,
+  /** Cuánto se levanta en la mitad del vuelo. */
+  arc: pixels,
+  /** Lo que ocupa para tocar a un enemigo. */
+  radius: pixels,
+  /** Qué parte del daño que le quedaba suelta la explosión. */
+  damageShare: z.number().positive(),
+  /** En cuántas ejecuciones de la cadena se reparte con el arma llena. */
+  executions: z.int().positive(),
 });
 
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
@@ -203,6 +227,7 @@ export const contentFiles = {
     schema: z.strictObject({ rat: ratSchema, groups: groupsSchema }),
   },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
+  throwing: { file: 'tirar.json', schema: throwSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
@@ -215,18 +240,23 @@ export const contentSchema = z
     covers: contentFiles.covers.schema,
     enemies: contentFiles.enemies.schema,
     floorWeapons: contentFiles.floorWeapons.schema,
+    throwing: contentFiles.throwing.schema,
     room: contentFiles.room.schema,
   })
-  .superRefine(({ players, pieces }, context) => {
+  .superRefine(({ players, pieces, floorWeapons }, context) => {
     const { slots, weapons } = players.startingBuild;
     const lists = [
-      { part: ['slots'], names: slots },
-      ...CHASSIS_NAMES.map((name) => ({ part: ['weapons', name], names: weapons[name] ?? [] })),
+      { part: ['players', 'startingBuild', 'slots'], names: slots },
+      ...CHASSIS_NAMES.map((name) => ({
+        part: ['players', 'startingBuild', 'weapons', name],
+        names: weapons[name] ?? [],
+      })),
+      { part: ['floorWeapons', 'basic', 'pieces'], names: floorWeapons.basic.pieces },
     ];
     for (const { part, names } of lists) {
       for (const [index, name] of names.entries()) {
         if (name === null || Object.hasOwn(pieces, name)) continue;
-        const path = ['players', 'startingBuild', ...part, index];
+        const path = [...part, index];
         context.addIssue({ code: 'custom', path, message: `no existe la pieza ${name}` });
       }
     }

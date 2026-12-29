@@ -22,6 +22,8 @@ function control(playerId: PlayerId, move: Vector, aim: Vector = { x: 0, y: 0 })
     jump: false,
     shoot: false,
     swap: null,
+    throw: false,
+    replace: false,
   } satisfies SimulationCommand;
 }
 

@@ -35,7 +35,15 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
   const impacts: SimulationEvent[] = [];
   const step = (ticks = 1, controls: { aim?: Vector; shoot?: boolean } = {}) => {
     const command: SimulationCommand = {
-      ...{ type: 'control', playerId: 0, move: STILL, jump: false, swap: null },
+      ...{
+        type: 'control',
+        playerId: 0,
+        move: STILL,
+        jump: false,
+        swap: null,
+        throw: false,
+        replace: false,
+      },
       ...{ aim: STILL, shoot: false, ...controls },
     };
     for (let tick = 0; tick < ticks; tick++) {

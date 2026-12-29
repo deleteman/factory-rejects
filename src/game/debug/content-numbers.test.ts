@@ -88,6 +88,16 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'floorWeapons.fall.gravity', value: 640 },
     { path: 'floorWeapons.fall.bounciness', value: 0.45 },
     { path: 'floorWeapons.fall.spread', value: 40 },
+    { path: 'floorWeapons.basic.delay', value: 1.5 },
+    { path: 'floorWeapons.basic.shots', value: 15 },
+    { path: 'floorWeapons.basic.distance', value: 24 },
+    { path: 'floorWeapons.basic.fallHeight', value: 80 },
+    { path: 'throwing.distance', value: 144 },
+    { path: 'throwing.duration', value: 0.35 },
+    { path: 'throwing.arc', value: 28 },
+    { path: 'throwing.radius', value: 8 },
+    { path: 'throwing.damageShare', value: 0.6 },
+    { path: 'throwing.executions', value: 8 },
   ]);
 });
 

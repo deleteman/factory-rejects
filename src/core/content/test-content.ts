@@ -57,6 +57,15 @@ export const testContent: GameContent = {
     bodyRadius: 8,
     pickup: { distance: 20, height: 20 },
     fall: { launch: 200, gravity: 640, bounciness: 0.45, spread: 40 },
+    basic: { delay: 1.5, pieces: ['nail'], shots: 15, distance: 24, fallHeight: 80 },
+  },
+  throwing: {
+    distance: 144,
+    duration: 0.35,
+    arc: 28,
+    radius: 8,
+    damageShare: 0.6,
+    executions: 8,
   },
   room: {
     width: 640,

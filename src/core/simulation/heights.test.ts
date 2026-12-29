@@ -33,7 +33,19 @@ function playerAt(x: number, changes: Partial<Room> = {}) {
     Array.from({ length: ticks }, () => {
       stepSimulation(
         state,
-        [{ type: 'control', playerId: 0, move, aim: STILL, jump, shoot: false, swap: null }],
+        [
+          {
+            type: 'control',
+            playerId: 0,
+            move,
+            aim: STILL,
+            jump,
+            shoot: false,
+            swap: null,
+            throw: false,
+            replace: false,
+          },
+        ],
         content,
       );
       return { ...player, position: { ...player.position } };

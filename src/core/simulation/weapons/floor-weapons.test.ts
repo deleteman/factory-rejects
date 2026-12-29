@@ -16,7 +16,15 @@ const EVERY_PIECE = Object.keys(testContent.pieces);
 
 function lying(id: number, position: Vector, changes: Partial<FloorWeaponState> = {}) {
   return {
-    ...{ id, chassis: 'smg', pieces: ['nail'], position: { ...position }, height: 0 },
+    ...{
+      id,
+      chassis: 'smg',
+      pieces: ['nail'],
+      shots: 200,
+      basicOf: null,
+      position: { ...position },
+      height: 0,
+    },
     ...{ velocity: { ...STILL }, rise: 0, landed: true, ...changes },
   } satisfies FloorWeaponState;
 }
@@ -32,7 +40,14 @@ function game({ players = 1, room = {} }: { players?: number; room?: Partial<Roo
   if (!player) throw new Error('El jugador no se sumó');
   player.position = { x: 100, y: 180 };
   const step = (ticks = 1, move = STILL): SimulationEvent[] => {
-    const control = { aim: STILL, jump: false, shoot: false, swap: null };
+    const control = {
+      aim: STILL,
+      jump: false,
+      shoot: false,
+      swap: null,
+      throw: false,
+      replace: false,
+    };
     return Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, move, ...control }], content),
     ).flat();

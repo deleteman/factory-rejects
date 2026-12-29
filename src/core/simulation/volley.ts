@@ -1,4 +1,10 @@
-import { executionsFrom, MAX_EXECUTIONS, type PlannedProjectile } from '../chain/chain';
+import {
+  executionsFrom,
+  MAX_EXECUTIONS,
+  planChain,
+  type Build,
+  type PlannedProjectile,
+} from '../chain/chain';
 import type { GameContent } from '../content/schemas';
 import { rotate, type Vector } from '../math/vector';
 import { nextRandom } from '../random/random';
@@ -8,6 +14,14 @@ import { explode, type RatHit } from './explosions';
 import type { BulletState, HitSource, ShotState, SimulationState } from './simulation-state';
 
 type FlyingPlan = Extract<PlannedProjectile, { type: 'projectile' }>;
+
+/** La cadena de esa build, con todo su daño multiplicado. */
+export function planWith(build: Build, factor: number, content: GameContent): PlannedProjectile[] {
+  return planChain(build, content).map((planned) => ({
+    ...planned,
+    damageFactor: planned.damageFactor * factor,
+  }));
+}
 
 /** Empieza un disparo. Lo que salga al pegar o al matar cuenta para el mismo tope. */
 export function openShot(

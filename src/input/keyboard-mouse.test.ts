@@ -101,6 +101,13 @@ describe('cambiar de arma', () => {
     expect(keyboard.read().swap).toBeNull();
   });
 
+  it('E reemplaza el arma, una sola vez aunque quede apretada', () => {
+    press('KeyE');
+    expect(keyboard.read().replace).toBe(true);
+    send(page, 'keydown', { code: 'KeyE', repeat: true });
+    expect(keyboard.read().replace).toBe(false);
+  });
+
   it('la rueda va a la siguiente o a la anterior', () => {
     wheel(100, 1000);
     expect(keyboard.read().swap).toBe('next');
@@ -151,6 +158,12 @@ describe('mouse', () => {
     keyboard.read();
     send(page, 'blur');
     expect(keyboard.read().shoot).toBe(false);
+  });
+
+  it('el clic derecho tira el arma, una sola vez aunque quede apretado', () => {
+    send(canvas, 'mousedown', { button: 2 });
+    expect(keyboard.read()).toMatchObject({ throw: true, shoot: false });
+    expect(keyboard.read().throw).toBe(false);
   });
 
   it('un clic en el juego cuenta como botón, y el derecho no abre el menú', () => {

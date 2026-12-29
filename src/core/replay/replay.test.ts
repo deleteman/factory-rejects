@@ -21,6 +21,8 @@ function commandsAt(tick: number): SimulationCommand[] {
       jump: false,
       shoot: false,
       swap: null,
+      throw: false,
+      replace: false,
     },
   ];
 }
@@ -69,7 +71,7 @@ describe('partida grabada', () => {
     const commands: SimulationCommand[] = [
       {
         ...{ type: 'control', playerId: 0, move: { x: 0, y: 0 }, aim: { x: -1, y: -0.6 } },
-        ...{ jump: false, shoot: true, swap: null },
+        ...{ jump: false, shoot: true, swap: null, throw: false, replace: false },
       },
     ];
     stepSimulation(state, [{ type: 'join', playerId: 0 }], fight);
@@ -116,6 +118,8 @@ describe('partida grabada', () => {
         jump: false,
         shoot: false,
         swap: null,
+        throw: false,
+        replace: false,
       },
     ];
     recordStep(replay, commands, state);

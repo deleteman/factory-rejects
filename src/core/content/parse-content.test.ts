@@ -5,6 +5,7 @@ import covers from '../../../content/coberturas.json';
 import enemies from '../../../content/enemigos.json';
 import pieces from '../../../content/piezas.json';
 import floorWeapons from '../../../content/armas-piso.json';
+import throwing from '../../../content/tirar.json';
 import chain from '../../../content/cadena.json';
 import { parseContent } from './parse-content';
 import { testContent } from './test-content';
@@ -19,6 +20,7 @@ const validFiles = {
   'coberturas.json': covers,
   'enemigos.json': enemies,
   'armas-piso.json': floorWeapons,
+  'tirar.json': throwing,
   'salas/sala-1.tmj': room,
 };
 
@@ -58,6 +60,18 @@ it('cae un arma cada 15 segundos por jugador, con 1, 2 o 3 piezas: 60, 30 y 10%'
   expect(interval).toBe(15);
   expect(pieceChances).toEqual({ one: 60, two: 30, three: 10 });
   expect(limit).toBe(8);
+});
+
+it('tirar suelta el 60% en hasta 8 ejecuciones, y la pistola básica trae Nail y 15 tiros', () => {
+  const content = parseContent(validFiles);
+  expect(content.throwing).toMatchObject({ damageShare: 0.6, executions: 8 });
+  expect(content.floorWeapons.basic).toMatchObject({ delay: 1.5, pieces: ['nail'], shots: 15 });
+});
+
+it('la pistola básica solo puede traer piezas que existan', () => {
+  const basic = { ...floorWeapons.basic, pieces: ['clavo'] };
+  const files = { ...validFiles, 'armas-piso.json': { ...floorWeapons, basic } };
+  expect(() => parseContent(files)).toThrow('content/armas-piso.json → basic.pieces.0');
 });
 
 it('se empieza solo con la Pistol con Nail y los slots vacíos', () => {

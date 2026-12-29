@@ -1,4 +1,3 @@
-import { planChain } from '../chain/chain';
 import { bounceOff, entryInto } from '../collision/collision';
 import type { BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
@@ -11,7 +10,7 @@ import { steer } from './homing';
 import { corrode, damageRat, ratTarget } from './rats/rat-damage';
 import { activeWeapon, buildOf, cooldownTicks } from './weapons/weapons';
 import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
-import { closeShots, launch, openShot, releaseFrom } from './volley';
+import { closeShots, launch, openShot, planWith, releaseFrom } from './volley';
 
 /**
  * Un límite técnico, no de balance. Con la Pistol, cuatro jugadores tirando de a cuatro sierras que
@@ -43,11 +42,7 @@ export function shoot(
   weapon.shots--;
   weapon.cooldown = cooldownTicks(player.active, content);
   const { position, height, facing } = player;
-  const plan = planChain(buildOf(player), content).map((planned) => ({
-    ...planned,
-    damageFactor: planned.damageFactor * damageFactor,
-  }));
-  const shot = openShot(state, player.id, plan);
+  const shot = openShot(state, player.id, planWith(buildOf(player), damageFactor, content));
   const muzzle = { x: facing.x * muzzleDistance, y: facing.y * muzzleDistance };
   const origin = { position, height, facing, leaving: null, ...reachOf(player) };
   const blastAt = reachablePoint(state, { ...origin, distance: muzzle }, content);

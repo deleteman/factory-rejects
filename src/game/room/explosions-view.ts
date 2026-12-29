@@ -5,7 +5,7 @@ import { playEffect } from './effect-view';
 
 export const BLAST_SPRITE = 'efectos/blast';
 
-type Explosion = Extract<SimulationEvent, { type: 'explosion' }>;
+type Explosion = Omit<Extract<SimulationEvent, { type: 'explosion' }>, 'type'>;
 
 /** Del tamaño de lo que alcanza. */
 export function showExplosion(

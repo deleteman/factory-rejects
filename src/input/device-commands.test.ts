@@ -13,6 +13,8 @@ function reading(device: DeviceReading['device'], changes: Partial<DeviceReading
     jump: false,
     shoot: false,
     swap: null,
+    throw: false,
+    replace: false,
     move: STILL,
     aim: STILL,
     ...changes,
@@ -57,6 +59,8 @@ describe('asignación de dispositivos', () => {
       jump: true,
       shoot: true,
       swap: null,
+      throw: false,
+      replace: false,
     });
     expect(commands.read([right, up], NOBODY)).toEqual([
       { type: 'join', playerId: 0 },
@@ -68,6 +72,8 @@ describe('asignación de dispositivos', () => {
         jump: false,
         shoot: false,
         swap: null,
+        throw: false,
+        replace: false,
       },
       { type: 'join', playerId: 1 },
       {
@@ -78,6 +84,8 @@ describe('asignación de dispositivos', () => {
         jump: true,
         shoot: true,
         swap: null,
+        throw: false,
+        replace: false,
       },
     ]);
   });
@@ -87,6 +95,14 @@ describe('asignación de dispositivos', () => {
     const swapping = [reading('gamepad-0', { pressed: true, swap: 'next' })];
     expect(commands.read(swapping, NOBODY)).toContainEqual(expect.objectContaining({ swap: null }));
     expect(commands.read(swapping, NOBODY)).toMatchObject([{ type: 'control', swap: 'next' }]);
+  });
+
+  it('el botón con el que se suma tampoco tira ni reemplaza', () => {
+    const commands = new DeviceCommands();
+    const pressing = [reading('gamepad-0', { pressed: true, throw: true, replace: true })];
+    const [, first] = commands.read(pressing, NOBODY);
+    expect(first).toMatchObject({ type: 'control', throw: false, replace: false });
+    expect(commands.read(pressing, NOBODY)).toMatchObject([{ throw: true, replace: true }]);
   });
 
   it('un mando desconectado deja quieto a su jugador y lo recupera al volver', () => {
@@ -114,6 +130,8 @@ describe('apuntar con el mouse', () => {
       jump: false,
       shoot: false,
       swap: null,
+      throw: false,
+      replace: false,
     });
   });
 

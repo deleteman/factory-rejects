@@ -24,7 +24,7 @@ function armed(weapons: Partial<Record<ChassisName, string[]>> = ALL) {
   const step = (controls: { shoot?: boolean; swap?: WeaponSwap } = {}, ticks = 1) => {
     const command: SimulationCommand = {
       ...{ type: 'control', playerId: 0, move: STILL, aim: RIGHT },
-      ...{ jump: false, shoot: false, swap: null, ...controls },
+      ...{ jump: false, shoot: false, swap: null, throw: false, replace: false, ...controls },
     };
     for (let tick = 0; tick < ticks; tick++) stepSimulation(state, [command], testContent);
   };
@@ -84,7 +84,8 @@ describe('la munición', () => {
     const { state, player, step } = armed({ [chassis]: ['nail'] });
     let fired = 0;
     let lastAt = 0;
-    for (let tick = 0; tick < 60 * 25; tick++) {
+    // Sin tiros, seguir apretando la tira.
+    for (let tick = 0; tick < 60 * 25 && player.weapons[chassis]?.shots; tick++) {
       const before = state.shots.nextId;
       step({ shoot: true });
       if (state.shots.nextId === before) continue;

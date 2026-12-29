@@ -4,7 +4,9 @@ import type { DeviceReading } from './device-reading';
 
 // Por lugar físico y no por letra: en un teclado francés, WASD sigue estando en el mismo sitio.
 const SHOOT_BUTTON = 0;
+const THROW_BUTTON = 2;
 const JUMP_KEY = 'Space';
+const REPLACE_KEY = 'KeyE';
 const SWAP_KEYS: Partial<Record<string, WeaponSwap>> = {
   Digit1: 'pistol',
   Digit2: 'smg',
@@ -29,6 +31,8 @@ export class KeyboardMouse {
   #shot = false;
   #shooting = false;
   #swap: WeaponSwap | null = null;
+  #throw = false;
+  #replace = false;
   #wheelAt = -Infinity;
   #mouse: Vector | undefined;
 
@@ -61,6 +65,7 @@ export class KeyboardMouse {
       ({ button }) => {
         this.#pressed = true;
         if (button === SHOOT_BUTTON) this.#shot = this.#shooting = true;
+        if (button === THROW_BUTTON) this.#throw = true;
       },
       { signal },
     );
@@ -97,12 +102,16 @@ export class KeyboardMouse {
     this.#shot = false;
     const swap = this.#swap;
     this.#swap = null;
+    const once = { throw: this.#throw, replace: this.#replace };
+    this.#throw = false;
+    this.#replace = false;
     return {
       device: 'keyboard',
       pressed,
       jump,
       shoot,
       swap,
+      ...once,
       move: this.#move(),
       aim: { x: 0, y: 0 },
       pointer: this.#pointer(),
@@ -120,6 +129,7 @@ export class KeyboardMouse {
     if (event.code === JUMP_KEY) this.#jumped = true;
     const swap = SWAP_KEYS[event.code];
     if (swap && !event.repeat) this.#swap = swap;
+    if (event.code === REPLACE_KEY && !event.repeat) this.#replace = true;
   }
 
   #onWheel({ deltaY, ctrlKey, timeStamp }: WheelEvent): void {

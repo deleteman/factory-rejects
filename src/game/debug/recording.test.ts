@@ -17,6 +17,8 @@ function runRight(tick: number): SimulationCommand[] {
       jump: false,
       shoot: false,
       swap: null,
+      throw: false,
+      replace: false,
     },
   ];
 }
@@ -65,12 +67,25 @@ it('cambiar una build también empieza una grabación nueva, y se repite idénti
   expect(playReplay(replayFile(recording))).toEqual({ state: runner.state, divergedAt: null });
 });
 
-it('una partida guardada con un arma en pleno rebote también se repite idéntica', () => {
+it('una partida guardada con un arma en pleno rebote y otra tirada también se repite idéntica', () => {
   const { runner, advance, recording } = startGame();
   advance(1);
   runner.state.floorWeapons.lying.push({
-    ...{ id: 0, chassis: 'smg', pieces: ['saw'], position: { x: 160, y: 180 }, height: 0 },
+    ...{
+      id: 0,
+      chassis: 'smg',
+      pieces: ['saw'],
+      shots: 200,
+      basicOf: null,
+      position: { x: 160, y: 180 },
+      height: 0,
+    },
     ...{ velocity: { x: 20, y: -10 }, rise: 200, landed: false },
+  });
+  runner.state.thrown.push({
+    ...{ playerId: 0, chassis: 'pistol', pieces: ['nail'], slots: ['double', null, null] },
+    ...{ shots: 30, position: { x: 300, y: 100 }, height: 12, facing: { x: 0, y: 1 } },
+    ...{ ticks: 0, from: 12, to: 0 },
   });
   advance(5);
   recording.restart();

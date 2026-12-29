@@ -11,13 +11,9 @@ import type { PlayerState, WeaponState } from '../simulation-state';
 
 type Armed = Pick<PlayerState, 'slots' | 'weapons' | 'active'>;
 
-/** Un arma recién agarrada: cargada y lista para tirar. */
-export function loadedWeapon(
-  pieces: readonly string[],
-  chassis: ChassisName,
-  content: Pick<GameContent, 'chassis'>,
-): WeaponState {
-  return { pieces: [...pieces], shots: content.chassis[chassis].shots, cooldown: 0 };
+/** Un arma recién agarrada: lista para disparar. */
+export function readyWeapon(pieces: readonly string[], shots: number): WeaponState {
+  return { pieces: [...pieces], shots, cooldown: 0 };
 }
 
 /** Con qué empieza un jugador. En la mano lleva la primera que tenga. */
@@ -27,7 +23,7 @@ export function createWeapons(
 ): Armed {
   const load = (chassis: ChassisName) => {
     const pieces = weapons[chassis];
-    return pieces && loadedWeapon(pieces, chassis, content);
+    return pieces && readyWeapon(pieces, content.chassis[chassis].shots);
   };
   return {
     slots: [...slots],
@@ -61,6 +57,17 @@ export function swapWeapon(player: Armed, swap: WeaponSwap): void {
   );
   const index = owned.indexOf(player.active) + (swap === 'next' ? 1 : -1);
   player.active = owned.at(index % owned.length) ?? player.active;
+}
+
+/** Se queda sin la que tiene en la mano, y pasa a la próxima cargada. Si no hay, a la próxima. */
+export function dropActive(player: Armed): void {
+  const from = CHASSIS_NAMES.indexOf(player.active);
+  player.weapons[player.active] = null;
+  const following = [...CHASSIS_NAMES.slice(from + 1), ...CHASSIS_NAMES.slice(0, from)].filter(
+    (chassis) => player.weapons[chassis],
+  );
+  const loaded = following.find((chassis) => (player.weapons[chassis]?.shots ?? 0) > 0);
+  player.active = loaded ?? following[0] ?? player.active;
 }
 
 /** Cada arma lleva su propio tiempo entre tiros, también guardada. */

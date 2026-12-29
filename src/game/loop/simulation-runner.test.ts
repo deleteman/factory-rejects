@@ -15,6 +15,8 @@ function runRight(tick: number): SimulationCommand[] {
       jump: false,
       shoot: false,
       swap: null,
+      throw: false,
+      replace: false,
     },
   ];
 }
@@ -68,6 +70,8 @@ describe('dibujar entre dos pasos', () => {
       jump: true,
       shoot: false,
       swap: null,
+      throw: false,
+      replace: false,
     };
     const runner = new SimulationRunner({
       seed: 1,
@@ -128,7 +132,14 @@ it('un tiro que rebota se dibuja entre sus dos posiciones, sin meterse en la par
   };
   const shoot = (tick: number): SimulationCommand[] => {
     if (tick === 0) return [{ type: 'join', playerId: 0 }];
-    const controls = { move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, jump: false, swap: null };
+    const controls = {
+      move: { x: 0, y: 0 },
+      aim: { x: 1, y: 0 },
+      jump: false,
+      swap: null,
+      throw: false,
+      replace: false,
+    };
     return [{ type: 'control', playerId: 0, ...controls, shoot: tick === 1 }];
   };
   const room = { ...content.room, walls: [wall] };

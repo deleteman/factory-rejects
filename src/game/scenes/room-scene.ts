@@ -17,15 +17,18 @@ import { ImpactsView } from '../room/impacts-view';
 import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
+import { ThrownWeaponsView } from '../room/thrown-weapons-view';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 const SEED = 1;
+/** Solo lo que se ve: el daño lo hacen los tiros que salen de ella. */
+const WEAPON_BLAST_RADIUS = 30;
 
 /** Los que solo muestran algo que pasa una vez y desaparece. */
-type EffectEvent = Extract<SimulationEvent, { type: 'bulletHit' | 'explosion' }>;
+type EffectEvent = Extract<SimulationEvent, { type: 'bulletHit' | 'explosion' | 'weaponExploded' }>;
 
 function isEffect(event: SimulationEvent): event is EffectEvent {
-  return event.type === 'bulletHit' || event.type === 'explosion';
+  return ['bulletHit', 'explosion', 'weaponExploded'].includes(event.type);
 }
 
 type CoverEvent = Extract<SimulationEvent, { cover: number }>;
@@ -42,6 +45,7 @@ export class RoomScene extends Phaser.Scene {
   #bullets!: BulletsView;
   #rats!: RatsView;
   #floorWeapons!: FloorWeaponsView;
+  #thrown!: ThrownWeaponsView;
   #room!: RoomView;
   #impacts!: ImpactsView;
   readonly #players = new Map<PlayerId, PlayerView>();
@@ -77,6 +81,7 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets = new BulletsView(this, this.#sprites);
     this.#rats = new RatsView(this, this.#sprites);
     this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
+    this.#thrown = new ThrownWeaponsView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#impacts = new ImpactsView(this, this.#sprites);
     this.#showRoom(content.room);
@@ -91,7 +96,7 @@ export class RoomScene extends Phaser.Scene {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
-    const { tick, players, rats, floorWeapons } = this.#runner.state;
+    const { tick, players, rats, floorWeapons, thrown } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
@@ -104,9 +109,10 @@ export class RoomScene extends Phaser.Scene {
     }
     this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
     this.#floorWeapons.update(floorWeapons.lying, view, {
-      weapon: (weapon) => this.#runner.drawFloorWeapon(weapon),
+      weapon: (weapon) => this.#runner.drawWeapon(weapon),
       player: (id) => this.#runner.drawPosition(id),
     });
+    this.#thrown.update(thrown, view.content, (weapon) => this.#runner.drawWeapon(weapon));
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
@@ -170,7 +176,8 @@ export class RoomScene extends Phaser.Scene {
     if (event.type === 'bulletHit') this.#impacts.show(event, content);
     else {
       const { handHeight } = content.players;
-      showExplosion(this, this.#sprites, { ...event, handHeight });
+      const radius = event.type === 'explosion' ? event.radius : WEAPON_BLAST_RADIUS;
+      showExplosion(this, this.#sprites, { ...event, radius, handHeight });
     }
   }
 }
