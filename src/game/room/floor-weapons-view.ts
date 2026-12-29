@@ -8,6 +8,7 @@ import type { SpriteLibrary } from '../sprites/sprite-library';
 import { BorderedWeapon } from './bordered-weapon';
 import { DropBeam } from './drop-beam';
 import { addShadow, placeShadow } from './ground-shadow';
+import { hover } from './hover';
 
 /** El borde y el haz de las armas, según el GDD. */
 const WHITE = 0xffffff;
@@ -28,9 +29,11 @@ class FloorWeaponView {
   readonly #weapon: BorderedWeapon;
   readonly #beam: DropBeam;
   readonly #shadow: Phaser.GameObjects.Image;
-  readonly #facing: Vector;
+  readonly #startAngle: number;
   readonly #chassis: FloorWeaponState['chassis'];
   #landedAt: number | null = null;
+  #restingSince: number | null = null;
+  #facing: Vector = { x: 1, y: 0 };
 
   constructor(
     scene: Phaser.Scene,
@@ -42,11 +45,15 @@ class FloorWeaponView {
     this.#weapon = new BorderedWeapon(scene, sprites, WHITE);
     this.#chassis = chassis;
     // Una para cada lado, para que varias juntas no se vean calcadas.
-    this.#facing = { x: id % 2 === 0 ? 1 : -1, y: 0 };
+    this.#startAngle = id % 2 === 0 ? 0 : Math.PI;
   }
 
   update(weapon: FloorWeaponState, position: DrawPosition, { tick, content }: View): void {
     if (weapon.landed) this.#landedAt ??= tick;
+    if (weapon.landed && weapon.rise === 0) this.#restingSince ??= tick;
+    else this.#restingSince = null;
+    const { lift, facing } = hover(tick - (this.#restingSince ?? tick), this.#startAngle);
+    this.#facing = weapon.landed ? facing : spinning(tick * SPIN_PER_TICK);
     const at = { x: Math.round(position.x), y: Math.round(position.y) };
     const { room, floorWeapons } = content;
     placeShadow(this.#shadow, { ...weapon, radius: floorWeapons.bodyRadius }, { room, at });
@@ -58,9 +65,9 @@ class FloorWeaponView {
       age: this.#landedAt === null ? 0 : tick - this.#landedAt,
     });
     this.#place(
-      { x: at.x, y: Math.round(at.y - position.height) - CENTER_HEIGHT },
+      { x: at.x, y: Math.round(at.y - position.height - lift) - CENTER_HEIGHT },
       position.y,
-      weapon.landed ? this.#facing : spinning(tick * SPIN_PER_TICK),
+      this.#facing,
     );
   }
 

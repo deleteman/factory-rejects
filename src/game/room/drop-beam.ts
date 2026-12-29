@@ -8,7 +8,7 @@ export const BEAM_SPRITES: readonly string[] = [BEAM_SPRITE, RING_SPRITE, FLOOR_
 
 const RISE_TICKS = 14;
 // Por encima de lo que se agarra, para contarlos de un vistazo.
-const FIRST_RING = 24;
+const FIRST_RING = 34;
 const RING_GAP = 10;
 const OVER_BEAM = 0.0001;
 // El haz respira apenas, sin apagarse nunca.

@@ -36,6 +36,8 @@ El arma que suelta una Rat salta, rebota dos o tres veces y levanta su haz al to
 
 Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede tocar la misma dos veces, o Blast con Bounce o Magnet, que juntos no hacen nada distinto.
 
+A pedido del autor, un arma quieta levita: se despega del piso, sube y baja unos 5 px y gira, una vuelta cada 3,5 s. Es solo lo que se ve: se agarra en el mismo lugar. Falta que el autor lo juzgue.
+
 El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Los íconos de las piezas sobre el arma y el cartel al agarrarla llegan en la tarea 7. Mientras tanto, las piezas se ven en el panel.
 
 Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final, y en ellas no cae ningún arma. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
