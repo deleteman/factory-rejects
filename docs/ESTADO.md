@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 4. Presión, sin empezar. El autor aprobó el Control A el 29 dic 2026.
-**Próximo paso:** planificarla con `/planificar-fase 4`. La música entra en la fase 8; se le propuso al autor un loop provisorio al empezar la 4, y no lo decidió.
+**Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
+**Próximo paso:** tarea 1, de Rats a enemigos.
 
 ## Hecho
 
@@ -11,6 +11,42 @@
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 - **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+
+## Tareas de la fase 4 (en curso)
+
+**Meta:** aguantar oleadas de Rats, Gunners y Bricks, con charcos en el piso, vida para recuperar y una Streak que sube y se corta. Se trabaja en la rama `fase-4`.
+
+- [ ] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
+- [ ] 2. **Críticos y números de daño.** Cada chasis con su chance, y el estallido del crítico.
+- [ ] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
+- [ ] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
+- [ ] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
+- [ ] 6. **Streak en el núcleo**, con bajas compartidas.
+- [ ] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
+- [ ] 8. **Director simple:** oleadas, y armas según la Streak.
+- [ ] 9. **Drops de vida.**
+- [ ] 10. **Bots y ajuste de números**, con `npm run bots`.
+- [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
+
+Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera, estallido del crítico y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
+
+### Decidido por el autor (29 dic 2026)
+
+- **Escudo del Brick.** PNG aparte, que gira a su alrededor. Cubre 120° adelante y anula el daño de tiros y explosiones que vienen de ese lado, pero **no el empujón**. Bounce rebota en él y On Hit se activa igual. Lo que sale de un arma tirada lo ignora.
+- **Las explosiones empujan a los enemigos:** 24 px a una Rat o a un Gunner y 10 a un Brick. Los tiros con Giant que frena el escudo también empujan.
+- **Críticos.** Chance base: SMG 5%, Pistol 10%, Cannon 15%. Pegan el doble. Se sortean en cada golpe a cada enemigo y valen para todo lo que sale de la cadena, también Blast y las armas tiradas, con la chance de su chasis. No valen para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena el escudo.
+- **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte, más grande y con un estallido detrás. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
+- **Sweet Tooth**, pieza del taller para la fase 6: normal, 60 Fangs, +15 puntos de crítico a todas las armas. Ocupa un slot fijo.
+- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
+- **Gunner:** 30 de vida, 90 px/s, 10 por bala, un tiro cada 2 s con 0,5 s de aviso. Le puede pegar a quien está en una plataforma.
+- **Brick:** 160 de vida, 55 px/s, 20 al tocar.
+- **Charcos, por segundo:** el ácido saca 10 a enemigos y 5 a jugadores, y frena un 40%. La lava saca 40 y 12. No dan ni respetan el medio segundo sin daño. Quien muere en uno deja otro. Un enemigo corroído lo deja siempre, lo remate lo que lo remate.
+- **Vida:** cura 20. La sueltan el 4% de las Rats, el 15% de los Gunners y el 50% de los Bricks.
+- **Armas:** además de la garantizada cada 15 s, sueltan una el 2% de las Rats, el 10% de los Gunners y el 40% de los Bricks. De 1, 2 y 3 piezas: x1, 70, 25 y 5%; x2, 35, 50 y 15%; x3, 15, 45 y 40%.
+- **Streak.** También suman los pisotones, a quien los dio, y los barriles, a quien los encendió. Se hace completa en esta fase; la 5 solo agrega los colores de los personajes.
+- Solo se aplasta a las Rats. El ácido sigue verde: la vida se distingue por el haz y la cruz.
+- **Meta de los bots:** 200 partidas de 5 minutos con un jugador. Cae antes del final entre el 30 y el 70%, corta la Streak al menos una vez por minuto y pasa menos del 40% del tiempo en x3.
+- La música espera a la fase 8.
 
 ## Tareas de la fase 3 (cerrada)
 
@@ -271,6 +307,6 @@ Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms
 
 | Control | Después de | Decisión  |
 | ------- | ---------- | --------- |
-| A       | Fase 3     | Pendiente |
+| A       | Fase 3     | Aprobado  |
 | B       | Fase 6     | Pendiente |
 | C       | Fase 8     | Pendiente |
