@@ -98,6 +98,7 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'throwing.radius', value: 8 },
     { path: 'throwing.damageShare', value: 0.6 },
     { path: 'throwing.executions', value: 8 },
+    { path: 'throwing.returnDuration', value: 0.5 },
   ]);
 });
 

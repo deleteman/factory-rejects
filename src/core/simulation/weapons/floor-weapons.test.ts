@@ -47,6 +47,7 @@ function game({ players = 1, room = {} }: { players?: number; room?: Partial<Roo
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     };
     return Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, move, ...control }], content),
@@ -265,7 +266,12 @@ describe('agarrar', () => {
     const events = step(12, RIGHT);
     expect(events).toEqual([{ type: 'weaponPicked', playerId: 0, weapon: 7, chassis: 'smg' }]);
     expect(state.floorWeapons.lying).toEqual([]);
-    expect(player.weapons.smg).toEqual({ pieces: ['saw', 'bounce'], shots: 200, cooldown: 0 });
+    expect(player.weapons.smg).toEqual({
+      pieces: ['saw', 'bounce'],
+      shots: 200,
+      cooldown: 0,
+      marked: null,
+    });
     expect(player.active).toBe('pistol');
   });
 

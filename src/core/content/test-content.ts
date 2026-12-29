@@ -66,6 +66,7 @@ export const testContent: GameContent = {
     radius: 8,
     damageShare: 0.6,
     executions: 8,
+    returnDuration: 0.5,
   },
   room: {
     width: 640,

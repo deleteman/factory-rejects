@@ -44,6 +44,7 @@ function shooter(changes: Partial<Room> = {}) {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     };
     for (let tick = 0; tick < ticks; tick++) {
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content);
@@ -121,6 +122,7 @@ describe('disparar', () => {
         swap: null,
         throw: false,
         replace: false,
+        mark: false,
       };
       return { type: 'control', playerId, ...controls } as const;
     });

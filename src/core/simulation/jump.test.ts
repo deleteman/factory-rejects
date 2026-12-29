@@ -37,6 +37,7 @@ function step(state: SimulationState, move: Vector, jump: boolean, ticks = 1): v
           swap: null,
           throw: false,
           replace: false,
+          mark: false,
         },
       ],
       content,

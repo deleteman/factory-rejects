@@ -76,6 +76,7 @@ export class SimulationRunner {
     this.state.covers = [];
     this.state.floorWeapons.lying = [];
     this.state.thrown = [];
+    this.state.keptPieces = [];
     this.removeRats();
   }
 

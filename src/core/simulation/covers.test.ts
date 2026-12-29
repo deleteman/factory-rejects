@@ -56,6 +56,7 @@ function setup(changes: Partial<Room> = {}) {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     } as const;
     for (let shot = 0; shot < shots; shot++) {
       run([{ ...controls, aim, shoot: true }]);
@@ -92,6 +93,7 @@ describe('romper una cobertura', () => {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     } as const;
     run([walk], 60);
     expect(player.position.x).toBe(192);

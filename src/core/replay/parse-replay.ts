@@ -3,8 +3,10 @@ import {
   CHASSIS_NAMES,
   contentSchema,
   corrosionSchema,
+  FIXED_SLOTS,
   slotsSchema,
   triggerSchema,
+  WEAPON_SLOTS,
   weaponPiecesSchema,
 } from '../content/schemas';
 import { spanishErrors } from '../content/spanish-errors';
@@ -25,6 +27,7 @@ const commandSchema = z.discriminatedUnion('type', [
     swap: z.literal([...CHASSIS_NAMES, 'next', 'previous']).nullable(),
     throw: z.boolean(),
     replace: z.boolean(),
+    mark: z.boolean(),
   }),
 ]);
 
@@ -99,8 +102,19 @@ const plannedSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/** El lugar de una pieza, o `null` si no hay ninguna marcada. */
+const placeSchema = z
+  .int()
+  .nonnegative()
+  .max(WEAPON_SLOTS - 1)
+  .nullable();
 const weaponSchema = z
-  .strictObject({ pieces: weaponPiecesSchema, shots: z.int().nonnegative(), cooldown: ticksSchema })
+  .strictObject({
+    pieces: weaponPiecesSchema,
+    shots: z.int().nonnegative(),
+    cooldown: ticksSchema,
+    marked: placeSchema,
+  })
   .nullable();
 
 const stateSchema = z.strictObject({
@@ -117,6 +131,10 @@ const stateSchema = z.strictObject({
       safeTicks: ticksSchema,
       push: vectorSchema,
       slots: slotsSchema,
+      nextSlot: z
+        .int()
+        .nonnegative()
+        .max(FIXED_SLOTS - 1),
       weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
       active: z.literal(CHASSIS_NAMES),
       unarmedTicks: ticksSchema,
@@ -192,12 +210,22 @@ const stateSchema = z.strictObject({
       pieces: weaponPiecesSchema,
       slots: slotsSchema,
       shots: z.int().nonnegative(),
+      marked: placeSchema,
       position: vectorSchema,
       height: z.number(),
       facing: vectorSchema,
       ticks: ticksSchema,
       from: z.number(),
       to: z.number(),
+    }),
+  ),
+  keptPieces: z.array(
+    z.strictObject({
+      playerId: playerIdSchema,
+      piece: z.string(),
+      from: vectorSchema,
+      height: z.number(),
+      ticks: ticksSchema,
     }),
   ),
   allDownTicks: ticksSchema,

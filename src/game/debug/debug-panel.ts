@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { Room } from '../../core/content/room-schema';
 import { contentFiles } from '../../core/content/schemas';
+import type { PlayerState } from '../../core/simulation/simulation-state';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SimulationRunner } from '../loop/simulation-runner';
 import { BuildFields } from './build-fields';
@@ -40,6 +41,17 @@ function describeSaved(saved: ReplaySaved): string {
       ? `Node la repitió idéntica: ${saved.steps} pasos.`
       : `OJO: en Node se separa en el paso ${saved.divergedAt} de ${saved.steps}.`;
   return `Guardada en ${saved.file}\n${result}`;
+}
+
+/** Lo que en la pantalla todavía no se ve: la pieza marcada y dónde va a entrar. */
+function describePlayer({ id, health, weapons, active, slots, nextSlot }: PlayerState): string {
+  const weapon = weapons[active];
+  const held = weapon ? `${active} ${weapon.shots}` : 'sin arma';
+  const life = `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'} · ${held}`;
+  const marked = weapon?.pieces[weapon.marked ?? -1];
+  if (marked === undefined) return life;
+  const empty = slots.indexOf(null);
+  return `${life}\n  marcada: ${marked} → slot ${(empty >= 0 ? empty : nextSlot) + 1}`;
 }
 
 /** Panel para probar la partida. Solo existe en desarrollo, y se va solo al cerrar la escena. */
@@ -88,10 +100,7 @@ class DebugPanel {
     const seconds = (this.#recording.steps / TICKS_PER_SECOND).toFixed(1);
     this.#pauseButton.textContent = `${paused ? 'Seguir' : 'Pausar'} (${PAUSE_KEY})`;
     this.#stepButton.disabled = !paused;
-    const lives = state.players.map(
-      ({ id, health, weapons, active }) =>
-        `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'} · ${weapons[active] ? `${active} ${weapons[active].shots}` : 'sin arma'}`,
-    );
+    const lives = state.players.map(describePlayer);
     this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
     this.#builds.update(state.players, this.#runner.content);
     this.#collisions.update();

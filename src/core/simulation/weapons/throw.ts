@@ -16,6 +16,7 @@ import type {
   WeaponState,
 } from '../simulation-state';
 import { launch, openShot, planWith } from '../volley';
+import { releaseMarked } from './keep-piece';
 import { activeWeapon, dropActive } from './weapons';
 
 /** `rotate` es exacto en giros cortos: uno largo se hace de a pedazos. */
@@ -54,6 +55,7 @@ export function throwWeapon(
   state.thrown.push({
     ...{ playerId: player.id, chassis, pieces: [...weapon.pieces], slots: [...player.slots] },
     ...{ shots: weapon.shots, position: { ...position }, height: from, facing: { ...facing } },
+    marked: weapon.marked,
     ...{ ticks: 0, from, to: topAt(room, landing, throwing.radius) },
   });
 }
@@ -71,7 +73,10 @@ export function advanceThrown(state: SimulationState, content: GameContent): Sim
   for (const weapon of thrown) {
     const landedAt = flyOneStep(state, weapon, content);
     if (landedAt === null) state.thrown.push(weapon);
-    else events.push(...explodeWeapon(state, { weapon, height: landedAt }, content));
+    else {
+      events.push(...explodeWeapon(state, { weapon, height: landedAt }, content));
+      releaseMarked(state, { weapon, height: landedAt });
+    }
   }
   return events;
 }

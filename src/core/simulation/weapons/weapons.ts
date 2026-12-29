@@ -11,9 +11,9 @@ import type { PlayerState, WeaponState } from '../simulation-state';
 
 type Armed = Pick<PlayerState, 'slots' | 'weapons' | 'active'>;
 
-/** Un arma recién agarrada: lista para disparar. */
+/** Un arma recién agarrada: lista para disparar, sin ninguna pieza marcada. */
 export function readyWeapon(pieces: readonly string[], shots: number): WeaponState {
-  return { pieces: [...pieces], shots, cooldown: 0 };
+  return { pieces: [...pieces], shots, cooldown: 0, marked: null };
 }
 
 /** Con qué empieza un jugador. En la mano lleva la primera que tenga. */

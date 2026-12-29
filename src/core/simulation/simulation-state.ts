@@ -21,6 +21,8 @@ export interface WeaponState {
   shots: number;
   /** Cuántos pasos faltan para que pueda volver a disparar. */
   cooldown: number;
+  /** El lugar de la pieza que se conserva al tirarla. `null` si no hay ninguna marcada. */
+  marked: number | null;
 }
 
 export interface PlayerState {
@@ -40,6 +42,8 @@ export interface PlayerState {
   push: Vector;
   /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
   slots: (string | null)[];
+  /** El que se reemplaza cuando no queda ninguno vacío. */
+  nextSlot: number;
   /** Una por chasis. `null` es la que no tiene. */
   weapons: Record<ChassisName, WeaponState | null>;
   /** La que lleva en la mano. Si no tiene ninguna, el lugar de la última. */
@@ -187,6 +191,7 @@ export interface ThrownWeaponState {
   /** Los slots fijos de quien la tiró, como estaban en ese momento. */
   slots: (string | null)[];
   shots: number;
+  marked: number | null;
   /** El punto del piso que tiene debajo. */
   position: Vector;
   height: number;
@@ -197,6 +202,17 @@ export interface ThrownWeaponState {
   /** De qué altura a qué altura va, sin contar el arco. */
   from: number;
   to: number;
+}
+
+/** Una pieza marcada, que vuelve de la explosión a los slots fijos de quien la tiró. */
+export interface KeptPieceState {
+  playerId: PlayerId;
+  piece: string;
+  /** Dónde explotó su arma, y a qué altura. */
+  from: Vector;
+  height: number;
+  /** Cuántos pasos lleva en camino. */
+  ticks: number;
 }
 
 /** La partida entera. Son datos simples, que se pueden copiar, comparar y guardar. */
@@ -225,6 +241,8 @@ export interface SimulationState {
   };
   /** En el orden en que se tiraron. */
   thrown: ThrownWeaponState[];
+  /** En el orden en que salieron. */
+  keptPieces: KeptPieceState[];
   /** Hace cuántos pasos que no queda nadie en pie. */
   allDownTicks: number;
 }
@@ -240,6 +258,7 @@ export function createSimulation(seed: number): SimulationState {
     rats: { alive: [], nextId: 0, emptyTicks: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
     thrown: [],
+    keptPieces: [],
     allDownTicks: 0,
   };
 }

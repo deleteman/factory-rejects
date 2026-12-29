@@ -50,10 +50,11 @@ export class DeviceCommands {
         aim: aimOf(reading, playerId, placement),
         jump: reading.jump,
         shoot: reading.shoot,
-        // El botón con el que se suma no cambia además de arma, ni la tira.
+        // El botón con el que se suma no cambia además de arma, ni la tira, ni marca.
         swap: joining ? null : reading.swap,
         throw: !joining && reading.throw,
         replace: !joining && reading.replace,
+        mark: !joining && reading.mark,
       });
     }
     return commands;

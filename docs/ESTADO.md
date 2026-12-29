@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 4, marcar y comer. La fase termina en el Control A.
+**Próximo paso:** tarea 5, letras, íconos y marcos en PNG. La fase termina en el Control A.
 
 ## Hecho
 
@@ -18,7 +18,7 @@
 - [x] 1. **Tres armas con munición.** Se cambia con RB, la rueda o 1/2/3, y cada una recuerda sus tiros.
 - [x] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
 - [x] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
-- [ ] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
+- [x] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
 - [ ] 5. **Letras, íconos y marcos en PNG**, con un script nuevo.
 - [ ] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
 - [ ] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
@@ -45,6 +45,10 @@ Con el cargador vacío, seguir apretando disparar la tira sola, después de la e
 Reemplazar es con X o E, y actúa sobre el arma del piso más cercana de un chasis que ya se tiene. Si no es la que está en la mano, se tira igual la vieja de ese chasis, y la mano no cambia.
 
 La pistola básica toca el piso a los 1,5 s, a 24 px, del lado hacia donde se mira. La puede agarrar cualquiera: si se la lleva otro, cae una nueva.
+
+Se marca con el clic del stick derecho o Q: ninguna, primera, segunda, tercera y ninguna. Cada arma recuerda la suya, y una recién agarrada viene sin marcar. Al explotar, la pieza marcada vuelve en 0,5 s y entra en el primer slot fijo vacío. Si no hay, reemplaza al próximo, y la marca avanza. Llenar un vacío no la mueve. Vale igual si el arma se tira sola o si se la reemplaza.
+
+La pieza en camino se ve como una luz del color del jugador, provisoria hasta que tenga su ícono. Cuál está marcada, y en qué slot va a entrar, se ve por ahora solo en el panel de depuración.
 
 El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Los íconos de las piezas sobre el arma y el cartel al agarrarla llegan en la tarea 7. Mientras tanto, las piezas se ven en el panel.
 

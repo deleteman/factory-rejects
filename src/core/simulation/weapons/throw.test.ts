@@ -33,7 +33,7 @@ function game(
   Object.assign(player, createWeapons({ slots: fixed, weapons: all }, content));
   const step = (controls: Controls = {}, ticks = 1): SimulationEvent[] => {
     const idle = { move: STILL, aim: RIGHT, jump: false, shoot: false, swap: null };
-    const buttons = { throw: false, replace: false };
+    const buttons = { throw: false, replace: false, mark: false };
     return Array.from({ length: ticks }, () =>
       stepSimulation(
         state,
@@ -211,7 +211,7 @@ describe('el vuelo', () => {
     step({}, 80);
     const thrown: ThrownWeaponState = {
       ...{ playerId: 0, chassis: 'smg', pieces: ['nail'], slots: [null, null, null] },
-      ...{ shots: 1, position: { x: 100, y: 180 }, facing: RIGHT },
+      ...{ shots: 1, marked: null, position: { x: 100, y: 180 }, facing: RIGHT },
       ...{ ticks: -1000, height: 0, from: 0, to: 0 },
     };
     state.thrown = [thrown];

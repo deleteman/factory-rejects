@@ -56,6 +56,7 @@ function fight({
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     };
     return Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content),

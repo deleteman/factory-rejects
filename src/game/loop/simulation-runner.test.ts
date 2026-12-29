@@ -17,6 +17,7 @@ function runRight(tick: number): SimulationCommand[] {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     },
   ];
 }
@@ -72,6 +73,7 @@ describe('dibujar entre dos pasos', () => {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     };
     const runner = new SimulationRunner({
       seed: 1,
@@ -139,6 +141,7 @@ it('un tiro que rebota se dibuja entre sus dos posiciones, sin meterse en la par
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     };
     return [{ type: 'control', playerId: 0, ...controls, shoot: tick === 1 }];
   };

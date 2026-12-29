@@ -14,8 +14,9 @@ export type SimulationCommand =
    * `move` y `aim` van de 0 a 1 de largo. Un `aim` en cero quiere decir que no apunta.
    * `jump` vale mientras se mantiene apretado: así sirve apretarlo un poco antes de poder saltar.
    * `shoot` también: mantenerlo sigue disparando.
-   * `swap`, `throw` y `replace` valen una sola vez: cada paso que los trae lo hace de nuevo.
+   * `swap`, `throw`, `replace` y `mark` valen una sola vez: cada paso que los trae lo hace de nuevo.
    * `replace` cambia un arma del piso por la del mismo chasis, y tira la vieja.
+   * `mark` pasa a la siguiente pieza del arma para conservar, o a ninguna.
    */
   | {
       type: 'control';
@@ -27,4 +28,5 @@ export type SimulationCommand =
       swap: WeaponSwap | null;
       throw: boolean;
       replace: boolean;
+      mark: boolean;
     };

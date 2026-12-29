@@ -23,6 +23,7 @@ import {
   pickUpWeapons,
   replaceWeapon,
 } from './weapons/floor-weapons';
+import { advanceKeptPieces, markNext } from './weapons/keep-piece';
 import { advanceThrown, isSpent, throwActive } from './weapons/throw';
 import { coolWeapons, swapWeapon } from './weapons/weapons';
 import type { PlayerState, SimulationState } from './simulation-state';
@@ -39,6 +40,7 @@ function control(
   movePlayer(player, command.move, current);
   facePlayer(player, command.move, command.aim);
   if (command.swap) swapWeapon(player, command.swap);
+  if (command.mark) markNext(player);
   const events = command.replace ? replaceWeapon(state, player, current) : [];
   // Seguir apretando disparar con el cargador vacío también la tira.
   if (command.throw || (command.shoot && isSpent(player))) throwActive(state, player, current);
@@ -78,6 +80,8 @@ export function stepSimulation(
     ...advanceCorrosion(state, content),
     ...advanceBullets(state, content),
   ];
+  // Antes que las tiradas: una pieza recién salida espera al próximo paso.
+  events.push(...advanceKeptPieces(state, content));
   events.push(...advanceThrown(state, { ...content, room: standingRoom(state, content.room) }));
   const current = { ...content, room: standingRoom(state, content.room) };
   for (const command of commands) {

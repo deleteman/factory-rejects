@@ -15,6 +15,7 @@ function reading(device: DeviceReading['device'], changes: Partial<DeviceReading
     swap: null,
     throw: false,
     replace: false,
+    mark: false,
     move: STILL,
     aim: STILL,
     ...changes,
@@ -61,6 +62,7 @@ describe('asignación de dispositivos', () => {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     });
     expect(commands.read([right, up], NOBODY)).toEqual([
       { type: 'join', playerId: 0 },
@@ -74,6 +76,7 @@ describe('asignación de dispositivos', () => {
         swap: null,
         throw: false,
         replace: false,
+        mark: false,
       },
       { type: 'join', playerId: 1 },
       {
@@ -86,6 +89,7 @@ describe('asignación de dispositivos', () => {
         swap: null,
         throw: false,
         replace: false,
+        mark: false,
       },
     ]);
   });
@@ -97,12 +101,16 @@ describe('asignación de dispositivos', () => {
     expect(commands.read(swapping, NOBODY)).toMatchObject([{ type: 'control', swap: 'next' }]);
   });
 
-  it('el botón con el que se suma tampoco tira ni reemplaza', () => {
+  it('el botón con el que se suma tampoco tira, ni reemplaza, ni marca', () => {
     const commands = new DeviceCommands();
-    const pressing = [reading('gamepad-0', { pressed: true, throw: true, replace: true })];
+    const pressing = [
+      reading('gamepad-0', { pressed: true, throw: true, replace: true, mark: true }),
+    ];
     const [, first] = commands.read(pressing, NOBODY);
-    expect(first).toMatchObject({ type: 'control', throw: false, replace: false });
-    expect(commands.read(pressing, NOBODY)).toMatchObject([{ throw: true, replace: true }]);
+    expect(first).toMatchObject({ type: 'control', throw: false, replace: false, mark: false });
+    expect(commands.read(pressing, NOBODY)).toMatchObject([
+      { throw: true, replace: true, mark: true },
+    ]);
   });
 
   it('un mando desconectado deja quieto a su jugador y lo recupera al volver', () => {
@@ -132,6 +140,7 @@ describe('apuntar con el mouse', () => {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     });
   });
 

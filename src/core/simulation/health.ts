@@ -70,6 +70,7 @@ export function restartWhenAllDown(
   state.floorWeapons.lying = [];
   state.floorWeapons.waitedTicks = 0;
   state.thrown = [];
+  state.keptPieces = [];
   state.allDownTicks = 0;
   return [{ type: 'roomRestarted' }];
 }
@@ -89,5 +90,6 @@ export function createPlayer(
     push: { x: 0, y: 0 },
     ...createWeapons(players.startingBuild, { chassis }),
     unarmedTicks: 0,
+    nextSlot: 0,
   };
 }

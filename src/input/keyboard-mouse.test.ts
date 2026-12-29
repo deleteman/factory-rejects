@@ -108,6 +108,13 @@ describe('cambiar de arma', () => {
     expect(keyboard.read().replace).toBe(false);
   });
 
+  it('Q marca una pieza, una sola vez aunque quede apretada', () => {
+    press('KeyQ');
+    expect(keyboard.read().mark).toBe(true);
+    send(page, 'keydown', { code: 'KeyQ', repeat: true });
+    expect(keyboard.read().mark).toBe(false);
+  });
+
   it('la rueda va a la siguiente o a la anterior', () => {
     wheel(100, 1000);
     expect(keyboard.read().swap).toBe('next');

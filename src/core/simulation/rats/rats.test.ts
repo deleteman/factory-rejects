@@ -71,6 +71,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     };
     const events = Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content),

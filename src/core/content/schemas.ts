@@ -210,6 +210,8 @@ const throwSchema = z.strictObject({
   damageShare: z.number().positive(),
   /** En cuántas ejecuciones de la cadena se reparte con el arma llena. */
   executions: z.int().positive(),
+  /** Cuánto tarda la pieza marcada en volver desde la explosión. */
+  returnDuration: seconds,
 });
 
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */

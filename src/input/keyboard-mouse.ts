@@ -7,6 +7,7 @@ const SHOOT_BUTTON = 0;
 const THROW_BUTTON = 2;
 const JUMP_KEY = 'Space';
 const REPLACE_KEY = 'KeyE';
+const MARK_KEY = 'KeyQ';
 const SWAP_KEYS: Partial<Record<string, WeaponSwap>> = {
   Digit1: 'pistol',
   Digit2: 'smg',
@@ -33,6 +34,7 @@ export class KeyboardMouse {
   #swap: WeaponSwap | null = null;
   #throw = false;
   #replace = false;
+  #mark = false;
   #wheelAt = -Infinity;
   #mouse: Vector | undefined;
 
@@ -102,9 +104,10 @@ export class KeyboardMouse {
     this.#shot = false;
     const swap = this.#swap;
     this.#swap = null;
-    const once = { throw: this.#throw, replace: this.#replace };
+    const once = { throw: this.#throw, replace: this.#replace, mark: this.#mark };
     this.#throw = false;
     this.#replace = false;
+    this.#mark = false;
     return {
       device: 'keyboard',
       pressed,
@@ -130,6 +133,7 @@ export class KeyboardMouse {
     const swap = SWAP_KEYS[event.code];
     if (swap && !event.repeat) this.#swap = swap;
     if (event.code === REPLACE_KEY && !event.repeat) this.#replace = true;
+    if (event.code === MARK_KEY && !event.repeat) this.#mark = true;
   }
 
   #onWheel({ deltaY, ctrlKey, timeStamp }: WheelEvent): void {

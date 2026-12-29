@@ -64,7 +64,7 @@ it('cae un arma cada 15 segundos por jugador, con 1, 2 o 3 piezas: 60, 30 y 10%'
 
 it('tirar suelta el 60% en hasta 8 ejecuciones, y la pistola básica trae Nail y 15 tiros', () => {
   const content = parseContent(validFiles);
-  expect(content.throwing).toMatchObject({ damageShare: 0.6, executions: 8 });
+  expect(content.throwing).toMatchObject({ damageShare: 0.6, executions: 8, returnDuration: 0.5 });
   expect(content.floorWeapons.basic).toMatchObject({ delay: 1.5, pieces: ['nail'], shots: 15 });
 });
 

@@ -44,6 +44,7 @@ function playerAt(x: number, changes: Partial<Room> = {}) {
             swap: null,
             throw: false,
             replace: false,
+            mark: false,
           },
         ],
         content,

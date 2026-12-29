@@ -24,7 +24,15 @@ function armed(weapons: Partial<Record<ChassisName, string[]>> = ALL) {
   const step = (controls: { shoot?: boolean; swap?: WeaponSwap } = {}, ticks = 1) => {
     const command: SimulationCommand = {
       ...{ type: 'control', playerId: 0, move: STILL, aim: RIGHT },
-      ...{ jump: false, shoot: false, swap: null, throw: false, replace: false, ...controls },
+      ...{
+        jump: false,
+        shoot: false,
+        swap: null,
+        throw: false,
+        replace: false,
+        mark: false,
+        ...controls,
+      },
     };
     for (let tick = 0; tick < ticks; tick++) stepSimulation(state, [command], testContent);
   };

@@ -19,6 +19,7 @@ function runRight(tick: number): SimulationCommand[] {
       swap: null,
       throw: false,
       replace: false,
+      mark: false,
     },
   ];
 }
@@ -84,7 +85,7 @@ it('una partida guardada con un arma en pleno rebote y otra tirada también se r
   });
   runner.state.thrown.push({
     ...{ playerId: 0, chassis: 'pistol', pieces: ['nail'], slots: ['double', null, null] },
-    ...{ shots: 30, position: { x: 300, y: 100 }, height: 12, facing: { x: 0, y: 1 } },
+    ...{ shots: 30, marked: 0, position: { x: 300, y: 100 }, height: 12, facing: { x: 0, y: 1 } },
     ...{ ticks: 0, from: 12, to: 0 },
   });
   advance(5);

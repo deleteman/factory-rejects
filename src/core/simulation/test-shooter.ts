@@ -43,6 +43,7 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
         swap: null,
         throw: false,
         replace: false,
+        mark: false,
       },
       ...{ aim: STILL, shoot: false, ...controls },
     };

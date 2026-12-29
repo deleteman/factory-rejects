@@ -14,6 +14,7 @@ import { scatterBones } from '../room/bones-view';
 import { showExplosion } from '../room/explosions-view';
 import { FloorWeaponsView } from '../room/floor-weapons-view';
 import { ImpactsView } from '../room/impacts-view';
+import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
@@ -46,6 +47,7 @@ export class RoomScene extends Phaser.Scene {
   #rats!: RatsView;
   #floorWeapons!: FloorWeaponsView;
   #thrown!: ThrownWeaponsView;
+  #keptPieces!: KeptPiecesView;
   #room!: RoomView;
   #impacts!: ImpactsView;
   readonly #players = new Map<PlayerId, PlayerView>();
@@ -82,6 +84,7 @@ export class RoomScene extends Phaser.Scene {
     this.#rats = new RatsView(this, this.#sprites);
     this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
     this.#thrown = new ThrownWeaponsView(this, this.#sprites);
+    this.#keptPieces = new KeptPiecesView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#impacts = new ImpactsView(this, this.#sprites);
     this.#showRoom(content.room);
@@ -96,7 +99,7 @@ export class RoomScene extends Phaser.Scene {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
-    const { tick, players, rats, floorWeapons, thrown } = this.#runner.state;
+    const { tick, players, rats, floorWeapons, thrown, keptPieces } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
@@ -113,6 +116,7 @@ export class RoomScene extends Phaser.Scene {
       player: (id) => this.#runner.drawPosition(id),
     });
     this.#thrown.update(thrown, view.content, (weapon) => this.#runner.drawWeapon(weapon));
+    this.#keptPieces.update(keptPieces, view.content, (id) => this.#runner.drawPosition(id));
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
@@ -155,6 +159,9 @@ export class RoomScene extends Phaser.Scene {
         break;
       case 'weaponPicked':
         this.#floorWeapons.pick(event.weapon, event.playerId, this.#runner.state.tick);
+        break;
+      case 'pieceEaten':
+        // El mordisco llega con la tarea 8. Hasta entonces, la pieza se ve en el panel.
         break;
       case 'ratHit':
         this.#rats.hit(event.rat);
