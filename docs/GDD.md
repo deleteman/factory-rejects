@@ -98,6 +98,7 @@ Las salas son más grandes que la pantalla y tienen dos alturas. El escenario si
 
 - La pantalla muestra 640 × 360 píxeles de juego. Las salas miden cerca de 1000 × 600 y la cámara sigue al grupo.
 - Con más jugadores hay más enemigos y salas más grandes.
+- Hay tres formas de sala: arena, de unos 1000 × 600; pasillo, de unos 1600 × 400; y anillo, con un peligro grande en el centro.
 
 | Qué | Velocidad, en píxeles por segundo |
 | --- | --- |
@@ -227,7 +228,7 @@ Cuando un enemigo muere por ácido o por lava, deja un charco en el lugar. Daña
 - **Hay un tope de 8 a la vez.** Si aparece otro, se apaga el más viejo.
 - **Se lee de reojo:** borde brillante, burbujas y un parpadeo antes de apagarse. Las balas enemigas siempre se ven por encima.
 - **Los enemigos no los esquivan.** Matar a uno en una puerta o en un pasillo es una trampa para los que vienen atrás.
-- **A los jugadores les sacan poca vida**, pero alcanza para complicar un rescate del loot. Es la única arma propia que lastima a los compañeros.
+- **A los jugadores les sacan poca vida**, pero alcanza para complicar un rescate del loot. Junto con las trampas, es lo único propio que lastima a los compañeros.
 - **Acid+ y Lava+** agrandan el charco y lo hacen durar 1 segundo más.
 
 ### Piezas del piso y piezas del taller
@@ -341,7 +342,7 @@ De 1 a 4 jugadores cooperan en la misma pantalla, y cualquiera se suma o se va e
 - **Cámara compartida.** Encuadra a todos, sin pantalla dividida. Al que se queda atrás, el borde lo arrastra.
 - **El loot es de quien llega primero.** Caen más armas cuantos más jugadores hay, pero no se reparten. La pelea por el arma buena es parte del chiste.
 - **Volver solo.** Un jugador caído vuelve a los 5 segundos, sin ayuda de nadie. Mientras espera mueve una marca en el piso, y cae del cielo ahí: el golpe daña a los enemigos cercanos. Cada caída en la misma sala suma 2 segundos de espera. Vuelve con la mitad de la vida, sus armas y 1,5 segundos sin recibir daño.
-- **Sin fuego amigo.** Las explosiones empujan a los compañeros, pero no los dañan. La excepción son los charcos de ácido y lava, que lastiman a cualquiera.
+- **Sin fuego amigo.** Las explosiones empujan a los compañeros, pero no los dañan. Las excepciones son los charcos de ácido y lava, y las trampas que activa un jugador: lastiman a cualquiera.
 - **Un panel por jugador.** Cada uno tiene su HUD en una esquina, con el color de su personaje.
 - **Streak de cada uno.** Nadie depende de la de otro, y las bajas entre varios suman para todos los que le pegaron.
 
@@ -497,6 +498,14 @@ Las etapas son las cinco pruebas que pasa un monstruo antes de salir a la venta,
 | 5 | The Hatchery | Producción | Piedra clara, luz verde y huevos | Huevos de los que salen enemigos en vivo: romperlos corta la oleada | Jefe: Management |
 
 Cada peligro daña a los dos bandos, así el escenario es una herramienta más y no solo un obstáculo.
+
+**Trampas.** Se suman al peligro de algunos biomas:
+
+- **Grúa con carga, en The Scrapheap.** Al pegarle al gancho cae la carga, que aplasta lo que hay abajo y queda como cobertura.
+- **Botón, en The Shredder.** Al pegarle, baja una prensa.
+- **Sierra gigante, en The Shredder.** Se columpia por una franja marcada en el piso, a ritmo fijo.
+
+Toda trampa avisa antes, se pasa sin esperar y no lastima desde fuera de la pantalla. Hay una principal por sala y una secundaria como mucho. La baja es de quien la activó; si va a ritmo fijo, no es de nadie. Las Rats no las esquivan, los Gunners sí, y el Brick las cruza y aguanta.
 
 ### Por qué las reglas son así
 
