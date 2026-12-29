@@ -174,7 +174,7 @@ Ejemplo: con **Double** y **Bounce** en los slots fijos, un arma con **Nail → 
 | --- | --- | --- | --- | --- | --- |
 | Pistol | 60 | 3 | × 1 | 1 a 3 | Básica, confiable |
 | SMG | 200 | 10 | × 0,35 | 1 a 3 | Repetir efectos chicos muchas veces |
-| Cannon | 16 | 0,8 | × 4 | 1 a 3 | Cadenas largas y golpes enormes |
+| Cannon | 16 | 1 | × 4 | 1 a 3 | Cadenas largas y golpes enormes |
 
 El daño por tiro empareja a los tres: con la misma cadena pegan parecido por segundo, y cambia cómo se sienten.
 

@@ -42,7 +42,6 @@ describe('contenido del juego', () => {
   it.each([
     ['pistol', 60, 3, 1],
     ['smg', 200, 10, 0.35],
-    // El GDD dice 0,8: el autor lo subió a 1 después de probarlo (29 dic 2026).
     ['cannon', 16, 1, 4],
   ] as const)('%s: %d tiros, %d por segundo, daño × %d', (name, shots, shotsPerSecond, factor) => {
     const chassis = parseContent(validFiles).chassis[name];
