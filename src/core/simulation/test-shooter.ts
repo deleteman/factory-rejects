@@ -62,5 +62,5 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
 /** Una Rat parada a la altura del jugador de `shooter`. */
 export const ratAt = (id: number, x: number, health = 20): EnemyState => ({
   ...{ id, kind: 'rat', position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
-  ...{ facing: RIGHT, health, push: STILL, corrosion: null },
+  ...{ facing: RIGHT, health, push: STILL, corrosion: null, gun: null },
 });

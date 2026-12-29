@@ -8,7 +8,21 @@
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "touch": { "damage": 10 },
       "crushable": true
+    },
+    "gunner": {
+      "health": 30,
+      "bodyRadius": 8,
+      "body": { "width": 22, "height": 35 },
+      "runSpeed": 90,
+      "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
+      "gun": {
+        "interval": 2,
+        "warning": 0.5,
+        "range": { "min": 100, "max": 170 },
+        "muzzleDistance": 40,
+        "bullet": { "speed": 215, "damage": 10, "radius": 4, "clearance": 12 }
+      }
     }
   },
-  "groups": { "kind": "rat", "size": 6, "delay": 1.5, "spread": 24 }
+  "groups": { "sizes": { "rat": 4, "gunner": 2 }, "delay": 1.5, "spread": 24 }
 }

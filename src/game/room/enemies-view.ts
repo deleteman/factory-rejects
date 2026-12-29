@@ -1,16 +1,21 @@
 import type Phaser from 'phaser';
-import type { GameContent } from '../../core/content/schemas';
+import type { EnemyContent, GameContent } from '../../core/content/schemas';
+import type { Vector } from '../../core/math/vector';
 import { contentOf } from '../../core/simulation/enemies/enemy-kind';
 import type { EnemyState } from '../../core/simulation/simulation-state';
+import { secondsToTicks } from '../../core/simulation-constants';
+import { ENEMY_BULLET_DEPTH } from '../../ui/styles';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { coveredParts } from './covered-parts';
+import { ENEMY_BULLET_SPRITE } from './enemy-bullets-view';
 import { flash, isFlashing } from './flash';
 import { addShadow, placeShadow } from './ground-shadow';
 import { enemyStretch } from './enemy-stretch';
 import { Silhouette } from './silhouette';
 import { WalkCycle } from './walk-cycle';
+import { WeaponView } from './weapon-view';
 
 /** Cada tipo se llama igual que su PNG. */
 const spriteOf = (kind: string) => `enemigos/${kind}`;
@@ -22,6 +27,7 @@ export function enemySprites({ enemies }: GameContent): string[] {
 
 const PIXELS_PER_RUN_FRAME = 9;
 const APPEAR_TICKS = 12;
+const AIM_DEPTH = ENEMY_BULLET_DEPTH - 1;
 /** Distinta de la de los personajes: detrás de una plataforma hay que saber quién es quién. */
 const HIDDEN_COLOR = 0xff7a6b;
 /** El verde del ácido, mientras lo corroe. */
@@ -33,24 +39,46 @@ interface View {
   content: GameContent;
 }
 
+/** El dibujo del arma de los que disparan: el mismo que el de los jugadores. */
+const WEAPON = 'smg';
+/** Mientras avisa, su bala crece en la punta del arma. */
+const AIM_SCALE = { from: 0.3, to: 1.3 };
+
+interface Layer {
+  name: string;
+  image: Phaser.GameObjects.Image;
+  hidden: Silhouette;
+}
+
 class EnemyView {
-  readonly #image: Phaser.GameObjects.Image;
+  /** El cuerpo y, si tiene, los brazos, que van encima del arma. */
+  readonly #layers: readonly Layer[];
+  readonly #weapon: WeaponView | null;
+  readonly #aim: Phaser.GameObjects.Image | null;
   readonly #shadow: Phaser.GameObjects.Image;
-  readonly #hidden: Silhouette;
   readonly #walk = new WalkCycle(PIXELS_PER_RUN_FRAME);
   readonly #bornAt: number;
-  readonly #sprite: string;
 
   constructor(
     scene: Phaser.Scene,
     sprites: SpriteLibrary,
-    { kind, tick }: { kind: string; tick: number },
+    { kind, tick, armed }: { kind: string; tick: number; armed: boolean },
   ) {
-    this.#sprite = spriteOf(kind);
     this.#shadow = addShadow(scene);
-    this.#image = scene.add.image(0, 0, this.#sprite);
-    sprites.apply(this.#image, this.#sprite);
-    this.#hidden = new Silhouette(scene, HIDDEN_COLOR);
+    const addLayer = (name: string): Layer => {
+      const image = scene.add.image(0, 0, name);
+      sprites.apply(image, name);
+      return { name, image, hidden: new Silhouette(scene, HIDDEN_COLOR) };
+    };
+    // A la misma altura en la pantalla, se dibuja encima lo que se creó después.
+    const [body = spriteOf(kind), ...arms] = sprites.layersOf(spriteOf(kind));
+    const bodyLayer = addLayer(body);
+    this.#weapon = armed
+      ? new WeaponView(scene, sprites, { isHeld: arms.length > 0, isEnemy: true })
+      : null;
+    this.#layers = [bodyLayer, ...arms.map(addLayer)];
+    this.#aim = armed ? scene.add.image(0, 0, ENEMY_BULLET_SPRITE).setDepth(AIM_DEPTH) : null;
+    if (this.#aim) sprites.apply(this.#aim, ENEMY_BULLET_SPRITE);
     this.#bornAt = tick;
   }
 
@@ -64,27 +92,49 @@ class EnemyView {
     const pose = this.#walk.pose(position, { tick, inTheAir });
     const stretch = enemyStretch(enemy.motion, enemyContent);
     const size = Math.min(1, (tick - this.#bornAt + 1) / APPEAR_TICKS);
-    this.#image
-      .setFrame(sprites.frame(this.#sprite, directionName(enemy.facing), pose))
-      .setPosition(at.x, Math.round(at.y - height))
-      .setDepth(y)
-      .setScale(stretch.x * size, stretch.y * size);
-    if (!isFlashing(this.#image)) this.#image.setTint(enemy.corrosion ? CORRODED_COLOR : NO_TINT);
+    for (const { name, image, hidden } of this.#layers) {
+      image
+        .setFrame(sprites.frame(name, directionName(enemy.facing), pose))
+        .setPosition(at.x, Math.round(at.y - height))
+        .setDepth(y)
+        .setScale(stretch.x * size, stretch.y * size);
+      if (!isFlashing(image)) image.setTint(enemy.corrosion ? CORRODED_COLOR : NO_TINT);
+      const { x: left, y: top } = image.getTopLeft();
+      const { displayWidth: width, displayHeight } = image;
+      const body = { x: left, y: top, width, height: displayHeight, depth: y };
+      hidden.show(image, coveredParts(body, room.platforms, players.bodyRadius));
+    }
+    const hand = { x: at.x, y: Math.round(at.y - height) - players.handHeight };
+    this.#weapon?.update(WEAPON, enemy.facing, hand, y);
+    this.#weapon?.show(size === 1, 1);
+    this.#showAim(enemy, enemyContent, hand);
     placeShadow(this.#shadow, { ...enemy, radius: enemyContent.bodyRadius }, { room, at });
-    const { x: left, y: top } = this.#image.getTopLeft();
-    const { displayWidth: width, displayHeight } = this.#image;
-    const body = { x: left, y: top, width, height: displayHeight, depth: y };
-    this.#hidden.show(this.#image, coveredParts(body, room.platforms, players.bodyRadius));
+  }
+
+  /** Está por disparar: hay que poder verlo venir. */
+  #showAim({ gun: state, facing }: EnemyState, { gun }: EnemyContent, hand: Vector): void {
+    if (!this.#aim) return;
+    const aiming = state?.aiming ?? null;
+    this.#aim.setVisible(aiming !== null);
+    if (aiming === null || !gun) return;
+    const progress = 1 - aiming / secondsToTicks(gun.warning);
+    this.#aim
+      .setScale(AIM_SCALE.from + (AIM_SCALE.to - AIM_SCALE.from) * progress)
+      .setPosition(hand.x + facing.x * gun.muzzleDistance, hand.y + facing.y * gun.muzzleDistance);
   }
 
   flash(): void {
-    flash(this.#image);
+    for (const { image } of this.#layers) flash(image);
   }
 
   destroy(): void {
-    this.#image.destroy();
+    for (const { image, hidden } of this.#layers) {
+      image.destroy();
+      hidden.destroy();
+    }
     this.#shadow.destroy();
-    this.#hidden.destroy();
+    this.#weapon?.destroy();
+    this.#aim?.destroy();
   }
 }
 
@@ -111,7 +161,7 @@ export class EnemiesView {
       this.#views.delete(id);
     }
     for (const enemy of enemies) {
-      this.#viewOf(enemy, view.tick).update(enemy, drawPosition(enemy), {
+      this.#viewOf(enemy, view).update(enemy, drawPosition(enemy), {
         ...view,
         sprites: this.#sprites,
       });
@@ -122,10 +172,13 @@ export class EnemiesView {
     this.#views.get(id)?.flash();
   }
 
-  #viewOf({ id, kind }: EnemyState, tick: number): EnemyView {
+  #viewOf(enemy: EnemyState, { tick, content }: View): EnemyView {
+    const { id, kind } = enemy;
     const existing = this.#views.get(id);
     if (existing) return existing;
-    const created = new EnemyView(this.#scene, this.#sprites, { kind, tick });
+    const created = new EnemyView(this.#scene, this.#sprites, {
+      ...{ kind, tick, armed: contentOf(enemy, content).gun !== undefined },
+    });
     this.#views.set(id, created);
     return created;
   }

@@ -77,7 +77,7 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'enemies.kinds.rat.hop.duration', value: 0.4 },
     { path: 'enemies.kinds.rat.hop.height', value: 30 },
     { path: 'enemies.kinds.rat.touch.damage', value: 10 },
-    { path: 'enemies.groups.size', value: 0 },
+    { path: 'enemies.groups.sizes.rat', value: 0 },
     { path: 'enemies.groups.delay', value: 1.5 },
     { path: 'enemies.groups.spread', value: 24 },
     { path: 'floorWeapons.interval', value: 15 },

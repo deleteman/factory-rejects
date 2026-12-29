@@ -141,6 +141,39 @@ export interface CorrosionState {
   source: HitSource;
 }
 
+/** El arma de un enemigo que dispara. */
+export interface EnemyGunState {
+  /** Cuántos pasos faltan para que pueda apuntar. */
+  cooldown: number;
+  /** Cuántos pasos le quedan de aviso. `null` si no está apuntando. */
+  aiming: number | null;
+  /** Hacia qué lado del jugador camina entre un tiro y otro. */
+  side: -1 | 1;
+}
+
+/** Una bala enemiga. Va lento, para que se la pueda esquivar, y la salta quien está más alto. */
+export interface EnemyBulletState {
+  /** El punto del piso que tiene debajo: con eso choca. */
+  position: Vector;
+  /** En píxeles por segundo. */
+  velocity: Vector;
+  height: number;
+  /** De qué altura a qué altura va: sube o baja hasta donde pisaba su blanco. */
+  from: number;
+  to: number;
+  /** A cuánto estaba el blanco, y cuánto voló. */
+  reach: number;
+  flown: number;
+  /** Lo que recorre de golpe al salir: del cuerpo a la punta del arma. */
+  muzzleDistance: number;
+  /** Como en un tiro propio. */
+  overCovers: boolean;
+  overPlatforms: boolean;
+  damage: number;
+  radius: number;
+  clearance: number;
+}
+
 export interface EnemyState {
   /** No se repite en toda la partida. */
   id: number;
@@ -156,6 +189,8 @@ export interface EnemyState {
   /** Lo que le falta recorrer de un empujón. Mientras tanto no camina. */
   push: Vector;
   corrosion: CorrosionState | null;
+  /** `null` en los tipos que no disparan. */
+  gun: EnemyGunState | null;
 }
 
 export interface EnemiesState {
@@ -235,6 +270,8 @@ export interface SimulationState {
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
   enemies: EnemiesState;
+  /** De la más vieja a la más nueva. */
+  enemyBullets: EnemyBulletState[];
   floorWeapons: {
     /** De la más vieja a la más nueva. */
     lying: FloorWeaponState[];
@@ -260,6 +297,7 @@ export function createSimulation(seed: number): SimulationState {
     shots: { active: [], nextId: 0 },
     covers: [],
     enemies: { alive: [], nextId: 0, emptyTicks: 0 },
+    enemyBullets: [],
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
     thrown: [],
     keptPieces: [],

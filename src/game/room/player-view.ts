@@ -70,7 +70,7 @@ export class PlayerView {
     // A la misma altura en la pantalla, se dibuja encima lo que se creó después.
     const [body = character, ...arms] = sprites.layersOf(character);
     const bodyLayer = addLayer(body);
-    this.#weapon = new WeaponView(scene, sprites, arms.length > 0);
+    this.#weapon = new WeaponView(scene, sprites, { isHeld: arms.length > 0 });
     this.#hiddenWeapon = new Silhouette(scene);
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
   }

@@ -49,6 +49,17 @@ describe('contenido del juego', () => {
     expect(chassis).toMatchObject({ shots, shotsPerSecond, damageFactor, critChance });
   });
 
+  it('un Gunner dispara cada 2 segundos, con medio de aviso, balas de 215 que sacan 10', () => {
+    const { gunner } = parseContent(validFiles).enemies.kinds;
+    expect(gunner).toMatchObject({ health: 30, runSpeed: 90 });
+    expect(gunner?.gun).toMatchObject({
+      ...{ interval: 2, warning: 0.5, bullet: { speed: 215, damage: 10 } },
+    });
+    // Ni lastima al tocar, ni se lo aplasta.
+    expect(gunner).not.toHaveProperty('touch');
+    expect(gunner).not.toHaveProperty('crushable');
+  });
+
   it('un crítico pega el doble', () => {
     expect(parseContent(validFiles).chain.critFactor).toBe(2);
   });
@@ -173,9 +184,9 @@ describe('un dato inválido nombra el archivo y el campo', () => {
   });
 
   it('un grupo de un enemigo que no existe', () => {
-    const groups = { ...enemies.groups, kind: 'dragon' };
+    const groups = { ...enemies.groups, sizes: { dragon: 1 } };
     expect(() => parseContent({ ...validFiles, 'enemigos.json': { ...enemies, groups } })).toThrow(
-      'content/enemigos.json → groups.kind: no existe el enemigo dragon',
+      'content/enemigos.json → groups.sizes.dragon: no existe el enemigo dragon',
     );
   });
 

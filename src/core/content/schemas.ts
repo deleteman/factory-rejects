@@ -149,15 +149,38 @@ const enemySchema = z.strictObject({
   hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
   /** Lastima al que toca. */
   touch: z.strictObject({ damage: z.number().positive() }).optional(),
+  /** Dispara de lejos, y entre un tiro y otro se reubica. */
+  gun: z
+    .strictObject({
+      /** De un tiro al otro, contando el aviso: mientras avisa se queda quieto. */
+      interval: seconds,
+      warning: seconds,
+      /** Más cerca se aleja, y más lejos se acerca. */
+      range: z.strictObject({ min: pixels, max: pixels }),
+      /** Del centro del cuerpo a donde aparece la bala. */
+      muzzleDistance: pixels,
+      bullet: z.strictObject({
+        speed: pixelsPerSecond,
+        damage: z.number().positive(),
+        radius: pixels,
+        /** Cuánta altura de diferencia hace falta para que pase por debajo, o por encima. */
+        clearance: pixels,
+      }),
+    })
+    .refine(
+      ({ interval, warning }) => warning < interval,
+      'el aviso tiene que entrar en el intervalo',
+    )
+    .refine(({ range }) => range.min < range.max, 'range.min tiene que ser menor que range.max')
+    .optional(),
   /** Muere si le caen encima. */
   crushable: z.literal(true).optional(),
 });
 
 /** Provisorio, hasta que la fase 4 traiga las oleadas: al morir todas, llega otro grupo. */
 const groupsSchema = z.strictObject({
-  kind: z.string(),
-  /** En cero, no viene nadie. */
-  size: z.int().nonnegative(),
+  /** Cuántos de cada tipo. Con todos en cero, no viene nadie. */
+  sizes: z.record(z.string(), z.int().nonnegative()),
   delay: seconds,
   /** A cuánto del punto de aparición pueden salir, para cada lado. */
   spread: pixels,
@@ -254,9 +277,9 @@ export const contentSchema = z
     room: contentFiles.room.schema,
   })
   .superRefine(({ players, pieces, enemies, floorWeapons }, context) => {
-    const { kind } = enemies.groups;
-    if (!Object.hasOwn(enemies.kinds, kind)) {
-      const path = ['enemies', 'groups', 'kind'];
+    for (const kind of Object.keys(enemies.groups.sizes)) {
+      if (Object.hasOwn(enemies.kinds, kind)) continue;
+      const path = ['enemies', 'groups', 'sizes', kind];
       context.addIssue({ code: 'custom', path, message: `no existe el enemigo ${kind}` });
     }
     const { slots, weapons } = players.startingBuild;
@@ -286,3 +309,4 @@ export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
 export type CorrosionContent = z.infer<typeof corrosionSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;
 export type EnemyContent = GameContent['enemies']['kinds'][string];
+export type GunContent = NonNullable<EnemyContent['gun']>;

@@ -24,6 +24,7 @@ import { scatterBones } from '../room/bones-view';
 import { FloorWeaponsView } from '../room/floor-weapons-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PlayerView } from '../room/player-view';
+import { EnemyBulletsView } from '../room/enemy-bullets-view';
 import { EnemiesView } from '../room/enemies-view';
 import { roomSprites, RoomView } from '../room/room-view';
 import { ThrownWeaponsView } from '../room/thrown-weapons-view';
@@ -45,17 +46,17 @@ function isCoverChange(event: SimulationEvent): event is CoverEvent {
   return 'cover' in event;
 }
 
-type EnemyEvent = Extract<SimulationEvent, { enemy: number }>;
+type EnemyEvent = Exclude<Extract<SimulationEvent, { enemy: number }>, HeardEvent>;
 
-function isAboutEnemy(event: SimulationEvent): event is EnemyEvent {
+function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is EnemyEvent {
   return 'enemy' in event;
 }
 
 /** De estos, lo que se ve ya sale del estado. */
-type HeardEvent = Extract<SimulationEvent, { type: 'weaponFired' | 'weaponThrown' }>;
+type HeardEvent = Extract<SimulationEvent, { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' }>;
 
 function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
-  return event.type === 'weaponFired' || event.type === 'weaponThrown';
+  return ['weaponFired', 'weaponThrown', 'enemyFired'].includes(event.type);
 }
 
 export class RoomScene extends Phaser.Scene {
@@ -66,6 +67,7 @@ export class RoomScene extends Phaser.Scene {
   #camera!: GroupCamera;
   #bullets!: BulletsView;
   #enemies!: EnemiesView;
+  #enemyBullets!: EnemyBulletsView;
   #floorWeapons!: FloorWeaponsView;
   #thrown!: ThrownWeaponsView;
   #keptPieces!: KeptPiecesView;
@@ -113,6 +115,7 @@ export class RoomScene extends Phaser.Scene {
     });
     this.#bullets = new BulletsView(this, this.#sprites);
     this.#enemies = new EnemiesView(this, this.#sprites);
+    this.#enemyBullets = new EnemyBulletsView(this, this.#sprites);
     this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
     this.#thrown = new ThrownWeaponsView(this, this.#sprites);
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
@@ -135,7 +138,8 @@ export class RoomScene extends Phaser.Scene {
     const elapsedMs = this.game.loop.rawDelta;
     const events = this.#runner.advance(elapsedMs);
     for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
-    const { tick, players, enemies, floorWeapons, thrown, keptPieces } = this.#runner.state;
+    const { tick, players, enemies, enemyBullets, floorWeapons, thrown, keptPieces } =
+      this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
@@ -151,6 +155,7 @@ export class RoomScene extends Phaser.Scene {
     this.#room.update(tick / TICKS_PER_SECOND);
     this.#sounds.play({ events, feet, most: view.content.throwing.executions });
     this.#enemies.update(enemies.alive, view, (enemy) => this.#runner.drawEnemy(enemy));
+    this.#enemyBullets.update(enemyBullets, view, (bullet) => this.#runner.drawBullet(bullet));
     this.#damage.update(tick, view.content);
     this.#floorWeapons.update(floorWeapons.lying, view, {
       weapon: (weapon) => this.#runner.drawWeapon(weapon),

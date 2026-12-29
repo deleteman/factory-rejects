@@ -23,6 +23,7 @@ function ratAt(position: Vector, id = 0): EnemyState {
     health: 20,
     push: STILL,
     corrosion: null,
+    gun: null,
   };
 }
 

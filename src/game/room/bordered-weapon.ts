@@ -15,14 +15,15 @@ const LIGHT_SIDES = [
   { x: 1, y: 1 },
 ];
 
-/** Un arma con dos bordes, que su PNG no trae: uno oscuro y, por fuera, uno claro. */
+/** Un arma con los bordes que su PNG no trae: uno oscuro y, por fuera, uno claro. */
 export class BorderedWeapon {
   readonly image: Phaser.GameObjects.Image;
   readonly #sprites: SpriteLibrary;
   readonly #light: Phaser.GameObjects.Image[];
   readonly #dark: Phaser.GameObjects.Image[];
 
-  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, light: number) {
+  /** Sin `light` no lleva borde claro: es la de un enemigo. */
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, light: number | null) {
     this.#sprites = sprites;
     const add = () => {
       const image = scene.add.image(0, 0, spriteOf('pistol'));
@@ -31,7 +32,7 @@ export class BorderedWeapon {
     };
     const addTinted = (color: number) => () =>
       add().setTint(color).setTintMode(Phaser.TintModes.FILL);
-    this.#light = LIGHT_SIDES.map(addTinted(light));
+    this.#light = light === null ? [] : LIGHT_SIDES.map(addTinted(light));
     this.#dark = SIDES.map(addTinted(INK));
     this.image = add();
   }

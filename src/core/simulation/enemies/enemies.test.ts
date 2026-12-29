@@ -35,7 +35,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
   const { enemies } = testContent;
   const content = {
     ...testContent,
-    enemies: { ...enemies, groups: { ...enemies.groups, size: groupSize } },
+    enemies: { ...enemies, groups: { ...enemies.groups, sizes: { rat: groupSize } } },
     room: { ...testContent.room, ...room },
   };
   const state = createSimulation(1);
@@ -60,6 +60,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
     health: 20,
     push: STILL,
     corrosion: null,
+    gun: null,
   }));
   state.enemies.nextId = rats.length;
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;

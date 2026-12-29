@@ -6,6 +6,8 @@ import { canWalkTo, CELL, ChaseField, distanceBetween } from '../../navigation/c
 import { secondsToTicks, TICKS_PER_SECOND } from '../../simulation-constants';
 import { advanceFlight } from '../flight';
 import { standing } from '../health';
+import type { SimulationEvent } from '../events';
+import { planShot } from './enemy-gun';
 import { contentOf } from './enemy-kind';
 import { advancePush } from '../push';
 import type { PlayerState, EnemyState, SimulationState } from '../simulation-state';
@@ -16,10 +18,11 @@ const SEPARATION = 0.8;
 /** Cuánto se mete en el cuerpo del que alcanzó. */
 const OVERLAP = 4;
 
-/** Todos los enemigos persiguen, suben, caen y se hacen lugar. */
-export function advanceEnemies(state: SimulationState, content: GameContent): void {
+/** Todos los enemigos persiguen o disparan, suben, caen y se hacen lugar. */
+export function advanceEnemies(state: SimulationState, content: GameContent): SimulationEvent[] {
+  const events: SimulationEvent[] = [];
   const { alive } = state.enemies;
-  if (alive.length === 0) return;
+  if (alive.length === 0) return events;
   const players = standing(state.players);
   // Uno por tipo: cada cuerpo pasa por lugares distintos.
   const fields = new Map<string, ChaseField>();
@@ -35,10 +38,27 @@ export function advanceEnemies(state: SimulationState, content: GameContent): vo
       const target = { x: enemy.position.x + step.x, y: enemy.position.y + step.y };
       moveTo(enemy, target, { room: content.room, radius: contentOf(enemy, content).bodyRadius });
       // Sin nadie en pie se quedan donde están.
-    } else if (players.length > 0) chase(enemy, fieldFor(enemy), { players, content });
+    } else if (players.length > 0) {
+      const plan = planShot(state, { enemy, players }, content);
+      if (plan.type === 'fire')
+        events.push({ type: 'enemyFired', enemy: enemy.id, kind: enemy.kind });
+      if (plan.type === 'chase') chase(enemy, fieldFor(enemy), { players, content });
+      if (plan.type === 'walk') relocate(enemy, plan.way, content);
+    }
     advanceMotion(enemy, content);
   }
   separate(alive, content);
+  return events;
+}
+
+/** Camina hacia ese lado sin dejar de mirar al jugador. Si algo lo frena, prueba para el otro. */
+function relocate(enemy: EnemyState, way: Vector, content: GameContent): void {
+  const { runSpeed, bodyRadius: radius } = contentOf(enemy, content);
+  const step = runSpeed / TICKS_PER_SECOND;
+  const { x, y } = enemy.position;
+  moveTo(enemy, { x: x + way.x * step, y: y + way.y * step }, { room: content.room, radius });
+  const blocked = distanceBetween(enemy.position, { x, y }) < step / 2;
+  if (blocked && enemy.gun) enemy.gun.side = enemy.gun.side === 1 ? -1 : 1;
 }
 
 function chaseField(
@@ -57,7 +77,7 @@ function chaseField(
   return new ChaseField(room, goals, { radius, climbCost: hop.warning * runSpeed });
 }
 
-function nearestPlayer(position: Vector, players: readonly PlayerState[]): Vector {
+function nearestPosition(position: Vector, players: readonly PlayerState[]): Vector {
   let nearest = position;
   let distance = Infinity;
   for (const player of players) {
@@ -101,7 +121,7 @@ function chase(
 ): void {
   const { room } = content;
   const { runSpeed, bodyRadius: radius } = contentOf(enemy, content);
-  const player = nearestPlayer(enemy.position, players);
+  const player = nearestPosition(enemy.position, players);
   const { to, climb } = waypoint(enemy, field, content) ?? { to: player, climb: false };
   const way = { x: to.x - enemy.position.x, y: to.y - enemy.position.y };
   const distance = vectorLength(way);

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 3, Gunner y estela de las balas.
+**Próximo paso:** tarea 4, Brick, cuando el autor lo diga.
 
 ## Hecho
 
@@ -18,7 +18,7 @@
 
 - [x] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
 - [x] 2. **Críticos y números de daño.** Cada chasis con su chance. El crítico empuja a los otros números.
-- [ ] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
+- [x] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
 - [ ] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
 - [ ] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
 - [ ] 6. **Streak en el núcleo**, con bajas compartidas.
@@ -35,6 +35,14 @@ La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánt
 Un número normal espera quieto 8 pasos, mientras se suma, y después sube cada vez más rápido y se apaga. Con la SMG se junta en uno; con la Pistol y el Cannon, cada tiro tiene el suyo. El crítico aparece al doble, sin moverse, y corre hacia los costados a los que tapa. Aparecen hasta 12 por cuadro y se ven hasta 32. Están en `src/ui/damage-numbers.ts`. Falta que el autor los juzgue, y también el sonido `critico`.
 
 Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus pasos dan el mismo estado que antes. Ninguna tiene críticos todavía: los suman las nuevas de la tarea 11. Las que hayas guardado antes ya no sirven.
+
+El Gunner se acerca hasta 170 px, avisa medio segundo con una bala que crece en la punta del arma, dispara y se corre de costado. Si está a menos de 100 px, también se va para atrás. Sus números están en `gun`, dentro de su tipo. Sus balas van en una lista propia del estado, `enemyBullets`: las frenan las coberturas, a las que dañan, y las paredes; atraviesan a los otros enemigos y se esquivan con un salto. En pantalla van por encima de todo. Falta que el autor juzgue la dificultad, el aviso, la estela y el sonido `disparo-enemigo`.
+
+Cuántos entran de cada tipo está en `groups.sizes`: 4 Rats y 2 Gunners. Es provisorio, hasta el director de la tarea 8.
+
+Las cinco partidas grabadas se convirtieron por tercera vez, y todos sus pasos dan el mismo estado que antes. Ninguna tiene Gunners: los suman las de la tarea 11. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: el Gunner, su aviso y sus balas, y los números de daño de tiros, Blast, ácido al pegar y armas tiradas. Con 20 Rats, 6 Gunners y una SMG con Double, Nail y Bounce sin parar, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima de una bala, el tiro a quien está en una plataforma y el número del ácido por segundo; los dos primeros están cubiertos por pruebas del núcleo.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

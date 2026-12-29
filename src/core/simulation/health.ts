@@ -33,7 +33,7 @@ export function touchPlayers(state: SimulationState, content: GameContent): Simu
 }
 
 /** El golpe empuja a los dos lados: al jugador, y a todos los que lo rodean, para que pueda salir. */
-function hurt(
+export function hurt(
   { enemies }: SimulationState,
   { player, from, damage }: { player: PlayerState; from: Vector; damage: number },
   { players }: GameContent,
@@ -69,6 +69,7 @@ export function restartWhenAllDown(
   state.covers = [];
   state.enemies.alive = [];
   state.enemies.emptyTicks = 0;
+  state.enemyBullets = [];
   state.floorWeapons.lying = [];
   state.floorWeapons.waitedTicks = 0;
   state.thrown = [];

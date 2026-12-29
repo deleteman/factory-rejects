@@ -20,6 +20,13 @@
     "pack": "rubberduck-bang",
     "original": "cannon_04.ogg"
   },
+  "disparo-enemigo": {
+    "volumen": 0.4,
+    "espera": 0.06,
+    "variacion": 80,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_wpn_laser7.wav"
+  },
   "golpe": {
     "volumen": 0.35,
     "espera": 0.05,

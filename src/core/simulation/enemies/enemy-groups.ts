@@ -6,6 +6,7 @@ import { distanceBetween } from '../../navigation/chase-field';
 import { nextRandom } from '../../random/random';
 import { secondsToTicks } from '../../simulation-constants';
 import { contentOf } from './enemy-kind';
+import { loadGun } from './enemy-gun';
 import { standing } from '../health';
 import type { SimulationState } from '../simulation-state';
 
@@ -13,8 +14,11 @@ import type { SimulationState } from '../simulation-state';
 export function advanceGroups(state: SimulationState, content: GameContent): void {
   const { enemies } = state;
   const players = standing(state.players);
-  const { size, delay } = content.enemies.groups;
-  if (enemies.alive.length > 0 || players.length === 0 || size === 0) {
+  const { sizes, delay } = content.enemies.groups;
+  const kinds = Object.entries(sizes).flatMap(([kind, size]) =>
+    Array.from({ length: size }, () => kind),
+  );
+  if (enemies.alive.length > 0 || players.length === 0 || kinds.length === 0) {
     enemies.emptyTicks = 0;
     return;
   }
@@ -22,7 +26,7 @@ export function advanceGroups(state: SimulationState, content: GameContent): voi
   if (enemies.emptyTicks < secondsToTicks(delay)) return;
   enemies.emptyTicks = 0;
   const spawn = farthestSpawn(state, content.room.enemySpawns);
-  for (let count = 0; count < size; count++) addEnemy(state, spawn, content);
+  for (const kind of kinds) addEnemy(state, { kind, spawn }, content);
 }
 
 /** El que está más lejos de todos: así nadie los ve salir encima. */
@@ -38,10 +42,13 @@ function farthestSpawn({ players }: SimulationState, spawns: readonly Vector[]):
   return farthest;
 }
 
-function addEnemy({ enemies, random }: SimulationState, spawn: Vector, content: GameContent): void {
+function addEnemy(
+  { enemies, random }: SimulationState,
+  { kind, spawn }: { kind: string; spawn: Vector },
+  content: GameContent,
+): void {
   const { groups } = content.enemies;
-  const { kind } = groups;
-  const { bodyRadius, health } = contentOf({ kind }, content);
+  const { bodyRadius, health, gun } = contentOf({ kind }, content);
   const offset = () => (nextRandom(random) * 2 - 1) * groups.spread;
   const wanted = { x: spawn.x + offset(), y: spawn.y + offset() };
   enemies.alive.push({
@@ -54,5 +61,6 @@ function addEnemy({ enemies, random }: SimulationState, spawn: Vector, content: 
     health,
     push: { x: 0, y: 0 },
     corrosion: null,
+    gun: gun ? loadGun(random, gun) : null,
   });
 }

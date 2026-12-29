@@ -72,6 +72,13 @@ const enemySchema = z.strictObject({
       }),
     })
     .nullable(),
+  gun: z
+    .strictObject({
+      cooldown: ticksSchema,
+      aiming: ticksSchema.nullable(),
+      side: z.literal([-1, 1]),
+    })
+    .nullable(),
 });
 
 const plannedFields = {
@@ -187,6 +194,23 @@ const stateSchema = z.strictObject({
     nextId: z.int().nonnegative(),
     emptyTicks: ticksSchema,
   }),
+  enemyBullets: z.array(
+    z.strictObject({
+      position: vectorSchema,
+      velocity: vectorSchema,
+      height: z.number(),
+      from: z.number(),
+      to: z.number(),
+      reach: z.number(),
+      flown: z.number(),
+      muzzleDistance: z.number(),
+      overCovers: z.boolean(),
+      overPlatforms: z.boolean(),
+      damage: z.number(),
+      radius: z.number(),
+      clearance: z.number(),
+    }),
+  ),
   floorWeapons: z.strictObject({
     lying: z.array(
       z.strictObject({

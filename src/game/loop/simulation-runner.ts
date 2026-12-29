@@ -7,6 +7,7 @@ import type { SimulationEvent } from '../../core/simulation/events';
 import {
   createSimulation,
   type BulletState,
+  type EnemyBulletState,
   type FloorWeaponState,
   type PlayerState,
   type EnemyState,
@@ -29,6 +30,7 @@ export interface DrawPosition extends Vector {
   moving: boolean;
 }
 
+type Bullet = BulletState | EnemyBulletState;
 type Body = PlayerState | EnemyState | FloorWeaponState | ThrownWeaponState;
 
 interface RunnerOptions {
@@ -51,7 +53,7 @@ export class SimulationRunner {
   readonly #readCommands: RunnerOptions['readCommands'];
   /** De cada cuerpo, dónde estaba en el paso anterior. */
   readonly #previousPositions = new WeakMap<Body, Vector & { height: number }>();
-  readonly #previousBullets = new WeakMap<BulletState, Vector>();
+  readonly #previousBullets = new WeakMap<Bullet, Vector>();
   #pendingSteps = 0;
   #requestedSteps = 0;
 
@@ -92,6 +94,7 @@ export class SimulationRunner {
   /** Saca los que hay. Si el contenido lo permite, después llega otro grupo. */
   removeEnemies(): void {
     this.state.enemies.alive = [];
+    this.state.enemyBullets = [];
     this.state.enemies.emptyTicks = 0;
   }
 
@@ -146,7 +149,7 @@ export class SimulationRunner {
   }
 
   /** Lo mismo para un tiro. El recién salido no tiene paso anterior: se lo dibuja un poco atrás. */
-  drawBullet(bullet: BulletState): Vector {
+  drawBullet(bullet: Bullet): Vector {
     const { position, velocity } = bullet;
     const back = 1 - this.#progress;
     const previous = this.#previousBullets.get(bullet) ?? {
@@ -169,7 +172,7 @@ export class SimulationRunner {
     for (const body of [...players, ...enemies.alive, ...floorWeapons.lying, ...thrown]) {
       this.#previousPositions.set(body, { ...body.position, height: body.height });
     }
-    for (const bullet of this.state.bullets) {
+    for (const bullet of [...this.state.bullets, ...this.state.enemyBullets]) {
       this.#previousBullets.set(bullet, { ...bullet.position });
     }
     const commands = this.#readCommands(this.state.tick);

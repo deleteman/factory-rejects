@@ -1,5 +1,7 @@
 /** Los números de daño. Las balas enemigas van por encima: esquivar es más importante que leer. */
 export const DAMAGE_DEPTH = 70_000;
+/** Las balas enemigas, encima de todo lo que hay en la sala y de los efectos. */
+export const ENEMY_BULLET_DEPTH = 75_000;
 /** Los íconos y carteles que acompañan a algo de la sala: nada de ella los tapa. */
 export const SIGN_DEPTH = 80_000;
 /** Encima de todo lo que hay en la sala. */

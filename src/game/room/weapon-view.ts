@@ -14,13 +14,18 @@ const LIGHT_BEHIND = 0.0007;
 const HELD_DISTANCE = 12;
 const FLOATING_DISTANCE = 16;
 
-/** El arma de un jugador, que gira alrededor de él, con el mismo borde que los personajes. */
+/** El arma de un personaje, que gira alrededor de él, con el mismo borde que los personajes. */
 export class WeaponView {
   readonly #weapon: BorderedWeapon;
   readonly #distance: number;
 
-  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, isHeld: boolean) {
-    this.#weapon = new BorderedWeapon(scene, sprites, LIGHT);
+  /** Las de los enemigos no llevan el borde claro, como ellos. */
+  constructor(
+    scene: Phaser.Scene,
+    sprites: SpriteLibrary,
+    { isHeld, isEnemy = false }: { isHeld: boolean; isEnemy?: boolean },
+  ) {
+    this.#weapon = new BorderedWeapon(scene, sprites, isEnemy ? null : LIGHT);
     this.#distance = isHeld ? HELD_DISTANCE : FLOATING_DISTANCE;
   }
 
@@ -30,6 +35,10 @@ export class WeaponView {
 
   show(visible: boolean, alpha: number): void {
     this.#weapon.show(visible, alpha);
+  }
+
+  destroy(): void {
+    this.#weapon.destroy();
   }
 
   /** `hand` es el punto de la pantalla alrededor del que gira, y `depth`, la de su personaje. */

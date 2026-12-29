@@ -65,7 +65,7 @@ describe('partida grabada', () => {
     const { enemies, room } = content;
     const fight = {
       ...content,
-      enemies: { ...enemies, groups: { ...enemies.groups, size: 6 } },
+      enemies: { ...enemies, groups: { ...enemies.groups, sizes: { rat: 6 } } },
       room: { ...room, covers: [barrel] },
     };
     const state = createSimulation(42);

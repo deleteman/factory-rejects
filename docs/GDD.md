@@ -309,7 +309,7 @@ La próxima pieza que conserves va a reemplazar a **Double**.
 - **Estela del color del jugador.** El centro de la bala muestra la pieza (clavo, sierra, ácido) y la estela dice de quién es.
 - **Munición en los pies.** El anillo de cada monstruo se vacía con los tiros y titila en rojo cuando queda poco.
 - **Espera entre tiros, en el mismo anillo.** Una línea más gruesa, del color del jugador, lo recorre hasta que el arma puede volver a disparar. Se nota sobre todo con el Cannon. Con la SMG no aparece, porque sería un parpadeo.
-- **Números de daño** en el color de cada jugador, sumados por enemigo. El crítico sale aparte, más grande y con un estallido detrás. Lo que frena un escudo no muestra número.
+- **Números de daño** en el color de cada jugador, sumados por enemigo. Suben cada vez más rápido y se apagan. El crítico aparece de golpe en su lugar, más grande, y empuja a los otros hacia los costados. Lo que frena un escudo no muestra número.
 - **Paneles que se vuelven transparentes** cuando hay un jugador o un enemigo detrás.
 
 ### Drops que se ven de lejos

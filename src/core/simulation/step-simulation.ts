@@ -13,6 +13,7 @@ import {
 } from './player-movement';
 import { advanceCorrosion } from './enemies/corrosion';
 import { crushEnemies } from './enemies/enemy-damage';
+import { advanceEnemyBullets } from './enemies/enemy-bullets';
 import { advanceGroups } from './enemies/enemy-groups';
 import { advanceEnemies } from './enemies/enemy-movement';
 import { advanceBullets, shoot } from './shooting';
@@ -98,7 +99,8 @@ export function stepSimulation(
   dropBasicPistols(state, current);
   events.push(...pickUpWeapons(state, content));
   dropWeapons(state, events, content);
-  advanceEnemies(state, current);
+  events.push(...advanceEnemies(state, current));
+  events.push(...advanceEnemyBullets(state, content));
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));
   advanceGroups(state, current);

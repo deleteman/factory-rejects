@@ -32,6 +32,10 @@ export class CollisionView {
       const { x, y } = this.#runner.drawEnemy(enemy);
       this.#graphics.strokeCircle(x, y, contentOf(enemy, content).bodyRadius);
     }
+    for (const bullet of this.#runner.state.enemyBullets) {
+      const { x, y } = this.#runner.drawBullet(bullet);
+      this.#graphics.strokeCircle(x, y, bullet.radius);
+    }
     for (const { id } of this.#runner.state.players) {
       const position = this.#runner.drawPosition(id);
       if (position) this.#graphics.strokeCircle(position.x, position.y, content.players.bodyRadius);

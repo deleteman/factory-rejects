@@ -34,6 +34,7 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 | Archivo | Uso |
 | --- | --- |
 | `balas/` nail, saw, acid, lava, enemy | Apuntan a la derecha; el código las gira. `saw` se anima sola y no hace falta girarla |
+| `balas/estela` | La cola de los tiros propios. Blanca: el juego la tiñe con el color de quien tiró. La escribe `art/scripts/estela.py` |
 | `charcos/` acid y lava, en small, medium y large | Tamaño según el enemigo: Rat, Gunner, Brick. Animaciones: `aparecer`, `quieto` (en bucle) y `apagarse`, que ya incluye el parpadeo |
 | `efectos/` acid_splash, lava_splash | 4 filas = 4 variantes, elegir una al azar |
 | `efectos/` acid_stain, lava_stain | Mancha sin daño que queda en el piso, 4 variantes. Es opcional |

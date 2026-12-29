@@ -51,7 +51,7 @@ export const testContent: GameContent = {
       },
     },
     // Sin Rats: cada prueba que las necesita las pone.
-    groups: { kind: 'rat', size: 0, delay: 1.5, spread: 24 },
+    groups: { sizes: { rat: 0 }, delay: 1.5, spread: 24 },
   },
   floorWeapons: {
     interval: 15,

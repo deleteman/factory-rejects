@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Room } from '../../core/content/room-schema';
-import { contentFiles } from '../../core/content/schemas';
+import { contentFiles, type GameContent } from '../../core/content/schemas';
 import type { PlayerState } from '../../core/simulation/simulation-state';
 import { slotToFill } from '../../core/simulation/weapons/keep-piece';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
@@ -71,6 +71,8 @@ function optionField<Field extends string>(
   return element('label', {}, label, input);
 }
 
+type GroupSizes = GameContent['enemies']['groups']['sizes'];
+
 /** Panel para probar la partida. Solo existe en desarrollo, y se va solo al cerrar la escena. */
 class DebugPanel {
   readonly #runner: SimulationRunner;
@@ -93,14 +95,14 @@ class DebugPanel {
   readonly #builds: BuildFields;
   readonly #root: HTMLElement;
   readonly #showRoom: ShowRoom;
-  /** De a cuántas venían antes de apagarlas. */
-  #groupSize: number;
+  /** Cuántos venían de cada tipo antes de apagarlos. */
+  #groupSizes: GroupSizes;
   #saveTimeout: number | undefined;
 
   constructor(scene: Phaser.Scene, runner: SimulationRunner, showRoom: ShowRoom) {
     this.#runner = runner;
     this.#showRoom = showRoom;
-    this.#groupSize = runner.content.enemies.groups.size;
+    this.#groupSizes = runner.content.enemies.groups.sizes;
     this.#recording = new Recording(runner);
     this.#collisions = new CollisionView(scene, runner);
     this.#builds = new BuildFields((id, loadout) => {
@@ -140,7 +142,7 @@ class DebugPanel {
     });
     const enemies = element('input', {
       type: 'checkbox',
-      checked: this.#groupSize > 0,
+      checked: Object.values(this.#groupSizes).some((size) => size > 0),
       onchange: () => {
         this.#toggleEnemies(enemies.checked);
       },
@@ -201,13 +203,16 @@ class DebugPanel {
 
   /** Al apagarlas se van también las que ya están. */
   #toggleEnemies(on: boolean): void {
-    const path = 'enemies.groups.size';
+    const { content } = this.#runner;
+    const { groups } = content.enemies;
     if (!on) {
-      this.#groupSize = this.#runner.content.enemies.groups.size;
+      this.#groupSizes = groups.sizes;
       this.#runner.removeEnemies();
     }
-    const content = withNumber(this.#runner.content, path, on ? this.#groupSize : 0);
-    this.#recording.changeContent(content);
+    const none = Object.fromEntries(Object.keys(groups.sizes).map((kind) => [kind, 0]));
+    const sizes = on ? this.#groupSizes : none;
+    const enemies = { ...content.enemies, groups: { ...groups, sizes } };
+    this.#recording.changeContent({ ...content, enemies });
     this.#message.textContent = `${on ? 'Vuelven' : 'Se fueron'} los enemigos. Empezó otra grabación.`;
   }
 

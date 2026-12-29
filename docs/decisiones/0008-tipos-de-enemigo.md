@@ -4,7 +4,7 @@
 
 ## Decisión
 
-- **Un tipo de enemigo es una entrada en `content/enemigos.json`:** sus números y los comportamientos que combina, como `touch` (lastima al tocar) o `crushable` (muere si le caen encima). El que falta, no lo tiene.
+- **Un tipo de enemigo es una entrada en `content/enemigos.json`:** sus números y los comportamientos que combina, como `touch` (lastima al tocar), `gun` (dispara de lejos) o `crushable` (muere si le caen encima). El que falta, no lo tiene.
 - **El código mira qué comportamiento trae, nunca cómo se llama.** Solo la pantalla usa el nombre, para elegir el PNG.
 - **Todos comparten una sola lista en el estado**, cada uno con su `kind`. Balas, explosiones, tiradas y Magnet no distinguen tipos.
 - **El camino se calcula una vez por paso y por tipo presente**, porque cada cuerpo pasa por lugares distintos. Completa la decisión 0004.

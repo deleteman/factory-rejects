@@ -232,7 +232,7 @@ it('un contenido nuevo vale desde el paso siguiente, sin reiniciar', () => {
 });
 
 it('al cambiar la sala se van las Rats: donde estaban puede haber una pared', () => {
-  const groups = { ...content.enemies.groups, size: 3 };
+  const groups = { ...content.enemies.groups, sizes: { rat: 3 } };
   const withRats = { ...content, enemies: { ...content.enemies, groups } };
   const runner = new SimulationRunner({ seed: 1, content: withRats, readCommands: runRight });
   for (let step = 0; step < 100; step++) runner.advance(1000 / 60);
