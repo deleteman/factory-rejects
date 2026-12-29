@@ -65,7 +65,8 @@ export class PlayerView {
     this.#marked = new MarkedPiece(scene, sprites);
     const { sprite: character, stride } = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
     this.#feet = new Footfalls(stride);
-    const addLayer = (name: string): Layer => {
+    const addLayer = (layer: string): Layer => {
+      const name = sprites.forPlayer(layer, id);
       const image = scene.add.image(0, 0, name);
       sprites.apply(image, name);
       return { name, image, hidden: new Silhouette(scene) };
@@ -73,7 +74,10 @@ export class PlayerView {
     // A la misma altura en la pantalla, se dibuja encima lo que se creó después.
     const [body = character, ...arms] = sprites.layersOf(character);
     const bodyLayer = addLayer(body);
-    this.#weapon = new WeaponView(scene, sprites, { isHeld: arms.length > 0 });
+    this.#weapon = new WeaponView(scene, sprites, {
+      isHeld: arms.length > 0,
+      border: sprites.playerBorder(id),
+    });
     this.#hiddenWeapon = new Silhouette(scene);
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
   }

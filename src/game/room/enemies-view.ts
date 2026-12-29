@@ -81,7 +81,7 @@ class EnemyView {
     const [body = spriteOf(kind), ...arms] = sprites.layersOf(spriteOf(kind));
     const bodyLayer = addLayer(body);
     this.#weapon = armed
-      ? new WeaponView(scene, sprites, { isHeld: arms.length > 0, isEnemy: true })
+      ? new WeaponView(scene, sprites, { isHeld: arms.length > 0, border: null })
       : null;
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
     this.#aim = armed ? scene.add.image(0, 0, ENEMY_BULLET_SPRITE).setDepth(AIM_DEPTH) : null;

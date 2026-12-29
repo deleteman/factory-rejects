@@ -5,8 +5,6 @@ import type { SpriteLibrary } from '../sprites/sprite-library';
 import { directionName } from '../sprites/direction';
 import { BorderedWeapon } from './bordered-weapon';
 
-// El borde claro que traen las hojas de los personajes, que por ahora son todas del jugador 1.
-const LIGHT = 0xbdeffc;
 // Detrás de su personaje, pero delante de la sombra.
 const BEHIND = 0.0005;
 const LIGHT_BEHIND = 0.0007;
@@ -19,13 +17,13 @@ export class WeaponView {
   readonly #weapon: BorderedWeapon;
   readonly #distance: number;
 
-  /** Las de los enemigos no llevan el borde claro, como ellos. */
+  /** `border` es el borde claro de quien la lleva. Los enemigos no tienen: es `null`. */
   constructor(
     scene: Phaser.Scene,
     sprites: SpriteLibrary,
-    { isHeld, isEnemy = false }: { isHeld: boolean; isEnemy?: boolean },
+    { isHeld, border }: { isHeld: boolean; border: number | null },
   ) {
-    this.#weapon = new BorderedWeapon(scene, sprites, isEnemy ? null : LIGHT);
+    this.#weapon = new BorderedWeapon(scene, sprites, border);
     this.#distance = isHeld ? HELD_DISTANCE : FLOATING_DISTANCE;
   }
 

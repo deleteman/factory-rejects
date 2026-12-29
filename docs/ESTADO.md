@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 2, los colores de los personajes.
+**Próximo paso:** tarea 3, volver solo.
 
 ## Hecho
 
@@ -18,7 +18,7 @@
 **Meta:** dos personas aguantan oleadas, el que cae vuelve del cielo, y cualquiera se suma o se va en plena pelea.
 
 - [x] 1. **Bots en la partida,** para probar de a varios con un solo mando. Tarea agregada por el autor.
-- [ ] 2. **Colores.** Celeste, amarillo, naranja y blanco, cambiando los cuatro tonos al cargar el PNG.
+- [x] 2. **Colores.** Celeste, amarillo, naranja y blanco, cambiando los cuatro tonos al cargar el PNG.
 - [ ] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
 - [ ] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
 - [ ] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
@@ -27,6 +27,8 @@
 - [ ] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
 
 En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. Todavía no se pueden sacar: llega con la tarea 5. Mientras tanto, se recarga la página.
+
+Los colores salen del PNG al cargarlo: solo cambian los cuatro tonos de `personajes/colores.json`, así que un retoque en `sprites/editados/` vale para los cuatro jugadores. El arma en la mano lleva el borde de su dueño. El tercero y el cuarto repiten a Jitters y Tantrum, con otro color. Falta que el autor lo juzgue, y que diga si el blanco se distingue del destello de un golpe.
 
 ### Decidido por el autor (30 dic 2026)
 
