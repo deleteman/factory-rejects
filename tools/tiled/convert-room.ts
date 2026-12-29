@@ -1,4 +1,9 @@
-import { roomSchema, type Room, type RoomPiece } from '../../src/core/content/room-schema.ts';
+import {
+  roomSchema,
+  type Room,
+  type RoomHazard,
+  type RoomPiece,
+} from '../../src/core/content/room-schema.ts';
 import { spanishErrors } from '../../src/core/content/spanish-errors.ts';
 import type { Rect } from '../../src/core/collision/collision.ts';
 import { platformAreas } from './platform-areas.ts';
@@ -14,6 +19,9 @@ import {
 // Los tres bits altos de un número de pieza dicen si está espejada o girada.
 const FLIP_START = 0x20000000;
 const PLAYERS = 4;
+/** Cómo se llama en Tiled cada peligro. */
+const HAZARDS: Readonly<Record<string, RoomHazard['type']>> = { Cinta: 'belt', Prensa: 'press' };
+const HAZARD_LAYER = 'peligros';
 
 type TileLayer = Extract<TiledLayer, { type: 'tilelayer' }>;
 
@@ -86,7 +94,15 @@ class RoomConverter {
   }
 
   convert(): unknown {
-    const known = new Set(['piso', 'altura', 'paredes', 'coberturas', 'decorado', 'apariciones']);
+    const known = new Set([
+      'piso',
+      'altura',
+      'paredes',
+      'coberturas',
+      'decorado',
+      'apariciones',
+      HAZARD_LAYER,
+    ]);
     for (const { name, offsetx = 0, offsety = 0 } of this.#map.layers) {
       if (!known.has(name)) this.errors.push(`capa ${name}: el juego no la conoce`);
       if (offsetx !== 0 || offsety !== 0) this.errors.push(`capa ${name}: está corrida`);
@@ -95,14 +111,16 @@ class RoomConverter {
     const floor = this.#floor();
     // Las piezas y las apariciones miran dónde hay plataformas.
     this.#platforms = this.#convertPlatforms(floor.sprites);
+    const walls = this.#pieces('paredes', 'Pared');
+    const covers = this.#pieces('coberturas', 'Cobertura');
+    const decorations = this.#pieces('decorado', 'Decorado');
     return {
       width: width * tilewidth,
       height: height * tileheight,
       floor,
       platforms: this.#platforms,
-      walls: this.#pieces('paredes', 'Pared'),
-      covers: this.#pieces('coberturas', 'Cobertura'),
-      decorations: this.#pieces('decorado', 'Decorado'),
+      ...{ walls, covers, decorations },
+      hazards: this.#hazards([...walls, ...covers, ...decorations]),
       ...this.#spawns(),
     };
   }
@@ -199,6 +217,27 @@ class RoomConverter {
       if (piece.base !== undefined || !this.#isRaised(piece)) return [piece];
       const { height } = this.#platforms;
       return [{ ...piece, y: piece.y + height, base: height }];
+    });
+  }
+
+  /** Van en el piso libre: a nada de lo que ocupa lugar lo mueven ni lo aplastan. */
+  #hazards(pieces: readonly RoomPiece[]): RoomHazard[] {
+    const solids = [
+      ...this.#platforms.areas,
+      ...pieces.flatMap(({ footprint }) => (footprint ? [footprint] : [])),
+    ];
+    return this.#objects(HAZARD_LAYER).flatMap((object) => {
+      const tile = object.gid === undefined ? undefined : this.#tiles.get(object.gid);
+      const type = HAZARDS[tile?.type ?? ''];
+      const place = `capa ${HAZARD_LAYER} → objeto ${object.id}`;
+      const problem = pieceProblem(object, tile, type ? (tile?.type ?? '') : 'Cinta o Prensa');
+      if (problem !== null) this.errors.push(`${place}: ${problem}`);
+      const area = tile && pieceAt(object, tile).footprint;
+      if (!type || !area) return [];
+      if (solids.some((solid) => rectsOverlap(solid, area))) {
+        this.errors.push(`${place}: se encima con algo que ocupa lugar`);
+      }
+      return [{ type, area }];
     });
   }
 

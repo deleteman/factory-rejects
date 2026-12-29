@@ -97,6 +97,10 @@ export const testContent: GameContent = {
     executions: 8,
     returnDuration: 0.5,
   },
+  hazards: {
+    belt: { speed: 60 },
+    press: { interval: 3, warning: 0.8, damage: { enemies: 100, players: 30 } },
+  },
   room: {
     width: 640,
     height: 360,
@@ -105,6 +109,7 @@ export const testContent: GameContent = {
     walls: [],
     covers: [],
     decorations: [],
+    hazards: [],
     playerSpawns: [
       { x: 128, y: 180 },
       { x: 256, y: 180 },

@@ -6,6 +6,7 @@ import type { SimulationRunner } from '../loop/simulation-runner';
 const ABOVE_EVERYTHING = 1_000_000;
 const BODY_COLOR = 0x00ff88;
 const ROOM_COLOR = 0xff3366;
+const HAZARD_COLOR = 0xffcc33;
 
 /** Dibuja lo que choca: el cuerpo de cada jugador y cada enemigo, las piezas y los límites de la sala. */
 export class CollisionView {
@@ -26,6 +27,10 @@ export class CollisionView {
     this.#graphics.strokeRect(0.5, 0.5, room.width - 1, room.height - 1);
     for (const { x, y, width, height } of roomObstacles(room, 0).solids) {
       this.#graphics.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+    }
+    this.#graphics.lineStyle(1, HAZARD_COLOR);
+    for (const { area } of room.hazards) {
+      this.#graphics.strokeRect(area.x + 0.5, area.y + 0.5, area.width - 1, area.height - 1);
     }
     this.#graphics.lineStyle(1, BODY_COLOR);
     for (const enemy of this.#runner.state.enemies.alive) {

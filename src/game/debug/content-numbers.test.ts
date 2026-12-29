@@ -144,6 +144,11 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'throwing.damageShare', value: 0.6 },
     { path: 'throwing.executions', value: 8 },
     { path: 'throwing.returnDuration', value: 0.5 },
+    { path: 'hazards.belt.speed', value: 60 },
+    { path: 'hazards.press.interval', value: 3 },
+    { path: 'hazards.press.warning', value: 0.8 },
+    { path: 'hazards.press.damage.enemies', value: 100 },
+    { path: 'hazards.press.damage.players', value: 30 },
   ]);
 });
 

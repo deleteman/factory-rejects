@@ -83,6 +83,13 @@
     "pack": "rubberduck-rpg",
     "original": "creature_slime_02.ogg"
   },
+  "prensa": {
+    "volumen": 0.45,
+    "espera": 0.1,
+    "variacion": 60,
+    "pack": "rubberduck-wood-metal",
+    "original": "metal_slam_01.ogg"
+  },
   "quemadura": {
     "volumen": 0.4,
     "espera": 0.4,

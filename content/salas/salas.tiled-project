@@ -88,6 +88,30 @@
    "useAs": [
     "object"
    ]
+  },
+  {
+   "id": 6,
+   "name": "Cinta",
+   "type": "class",
+   "color": "#ffe0a040",
+   "drawFill": true,
+   "members": [],
+   "useAs": [
+    "tile",
+    "object"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Prensa",
+   "type": "class",
+   "color": "#ffff8020",
+   "drawFill": true,
+   "members": [],
+   "useAs": [
+    "tile",
+    "object"
+   ]
   }
  ]
 }

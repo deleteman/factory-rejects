@@ -5,6 +5,8 @@ import type { RoomPiece } from '../../core/content/room-schema';
 export const FLOOR_DEPTH = -1;
 /** Las juntas de las baldosas. */
 export const JOINT_DEPTH = -0.99;
+/** Las cintas y la placa de las prensas: son piso. */
+export const HAZARD_DEPTH = -0.97;
 export const STAIN_DEPTH = -0.95;
 /** Los huesos en el piso, con su contorno un poco más atrás. No tapan el charco de quien los dejó. */
 export const BONES_DEPTH = -0.935;

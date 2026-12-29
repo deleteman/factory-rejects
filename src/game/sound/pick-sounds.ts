@@ -13,6 +13,7 @@ export const SOUND_NAMES = [
   'mecha',
   'oleada',
   'charco',
+  'prensa',
   'quemadura',
   'cobertura-rota',
   'muere-rat',
@@ -53,6 +54,7 @@ const SOUND_OF: Readonly<
   playerDown: 'jugador-caido',
   playerScalded: 'quemadura',
   puddleLeft: 'charco',
+  pressFell: 'prensa',
   // El tiro que las daña ya suena como golpe.
   coverHit: null,
   enemyHit: null,

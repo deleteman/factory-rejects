@@ -10,3 +10,11 @@ export function contentOf(
   if (!content) throw new Error(`No existe el enemigo ${kind}`);
   return content;
 }
+
+export type ContentFor = (enemy: Pick<EnemyState, 'kind'>) => GameContent;
+
+/** Para el que rompe las coberturas, es como si no estuvieran: ni las rodea ni se sube. */
+export function contentByEnemy(content: GameContent): ContentFor {
+  const open = { ...content, room: { ...content.room, covers: [] } };
+  return (enemy) => (contentOf(enemy, content).smashesCovers ? open : content);
+}

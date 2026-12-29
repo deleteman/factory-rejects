@@ -9,6 +9,7 @@ import pieces from '../../../content/piezas.json';
 import floorWeapons from '../../../content/armas-piso.json';
 import waves from '../../../content/oleadas.json';
 import healthDrops from '../../../content/vida.json';
+import hazards from '../../../content/peligros.json';
 import throwing from '../../../content/tirar.json';
 import chain from '../../../content/cadena.json';
 import { parseContent } from './parse-content';
@@ -29,6 +30,7 @@ const validFiles = {
   'armas-piso.json': floorWeapons,
   'vida.json': healthDrops,
   'tirar.json': throwing,
+  'peligros.json': hazards,
   'salas/sala-1.tmj': room,
 };
 

@@ -43,6 +43,7 @@ export type SimulationEvent =
   /** Un escudo frenó un golpe: no le sacó nada. */
   | { type: 'shieldHit'; enemy: number }
   | { type: 'puddleLeft'; kind: string; position: Vector; height: number }
+  | { type: 'pressFell'; position: Vector }
   /** La primera es la 1. */
   | { type: 'waveEntered'; wave: number }
   | { type: 'enemyFired'; enemy: number; kind: string }

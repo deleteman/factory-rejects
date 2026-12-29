@@ -17,6 +17,8 @@ import { crushEnemies } from './enemies/enemy-damage';
 import { advanceStreaks } from '../streak/streak';
 import { advanceEnemyBullets } from './enemies/enemy-bullets';
 import { advanceEnemies } from './enemies/enemy-movement';
+import { advanceBelts } from './hazards/belts';
+import { advancePresses } from './hazards/presses';
 import { smashCovers } from './enemies/smash-covers';
 import { advanceWaves } from './enemies/waves';
 import { advancePuddles } from './puddles/advance-puddles';
@@ -106,9 +108,11 @@ export function stepSimulation(
   advanceHealthDrops(state, current);
   events.push(...pickUpHealth(state, content));
   events.push(...advanceEnemies(state, current));
+  advanceBelts(state, current);
   events.push(...smashCovers(state, content));
   events.push(...advanceEnemyBullets(state, content));
   events.push(...advancePuddles(state, content));
+  events.push(...advancePresses(state, content));
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));
   events.push(...advanceStreaks(state, events, content));

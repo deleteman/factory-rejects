@@ -3,6 +3,7 @@ import type { Room } from '../../core/content/room-schema';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId, SimulationCommand } from '../../core/simulation/commands';
 import { standingRoom } from '../../core/simulation/covers';
+import { carriedBy } from '../../core/simulation/hazards/belts';
 import type { SimulationEvent } from '../../core/simulation/events';
 import {
   createSimulation,
@@ -26,7 +27,7 @@ const ROUNDING_MARGIN = 1e-6;
 
 export interface DrawPosition extends Vector {
   height: number;
-  /** Si se desplazó por el piso en el último paso. */
+  /** Si caminó en el último paso. Que se lo lleve una cinta no cuenta. */
   moving: boolean;
 }
 
@@ -52,7 +53,7 @@ export class SimulationRunner {
   onStep: ((commands: readonly SimulationCommand[]) => void) | undefined;
   readonly #readCommands: RunnerOptions['readCommands'];
   /** De cada cuerpo, dónde estaba en el paso anterior. */
-  readonly #previousPositions = new WeakMap<Body, Vector & { height: number }>();
+  readonly #previousPositions = new WeakMap<Body, Vector & { height: number; carried: number }>();
   readonly #previousBullets = new WeakMap<Bullet, Vector>();
   #pendingSteps = 0;
   #requestedSteps = 0;
@@ -82,6 +83,18 @@ export class SimulationRunner {
     this.state.thrown = [];
     this.state.keptPieces = [];
     this.removeEnemies();
+  }
+
+  /** Pasa a otra sala, y cada uno aparece en su lugar. */
+  enterRoom(room: Room): void {
+    this.changeRoom(room);
+    this.state.bullets = [];
+    for (const player of this.state.players) {
+      player.position = { ...room.playerSpawns[player.id] };
+      player.height = 0;
+      player.motion = { type: 'grounded' };
+      player.push = { x: 0, y: 0 };
+    }
   }
 
   /** Lo que lleva un jugador, con las armas cargadas. Los tiros que ya salieron no cambian. */
@@ -140,8 +153,10 @@ export class SimulationRunner {
 
   #drawBody(body: Body): DrawPosition {
     const current = { ...body.position, height: body.height };
-    const previous = this.#previousPositions.get(body) ?? current;
-    const moving = previous.x !== current.x || previous.y !== current.y;
+    const previous = this.#previousPositions.get(body) ?? { ...current, carried: 0 };
+    const moved = { x: current.x - previous.x, y: current.y - previous.y };
+    const still = moved.x === 0 || Math.abs(moved.x - previous.carried) < ROUNDING_MARGIN;
+    const moving = moved.y !== 0 || !still;
     const progress = this.#progress;
     return {
       x: previous.x + (current.x - previous.x) * progress,
@@ -174,7 +189,8 @@ export class SimulationRunner {
     const { players, enemies, floorWeapons, healthDrops, thrown } = this.state;
     const drops = [...floorWeapons.lying, ...healthDrops.lying, ...thrown];
     for (const body of [...players, ...enemies.alive, ...drops]) {
-      this.#previousPositions.set(body, { ...body.position, height: body.height });
+      const carried = 'motion' in body ? carriedBy(body, this.content) : 0;
+      this.#previousPositions.set(body, { ...body.position, height: body.height, carried });
     }
     for (const bullet of [...this.state.bullets, ...this.state.enemyBullets]) {
       this.#previousBullets.set(bullet, { ...bullet.position });

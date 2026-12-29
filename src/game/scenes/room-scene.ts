@@ -23,6 +23,7 @@ import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
 import { scatterBones } from '../room/bones-view';
 import { FloorWeaponsView } from '../room/floor-weapons-view';
+import { HazardsView } from '../room/hazards-view';
 import { HealthDropsView } from '../room/health-drops-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PuddlesView } from '../room/puddles-view';
@@ -56,15 +57,18 @@ function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is Ene
 }
 
 /** De estos, lo que se ve ya sale del estado. */
-type HeardEvent = Extract<
-  SimulationEvent,
-  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' | 'waveEntered' }
->;
+const HEARD_ONLY = [
+  'weaponFired',
+  'weaponThrown',
+  'enemyFired',
+  'puddleLeft',
+  'pressFell',
+  'waveEntered',
+] as const;
+type HeardEvent = Extract<SimulationEvent, { type: (typeof HEARD_ONLY)[number] }>;
 
 function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
-  return ['weaponFired', 'weaponThrown', 'enemyFired', 'puddleLeft', 'waveEntered'].includes(
-    event.type,
-  );
+  return HEARD_ONLY.some((type) => type === event.type);
 }
 
 type HurtEvent = Extract<SimulationEvent, { type: 'playerHit' | 'playerDown' | 'playerScalded' }>;
@@ -91,6 +95,7 @@ export class RoomScene extends Phaser.Scene {
   #thrown!: ThrownWeaponsView;
   #keptPieces!: KeptPiecesView;
   #room!: RoomView;
+  #hazards!: HazardsView;
   #effects!: Effects;
   #shake!: Shake;
   #texts!: Texts;
@@ -142,6 +147,7 @@ export class RoomScene extends Phaser.Scene {
     this.#thrown = new ThrownWeaponsView(this, this.#sprites);
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
+    this.#hazards = new HazardsView(this, this.#sprites);
     this.#effects = new Effects(this, this.#sprites, this.#shake);
     this.#texts = loadTexts(navigator.languages);
     this.#hud = new Hud(this, { sprites: this.#sprites, texts: this.#texts });
@@ -176,6 +182,7 @@ export class RoomScene extends Phaser.Scene {
       if (footfall) feet.push(footfall);
     }
     this.#room.update(tick / TICKS_PER_SECOND);
+    this.#hazards.update(tick, view.content);
     this.#sounds.play({ events, feet, most: view.content.throwing.executions });
     this.#enemies.update(enemies.alive, view, (enemy) => this.#runner.drawEnemy(enemy));
     this.#enemyBullets.update(enemyBullets, view, (bullet) => this.#runner.drawBullet(bullet));
@@ -216,6 +223,7 @@ export class RoomScene extends Phaser.Scene {
 
   #showRoom(room: Room): void {
     this.#room.show(room, this.#runner.content.players.bodyRadius);
+    this.#hazards.show(room);
     this.#effects.clear();
     this.#damage.clear();
     this.#puddles.clear();

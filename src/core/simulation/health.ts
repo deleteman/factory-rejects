@@ -35,13 +35,18 @@ export function touchPlayers(state: SimulationState, content: GameContent): Simu
 /** El golpe empuja a los dos lados: al jugador, y a todos los que lo rodean, para que pueda salir. */
 export function hurt(
   { enemies }: SimulationState,
-  { player, from, damage }: { player: PlayerState; from: Vector; damage: number },
+  {
+    player,
+    from,
+    damage,
+    push,
+  }: { player: PlayerState; from: Vector; damage: number; push?: Vector },
   { players }: GameContent,
 ): SimulationEvent {
-  const { protection, push, clearRadius, clearPush } = players.hit;
+  const { protection, clearRadius, clearPush } = players.hit;
   player.health = Math.max(0, player.health - damage);
   player.safeTicks = secondsToTicks(protection);
-  player.push = pushAway(from, player.position, push);
+  player.push = push ?? pushAway(from, player.position, players.hit.push);
   for (const enemy of enemies.alive) {
     if (distanceBetween(enemy.position, player.position) >= clearRadius) continue;
     enemy.push = pushAway(player.position, enemy.position, clearPush);

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 11, la sala de prueba con una cinta y una prensa, cuando el autor apruebe el detalle.
+**Próximo paso:** tarea 12, el cierre técnico, cuando el autor lo diga.
 
 ## Hecho
 
@@ -26,7 +26,7 @@
 - [x] 8. **Director simple:** oleadas, y armas según la Streak.
 - [x] 9. **Drops de vida:** haz verde con una cruz, 6 segundos en el piso, y cura solo a quien la agarra.
 - [x] 10. **Bots y ajuste de números**, con `npm run bots`. Los números cumplen la meta sin tocarlos.
-- [ ] 11. **Sala de prueba con una cinta y una prensa**, para saber qué base común piden los peligros. Paso agregado por el autor. Va antes del cierre porque cambia el estado de la partida, y así las grabaciones nuevas se hacen una sola vez.
+- [x] 11. **Sala de prueba con una cinta y una prensa**, para saber qué base común piden los peligros. Paso agregado por el autor.
 - [ ] 12. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
@@ -108,6 +108,16 @@ De las 84 que caen, 60 lo hacen en los dos primeros minutos, con pocas piezas: 3
 **Para que el autor decida: con más jugadores, a los bots les resulta demasiado fácil.** Con dos cayeron juntos en 1 de 16 partidas, y con cuatro no cayó ninguno de los 32 jugadores de 8 partidas. Duplicar los enemigos por cada jugador que se suma tampoco alcanzó. Los bots no se estorban como las personas, así que falta probarlo con gente. No se cambió nada: el 50% lo decidió el autor.
 
 Para que las partidas de los bots entren en pocos minutos, el núcleo dejó de repetir cuentas: el camino de los enemigos se arma solo hasta donde hace falta, y los obstáculos de la sala, una vez por sala. Las cinco partidas grabadas dan el mismo estado en todos los pasos. No se volvió a mirar en Chrome.
+
+La sala de prueba es `content/salas/sala-peligros.tmj`. Se elige en el panel, en “Sala”, y al recargar vuelve la de siempre. Los números están en `content/peligros.json` y en el panel (`hazards`). Lo que comparten los peligros, y lo que van a pedir los que faltan, está en `docs/decisiones/0010-peligros.md`.
+
+La cinta lleva 60 px por segundo hacia la derecha, y termina justo en la prensa. Mueve a jugadores, enemigos, armas y vida, pero no a los charcos. La prensa cae cada 3 s. En los últimos 0,8 la placa del piso titila en rojo y la prensa asoma y baja. Saca 30 a los jugadores y los empuja afuera, y 100 a los enemigos.
+
+Lo que no estaba escrito, para que el autor lo juzgue: la prensa también le pega al que salta; el medio segundo sin daño después de un golpe también protege de ella; si alguien le pegó al enemigo en los últimos 2 segundos, la baja es suya, como con los barriles; y a las armas y la vida no les hace nada.
+
+Los peligros no guardan nada en el estado: las cinco partidas grabadas dan lo mismo en todos los pasos. A las cinco se les sumó el contenido nuevo; las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: la cinta con un jugador, un Brick, un arma y una vida; la prensa sobre dos Rats y un Brick, sobre uno y sobre cuatro jugadores; el Gunner que la rodea, y el cambio de sala. En 15 minutos de bots en esa sala, ningún enemigo quedó trabado. Sin mirar: el salto sobre la cinta, un caído arriba de ella y mandos reales. Falta que el autor escuche `prensa`.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

@@ -221,6 +221,8 @@ const enemySchema = z.strictObject({
   smashesCovers: z.literal(true).optional(),
   /** Tarda en caer: pegarle vuelve a llenar el tiempo de la Streak. */
   refillsStreak: z.literal(true).optional(),
+  /** Rodea las prensas. Los demás las cruzan. */
+  avoidsPresses: z.literal(true).optional(),
   /** Muere si le caen encima. */
   crushable: z.literal(true).optional(),
 });
@@ -347,6 +349,24 @@ const throwSchema = z.strictObject({
   returnDuration: seconds,
 });
 
+/** Lo que tiene el escenario, y le hace lo mismo a los dos bandos. Dónde está cada uno se dibuja en Tiled. */
+const hazardsSchema = z.strictObject({
+  /** Mueve a los que la pisan. */
+  belt: z.strictObject({ speed: pixelsPerSecond }),
+  /** Aplasta lo que tiene abajo. */
+  press: z
+    .strictObject({
+      /** De una caída a la otra, contando el aviso. */
+      interval: seconds,
+      warning: seconds,
+      damage: z.strictObject({ enemies: z.number().positive(), players: z.number().positive() }),
+    })
+    .refine(
+      ({ interval, warning }) => warning < interval,
+      'el aviso tiene que entrar en el intervalo',
+    ),
+});
+
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
@@ -367,6 +387,7 @@ export const contentFiles = {
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
   healthDrops: { file: 'vida.json', schema: healthDropsSchema },
   throwing: { file: 'tirar.json', schema: throwSchema },
+  hazards: { file: 'peligros.json', schema: hazardsSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
@@ -384,6 +405,7 @@ export const contentSchema = z
     floorWeapons: contentFiles.floorWeapons.schema,
     healthDrops: contentFiles.healthDrops.schema,
     throwing: contentFiles.throwing.schema,
+    hazards: contentFiles.hazards.schema,
     room: contentFiles.room.schema,
   })
   .superRefine(({ players, pieces, enemies, waves, puddles, floorWeapons }, context) => {

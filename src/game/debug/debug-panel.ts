@@ -9,6 +9,7 @@ import type { SimulationRunner } from '../loop/simulation-runner';
 import { ambience } from '../ambience/ambience';
 import { comfort } from '../effects/comfort';
 import { soundOptions } from '../sound/sound-options';
+import { loadRooms } from '../content/load-content';
 import { BuildFields } from './build-fields';
 import { CollisionView } from './collision-view';
 import { contentNumbers, withNumber } from './content-numbers';
@@ -107,6 +108,8 @@ class DebugPanel {
   /** Los que venían antes de apagarlos. */
   #waveKinds: WaveKinds;
   #saveTimeout: number | undefined;
+  #rooms = loadRooms();
+  #roomFile: string = contentFiles.room.file;
 
   constructor(scene: Phaser.Scene, runner: SimulationRunner, showRoom: ShowRoom) {
     this.#runner = runner;
@@ -168,6 +171,7 @@ class DebugPanel {
       this.#status,
       this.#pauseButton,
       this.#stepButton,
+      this.#roomField(),
       element('label', {}, 'Ver colisiones', collisions),
       element('label', {}, 'Enemigos', enemies),
       optionField('Sacudida', comfort, 'shake'),
@@ -191,6 +195,26 @@ class DebugPanel {
       }),
       this.#message,
     );
+  }
+
+  #roomField(): HTMLElement {
+    const nameOf = (file: string) => file.replace(/^salas\/|\.tmj$/g, '');
+    const options = Object.keys(this.#rooms).map((file) =>
+      element('option', { value: file, textContent: nameOf(file) }),
+    );
+    const select = element(
+      'select',
+      {
+        onchange: () => {
+          select.blur();
+          this.#roomFile = select.value;
+          this.#announce(this.#enterRoom());
+        },
+      },
+      ...options,
+    );
+    select.value = this.#roomFile;
+    return element('label', {}, 'Sala', select);
   }
 
   #numberField(path: string): HTMLElement {
@@ -293,6 +317,10 @@ class DebugPanel {
   readonly #onRoomsChanged = (change: RoomsChanged): void => {
     const message =
       'error' in change ? Promise.reject(new Error(change.error)) : this.#changeRoom(change.rooms);
+    this.#announce(message);
+  };
+
+  #announce(message: Promise<string>): void {
     message.then(
       (text) => (this.#message.textContent = text),
       (error: unknown) => {
@@ -300,17 +328,31 @@ class DebugPanel {
         this.#message.textContent = `Sigue la sala anterior. ${reason}`;
       },
     );
-  };
+  }
+
+  /** Todos aparecen en la sala elegida. */
+  async #enterRoom(): Promise<string> {
+    const room = this.#chosenRoom();
+    await this.#showRoom(room);
+    this.#runner.enterRoom(room);
+    this.#recording.restart();
+    return `Estás en ${this.#roomFile}. Empezó otra grabación.`;
+  }
+
+  #chosenRoom(): Room {
+    const room = this.#rooms[this.#roomFile];
+    if (!room) throw new Error(`Falta content/${this.#roomFile}.`);
+    return room;
+  }
 
   /** La partida sigue: solo cambia la sala, y empieza otra grabación. */
   async #changeRoom(rooms: Record<string, Room>): Promise<string> {
-    const { file } = contentFiles.room;
-    const room = rooms[file];
-    if (!room) throw new Error(`Falta content/${file}.`);
+    this.#rooms = rooms;
+    const room = this.#chosenRoom();
     await this.#showRoom(room);
     this.#runner.changeRoom(room);
     this.#recording.restart();
-    return `Sala actualizada: ${file}. Empezó otra grabación.`;
+    return `Sala actualizada: ${this.#roomFile}. Empezó otra grabación.`;
   }
 }
 

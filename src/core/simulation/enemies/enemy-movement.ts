@@ -1,4 +1,4 @@
-import { resolvePosition } from '../../collision/collision';
+import { overlaps, resolvePosition } from '../../collision/collision';
 import { roomObstacles, supportHeight, touchesStep } from '../../collision/room-solids';
 import type { GameContent } from '../../content/schemas';
 import { vectorLength, type Vector } from '../../math/vector';
@@ -14,7 +14,7 @@ import { advanceFlight } from '../flight';
 import { standing } from '../health';
 import type { SimulationEvent } from '../events';
 import { planShot } from './enemy-gun';
-import { contentOf } from './enemy-kind';
+import { contentByEnemy, contentOf, type ContentFor } from './enemy-kind';
 import { faceTowards } from './shield';
 import { speedLeft } from '../puddles/under-feet';
 import { advancePush } from '../push';
@@ -33,11 +33,14 @@ export function advanceEnemies(state: SimulationState, content: GameContent): Si
   const contentFor = contentByEnemy(content);
   if (alive.length === 0) return events;
   const players = standing(state.players);
-  // Uno por tipo: cada cuerpo pasa por lugares distintos.
+  const avoids = avoidingPresses(content);
+  const walled = withPressesAsWalls(content);
+  // Uno por tipo, y según si rodea las prensas: cada cuerpo pasa por lugares distintos.
   const fields = new Map<string, ChaseField>();
-  const fieldFor = ({ kind }: EnemyState): ChaseField => {
-    const field = fields.get(kind) ?? chaseField(players, { kind }, contentFor({ kind }));
-    fields.set(kind, field);
+  const fieldFor = ({ kind }: EnemyState, own: GameContent): ChaseField => {
+    const key = `${kind} ${own === walled}`;
+    const field = fields.get(key) ?? chaseField(players, { kind }, own);
+    fields.set(key, field);
     return field;
   };
   for (const enemy of alive) {
@@ -50,13 +53,14 @@ export function advanceEnemies(state: SimulationState, content: GameContent): Si
       // Sin nadie en pie se quedan donde están.
     } else if (players.length > 0) {
       const speed = speedLeft(state, enemy, content);
+      const walking = avoids(enemy) ? walled : own;
       const plan = planShot(state, { enemy, players }, content);
       if (plan.type === 'fire')
         events.push({ type: 'enemyFired', enemy: enemy.id, kind: enemy.kind });
       if (plan.type === 'chase') {
-        chase(enemy, () => fieldFor(enemy), { players, content: own, speed });
+        chase(enemy, () => fieldFor(enemy, walking), { players, content: walking, speed });
       }
-      if (plan.type === 'walk') relocate(enemy, plan.way, { content: own, speed });
+      if (plan.type === 'walk') relocate(enemy, plan.way, { content: walking, speed });
     }
     advanceMotion(enemy, own);
   }
@@ -64,12 +68,22 @@ export function advanceEnemies(state: SimulationState, content: GameContent): Si
   return events;
 }
 
-type ContentFor = (enemy: Pick<EnemyState, 'kind'>) => GameContent;
+/** Quien rodea las prensas camina como si fueran paredes. Si quedó abajo de una, sale como cualquiera. */
+function avoidingPresses(content: GameContent): (enemy: EnemyState) => boolean {
+  const presses = content.room.hazards.filter(({ type }) => type === 'press');
+  return (enemy) => {
+    const { avoidsPresses, bodyRadius } = contentOf(enemy, content);
+    if (!avoidsPresses || presses.length === 0) return false;
+    return !presses.some(({ area }) => overlaps(enemy.position, bodyRadius, area));
+  };
+}
 
-/** Para el que rompe las coberturas, es como si no estuvieran: ni las rodea ni se sube. */
-function contentByEnemy(content: GameContent): ContentFor {
-  const open = { ...content, room: { ...content.room, covers: [] } };
-  return (enemy) => (contentOf(enemy, content).smashesCovers ? open : content);
+function withPressesAsWalls(content: GameContent): GameContent {
+  const { room } = content;
+  const presses = room.hazards.flatMap(({ type, area }) =>
+    type === 'press' ? [{ sprite: '', x: area.x, y: area.y, footprint: area }] : [],
+  );
+  return { ...content, room: { ...room, walls: [...room.walls, ...presses] } };
 }
 
 /** Camina hacia ese lado sin dejar de mirar al jugador. Si algo lo frena, prueba para el otro. */

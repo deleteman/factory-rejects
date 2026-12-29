@@ -1,0 +1,78 @@
+{
+ "columns": 0,
+ "grid": {
+  "height": 1,
+  "orientation": "orthogonal",
+  "width": 1
+ },
+ "margin": 0,
+ "name": "peligros",
+ "objectalignment": "bottom",
+ "spacing": 0,
+ "tilecount": 2,
+ "tiledversion": "1.12.2",
+ "tileheight": 46,
+ "tilewidth": 72,
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../../../sprites/generados/escenario/conveyor_belt.png",
+   "imageheight": 46,
+   "imagewidth": 64,
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 31,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 5
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   },
+   "type": "Cinta"
+  },
+  {
+   "id": 1,
+   "image": "../../../sprites/generados/escenario/press_plate.png",
+   "imageheight": 40,
+   "imagewidth": 72,
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 36,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 68,
+      "x": 2,
+      "y": 2
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   },
+   "type": "Prensa"
+  }
+ ],
+ "type": "tileset",
+ "version": "1.10"
+}

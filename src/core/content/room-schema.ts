@@ -22,6 +22,9 @@ const pieceSchema = z.strictObject({
   base: pixels.optional(),
 });
 
+/** Una cinta o una prensa. `area` es el pedazo de piso donde actúa. */
+const hazardSchema = z.strictObject({ type: z.enum(['belt', 'press']), area: rectSchema });
+
 /** El formato propio de sala: el juego nunca lee archivos de Tiled. */
 export const roomSchema = z.strictObject({
   width: pixels,
@@ -43,6 +46,7 @@ export const roomSchema = z.strictObject({
   walls: z.array(pieceSchema),
   covers: z.array(pieceSchema),
   decorations: z.array(pieceSchema),
+  hazards: z.array(hazardSchema),
   /** Dónde aparece cada uno de los cuatro jugadores. */
   playerSpawns: z.tuple([pointSchema, pointSchema, pointSchema, pointSchema]),
   /** Alrededor de dónde puede aparecer un grupo de enemigos. */
@@ -50,4 +54,5 @@ export const roomSchema = z.strictObject({
 });
 
 export type Room = z.infer<typeof roomSchema>;
+export type RoomHazard = z.infer<typeof hazardSchema>;
 export type RoomPiece = z.infer<typeof pieceSchema>;

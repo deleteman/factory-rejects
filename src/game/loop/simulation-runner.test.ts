@@ -222,6 +222,29 @@ it('cambiar la sala repone las coberturas rotas, y la partida sigue', () => {
   expect(runner.state.tick).toBe(1);
 });
 
+it('al entrar a otra sala, cada uno aparece en su lugar', () => {
+  const runner = createRunner();
+  for (let step = 0; step < 30; step++) runner.advance(1000 / 60);
+  runner.enterRoom(content.room);
+  expect(runner.state.players[0]).toMatchObject({
+    position: content.room.playerSpawns[0],
+    height: 0,
+  });
+});
+
+it('a quien se lo lleva una cinta no se lo ve caminar', () => {
+  const area = { x: 0, y: 0, width: 640, height: 360 };
+  const room = { ...content.room, hazards: [{ type: 'belt' as const, area }] };
+  const readCommands = (tick: number) => (tick > 5 ? [] : runRight(tick));
+  const runner = new SimulationRunner({ seed: 1, content: { ...content, room }, readCommands });
+  for (let step = 0; step < 4; step++) runner.advance(1000 / 60);
+  expect(runner.drawPosition(0)?.moving).toBe(true);
+  const { x } = runner.drawPosition(0) ?? { x: 0 };
+  for (let step = 0; step < 6; step++) runner.advance(1000 / 60);
+  expect(runner.drawPosition(0)?.x).toBeGreaterThan(x);
+  expect(runner.drawPosition(0)?.moving).toBe(false);
+});
+
 it('un contenido nuevo vale desde el paso siguiente, sin reiniciar', () => {
   const runner = createRunner();
   runner.advance(1000 / 60);

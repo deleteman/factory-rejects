@@ -1,0 +1,4 @@
+{
+  "belt": { "speed": 60 },
+  "press": { "interval": 3, "warning": 0.8, "damage": { "enemies": 100, "players": 30 } }
+}

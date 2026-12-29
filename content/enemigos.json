@@ -29,7 +29,8 @@
         "range": { "min": 100, "max": 170 },
         "muzzleDistance": 40,
         "bullet": { "speed": 215, "damage": 10, "radius": 4, "clearance": 12 }
-      }
+      },
+      "avoidsPresses": true
     },
     "brick": {
       "health": 160,
