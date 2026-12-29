@@ -45,7 +45,7 @@ export class PlayerView {
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
     this.#shadow = addShadow(scene);
-    this.#ring = new FeetRing(scene, sprites);
+    this.#ring = new FeetRing(scene, sprites, id);
     const character = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
     const addLayer = (name: string): Layer => {
       const image = scene.add.image(0, 0, name);

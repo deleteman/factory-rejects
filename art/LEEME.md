@@ -45,7 +45,7 @@ El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre en
 
 ## HUD
 
-`hud/anillo` es el óvalo de los pies. `hud/anillo_recarga` es la línea gruesa que lo recorre entre un tiro y otro: 32 cuadros, del primer pedacito a la vuelta entera. Los escribe `art/scripts/hud.py`.
+`hud/anillo` es el óvalo de los pies. `hud/anillo_recarga` es la línea gruesa que lo recorre entre un tiro y otro: 32 cuadros, del primer pedacito a la vuelta entera. Son blancos: el juego los tiñe con el tono `luz` de cada jugador. Los escribe `art/scripts/hud.py`.
 
 ## Rehacer el arte
 

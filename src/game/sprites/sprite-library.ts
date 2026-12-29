@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { z } from 'zod';
 import type { Vector } from '../../core/math/vector';
+import type { PlayerId } from '../../core/simulation/commands';
 import type { DirectionName } from './direction';
+import { playerColor } from './player-colors';
 import { resolveSprites } from './resolve-sprites';
 import { weaponFrame } from './weapon-frame';
 import { SPRITE_CHANGED, type SpriteChange } from './sprite-change';
@@ -89,6 +91,10 @@ export class SpriteLibrary {
     if (!sheet || row < 0) return 0;
     const columns = sheet.animaciones?.[animation] ?? [0];
     return row * sheet.columnas + (columns[step % columns.length] ?? 0);
+  }
+
+  playerColor(id: PlayerId): number {
+    return playerColor(sheetData.get('personajes/colores.json'), id);
   }
 
   /** El cuadro de un arma con el caño hacia esa dirección. */

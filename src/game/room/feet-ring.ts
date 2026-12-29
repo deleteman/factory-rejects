@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { GameContent } from '../../core/content/schemas';
+import type { PlayerId } from '../../core/simulation/commands';
 import type { PlayerState } from '../../core/simulation/simulation-state';
 import { activeWeapon, cooldownTicks } from '../../core/simulation/weapons/weapons';
 import type { SpriteLibrary } from '../sprites/sprite-library';
@@ -12,14 +13,15 @@ export const FEET_RING_SPRITES: readonly string[] = [RING_SPRITE, RELOAD_SPRITE]
 // Encima de la sombra, y todavía detrás del personaje y de su arma.
 const OVER_SHADOW = 0.0001;
 
-/** El óvalo de los pies, con una línea gruesa que lo recorre mientras el arma no puede disparar. */
+/** El óvalo de los pies, del color del jugador, con una línea gruesa que lo recorre mientras el arma no puede disparar. */
 export class FeetRing {
   readonly #ring: Phaser.GameObjects.Image;
   readonly #reload: Phaser.GameObjects.Image;
 
-  constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerId) {
+    const color = sprites.playerColor(id);
     const add = (name: string) => {
-      const image = scene.add.image(0, 0, name);
+      const image = scene.add.image(0, 0, name).setTint(color);
       sprites.apply(image, name);
       return image;
     };
