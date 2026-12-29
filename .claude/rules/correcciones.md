@@ -23,9 +23,9 @@ Formato de cada entrada:
 
 ## La cadena se lee en orden, de izquierda a derecha
 
-- **Pasó:** dos veces una build hizo algo distinto de lo que se lee, por aplicar la regla del GDD al pie de la letra: `onHit`, `double`, `bounce` duplicaba el tiro de entrada, y con `nail`, `bounce`, `onHit`, `blast` el clavo no rebotaba (29 dic 2026).
+- **Pasó:** tres veces una build hizo algo distinto de lo que se lee, por aplicar la regla del GDD al pie de la letra: `onHit`, `double`, `bounce` duplicaba el tiro de entrada, y con `nail`, `bounce`, `onHit`, `blast` el clavo no rebotaba; y con `lava`, `bounce`, `blast` el rebote iba a Blast, que no vuela, y se perdía (29 dic 2026). Este último ya estaba anotado en ESTADO como algo normal, en vez de avisarlo como problema.
 - **Vale para:** toda pieza nueva y toda regla sobre qué modifica a qué.
-- **Comprobar:** armar la pieza antes y después de un proyectil y de un disparador, y leer cada build como la leería quien juega. Lo de antes del disparador es del tiro, y lo de después es de lo que sale. Si una pieza se pierde sin hacer nada, o la regla del GDD sorprende, avisarlo antes de dar la tarea por terminada.
+- **Comprobar:** armar la pieza antes y después de un proyectil y de un disparador, y leer cada build como la leería quien juega. Lo de antes del disparador es del tiro, y lo de después es de lo que sale. Probar también cada modificador al lado de una pieza a la que no le hace efecto, como Bounce con Blast. Si una pieza se pierde sin hacer nada, o la regla del GDD sorprende, avisarlo antes de dar la tarea por terminada.
 
 ## Un sonido no se elige por el nombre del archivo
 

@@ -90,6 +90,64 @@ describe('modificadores y multiplicadores', () => {
   });
 });
 
+describe('Bounce y Magnet con Blast, que no vuela', () => {
+  const homing = (weapon: readonly string[]) =>
+    planChain({ slots: [], weapon }, content).map(({ piece, homingRange }) => [piece, homingRange]);
+
+  it('lo saltean: van al próximo que vuele o, si no hay, al anterior', () => {
+    expect(plan(['lava', null, null], ['bounce', 'blast'])).toEqual(['1 lava +3', '1 blast +0']);
+    expect(plan([], ['lava', 'blast', 'bounce'])).toEqual(['1 lava +3', '1 blast +0']);
+    expect(plan([], ['bounce', 'blast', 'nail'])).toEqual(['1 blast +0', '1 nail +3']);
+    expect(plan([], ['lava', 'bounce', 'blast', 'nail'])).toEqual([
+      '1 lava +0',
+      '1 blast +0',
+      '1 nail +3',
+    ]);
+    expect(homing(['lava', 'magnet', 'blast'])).toEqual([
+      ['lava', 160],
+      ['blast', 0],
+    ]);
+  });
+
+  it('Giant y Double no lo saltean', () => {
+    expect(plan([], ['lava', 'giant', 'bounce', 'double', 'blast'])).toEqual([
+      '1 lava +3',
+      '2 blast +0 x1.5',
+    ]);
+  });
+
+  it('no cruzan un disparador', () => {
+    expect(plan([], ['lava', 'bounce', 'blast', 'onHit', 'nail'])).toEqual([
+      '1 lava +3',
+      '1 blast +0 (hit)',
+      '1 nail +0',
+    ]);
+    expect(plan([], ['lava', 'onHit', 'bounce', 'blast'])).toEqual([
+      '1 lava +0 (hit)',
+      '1 blast +0',
+    ]);
+  });
+
+  it('sin un proyectil antes del disparador, sí lo cruzan', () => {
+    expect(plan(['bounce', 'onHit', null], ['blast', 'nail'])).toEqual([
+      '1 blast +0 (hit)',
+      '1 nail +3',
+    ]);
+  });
+
+  it('con un disparador del slot fijo, el tiro anterior rebota', () => {
+    expect(plan(['onHit', null, null], ['lava', 'bounce', 'blast'])).toEqual([
+      '1 lava +3 (hit)',
+      '1 blast +0',
+    ]);
+  });
+
+  it('si solo sale Blast, no hacen nada', () => {
+    expect(plan([], ['bounce', 'blast'])).toEqual(['1 blast +0']);
+    expect(plan([], ['blast', 'onHit', 'bounce'])).toEqual(['1 blast +0 (hit)', '1 blast +0']);
+  });
+});
+
 describe('disparadores', () => {
   it('se enganchan al proyectil anterior, y lo que sigue sale cuando ese pega', () => {
     expect(plan([], ['nail', 'onHit', 'nail'])).toEqual(['1 nail +0 (hit)', '1 nail +0']);

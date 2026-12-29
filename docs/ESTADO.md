@@ -34,7 +34,7 @@ La rueda cambia de a una arma por vez, con 0,08 s de espera, para que un panel t
 
 El arma que suelta una Rat salta, rebota dos o tres veces y levanta su haz al tocar el piso. Recién ahí se puede agarrar, a menos de 20 px y a la misma altura: desde el piso no se agarra la que quedó sobre una plataforma. Si pasan dos, se la lleva el más cercano. La de un chasis que ya se tiene queda en el piso. La espera de 15 s corre por cada jugador en pie: con cuatro, cae una cada 3,75 s. Los números están en `content/armas-piso.json` y en el panel (`floorWeapons`). Falta que el autor lo juzgue.
 
-Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede tocar la misma dos veces, o Blast con Bounce o Magnet, que juntos no hacen nada distinto.
+Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede tocar la misma dos veces, o solo Blast con Bounce o Magnet, que juntos no hacen nada distinto.
 
 A pedido del autor, un arma quieta levita: se despega del piso, sube y baja unos 5 px y gira, una vuelta cada 3,5 s. Es solo lo que se ve: se agarra en el mismo lugar. Falta que el autor lo juzgue.
 
@@ -116,7 +116,9 @@ El GDD ya lo dice así.
 
 **Un modificador no cruza un disparador** (29 dic 2026): lo de antes es del tiro, y lo de después es de lo que sale. `nail`, `bounce`, `onHit`, `blast` saca un clavo que rebota. Si antes no hay ningún proyectil, sí lo cruza, como en `double`, `bounce`, `onHit`, `nail`. El GDD ya lo dice así.
 
-Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada. Falta que el autor lo juzgue.
+**Bounce y Magnet saltean a Blast** (29 dic 2026), porque no vuela: van al próximo proyectil que vuele y, si no hay, al anterior, sin cruzar un disparador. `lava`, `bounce`, `blast` saca una lava que rebota. El GDD ya lo dice así. Falta que el autor lo pruebe en el juego.
+
+Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada, así que lo saltea. Falta que el autor lo juzgue.
 
 Un barril rojo aguanta 40, como las demás coberturas. Al quedarse sin vida arde 0,1 s, avisando, y explota: 40 de daño en 64 px a Rats y coberturas, y corre 48 px a todos los jugadores, también a quien lo rompió (`covers.explosive` en el panel). Si su daño rompe a otro barril rojo, ese se enciende y explota 0,1 s después. Sus restos quedan en el piso y no estorban. En Tiled son dos piezas más de `coberturas`, con la propiedad `explosiva`. Hay tres en la sala: dos juntos, a la derecha de los jugadores, y uno a la izquierda.
 
