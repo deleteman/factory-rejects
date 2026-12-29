@@ -58,6 +58,23 @@ describe('cuándo entra una oleada', () => {
     expect(new Set(state.enemies.alive.map(({ id }) => id)).size).toBe(9);
   });
 
+  it.each([
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [4, 5],
+  ])(
+    'con %d jugadores entra cuando quedan %d: el límite crece igual que la oleada',
+    (players, left) => {
+      const { state, step } = game({ players });
+      step(DELAY);
+      state.enemies.alive.length = left + 1;
+      expect(step(DELAY * 2)).toEqual([]);
+      state.enemies.alive.length = left;
+      expect(step(DELAY)).toEqual([{ type: 'waveEntered', wave: 2 }]);
+    },
+  );
+
   it('sin nadie en pie no entra ninguna, y al volver a empezar la sala es la primera', () => {
     const { state, step } = game();
     step(DELAY);

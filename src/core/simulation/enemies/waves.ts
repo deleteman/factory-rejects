@@ -11,17 +11,21 @@ import type { SimulationEvent } from '../events';
 import { standing } from '../health';
 import type { SimulationState } from '../simulation-state';
 
+/** Una cantidad pensada para un jugador, con los que se sumaron. */
+function forPlayers(count: number, players: number, { waves }: Pick<GameContent, 'waves'>): number {
+  return Math.round(count * (1 + waves.perPlayer * (players - 1)));
+}
+
 /** Cuántos de cada tipo trae esa oleada. */
 export function enemiesIn(
   wave: number,
   players: number,
-  { waves }: Pick<GameContent, 'waves'>,
+  content: Pick<GameContent, 'waves'>,
 ): Record<string, number> {
-  const factor = 1 + waves.perPlayer * (players - 1);
   return Object.fromEntries(
-    Object.entries(waves.kinds).map(([kind, { from, count, growth, most }]) => {
+    Object.entries(content.waves.kinds).map(([kind, { from, count, growth, most }]) => {
       const alone = wave < from ? 0 : Math.min(most, Math.floor(count + growth * (wave - from)));
-      return [kind, Math.round(alone * factor)];
+      return [kind, forPlayers(alone, players, content)];
     }),
   );
 }
@@ -31,7 +35,8 @@ export function advanceWaves(state: SimulationState, content: GameContent): Simu
   const { enemies, players } = state;
   const { enterWith, delay, points, kinds } = content.waves;
   const someoneComes = Object.values(kinds).some(({ most }) => most > 0);
-  if (!someoneComes || standing(players).length === 0 || enemies.alive.length > enterWith) {
+  const few = enemies.alive.length <= forPlayers(enterWith, players.length, content);
+  if (!someoneComes || standing(players).length === 0 || !few) {
     enemies.waitedTicks = 0;
     return [];
   }

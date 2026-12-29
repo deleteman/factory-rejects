@@ -84,7 +84,7 @@ Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador 
 
 **El Brick trababa la llegada a x3**, como dijo el autor. Medido con un bot provisorio, que no está en el repo: con los grupos de antes no llegó nunca a x3 y el 70% del tiempo quedaban solo Bricks. Con las oleadas llega en unos 20 segundos, pasa cerca del 8% del tiempo en x3 y quedan solo Bricks el 8%. El tope de Bricks es 2, para que solos no frenen la próxima. No se le tocó la vida. Un bot no juega como una persona: los números finos son de la tarea 10.
 
-**Para decidir:** con más jugadores vienen más Bricks (5 con cuatro) y el límite sigue en 2 enemigos, así que vuelven a trabar: con cuatro bots quedaron solo Bricks el 37% del tiempo, y el 15% si la próxima entra con 5. La propuesta es que ese límite crezca igual que la oleada.
+**El límite para que entre la próxima crece con los jugadores**, por decisión del autor (29 dic 2026): 2, 3, 4 y 5 enemigos, igual que la oleada. Con el límite fijo en 2, cuatro bots pasaban el 37% del tiempo solo con Bricks (5 por oleada); con 5, el 15%.
 
 Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
@@ -99,7 +99,7 @@ Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de 
 - **Críticos.** Chance base: SMG 5%, Pistol 10%, Cannon 15%. Pegan el doble. Se sortean en cada golpe a cada enemigo y valen para todo lo que sale de la cadena, también Blast y las armas tiradas, con la chance de su chasis. No valen para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena el escudo.
 - **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte. El autor vio el estallido detrás y no le gustó: pidió que los números suban con aceleración y se apaguen, y que el crítico aparezca de golpe en su lugar, más grande, y empuje a los otros hacia los lados. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
 - **Sweet Tooth**, pieza del taller para la fase 6: normal, 60 Fangs, +15 puntos de crítico a todas las armas. Ocupa un slot fijo.
-- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
+- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos con un jugador, y ese límite crece igual que la oleada. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
 - **Gunner:** 30 de vida, 90 px/s, 10 por bala, un tiro cada 2 s con 0,5 s de aviso. Le puede pegar a quien está en una plataforma.
 - **Brick:** 160 de vida, 55 px/s, 20 al tocar.
 - **Charcos, por segundo:** el ácido saca 10 a enemigos y 5 a jugadores, y frena un 40%. La lava saca 40 y 12. No dan ni respetan el medio segundo sin daño. Quien muere en uno deja otro. Un enemigo corroído lo deja siempre, lo remate lo que lo remate.

@@ -236,14 +236,14 @@ const waveKindSchema = z.strictObject({
 });
 
 const wavesSchema = z.strictObject({
-  /** La próxima entra cuando quedan estos enemigos, o menos. */
+  /** Con un jugador, la próxima entra cuando quedan estos enemigos, o menos. */
   enterWith: z.int().nonnegative(),
   delay: seconds,
   /** Entre cuántos puntos de aparición se reparte. Usa los más lejanos a los jugadores. */
   points: z.int().positive(),
   /** A cuánto del punto pueden salir, para cada lado. */
   spread: pixels,
-  /** Qué parte más de enemigos trae cada jugador después del primero. */
+  /** Qué parte más trae cada jugador después del primero. `enterWith` crece igual. */
   perPlayer: z.number().nonnegative(),
   kinds: z.record(z.string(), waveKindSchema),
 });
