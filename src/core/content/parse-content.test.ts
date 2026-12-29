@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+import players from '../../../content/jugadores.json';
+import chassis from '../../../content/chasis.json';
+import covers from '../../../content/coberturas.json';
+import enemies from '../../../content/enemigos.json';
+import pieces from '../../../content/piezas.json';
+import floorWeapons from '../../../content/armas-piso.json';
+import throwing from '../../../content/tirar.json';
+import chain from '../../../content/cadena.json';
+import { parseContent } from './parse-content';
+import { testContent } from './test-content';
+
+const { room } = testContent;
+
+const validFiles = {
+  'jugadores.json': players,
+  'chasis.json': chassis,
+  'piezas.json': pieces,
+  'cadena.json': chain,
+  'coberturas.json': covers,
+  'enemigos.json': enemies,
+  'armas-piso.json': floorWeapons,
+  'tirar.json': throwing,
+  'salas/sala-1.tmj': room,
+};
+
+describe('contenido del juego', () => {
+  it('un jugador corre a 165 píxeles por segundo', () => {
+    expect(parseContent(validFiles).players.runSpeed).toBe(165);
+  });
+
+  it('el cuerpo de un jugador es un círculo de 8 píxeles de radio', () => {
+    expect(parseContent(validFiles).players.bodyRadius).toBe(8);
+  });
+
+  it('una cobertura aguanta 40 de daño, y un clavo hace 10', () => {
+    const content = parseContent(validFiles);
+    expect(content.covers.health).toBe(40);
+    expect(content.pieces.nail).toMatchObject({ damage: 10 });
+  });
+
+  it.each([
+    ['pistol', 60, 3, 1],
+    ['smg', 200, 10, 0.35],
+    ['cannon', 16, 1, 4],
+  ] as const)('%s: %d tiros, %d por segundo, daño × %d', (name, shots, shotsPerSecond, factor) => {
+    const chassis = parseContent(validFiles).chassis[name];
+    expect(chassis).toMatchObject({ shots, shotsPerSecond, damageFactor: factor });
+  });
+
+  it('un clavo vuela entre 430 y 640', () => {
+    const { speed } = pieces.nail;
+    expect(speed).toBeGreaterThanOrEqual(430);
+    expect(speed).toBeLessThanOrEqual(640);
+  });
+});
+
+it('cae un arma cada 15 segundos por jugador, con 1, 2 o 3 piezas: 60, 30 y 10%', () => {
+  const { interval, pieceChances, limit } = parseContent(validFiles).floorWeapons;
+  expect(interval).toBe(15);
+  expect(pieceChances).toEqual({ one: 60, two: 30, three: 10 });
+  expect(limit).toBe(8);
+});
+
+it('tirar suelta el 60% en hasta 8 ejecuciones, y la pistola básica trae Nail y 15 tiros', () => {
+  const content = parseContent(validFiles);
+  expect(content.throwing).toMatchObject({ damageShare: 0.6, executions: 8, returnDuration: 0.5 });
+  expect(content.floorWeapons.basic).toMatchObject({ delay: 1.5, pieces: ['nail'], shots: 15 });
+});
+
+it('la pistola básica solo puede traer piezas que existan', () => {
+  const basic = { ...floorWeapons.basic, pieces: ['clavo'] };
+  const files = { ...validFiles, 'armas-piso.json': { ...floorWeapons, basic } };
+  expect(() => parseContent(files)).toThrow('content/armas-piso.json → basic.pieces.0');
+});
+
+it('se empieza solo con la Pistol con Nail y los slots vacíos', () => {
+  expect(parseContent(validFiles).players.startingBuild).toEqual({
+    slots: [null, null, null],
+    weapons: { pistol: ['nail'], smg: null, cannon: null },
+  });
+});
+
+describe('la vida', () => {
+  it('un jugador tiene 100, y tras un golpe pasa medio segundo sin recibir daño', () => {
+    const content = parseContent(validFiles);
+    expect(content.players.health).toBe(100);
+    expect(content.players.hit.protection).toBe(0.5);
+    expect(content.enemies.rat.damage).toBe(10);
+  });
+
+  it('la sala vuelve a empezar en menos de 2 segundos', () => {
+    expect(parseContent(validFiles).players.restartDelay).toBeLessThan(2);
+  });
+});
+
+describe('la Rat', () => {
+  it('aguanta 20, o sea 2 clavos, y corre a 120 píxeles por segundo', () => {
+    const { rat } = parseContent(validFiles).enemies;
+    expect(rat).toMatchObject({ health: 20, runSpeed: 120 });
+  });
+
+  it('avisa medio segundo antes del brinco, que alcanza para subir a una plataforma', () => {
+    const { hop } = parseContent(validFiles).enemies.rat;
+    expect(hop.warning).toBe(0.5);
+    expect(hop.height).toBeGreaterThan(24);
+  });
+});
+
+const empty = [null, null, null];
+const weapons = { pistol: ['nail'], smg: null, cannon: null };
+
+describe('un dato inválido nombra el archivo y el campo', () => {
+  it('un modificador que no cambia nada', () => {
+    const files = { ...validFiles, 'piezas.json': { ...pieces, nada: { type: 'modifier' } } };
+    expect(() => parseContent(files)).toThrow('un modificador tiene que cambiar algo');
+  });
+
+  it.each([
+    ['un texto en lugar de un número', { ...players, runSpeed: '165' }, 'runSpeed'],
+    ['una velocidad negativa', { ...players, runSpeed: -1 }, 'runSpeed'],
+    ['un campo que falta', { ...players, bodyRadius: undefined }, 'bodyRadius'],
+    ['un campo mal escrito', { ...players, runSped: 165 }, 'runSped'],
+  ])('%s', (_name, invalidPlayers, field) => {
+    const parse = () => parseContent({ ...validFiles, 'jugadores.json': invalidPlayers });
+    expect(parse).toThrow('content/jugadores.json');
+    expect(parse).toThrow(field);
+  });
+
+  it('una pieza de un tipo que no existe', () => {
+    const wrong = { ...pieces, nail: { ...pieces.nail, type: 'proyectil' } };
+    const parse = () => parseContent({ ...validFiles, 'piezas.json': wrong });
+    expect(parse).toThrow('content/piezas.json → nail.type');
+  });
+
+  it.each([
+    [
+      'una pieza que no existe',
+      { slots: empty, weapons: { ...weapons, smg: ['clavo'] } },
+      'weapons.smg.0',
+    ],
+    ['una pieza inexistente en un slot', { slots: [null, 'x', null], weapons }, 'slots.1'],
+    ['un slot de menos', { slots: [null, null], weapons }, 'slots'],
+    [
+      'cuatro piezas en el arma',
+      { slots: empty, weapons: { ...weapons, cannon: Array(4).fill('nail') } },
+      'weapons.cannon',
+    ],
+    [
+      'ningún arma',
+      { slots: empty, weapons: { pistol: null, smg: null, cannon: null } },
+      'weapons',
+    ],
+  ])('en la build inicial, %s', (_name, startingBuild, field) => {
+    const files = { ...validFiles, 'jugadores.json': { ...players, startingBuild } };
+    expect(() => parseContent(files)).toThrow(`content/jugadores.json → startingBuild.${field}`);
+  });
+
+  it('avisa todos los errores juntos, no solo el primero', () => {
+    const parse = () =>
+      parseContent({
+        ...validFiles,
+        'jugadores.json': { ...players, runSpeed: 0 },
+        'salas/sala-1.tmj': { ...room, width: 0 },
+      });
+    expect(parse).toThrow('runSpeed');
+    expect(parse).toThrow('width');
+  });
+
+  it('un archivo que falta', () => {
+    const files = Object.entries(validFiles).filter(([file]) => file !== 'salas/sala-1.tmj');
+    expect(() => parseContent(Object.fromEntries(files))).toThrow(
+      'content/salas/sala-1.tmj: falta el archivo',
+    );
+  });
+
+  it('un archivo que nadie lee', () => {
+    expect(() => parseContent({ ...validFiles, 'jugadore.json': players })).toThrow(
+      'content/jugadore.json: no tiene un esquema',
+    );
+  });
+});

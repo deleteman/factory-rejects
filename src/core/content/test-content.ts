@@ -1,0 +1,87 @@
+import type { GameContent } from './schemas';
+
+/** Contenido fijo para las pruebas: ajustar el balance en `content/` no las rompe. */
+export const testContent: GameContent = {
+  players: {
+    runSpeed: 165,
+    bodyRadius: 8,
+    handHeight: 12,
+    health: 100,
+    hit: { protection: 0.5, push: 24, clearRadius: 32, clearPush: 40 },
+    restartDelay: 1.5,
+    startingBuild: {
+      slots: [null, null, null],
+      weapons: { pistol: ['nail'], smg: null, cannon: null },
+    },
+    jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
+  },
+  chassis: {
+    pistol: { shots: 60, shotsPerSecond: 3, damageFactor: 1, muzzleDistance: 24 },
+    smg: { shots: 200, shotsPerSecond: 10, damageFactor: 0.35, muzzleDistance: 24 },
+    cannon: { shots: 16, shotsPerSecond: 0.8, damageFactor: 4, muzzleDistance: 24 },
+  },
+  pieces: {
+    nail: { type: 'projectile', speed: 600, damage: 10, radius: 3 },
+    saw: { type: 'projectile', speed: 430, damage: 10, radius: 8, pierces: true },
+    acid: {
+      ...{ type: 'projectile', speed: 520, damage: 5, radius: 5 },
+      corrosion: { damage: 5, duration: 3 },
+    },
+    lava: { type: 'projectile', speed: 430, damage: 20, radius: 5 },
+    blast: { type: 'explosion', damage: 15, radius: 40, push: 32 },
+    bounce: { type: 'modifier', bounces: 3 },
+    magnet: { type: 'modifier', homing: { range: 160, turn: 270 } },
+    giant: { type: 'modifier', damageFactor: 1.5, sizeFactor: 1.75, knockback: 12 },
+    double: { type: 'multiplier', copies: 2 },
+    onHit: { type: 'trigger', on: 'hit' },
+    onKill: { type: 'trigger', on: 'kill' },
+  },
+  chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5, radius: 3 } },
+  covers: { health: 40, explosive: { damage: 40, radius: 64, push: 48, fuse: 0.1 } },
+  enemies: {
+    rat: {
+      health: 20,
+      damage: 10,
+      runSpeed: 120,
+      bodyRadius: 8,
+      body: { width: 20, height: 26 },
+      hop: { warning: 0.5, duration: 0.4, height: 30 },
+    },
+    // Sin Rats: cada prueba que las necesita las pone.
+    groups: { size: 0, delay: 1.5, spread: 24 },
+  },
+  floorWeapons: {
+    interval: 15,
+    pieceChances: { one: 60, two: 30, three: 10 },
+    limit: 8,
+    bodyRadius: 8,
+    pickup: { distance: 20, height: 20 },
+    fall: { launch: 200, gravity: 640, bounciness: 0.45, spread: 40 },
+    basic: { delay: 1.5, pieces: ['nail'], shots: 15, distance: 24, fallHeight: 80 },
+  },
+  throwing: {
+    distance: 144,
+    duration: 0.35,
+    arc: 28,
+    radius: 8,
+    damageShare: 0.6,
+    executions: 8,
+    returnDuration: 0.5,
+  },
+  room: {
+    width: 640,
+    height: 360,
+    floor: { cellWidth: 32, cellHeight: 24, columns: 20, sprites: [], cells: [] },
+    platforms: { height: 24, cells: [], areas: [] },
+    walls: [],
+    covers: [],
+    decorations: [],
+    playerSpawns: [
+      { x: 128, y: 180 },
+      { x: 256, y: 180 },
+      { x: 384, y: 180 },
+      { x: 512, y: 180 },
+    ],
+    enemySpawns: [{ x: 40, y: 40 }],
+  },
+};

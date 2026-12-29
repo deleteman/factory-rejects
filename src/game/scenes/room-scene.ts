@@ -1,0 +1,226 @@
+import Phaser from 'phaser';
+import type { Room } from '../../core/content/room-schema';
+import type { GameContent } from '../../core/content/schemas';
+import type { Vector } from '../../core/math/vector';
+import type { PlayerId } from '../../core/simulation/commands';
+import type { SimulationEvent } from '../../core/simulation/events';
+import { TICKS_PER_SECOND } from '../../core/simulation-constants';
+import { isDown, standing } from '../../core/simulation/health';
+import { Hud } from '../../ui/hud/hud';
+import { FloatingSigns } from '../../ui/floating-signs';
+import type { Texts } from '../../ui/text/texts';
+import { loadTexts } from '../../ui/text/load-texts';
+import { PlayerInput } from '../../input/player-input';
+import { GroupCamera } from '../camera/group-camera';
+import { Shake, shakeWithin } from '../camera/shake';
+import { comfort } from '../effects/comfort';
+import { Effects } from '../effects/effects';
+import { isEffect } from '../effects/pick-effects';
+import { attachDebugPanel } from '../debug/debug-panel';
+import { SimulationRunner } from '../loop/simulation-runner';
+import { BulletsView } from '../room/bullets-view';
+import { scatterBones } from '../room/bones-view';
+import { FloorWeaponsView } from '../room/floor-weapons-view';
+import { KeptPiecesView } from '../room/kept-pieces-view';
+import { PlayerView } from '../room/player-view';
+import { RatsView } from '../room/rats-view';
+import { roomSprites, RoomView } from '../room/room-view';
+import { ThrownWeaponsView } from '../room/thrown-weapons-view';
+import type { SoundName } from '../sound/pick-sounds';
+import type { SoundPlayer } from '../sound/sound-player';
+import type { SpriteLibrary } from '../sprites/sprite-library';
+
+const SEED = 1;
+
+export interface RoomSceneData {
+  sprites: SpriteLibrary;
+  sounds: SoundPlayer;
+  content: GameContent;
+}
+
+type CoverEvent = Extract<SimulationEvent, { cover: number }>;
+
+function isCoverChange(event: SimulationEvent): event is CoverEvent {
+  return 'cover' in event;
+}
+
+/** De estos, lo que se ve ya sale del estado. */
+type HeardEvent = Extract<SimulationEvent, { type: 'weaponFired' | 'weaponThrown' }>;
+
+function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
+  return event.type === 'weaponFired' || event.type === 'weaponThrown';
+}
+
+export class RoomScene extends Phaser.Scene {
+  #sprites!: SpriteLibrary;
+  #sounds!: SoundPlayer;
+  #content!: GameContent;
+  #runner!: SimulationRunner;
+  #camera!: GroupCamera;
+  #bullets!: BulletsView;
+  #rats!: RatsView;
+  #floorWeapons!: FloorWeaponsView;
+  #thrown!: ThrownWeaponsView;
+  #keptPieces!: KeptPiecesView;
+  #room!: RoomView;
+  #effects!: Effects;
+  #shake!: Shake;
+  #texts!: Texts;
+  /** La esquina de la sala que se ve, sin contar la sacudida. */
+  #scroll: Vector = { x: 0, y: 0 };
+  #hud!: Hud;
+  #signs!: FloatingSigns;
+  readonly #players = new Map<PlayerId, PlayerView>();
+
+  constructor() {
+    super('room');
+  }
+
+  init({ sprites, sounds, content }: RoomSceneData): void {
+    this.#sprites = sprites;
+    this.#sounds = sounds;
+    this.#content = content;
+    this.#camera = new GroupCamera();
+    this.#shake = new Shake();
+    this.#players.clear();
+  }
+
+  create(): void {
+    const content = this.#content;
+    const input = new PlayerInput(this.game.canvas);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      input.dispose();
+    });
+    this.#runner = new SimulationRunner({
+      seed: SEED,
+      content,
+      readCommands: () => {
+        // Se apunta a lo que muestra el último cuadro, que es lo que vio quien mueve el mouse. La
+        // sacudida no cuenta: movería la mira.
+        const { x, y } = this.#scroll;
+        const { state, content: current } = this.#runner;
+        const { handHeight } = current.players;
+        return input.readCommands({ players: state.players, camera: { x, y }, handHeight });
+      },
+    });
+    this.#bullets = new BulletsView(this, this.#sprites);
+    this.#rats = new RatsView(this, this.#sprites);
+    this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
+    this.#thrown = new ThrownWeaponsView(this, this.#sprites);
+    this.#keptPieces = new KeptPiecesView(this, this.#sprites);
+    this.#room = new RoomView(this, this.#sprites);
+    this.#effects = new Effects(this, this.#sprites, this.#shake);
+    this.#texts = loadTexts(navigator.languages);
+    this.#hud = new Hud(this, { sprites: this.#sprites, texts: this.#texts });
+    this.#signs = new FloatingSigns(this, this.#sprites);
+    this.#showRoom(content.room);
+    if (!import.meta.env.DEV) return;
+    attachDebugPanel(this, this.#runner, async (room) => {
+      await this.#sprites.loadMissing(roomSprites(room));
+      this.#showRoom(room);
+    });
+  }
+
+  override update(): void {
+    // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
+    const elapsedMs = this.game.loop.rawDelta;
+    const events = this.#runner.advance(elapsedMs);
+    for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
+    const { tick, players, rats, floorWeapons, thrown, keptPieces } = this.#runner.state;
+    const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
+    // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
+    const someoneStands = standing(players).length > 0;
+    const positions: Vector[] = [];
+    const feet: SoundName[] = [];
+    for (const player of players) {
+      const position = this.#runner.drawPosition(player.id);
+      if (!position) continue;
+      if (!someoneStands || !isDown(player)) positions.push(position);
+      const footfall = this.#players.get(player.id)?.update(player, position, view);
+      if (footfall) feet.push(footfall);
+    }
+    this.#room.update(tick / TICKS_PER_SECOND);
+    this.#sounds.play({ events, feet, most: view.content.throwing.executions });
+    this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
+    this.#floorWeapons.update(floorWeapons.lying, view, {
+      weapon: (weapon) => this.#runner.drawWeapon(weapon),
+      player: (id) => this.#runner.drawPosition(id),
+    });
+    this.#thrown.update(thrown, view.content, (weapon) => this.#runner.drawWeapon(weapon));
+    this.#keptPieces.update(keptPieces, view.content, (id) => this.#runner.drawPosition(id));
+    this.#bullets.update(this.#runner.state, view.content, (bullet) =>
+      this.#runner.drawBullet(bullet),
+    );
+    this.#effects.show(view.content, (id) => this.#runner.drawPosition(id));
+    this.#follow(positions, elapsedMs);
+    const scroll = this.#scroll;
+    const { width, height } = this.cameras.main;
+    this.#signs.update(tick, { ...scroll, width, height }, (id) => this.#runner.drawPosition(id));
+    this.#hud.update(this.#runner.state, view.content, { scroll, elapsedMs });
+  }
+
+  #follow(positions: readonly Vector[], elapsedMs: number): void {
+    const { room } = this.#runner.content;
+    const camera = this.cameras.main;
+    // Antes de que se sume alguien, se ve dónde va a aparecer.
+    const group = positions.length > 0 ? positions : room.playerSpawns;
+    const view = { screen: camera, room };
+    this.#scroll = this.#camera.update(group, view, elapsedMs);
+    const shaken = shakeWithin(this.#scroll, this.#shake.update(elapsedMs, comfort.shake), view);
+    camera.setScroll(shaken.x, shaken.y);
+  }
+
+  #showRoom(room: Room): void {
+    this.#room.show(room, this.#runner.content.players.bodyRadius);
+    this.#effects.clear();
+  }
+
+  #onEvent(event: Exclude<SimulationEvent, HeardEvent>): void {
+    if (isEffect(event)) {
+      this.#effects.add(event);
+      if (event.type === 'pieceEaten') this.#eat(event);
+      return;
+    }
+    if (isCoverChange(event)) {
+      this.#changeCover(event);
+      return;
+    }
+    switch (event.type) {
+      case 'playerJoined':
+        this.#players.set(event.playerId, new PlayerView(this, this.#sprites, event.playerId));
+        break;
+      case 'playerHit':
+      case 'playerDown':
+        this.#players.get(event.playerId)?.hit(this.#runner.state.tick);
+        break;
+      case 'roomRestarted':
+        this.#showRoom(this.#runner.content.room);
+        break;
+      case 'weaponPicked':
+        this.#floorWeapons.pick(event.weapon, event.playerId, this.#runner.state.tick);
+        this.#signs.show(event.playerId, this.#texts.text(`chassis.${event.chassis}`), {
+          tick: this.#runner.state.tick,
+        });
+        break;
+      case 'ratHit':
+        this.#rats.hit(event.rat);
+        break;
+      case 'ratKilled':
+        scatterBones(this, event);
+        break;
+    }
+  }
+
+  #changeCover({ type, cover }: CoverEvent): void {
+    if (type === 'coverHit') this.#room.hitCover(cover);
+    else if (type === 'coverLit') this.#room.lightCover(cover);
+    else this.#room.breakCover(cover);
+  }
+
+  #eat({ playerId, slot }: Extract<SimulationEvent, { type: 'pieceEaten' }>): void {
+    const { tick } = this.#runner.state;
+    this.#players.get(playerId)?.bite(tick);
+    this.#signs.show(playerId, this.#texts.text('piece.eaten'), { tick, shout: true });
+    this.#hud.eat(playerId, slot, tick);
+  }
+}

@@ -18,3 +18,7 @@ description: Verifica y cierra la fase actual del PLAN. Usar cuando se terminaro
 5. Proponé los cambios al GDD o al PLAN que salieron de la fase. No los apliques sin aprobación.
 6. Anotá en `docs/decisiones/` las decisiones técnicas que falten.
 7. Con la aprobación del autor, actualizá `docs/ESTADO.md`. Si sigue un control A, B o C, dejá la fase siguiente bloqueada hasta que decida.
+8. Con la fase aprobada y todo en commits, hacé merge de la rama a `main` y push a `origin`:
+   - Antes, `git fetch` y `git status`. Si `main` cambió en el remoto o hay conflictos, frená y avisale al autor. Nunca `push --force`.
+   - Después del merge, corré `npm run check` en `main`. Si falla, no hagas el push.
+   - Subí `main` y la rama de la fase, y confirmá que `main` y `origin/main` quedaron en el mismo commit.

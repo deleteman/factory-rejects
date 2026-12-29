@@ -1,0 +1,199 @@
+{
+ "columns": 0,
+ "grid": {
+  "height": 1,
+  "orientation": "orthogonal",
+  "width": 1
+ },
+ "margin": 0,
+ "name": "decorado",
+ "spacing": 0,
+ "tilecount": 13,
+ "tiledversion": "1.12.2",
+ "tileheight": 66,
+ "tilewidth": 82,
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../../../sprites/generados/escenario/hw_bone_A.png",
+   "imageheight": 6,
+   "imagewidth": 16,
+   "type": "Decorado"
+  },
+  {
+   "id": 1,
+   "image": "../../../sprites/generados/escenario/hw_bone_B.png",
+   "imageheight": 6,
+   "imagewidth": 14,
+   "type": "Decorado"
+  },
+  {
+   "id": 2,
+   "image": "../../../sprites/generados/escenario/hw_bone_C.png",
+   "imageheight": 6,
+   "imagewidth": 24,
+   "type": "Decorado"
+  },
+  {
+   "id": 3,
+   "image": "../../../sprites/generados/escenario/hw_skull.png",
+   "imageheight": 24,
+   "imagewidth": 20,
+   "type": "Decorado"
+  },
+  {
+   "id": 4,
+   "image": "../../../sprites/generados/escenario/hw_ribcage.png",
+   "imageheight": 13,
+   "imagewidth": 14,
+   "type": "Decorado"
+  },
+  {
+   "id": 5,
+   "image": "../../../sprites/generados/escenario/hw_post_skull.png",
+   "imageheight": 41,
+   "imagewidth": 14,
+   "type": "Decorado"
+  },
+  {
+   "id": 6,
+   "image": "../../../sprites/generados/escenario/hw_skull_candle.png",
+   "imageheight": 28,
+   "imagewidth": 20,
+   "type": "Decorado"
+  },
+  {
+   "id": 7,
+   "image": "../../../sprites/generados/escenario/cage.png",
+   "imageheight": 66,
+   "imagewidth": 44,
+   "type": "Decorado",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 18,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 34,
+      "x": 5,
+      "y": 48
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 8,
+   "image": "../../../sprites/generados/escenario/rubble_half.png",
+   "imageheight": 46,
+   "imagewidth": 48,
+   "type": "Decorado",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 22,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 42,
+      "x": 3,
+      "y": 24
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 9,
+   "image": "../../../sprites/generados/escenario/rubble_large.png",
+   "imageheight": 41,
+   "imagewidth": 82,
+   "type": "Decorado",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 21,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 74,
+      "x": 4,
+      "y": 20
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 10,
+   "image": "../../../sprites/generados/escenario/hw_gravestone.png",
+   "imageheight": 22,
+   "imagewidth": 22,
+   "type": "Decorado",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 20,
+      "x": 1,
+      "y": 12
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 11,
+   "image": "../../../sprites/generados/escenario/hw_lantern_standing.png",
+   "imageheight": 14,
+   "imagewidth": 10,
+   "type": "Decorado"
+  },
+  {
+   "id": 12,
+   "image": "../../../sprites/generados/escenario/candle_melted.png",
+   "imageheight": 11,
+   "imagewidth": 6,
+   "type": "Decorado"
+  }
+ ],
+ "type": "tileset",
+ "version": "1.10",
+ "objectalignment": "bottom"
+}

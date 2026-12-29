@@ -1,0 +1,121 @@
+{
+  "disparo-pistol": {
+    "volumen": 0.55,
+    "espera": 0.04,
+    "variacion": 60,
+    "pack": "rubberduck-bang",
+    "original": "shot_02.ogg"
+  },
+  "disparo-smg": {
+    "volumen": 0.3,
+    "espera": 0.045,
+    "variacion": 80,
+    "pack": "rubberduck-bang",
+    "original": "shot_03.ogg"
+  },
+  "disparo-cannon": {
+    "volumen": 0.6,
+    "espera": 0.08,
+    "variacion": 40,
+    "pack": "rubberduck-bang",
+    "original": "cannon_04.ogg"
+  },
+  "golpe": {
+    "volumen": 0.35,
+    "espera": 0.05,
+    "variacion": 150,
+    "pack": "rubberduck-breaking",
+    "original": "bfh1_hit_05.ogg"
+  },
+  "explosion": {
+    "volumen": 0.45,
+    "espera": 0.08,
+    "variacion": 120,
+    "pack": "rubberduck-bang",
+    "original": "bang_09.ogg"
+  },
+  "explosion-arma": {
+    "volumen": 0.9,
+    "espera": 0.08,
+    "variacion": 60,
+    "pack": "rubberduck-bang",
+    "original": "bang_03.ogg"
+  },
+  "mecha": {
+    "volumen": 0.3,
+    "espera": 0.1,
+    "variacion": 60,
+    "pack": "rubberduck-rpg",
+    "original": "spell_fire_07.ogg"
+  },
+  "cobertura-rota": {
+    "volumen": 0.5,
+    "espera": 0.08,
+    "variacion": 100,
+    "pack": "rubberduck-wood-metal",
+    "original": "wood_slam_04.ogg + wood_slam_02.ogg + wood_falling_03.ogg"
+  },
+  "muere-rat": {
+    "volumen": 0.55,
+    "espera": 0.05,
+    "variacion": 200,
+    "pack": "rubberduck-breaking",
+    "original": "bfh1_wood_breaking_02.ogg"
+  },
+  "jugador-golpeado": {
+    "volumen": 0.55,
+    "espera": 0.1,
+    "variacion": 100,
+    "pack": "rubberduck-creature",
+    "original": "hurt_01.ogg"
+  },
+  "jugador-caido": {
+    "volumen": 0.65,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "rubberduck-creature-2",
+    "original": "die_03.ogg"
+  },
+  "sumarse": {
+    "volumen": 0.35,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_powerup6.wav"
+  },
+  "agarrar": {
+    "volumen": 0.4,
+    "espera": 0.05,
+    "variacion": 40,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_wpn_reload.wav"
+  },
+  "tirar": {
+    "volumen": 0.35,
+    "espera": 0.05,
+    "variacion": 60,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_wpn_sword1.wav"
+  },
+  "comer": {
+    "volumen": 0.8,
+    "espera": 0.1,
+    "variacion": 60,
+    "pack": "rubberduck-creature",
+    "original": "eat_02.ogg"
+  },
+  "paso": {
+    "volumen": 0.14,
+    "espera": 0.09,
+    "variacion": 250,
+    "pack": "rubberduck-breaking",
+    "original": "bfh1_hit_08.ogg"
+  },
+  "caida": {
+    "volumen": 0.4,
+    "espera": 0.08,
+    "variacion": 120,
+    "pack": "rubberduck-breaking",
+    "original": "bfh1_hit_06.ogg"
+  }
+}

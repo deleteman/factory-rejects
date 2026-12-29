@@ -1,0 +1,8 @@
+{
+ "ancho": 32,
+ "alto": 32,
+ "columnas": 16,
+ "filas": 4,
+ "nota": "columna = esquinas con lava: 1 arriba-izq, 2 arriba-der, 4 abajo-izq, 8 abajo-der. Fila = cuadro de la animacion",
+ "cuadrosPorSegundo": 5
+}

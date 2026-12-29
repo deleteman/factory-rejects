@@ -1,0 +1,8 @@
+{
+  "join.prompt": "Press any button to join",
+  "chassis.pistol": "Pistol",
+  "chassis.smg": "SMG",
+  "chassis.cannon": "Cannon",
+  "piece.eaten": "Nom!",
+  "fangs.amount": { "one": "{count} Fang", "other": "{count} Fangs" }
+}

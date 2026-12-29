@@ -1,0 +1,35 @@
+{
+ "ancho": 52,
+ "alto": 33,
+ "columnas": 14,
+ "filas": 1,
+ "animaciones": {
+  "aparecer": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "quieto": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "apagarse": [
+   10,
+   11,
+   10,
+   11,
+   12,
+   13
+  ]
+ },
+ "cuadrosPorSegundo": 10,
+ "ancla": [
+  26,
+  16
+ ]
+}

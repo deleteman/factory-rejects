@@ -1,0 +1,275 @@
+import { z } from 'zod';
+import { roomSchema } from './room-schema.ts';
+import { TICKS_PER_SECOND } from '../simulation-constants.ts';
+
+const pixels = z.number().positive();
+const pixelsPerSecond = z.number().positive();
+// Menos de un paso de simulación no existe.
+const seconds = z.number().min(1 / TICKS_PER_SECOND);
+
+// Son reglas del juego y no balance: el panel, los controles y la pantalla cuentan con estos lugares.
+export const FIXED_SLOTS = 3;
+export const WEAPON_SLOTS = 3;
+
+/** En el orden en que se recorren al cambiar de arma. Se lleva una de cada uno, como mucho. */
+export const CHASSIS_NAMES = ['pistol', 'smg', 'cannon'] as const;
+export type ChassisName = (typeof CHASSIS_NAMES)[number];
+
+/** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
+export const slotsSchema = z.array(z.string().nullable()).length(FIXED_SLOTS);
+/** Las piezas de un arma, en el orden en que se ejecutan. */
+export const weaponPiecesSchema = z.array(z.string()).max(WEAPON_SLOTS);
+
+/** Todo lo que lleva un jugador. `null` es un arma que no tiene. */
+const loadoutSchema = z.strictObject({
+  slots: slotsSchema,
+  weapons: z
+    .strictObject({
+      pistol: weaponPiecesSchema.nullable(),
+      smg: weaponPiecesSchema.nullable(),
+      cannon: weaponPiecesSchema.nullable(),
+    })
+    .refine((weapons) => Object.values(weapons).some(Boolean), 'hace falta al menos un arma'),
+});
+
+// strictObject: un campo mal escrito es un error, no un dato que se ignora en silencio.
+const playersSchema = z.strictObject({
+  runSpeed: pixelsPerSecond,
+  bodyRadius: pixels,
+  /** A cuánto de los pies sostiene el arma. De ahí salen los tiros. */
+  handHeight: pixels,
+  health: z.number().positive(),
+  hit: z.strictObject({
+    /** Después de un golpe, cuánto pasa sin poder recibir otro. */
+    protection: seconds,
+    /** Cuánto lo corre el golpe. */
+    push: pixels,
+    /** A las que están así de cerca las aleja `clearPush`: si no, quedaría encerrado. */
+    clearRadius: pixels,
+    clearPush: pixels,
+  }),
+  /** Provisorio: con todos caídos, cuánto falta para que la sala vuelva a empezar. */
+  restartDelay: seconds,
+  /** Provisorio, hasta que cada monstruo traiga la suya: con qué empieza cada uno. */
+  startingBuild: loadoutSchema,
+  jump: z.strictObject({
+    airSpeed: pixelsPerSecond,
+    duration: seconds,
+    height: pixels,
+    /** Al aterrizar va más lento y no puede saltar. */
+    landingSpeed: pixelsPerSecond,
+    landingDuration: seconds,
+  }),
+});
+
+const chassisSchema = z.strictObject({
+  /** Con cuántos viene cargada. */
+  shots: z.int().positive(),
+  // Más de un tiro por paso no existe.
+  shotsPerSecond: z.number().positive().max(TICKS_PER_SECOND),
+  /** Por cuánto multiplica el daño de todo lo que dispara. */
+  damageFactor: z.number().positive(),
+  /** Del centro del cuerpo a donde aparece el tiro. */
+  muzzleDistance: pixels,
+});
+
+/** Alcanza a todo lo que toca su círculo. A los jugadores los corre, sin dañarlos. */
+const explosionNumbers = { damage: z.number().positive(), radius: pixels, push: pixels };
+
+const projectileNumbers = {
+  speed: pixelsPerSecond,
+  damage: z.number().positive(),
+  /** Lo que ocupa para pegarle a un enemigo. Contra la sala no cuenta: ahí choca su centro. */
+  radius: z.number().nonnegative(),
+};
+
+/** Lo que un enemigo sigue perdiendo después del golpe: `damage` por segundo, en segundos enteros. */
+export const corrosionSchema = z.strictObject({
+  damage: z.number().positive(),
+  duration: z.int().positive(),
+});
+
+/** Qué tiene que hacerle el proyectil a un enemigo para que salga lo que sigue en la cadena. */
+export const triggerSchema = z.literal(['hit', 'kill']);
+
+const pieceSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('projectile'),
+    ...projectileNumbers,
+    /** Sigue de largo después de pegarle a un enemigo. A cada uno le pega una vez por rebote. */
+    pierces: z.literal(true).optional(),
+    corrosion: corrosionSchema.optional(),
+  }),
+  z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
+  z
+    .strictObject({
+      type: z.literal('modifier'),
+      bounces: z.int().positive().optional(),
+      damageFactor: z.number().positive().optional(),
+      sizeFactor: z.number().positive().optional(),
+      /** Cuánto corre a los enemigos a los que les pega. */
+      knockback: pixels.optional(),
+      /** Dobla hacia los enemigos que tenga a esa distancia, hasta esos grados por segundo. */
+      homing: z.strictObject({ range: pixels, turn: z.number().positive() }).optional(),
+    })
+    .refine((piece) => Object.keys(piece).length > 1, 'un modificador tiene que cambiar algo'),
+  z.strictObject({ type: z.literal('multiplier'), copies: z.int().min(2) }),
+  z.strictObject({ type: z.literal('trigger'), on: triggerSchema }),
+]);
+
+const chainSchema = z.strictObject({
+  /** Cuántos grados abre un disparo de varios proyectiles, del primero al último. */
+  fan: z.number().nonnegative().max(90),
+  /** Cuántos grados se abre, hacia un lado al azar, lo que sale al pegar o al matar. */
+  hitTurn: z.number().nonnegative().max(90),
+  /** Lo que sale cuando la cadena no tiene ningún proyectil. */
+  weakNail: z.strictObject(projectileNumbers),
+});
+
+/** Todas las coberturas aguantan lo mismo. */
+const coversSchema = z.strictObject({
+  health: z.number().positive(),
+  /** Los barriles rojos. `fuse` es cuánto arden desde que se rompen hasta que explotan. */
+  explosive: z.strictObject({ ...explosionNumbers, fuse: seconds }),
+});
+
+const ratSchema = z.strictObject({
+  health: z.number().positive(),
+  /** Lo que saca al tocar a un jugador. */
+  damage: z.number().positive(),
+  runSpeed: pixelsPerSecond,
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  /** Lo que se ve de ella, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
+  body: z.strictObject({ width: pixels, height: pixels }),
+  /** El brinco para subirse a algo, con su aviso. */
+  hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
+});
+
+/** Provisorio, hasta que la fase 4 traiga las oleadas: al morir todas, llega otro grupo. */
+const groupsSchema = z.strictObject({
+  /** En cero, no viene nadie. */
+  size: z.int().nonnegative(),
+  delay: seconds,
+  /** A cuánto del punto de aparición pueden salir, para cada lado. */
+  spread: pixels,
+});
+
+/** Las armas que caen y se agarran. */
+const floorWeaponsSchema = z.strictObject({
+  /** Provisorio, hasta el director de la fase 4: cada cuánto le toca un arma a cada jugador. */
+  interval: seconds,
+  /** De cada tantas armas, cuántas traen una, dos o tres piezas. */
+  pieceChances: z
+    .strictObject({
+      one: z.number().nonnegative(),
+      two: z.number().nonnegative(),
+      three: z.number().nonnegative(),
+    })
+    .refine(
+      ({ one, two, three }) => one + two + three > 0,
+      'alguna cantidad tiene que poder salir',
+    ),
+  /** Cuántas hay a la vez, como mucho. */
+  limit: z.int().positive(),
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  /** Qué tan cerca hay que pasar, por el piso y en altura. */
+  pickup: z.strictObject({ distance: pixels, height: pixels }),
+  /** Las velocidades van en píxeles por segundo, y `gravity`, en píxeles por segundo cada segundo. */
+  fall: z.strictObject({
+    /** Con cuánta velocidad salta para arriba. */
+    launch: pixelsPerSecond,
+    gravity: z.number().positive(),
+    /** Qué parte de la velocidad conserva en cada rebote. */
+    bounciness: z.number().nonnegative().max(0.9),
+    /** Hasta cuánta velocidad lleva hacia los costados. */
+    spread: z.number().nonnegative(),
+  }),
+  /** La Pistol que le cae al lado a quien se queda sin ninguna arma. */
+  basic: z.strictObject({
+    /** Cuánto tarda en tocar el piso. */
+    delay: seconds,
+    pieces: weaponPiecesSchema,
+    shots: z.int().positive(),
+    /** A cuánto del jugador cae, y desde qué altura. */
+    distance: pixels,
+    fallHeight: pixels,
+  }),
+});
+
+const throwSchema = z.strictObject({
+  /** Hasta dónde vuela, si no toca nada antes. */
+  distance: pixels,
+  duration: seconds,
+  /** Cuánto se levanta en la mitad del vuelo. */
+  arc: pixels,
+  /** Lo que ocupa para tocar a un enemigo. */
+  radius: pixels,
+  /** Qué parte del daño que le quedaba suelta la explosión. */
+  damageShare: z.number().positive(),
+  /** En cuántas ejecuciones de la cadena se reparte con el arma llena. */
+  executions: z.int().positive(),
+  /** Cuánto tarda la pieza marcada en volver desde la explosión. */
+  returnDuration: seconds,
+});
+
+/** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
+export const contentFiles = {
+  players: { file: 'jugadores.json', schema: playersSchema },
+  chassis: {
+    file: 'chasis.json',
+    schema: z.strictObject({ pistol: chassisSchema, smg: chassisSchema, cannon: chassisSchema }),
+  },
+  pieces: { file: 'piezas.json', schema: z.record(z.string(), pieceSchema) },
+  chain: { file: 'cadena.json', schema: chainSchema },
+  covers: { file: 'coberturas.json', schema: coversSchema },
+  enemies: {
+    file: 'enemigos.json',
+    schema: z.strictObject({ rat: ratSchema, groups: groupsSchema }),
+  },
+  floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
+  throwing: { file: 'tirar.json', schema: throwSchema },
+  room: { file: 'salas/sala-1.tmj', schema: roomSchema },
+} as const;
+
+export const contentSchema = z
+  .object({
+    players: contentFiles.players.schema,
+    chassis: contentFiles.chassis.schema,
+    pieces: contentFiles.pieces.schema,
+    chain: contentFiles.chain.schema,
+    covers: contentFiles.covers.schema,
+    enemies: contentFiles.enemies.schema,
+    floorWeapons: contentFiles.floorWeapons.schema,
+    throwing: contentFiles.throwing.schema,
+    room: contentFiles.room.schema,
+  })
+  .superRefine(({ players, pieces, floorWeapons }, context) => {
+    const { slots, weapons } = players.startingBuild;
+    const lists = [
+      { part: ['players', 'startingBuild', 'slots'], names: slots },
+      ...CHASSIS_NAMES.map((name) => ({
+        part: ['players', 'startingBuild', 'weapons', name],
+        names: weapons[name] ?? [],
+      })),
+      { part: ['floorWeapons', 'basic', 'pieces'], names: floorWeapons.basic.pieces },
+    ];
+    for (const { part, names } of lists) {
+      for (const [index, name] of names.entries()) {
+        if (name === null || Object.hasOwn(pieces, name)) continue;
+        const path = [...part, index];
+        context.addIssue({ code: 'custom', path, message: `no existe la pieza ${name}` });
+      }
+    }
+  });
+
+export type GameContent = z.infer<typeof contentSchema>;
+export type PlayerContent = GameContent['players'];
+export type LoadoutContent = z.infer<typeof loadoutSchema>;
+export type PieceContent = z.infer<typeof pieceSchema>;
+export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
+export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
+export type CorrosionContent = z.infer<typeof corrosionSchema>;
+export type Trigger = z.infer<typeof triggerSchema>;
+export type RatContent = GameContent['enemies']['rat'];

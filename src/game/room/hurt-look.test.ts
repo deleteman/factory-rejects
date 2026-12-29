@@ -1,0 +1,21 @@
+import { expect, it } from 'vitest';
+import { hurtLook } from './hurt-look';
+
+it('entero se ve normal', () => {
+  const normal = { flash: false, alpha: 1, fallen: 0 };
+  expect(hurtLook({ health: 100, safeTicks: 0 }, Infinity)).toEqual(normal);
+});
+
+it('primero destella y después parpadea, hasta que lo pueden volver a lastimar', () => {
+  const looks = Array.from({ length: 30 }, (_look, tick) =>
+    hurtLook({ health: 90, safeTicks: 30 - tick }, tick),
+  );
+  expect(looks.map(({ flash }) => flash).lastIndexOf(true)).toBe(3);
+  expect(new Set(looks.slice(4).map(({ alpha }) => alpha)).size).toBe(2);
+  expect(hurtLook({ health: 90, safeTicks: 0 }, 30).alpha).toBe(1);
+});
+
+it('sin vida se acuesta de a poco, y no parpadea', () => {
+  expect(hurtLook({ health: 0, safeTicks: 25 }, 5)).toMatchObject({ alpha: 1, fallen: 0.5 });
+  expect(hurtLook({ health: 0, safeTicks: 0 }, 60).fallen).toBe(1);
+});

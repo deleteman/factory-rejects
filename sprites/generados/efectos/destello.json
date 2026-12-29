@@ -1,0 +1,11 @@
+{
+ "ancho": 128,
+ "alto": 128,
+ "columnas": 5,
+ "filas": 1,
+ "ancla": [
+  64,
+  64
+ ],
+ "cuadrosPorSegundo": 30
+}

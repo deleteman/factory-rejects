@@ -1,0 +1,14 @@
+{
+ "ancho": 18,
+ "alto": 12,
+ "columnas": 3,
+ "ancla": [
+  9,
+  6
+ ],
+ "cuadros": {
+  "pistol": 0,
+  "smg": 1,
+  "cannon": 2
+ }
+}

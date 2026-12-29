@@ -1,0 +1,15 @@
+{
+ "ancho": 24,
+ "alto": 24,
+ "columnas": 4,
+ "ancla": [
+  12,
+  12
+ ],
+ "cuadros": {
+  "vacio": 0,
+  "pieza": 1,
+  "marcada": 2,
+  "proximo": 3
+ }
+}

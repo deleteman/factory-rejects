@@ -1,0 +1,67 @@
+{
+ "columns": 0,
+ "grid": {
+  "height": 1,
+  "orientation": "orthogonal",
+  "width": 1
+ },
+ "margin": 0,
+ "name": "piso",
+ "spacing": 0,
+ "tilecount": 8,
+ "tiledversion": "1.12.2",
+ "tileheight": 25,
+ "tilewidth": 32,
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../../../sprites/generados/escenario/floor_tile_small.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  },
+  {
+   "id": 1,
+   "image": "../../../sprites/generados/escenario/floor_tile_small_broken_A.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  },
+  {
+   "id": 2,
+   "image": "../../../sprites/generados/escenario/floor_tile_small_broken_B.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  },
+  {
+   "id": 3,
+   "image": "../../../sprites/generados/escenario/floor_tile_small_decorated.png",
+   "imageheight": 25,
+   "imagewidth": 32
+  },
+  {
+   "id": 4,
+   "image": "../../../sprites/generados/escenario/floor_tile_small_weeds_A.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  },
+  {
+   "id": 5,
+   "image": "../../../sprites/generados/escenario/floor_tile_small_weeds_B.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  },
+  {
+   "id": 6,
+   "image": "../../../sprites/generados/escenario/floor_dirt_small_A.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  },
+  {
+   "id": 7,
+   "image": "../../../sprites/generados/escenario/floor_wood_small.png",
+   "imageheight": 24,
+   "imagewidth": 32
+  }
+ ],
+ "type": "tileset",
+ "version": "1.10"
+}

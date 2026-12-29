@@ -1,29 +1,271 @@
 # Estado del proyecto
 
-**Fase actual:** 0. Cimientos, sin planificar.
-**Próximo paso:** `/planificar-fase 0`.
+**Fase actual:** 4. Presión, sin empezar. El autor aprobó el Control A el 29 dic 2026.
+**Próximo paso:** planificarla con `/planificar-fase 4`. La música entra en la fase 8; se le propuso al autor un loop provisorio al empezar la 4, y no lo decidió.
 
 ## Hecho
 
 - Entorno: Phaser 4, TypeScript estricto, linter con reglas de arquitectura, pruebas y `npm run check`.
 - Arte: packs CC0, scripts y PNG generados de los seis personajes, los tres enemigos, las tres armas y el escenario. Ver `art/LEEME.md`.
+- **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
+- **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+- **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
+- **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 
-## Entra en la fase 0
+## Tareas de la fase 3 (cerrada)
 
-- Recarga del juego al guardar un PNG o su JSON.
-- Si existe `sprites/editados/<ruta>`, gana sobre `sprites/generados/<ruta>`.
+**Meta:** jugar unos minutos contra Rats con el ciclo completo: agarrar, disparar, rotar, marcar, tirar y comer. Termina en el Control A.
+
+- [x] 1. **Tres armas con munición.** Se cambia con RB, la rueda o 1/2/3, y cada una recuerda sus tiros.
+- [x] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
+- [x] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
+- [x] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
+- [x] 5. **Letras, íconos y marcos en PNG**, con tres scripts nuevos.
+- [x] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
+- [x] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
+- [x] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
+- [x] 9. **Sonidos provisorios** atados a eventos: 17, con volumen en el panel. Con pasos y caída del salto, a pedido del autor.
+- [x] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
+
+Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
+
+El daño del chasis multiplica todo lo que sale del disparo: los tiros, las explosiones, el ácido, el clavo débil y lo que ponen los slots fijos.
+
+La rueda cambia de a una arma por vez, con 0,08 s de espera, para que un panel táctil no las haga girar.
+
+El arma que suelta una Rat salta, rebota dos o tres veces y levanta su haz al tocar el piso. Recién ahí se puede agarrar, a menos de 20 px y a la misma altura: desde el piso no se agarra la que quedó sobre una plataforma. Si pasan dos, se la lleva el más cercano. La de un chasis que ya se tiene queda en el piso. La espera de 15 s corre por cada jugador en pie: con cuatro, cae una cada 3,75 s. Los números están en `content/armas-piso.json` y en el panel (`floorWeapons`). Falta que el autor lo juzgue.
+
+Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede tocar la misma dos veces, o solo Blast con Bounce o Magnet, que juntos no hacen nada distinto.
+
+A pedido del autor, un arma quieta levita: se despega del piso, sube y baja unos 5 px y gira, una vuelta cada 3,5 s. Es solo lo que se ve: se agarra en el mismo lugar. Falta que el autor lo juzgue.
+
+Se tira con LT o clic derecho, hacia donde se apunta. El arma pasa por encima de las coberturas y explota al caer, o antes si toca una Rat o una pared. Si cae sobre una plataforma, sus tiros salen desde arriba. La explosión no daña ni empuja a quien la tiró. Cada ejecución de una Pistol con Nail pega 45, y una Rat tiene 20 de vida: la que toca el arma muere con la primera, y las demás siguen de largo. Al explotar hay fuego, un destello, brasas y una onda en el piso del color de quien la tiró: todo más grande cuanto más llena estaba. Los números están en `content/tirar.json` y en el panel (`throwing`). Falta que el autor lo juzgue.
+
+Con el cargador vacío, seguir apretando disparar la tira sola, después de la espera del último tiro. Al tirar, pasa a la próxima que tenga tiros. Si todas están vacías, salen una atrás de otra.
+
+Reemplazar es con X o E, y actúa sobre el arma del piso más cercana de un chasis que ya se tiene. Si no es la que está en la mano, se tira igual la vieja de ese chasis, y la mano no cambia.
+
+La pistola básica toca el piso a los 1,5 s, a 24 px, del lado hacia donde se mira. La puede agarrar cualquiera: si se la lleva otro, cae una nueva.
+
+Se marca con el clic del stick derecho o Q: ninguna, primera, segunda, tercera y ninguna. Cada arma recuerda la suya, y una recién agarrada viene sin marcar. Al explotar, la pieza marcada vuelve en 0,5 s y entra en el primer slot fijo vacío. Si no hay, reemplaza al próximo, y la marca avanza. Llenar un vacío no la mueve. Vale igual si el arma se tira sola o si se la reemplaza.
+
+La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál está marcada, y en qué slot va a entrar, se ve en el panel del jugador. Además, la marcada va chiquita sobre su cabeza, con borde blanco.
+
+Las letras salen de Pixel Operator, CC0, en dos tamaños: `letras/chica`, de 8 px, y `letras/grande`, de 16 en negrita. Una prueba controla que estén todos los caracteres de los textos en español, en inglés y en el idioma de prueba. Al agregar un texto con un signo que falta, avisa. Hay un ícono por pieza, grande y chico, y uno por chasis. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Falta que el autor juzgue los íconos.
+
+Cada jugador tiene su panel en una esquina, con su color. A la izquierda, la vida y los slots fijos. A la derecha, el arma que usa, sus tiros y sus piezas. Abajo, las otras dos en chico, y apagada la que no tiene. La marcada lleva un marco blanco y se levanta. El próximo slot en llenarse lleva el color del jugador, y si tiene una pieza que se va a perder, titila mientras haya una marcada. El panel se vuelve transparente si tapa a un jugador en pie o a una Rat, y también si su jugador cayó. Está en `src/ui/hud/`. Falta que el autor lo juzgue.
+
+Al comer, el monstruo se estira y se aplasta, unos colmillos se cierran sobre él y grita “¡Ñam!”. El slot donde quedó la pieza se destaca un momento.
+
+La pantalla se sacude con las tiradas, el mordisco y las explosiones. Los golpes no se suman: manda el más fuerte. No mueve la mira. La sacudida y los destellos se regulan en el panel de depuración, y en cero no hay nada de eso, tampoco el blanco al recibir un golpe. Al recargar vuelven al máximo: el menú y el guardado son de otras fases.
+
+En cada cuadro empiezan hasta 12 efectos, primero el mordisco y las tiradas. Las recetas están en `src/game/effects/`. Falta que el autor juzgue todo esto.
+
+Los sonidos están en `audio/`, todos CC0 y con su licencia. `audio/LEEME.md` explica cómo cambiar uno, y `audio/sonidos.json` tiene el volumen de cada uno y cuánto espera para repetirse. En un mismo cuadro, cada sonido suena una sola vez. Para esto el núcleo avisa cuándo sale un disparo y cuándo una tirada. Los pasos salen del dibujo y no del núcleo: cada personaje suena cuando apoya, y entre todos hay como mucho 11 por segundo. Las Rats no hacen pasos. Las prioridades son de la fase 7. El navegador no deja sonar nada hasta el primer clic o la primera tecla, y un botón del mando no cuenta: si todos juegan con mando, hay que hacer un clic antes. Falta que el autor juzgue los sonidos y la mezcla.
+
+**Ambiente de la sala, adelantado a pedido del autor (29 dic 2026).** El piso, las paredes, las plataformas y los objetos llevan el tono oscuro de The Scrapheap, con los valores de la simulación previa del autor. Las baldosas tienen las juntas marcadas, y en la pared hay cuatro antorchas prendidas y tres estandartes, que se mueven en Tiled (`adornos.tsj`). Los barriles rojos conservan su color. Los tonos están en `content/biomas/the-scrapheap.json`, y “Luz de la sala” se cambia en el panel. No es parte de la partida: las grabaciones siguen valiendo. Quedan para las fases 7 y 8 la luz que sube con los disparos y las explosiones, la mugre y los otros biomas. Falta que el autor lo juzgue.
+
+Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
+
+El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Encima del último anillo van los íconos chicos de las piezas, en el orden en que se ejecutan. Al agarrarla, un cartel con el color del jugador dice cuál es, un poco más de un segundo. Si alguien agarra dos a la vez, se ve solo el de la última. Falta que el autor lo juzgue.
+
+Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final, y en ellas no cae ningún arma. Las que hayas guardado antes ya no sirven. Hay una quinta, `chrome-tirar-y-comer.json`: 75 segundos con cuatro jugadores que un bot maneja en Chrome, con los números de ahora. Usan las tres armas, las agarran, las reemplazan y las tiran, y comen piezas. Una prueba controla que no le falte nada de eso.
+
+**Tiradas al azar:** 2000, con hasta 10 piezas y cualquier cantidad de tiros, contra Rats, cajas, barriles y paredes. Todas terminan, ninguna ejecución saca más de 64 y la pieza marcada llega siempre.
+
+**Error encontrado con esas tiradas.** Un arma que explotaba contra un borde podía soltar tiros hacia afuera de la sala, que volaban para siempre. También podían atravesar una pared. Era un error de redondeo en el choque de los tiros. Ya está corregido, con pruebas.
+
+**Rendimiento con 4 SMG** disparando sin parar contra grupos de 30 Rats, y los cuatro tirando la SMG a la vez, en Chrome sin ventana y con la placa integrada de la máquina del autor: 60 cuadros por segundo siempre, sin ningún cuadro largo. De los 16,7 ms de cada cuadro, el código usa unos 6 con Nail, unos 7 a 8 con builds fuertes y unos 9 en el peor caso, 16 sierras que rebotan por tiro, con algún pico de más de 16. Con la SMG el tope de 256 balas se llena más: el 12% del tiempo con `double`, `nail` y `bounce`, y casi siempre con 16 sierras que rebotan. Ahí desaparecen los tiros más viejos. Falta medirlo con cuatro mandos reales y a pantalla completa.
+
+A pedido del autor, cada jugador tiene un óvalo en los pies, de su color, y una línea gruesa lo recorre mientras el arma no puede disparar. Se ve con la Pistol y el Cannon. Con la SMG no, porque espera 0,1 s y sería un parpadeo. En ese mismo óvalo, la línea fina es la munición: se vacía con los tiros, y titila en rojo desde un quinto del cargador. Los personajes todavía se ven todos en celeste: sus colores son de la fase 5. Falta que el autor lo juzgue.
+
+### Decidido por el autor (29 dic 2026)
+
+- La pistola básica trae Nail y 15 tiros, y tarda 1,5 s en caer.
+- Provisorio, hasta el director de la fase 4: cada 15 s por jugador, la próxima Rat que muere suelta un arma, con 1, 2 o 3 piezas (60, 30 y 10%). Los tres chasis salen parejo.
+- Toda arma que cae trae al menos un proyectil. Los slots fijos también pueden tener proyectiles: salen junto con los del arma.
+- El arma tirada vuela 144 px en 0,35 s por encima de las coberturas, y explota antes si toca a un enemigo o una pared.
+- La explosión reparte las ejecuciones en círculo. Cada una vale siempre un octavo de la explosión llena: cambia la cantidad, con un mínimo de una. Cada ejecución tiene su tope de 64.
+- El arma agarrada pasa a la mano solo si no había ninguna o si reemplaza a la que se usaba.
+- Cada arma lleva su propio tiempo entre tiros.
+- El Cannon dispara 1 tiro por segundo, porque con 0,8 era muy lento.
+- Si caen todos, se vuelve a empezar con la Pistol con Nail y los slots vacíos.
+- Hasta 8 armas en el piso: si cae otra, se va la más vieja.
+- Sin piezas iniciales de cada monstruo ni slots protegidos en esta fase.
+- Un script nuevo agrega PNG a `sprites/generados/`, sin tocar los que hay. Se bajan una tipografía pixel y unos 12 sonidos, todo CC0 y con su licencia.
+- Los haces son un PNG que Phaser mueve y tiñe, con mezcla aditiva.
+
+## Tareas de la fase 2 (cerrada)
+
+**Meta:** elegir cualquier combinación de piezas en el panel y que la Pistol dispare eso.
+
+- [x] 1. **La cadena, como función pura**, con Nail, Bounce y Double.
+- [x] 2. **La Pistol dispara su cadena**, y el panel arma builds: 3 slots fijos y 3 del arma por jugador.
+- [x] 3. **On Hit, On Kill y el tope de 64.**
+- [x] 4. **Blast y las explosiones.**
+- [x] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
+- [x] 6. **Saw y Giant.**
+- [x] 7. **Magnet.**
+- [x] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
+- [x] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
+
+Cada jugador tiene su build, que sale de `startingBuild`, en `content/jugadores.json`, y se conserva cuando la sala vuelve a empezar. Cambiarla desde el panel empieza otra grabación.
+
+El abanico es de 8° en total, sin importar cuántos tiros salgan (`chain.fan` en el panel). También separa a dos proyectiles distintos de la misma cadena, para que no vuelen encimados. Falta que el autor lo juzgue.
+
+Los tiros rebotan en paredes, coberturas, decorado que choca, bordes de plataforma y límites de la sala. Contra una Rat se terminan, salvo Saw.
+
+Con On Hit o On Kill, lo que sigue en la cadena sale desde donde pegó el tiro, a 45° hacia un lado al azar (`chain.hitTurn` en el panel). Falta que el autor lo juzgue. Si un proyectil tiene los dos y el golpe mata, lo que sigue sale dos veces, una por cada uno.
+
+**Regla nueva, a pedido del autor (29 dic 2026).** Un modificador va al próximo proyectil. Si no hay ninguno y antes hubo un disparador, va a lo que sale al pegar o al matar: `nail`, `onHit`, `double` saca 1 y suelta 2. Sin ningún proyectil, el clavo débil cuenta como si estuviera al principio de la cadena: `onHit`, `double`, `bounce` saca 1 débil y suelta 2 que rebotan.
+
+El GDD ya lo dice así.
+
+**Un modificador no cruza un disparador** (29 dic 2026): lo de antes es del tiro, y lo de después es de lo que sale. `nail`, `bounce`, `onHit`, `blast` saca un clavo que rebota. Si antes no hay ningún proyectil, sí lo cruza, como en `double`, `bounce`, `onHit`, `nail`. El GDD ya lo dice así.
+
+**Bounce y Magnet saltean a Blast** (29 dic 2026), porque no vuela: van al próximo proyectil que vuele y, si no hay, al anterior. Prefieren uno de su lado del disparador, pero lo cruzan antes que perderse: `lava`, `bounce`, `blast` y `lava`, `onHit`, `bounce`, `blast` sacan una lava que rebota. Un disparador sin nada antes se sigue enganchando al proyectil siguiente (confirmado por el autor). El GDD ya lo dice así. Falta que el autor lo pruebe en el juego.
+
+Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada, así que lo saltea. Falta que el autor lo juzgue.
+
+Un barril rojo aguanta 40, como las demás coberturas. Al quedarse sin vida arde 0,1 s, avisando, y explota: 40 de daño en 64 px a Rats y coberturas, y corre 48 px a todos los jugadores, también a quien lo rompió (`covers.explosive` en el panel). Si su daño rompe a otro barril rojo, ese se enciende y explota 0,1 s después. Sus restos quedan en el piso y no estorban. En Tiled son dos piezas más de `coberturas`, con la propiedad `explosiva`. Hay tres en la sala: dos juntos, a la derecha de los jugadores, y uno a la izquierda.
+
+El tope de 64 cuenta todo lo que saca un disparo, también lo que sale al pegar.
+
+Saw atraviesa a las Rats y le pega una vez a cada una. **Cada rebote le permite volver a pegarles** (decidido por el autor, 29 dic 2026). Contra paredes y coberturas choca como un clavo. On Hit actúa una sola vez por sierra, también si rebota, y On Kill con cada baja. Suelta chispas donde pega. Falta que el autor lo juzgue.
+
+Giant multiplica el daño por 1,5 y el tamaño por 1,75, y corre 12 px a la Rat (`pieces.giant` en el panel). Con Blast agranda el círculo y corre a las Rats hacia afuera. Dos Giant se multiplican. Falta que el autor lo juzgue.
+
+Magnet dobla el tiro hasta 270° por segundo hacia la Rat más cercana a menos de 160 px (`pieces.magnet` en el panel). Solo busca a las que tiene adelante, para no quedar dando vueltas, y a la vista: no dobla hacia una tapada por una pared o una cobertura. Dos Magnet doblan el doble, pero no buscan más lejos. A Blast solo no le hace nada, como Bounce. Falta que el autor lo juzgue.
+
+Acid saca 5 al pegar y 5 más por segundo durante 3 segundos: una gota sola mata a una Rat (`pieces.acid.corrosion` en el panel). No se acumula: otro golpe vuelve a contar los 3 segundos, sin atrasar la próxima mordida, y vale el más fuerte. La Rat se ve verde mientras dura. Si muere por el ácido, On Kill actúa ahí mismo, y la baja es del último tiro que la corroyó. A las coberturas solo les hace el golpe. Lava vuela a 430 px/s y saca 20: mata a una Rat de un tiro. Falta que el autor lo juzgue.
+
+Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. El autor las tomó por charcos, y decidió dejarlas como están (29 dic 2026). Los charcos son de la fase 4: cuando lleguen, revisar que no se confundan.
+
+**Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
+
+Con la cadena terminada se grabaron de nuevo las partidas de Chrome, con los números de ahora, y Node las repite idénticas: una desde el principio, con caídas y un reinicio; otra con un número cambiado; y una nueva, `chrome-cadenas.json`, con cuatro jugadores que usan las 11 piezas. `dos-jugadores.json` es de la fase 0 y conserva el clavo sin tamaño.
+
+**Error encontrado al grabar.** Una partida guardada a mitad de una pelea se separaba en el primer paso, porque el validador devolvía los campos en otro orden. Ya está corregido, con una prueba. Las partidas que hayas guardado antes desde el panel, si no empezaban de cero, pueden no repetirse.
+
+**Cadenas al azar:** 3000, de hasta 10 piezas, contra Rats, cajas, barriles y una plataforma. Todas terminan y ninguna saca más de 64.
+
+**Rendimiento** con 4 jugadores simulados y grupos de 30 Rats, en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo siempre, sin ningún cuadro largo. De los 16,7 ms de cada cuadro, el código usa unos 2 con Nail y entre 3 y 5 con builds fuertes. Lo peor que encontré, 16 sierras que rebotan y persiguen por jugador contra Rats que no mueren, usa 7,5, con picos de 14. El tope de 256 balas queda: se llena la mitad del tiempo solo con 16 sierras que rebotan por jugador. Hay que medirlo de nuevo en la fase 3, porque la SMG dispara mucho más seguido.
+
+### Decidido por el autor (28 dic 2026)
+
+- Dos disparadores seguidos se enganchan al mismo proyectil y comparten lo que sigue.
+- On Kill actúa con cada baja, también si la Rat muere después por el ácido.
+- Sin proyectiles sale un clavo débil, de 5 de daño, que sí recibe los modificadores y disparadores.
+- Double abre un abanico de unos 8°.
+- Lo que sale al pegar sigue la dirección del tiro, abierto unos 45° a un lado al azar, y no le pega enseguida al mismo enemigo. Blast estalla ahí mismo y sí lo daña.
+- Bounce da 3 rebotes, también contra coberturas, a las que daña en cada golpe.
+- Los barriles rojos empujan a todos los jugadores sin dañarlos, y dañan a enemigos y coberturas.
+- Blast no empuja a quien dispara.
+- Números de partida: Saw 430 px/s y 10 de daño, una vez por enemigo en cada rebote. Acid 520 px/s, 5 de daño y 5 por segundo durante 3 s, sin acumularse. Lava 430 px/s y 20. Blast 15 en 40 px. Giant × 1,5 de daño, × 1,75 de tamaño y un empujón chico. Magnet busca a 160 px. Barril rojo 40 en 64 px, y enciende a otros con 0,1 s de demora.
+- El borde de una plataforma frena los tiros hechos desde el piso, haya o no un enemigo arriba, y ahí rebotan los de Bounce. Los hechos en cualquier momento de un salto pasan por encima: así se le pega a quien está arriba. Las coberturas siguen frenando los tiros de un salto desde el piso.
+- Provisorio: todos empiezan con Nail en la Pistol y los slots fijos vacíos.
+- Las sombras y las plataformas se generan con `plataformas.py`, y `clavo.png` se borró.
+
+## Tareas de la fase 1 (cerrada)
+
+**Meta:** correr, saltar y dispararles a Rats en una sala dibujada en Tiled, que se recarga al guardar.
+
+- [x] 1. **Salto en la sala actual.** Sombra, estirado y cuadros de correr.
+- [x] 2. **Sala de Tiled.** Proyecto, un mapa de 1024 × 600, conversor y formato propio de sala.
+- [x] 3. **Recarga al guardar** el mapa. Uno roto avisa y sigue el anterior.
+- [x] 4. **Cámara y paredes.** Sigue el centro del grupo sin salirse de la sala, y el mouse apunta bien.
+- [x] 5. **Dos plataformas.** Se sube saltando, se baja caminando, y lo tapado se ve como silueta.
+- [x] 6. **Pistol y clavos.** El arma gira alrededor del monstruo. Balas reutilizadas, con tope.
+- [x] 7. **Coberturas que se rompen.** Desde una plataforma, los tiros les pasan por encima.
+- [x] 8. **La Rat.** Aparece en grupo, persigue, se rompe en huesos y muere aplastada.
+- [x] 9. **Vida.** Golpe, caída y reinicio.
+- [x] 10. **Partidas grabadas y rendimiento.** Dos partidas de Chrome nuevas, y medido con 4 jugadores.
+
+Mantener apretado saltar vuelve a saltar apenas se puede. Así no se pierde un salto por apretar un poco antes.
+
+El autor probó el salto con un mando real y lo aprobó.
+
+La cámara encuadra el medio entre los más alejados. Si dos se separan más que la pantalla, salen de cuadro: el arrastre del rezagado es de la fase 5.
+
+Chocan las paredes, las coberturas y, del decorado, las jaulas, los escombros y la lápida. El autor lo probó y lo aprobó.
+
+Las plataformas siguen una referencia del autor: contorno negro, filo claro, frente oscuro y sombra corrida a la derecha y abajo.
+
+El contorno negro de paredes, coberturas y decorado lo pone el juego solo, a pedido del autor. Los PNG no lo llevan.
+
+La altura de la plataforma es la de una fila del mapa, 24 px: el frente se dibuja en esa fila. A cada caja y barril se queda a la altura que tiene en el dibujo, de 13 a 18 px.
+
+El tiro va derecho a donde se apunta en la pantalla. Desde el piso lo frenan paredes, coberturas, el decorado que choca y, desde la fase 2, el borde de las plataformas. Desde arriba de una plataforma, una caja o un barril solo lo frenan las paredes, también si saltó desde ahí.
+
+El mouse apunta desde el arma, a 12 px de los pies, así el clavo pasa por el puntero. Hay un tope de 256 balas: si se llena, desaparece la más vieja.
+
+De espaldas, el cuerpo tapa el arma. El arma lleva el mismo borde que los personajes, y lo pone el juego. Las dos cosas las pidió el autor.
+
+Todas las coberturas aguantan 40, o sea 4 clavos, y no vuelven a aparecer. Guardar el mapa en Tiled las repone. El tiro también les pega en los 12 px de abajo, donde se lo ve pasar. Los pedazos, las chispas y el sonido son de la fase 3.
+
+Las Rats vienen de a 6, a 1,5 s de que no queda ninguna, y salen del punto `Enemigos` más lejano a los jugadores. Esos puntos se ponen en Tiled, en la capa `apariciones`. Buscan el camino más corto: rodean paredes y cajas, y suben solo si hace falta.
+
+Un clavo le pega a una Rat donde se la ve en la pantalla, a cualquier altura. Aplastar alcanza a todas las que quedan debajo de los pies, y vale en cualquier caída. Las que están abajo, contra el borde de una plataforma, se salvan.
+
+En el panel, `Rats` las apaga y las vuelve a prender.
+
+Una Rat saca 10 al tocar a un jugador que está a su altura. El golpe lo corre 24 px sin sacarle el control, y aleja 40 px a todas las que tiene a menos de 32: así no queda encerrado. Quieto y rodeado, cae en unos 4,6 s.
+
+El caído queda acostado y las Rats lo dejan. La cámara sigue a los que pelean. Si caen todos, a los 1,5 s la sala vuelve a empezar: jugadores enteros, coberturas repuestas y sin Rats. Con más de un jugador, el caído no vuelve hasta que caigan los demás: la vuelta sola a los 5 s que pide el GDD es de más adelante.
+
+La vida de cada uno se ve arriba en el panel. En pantalla llega con el HUD, en la fase 3.
+
+Las dos partidas de Chrome se grabaron de nuevo con las reglas de esta fase, y Node las repite idénticas. Una tiene tiros, golpes, coberturas rotas, dos caídas y un reinicio. La otra empieza a mitad de la partida, con un número cambiado desde el panel.
+
+Rendimiento con 4 jugadores disparando, en Chrome sin ventana y con la placa integrada de la máquina del autor: 60 cuadros por segundo. De los 16,7 ms que hay por cuadro, el código usa unos 2 con 6 Rats, y unos 2,6 con 30. Falta medirlo con cuatro mandos reales y a pantalla completa.
+
+Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms. Ahora usa uno solo: el peor cuadro medido bajó de 32 ms a 5.
+
+### Decidido por el autor (27 dic 2026)
+
+- Números de partida, ajustables en `content/`: salto de 0,45 s y 36 px; plataforma de 24 px; jugador con 100 de vida y 0,5 s sin recibir daño tras un golpe; Rat con 20 de vida, 120 px/s y 10 de daño; clavo de 10 de daño a 600 px/s; cobertura con 40 de vida.
+- La altura se pinta en Tiled en una capa de celdas elevadas.
+- Las Rats suben a las plataformas con un brinco y medio segundo de aviso.
+- Se sube saltando a las cajas sueltas y los barriles, que cuentan como plataforma. Las pilas altas, el ataúd y las paredes no se cruzan. Solo los tiros hechos desde una plataforma les pasan por encima, no los de pleno salto.
+- Provisorio: munición infinita hasta la fase 3. El caído espera, la sala se reinicia si caen todos y las Rats vuelven en grupo. El panel las puede apagar.
+- Los barriles rojos llegan en la fase 2, con las explosiones.
+- Un script chico suma tres PNG a `sprites/generados/`: sombra, clavo y frente de la plataforma.
+- Bajar caminando no tiene los 0,3 s lentos, y aplastar una Rat vale en cualquier caída.
+- En el mando se salta con A.
+- En el aire se puede corregir la dirección. Mantener apretado sigue disparando.
+- Los jugadores no se chocan entre sí. Las Rats se separan para no encimarse.
+
+## Tareas de la fase 0 (cerrada)
+
+**Meta:** una partida grabada en el navegador se repite idéntica en Node, sin abrir el juego.
+
+- [x] 1. **Contenido validado.** Esquemas, velocidad del jugador y medidas de la sala de prueba. Un dato inválido frena el build y nombra archivo y campo.
+- [x] 2. **Simulación mínima.** Estado, acciones, eventos y azar con semilla. La lista de jugadores arranca vacía y “sumarse” es una acción.
+- [x] 3. **Partidas grabadas.** Semilla, contenido usado, acciones por paso y controles del estado. Si algo cambia, dice en qué paso.
+- [x] 4. **Sprites con recarga** al guardar un PNG o su JSON. Si existe `sprites/editados/<ruta>`, gana sobre `sprites/generados/<ruta>`. Avisa si el retoque cambió de tamaño.
+- [x] 5. **La sala en pantalla.** Bucle de 60 pasos con interpolación, piso, Jitters y Tantrum.
+- [x] 6. **Controles.** Teclado con mouse y mandos mezclados. Cada dispositivo se suma al apretar un botón.
+- [x] 7. **Textos.** Español, inglés, plurales, números, detección del idioma e idioma de prueba. Se comprueban solo con pruebas.
+- [x] 8. **Panel de depuración.** Pausar, avanzar un paso, ver colisiones, cambiar un número y guardar la partida.
+
+### Decidido por el autor (27 dic 2026)
+
+- Contenido en JSON validado con Zod.
+- Colisiones propias y simples. En la fase 0, solo el cuerpo del jugador y los límites de la sala.
+- Jitters y Tantrum en un cuadro quieto.
+- Cambiar un número durante una grabación empieza una grabación nueva.
+- Panel de depuración en HTML, solo en desarrollo.
+- El stick a medias camina más lento, con 165 como máximo.
+- El personaje mira a donde apunta y, si no apunta, a donde camina.
+- Cuerpo del jugador: círculo de 8 px de radio en los pies, ajustable desde los datos.
+- Cualquier botón sirve para sumarse.
+- En español, el juego tutea al jugador (“aprieta”, “tienes”). Nada de voseo en `content/textos/es.json`.
 
 ## Arte que falta
 
-- Fase 1: balas (el clavo), salto y golpe por código, y la muerte de la Rat, que no tiene cuadros.
-- Fase 3 en adelante: explosiones, íconos de piezas, HUD y charcos.
+- Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), íconos de piezas y HUD.
+- Ya están los PNG de balas, charcos, salpicaduras, explosión, terreno de lava y barriles rojos. El juego usa el clavo; los demás entran con su mecánica.
 - Management, Crank y The Press como jefe.
-
-## Pendiente del autor
-
-- Instalar [Tiled](https://www.mapeditor.org/) antes de la fase 1.
-- Decidir el formato del contenido. Recomendación: JSON validado con Zod, porque lo pueden escribir el conversor de Tiled y otras herramientas, y se recarga sin recompilar.
-- Decidir las colisiones. Recomendación: propias y simples, como sugiere el PLAN.
 
 ## Controles
 

@@ -1,0 +1,600 @@
+{
+ "columns": 0,
+ "grid": {
+  "height": 1,
+  "orientation": "orthogonal",
+  "width": 1
+ },
+ "margin": 0,
+ "name": "paredes",
+ "spacing": 0,
+ "tilecount": 20,
+ "tiledversion": "1.12.2",
+ "tileheight": 62,
+ "tilewidth": 64,
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../../../sprites/generados/escenario/wall.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 1,
+   "image": "../../../sprites/generados/escenario/wall_cracked.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 2,
+   "image": "../../../sprites/generados/escenario/wall_broken.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 3,
+   "image": "../../../sprites/generados/escenario/wall_arched.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 4,
+   "image": "../../../sprites/generados/escenario/wall_gated.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 5,
+   "image": "../../../sprites/generados/escenario/wall_doorway.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 6,
+   "image": "../../../sprites/generados/escenario/wall_scaffold.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 7,
+   "image": "../../../sprites/generados/escenario/wall_shelves.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 8,
+   "image": "../../../sprites/generados/escenario/wall_window_closed.png",
+   "imageheight": 56,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 9,
+   "image": "../../../sprites/generados/escenario/wall_endcap.png",
+   "imageheight": 56,
+   "imagewidth": 18,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 17,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 18,
+      "x": 0,
+      "y": 39
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 10,
+   "image": "../../../sprites/generados/escenario/pillar.png",
+   "imageheight": 62,
+   "imagewidth": 24,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 18,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 22,
+      "x": 1,
+      "y": 44
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 11,
+   "image": "../../../sprites/generados/escenario/pillar_decorated.png",
+   "imageheight": 62,
+   "imagewidth": 36,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 18,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 24,
+      "x": 6,
+      "y": 44
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 12,
+   "image": "../../../sprites/generados/escenario/column.png",
+   "imageheight": 22,
+   "imagewidth": 12,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 12,
+      "x": 0,
+      "y": 12
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 13,
+   "image": "../../../sprites/generados/escenario/barrier.png",
+   "imageheight": 18,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 8
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 14,
+   "image": "../../../sprites/generados/escenario/barrier_column.png",
+   "imageheight": 22,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 12
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 15,
+   "image": "../../../sprites/generados/escenario/barrier_half.png",
+   "imageheight": 18,
+   "imagewidth": 32,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 32,
+      "x": 0,
+      "y": 8
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 16,
+   "image": "../../../sprites/generados/escenario/hw_pillar.png",
+   "imageheight": 57,
+   "imagewidth": 16,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 12,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 16,
+      "x": 0,
+      "y": 45
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 17,
+   "image": "../../../sprites/generados/escenario/hw_fence.png",
+   "imageheight": 28,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 18
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 18,
+   "image": "../../../sprites/generados/escenario/hw_fence_broken.png",
+   "imageheight": 28,
+   "imagewidth": 64,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 64,
+      "x": 0,
+      "y": 18
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "id": 19,
+   "image": "../../../sprites/generados/escenario/hw_fence_pillar.png",
+   "imageheight": 28,
+   "imagewidth": 8,
+   "type": "Pared",
+   "objectgroup": {
+    "draworder": "index",
+    "name": "",
+    "objects": [
+     {
+      "height": 10,
+      "id": 1,
+      "name": "",
+      "rotation": 0,
+      "type": "",
+      "visible": true,
+      "width": 8,
+      "x": 0,
+      "y": 18
+     }
+    ],
+    "opacity": 1,
+    "type": "objectgroup",
+    "visible": true,
+    "x": 0,
+    "y": 0
+   }
+  }
+ ],
+ "type": "tileset",
+ "version": "1.10",
+ "objectalignment": "bottom"
+}

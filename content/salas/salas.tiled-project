@@ -1,0 +1,93 @@
+{
+ "automappingRulesFile": "",
+ "commands": [],
+ "compatibilityVersion": 1120,
+ "extensionsPath": "extensions",
+ "folders": [
+  "."
+ ],
+ "properties": [],
+ "propertyTypes": [
+  {
+   "id": 1,
+   "name": "Pared",
+   "type": "class",
+   "color": "#ff8a8a8a",
+   "drawFill": true,
+   "members": [
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": false
+    }
+   ],
+   "useAs": [
+    "tile",
+    "object"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Cobertura",
+   "type": "class",
+   "color": "#ffc87840",
+   "drawFill": true,
+   "members": [
+    {
+     "name": "altura",
+     "type": "float",
+     "value": 0
+    },
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": false
+    }
+   ],
+   "useAs": [
+    "tile",
+    "object"
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Decorado",
+   "type": "class",
+   "color": "#ff7090b0",
+   "drawFill": true,
+   "members": [
+    {
+     "name": "redonda",
+     "type": "bool",
+     "value": false
+    }
+   ],
+   "useAs": [
+    "tile",
+    "object"
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Jugador",
+   "type": "class",
+   "color": "#ff6edcfa",
+   "drawFill": true,
+   "members": [],
+   "useAs": [
+    "object"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Enemigos",
+   "type": "class",
+   "color": "#ffff5050",
+   "drawFill": true,
+   "members": [],
+   "useAs": [
+    "object"
+   ]
+  }
+ ]
+}

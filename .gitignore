@@ -2,5 +2,9 @@ node_modules/
 dist/
 coverage/
 *.log
+# Tiled guarda acá qué archivos tiene abiertos cada uno.
+*.tiled-session
 .env*
 .claude/settings.local.json
+# Material de consulta del autor: queda solo en su máquina.
+refs/

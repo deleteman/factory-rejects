@@ -44,26 +44,30 @@ El arma es un sprite aparte que gira alrededor del personaje, así cada chasis s
 
 ## Loop y controles
 
-Cada arma aguanta unos 20 segundos de fuego continuo. Con las 3 cargadas tenés cerca de un minuto, y rotando entre ellas duran bastante más.
+Cada arma aguanta entre 16 y 20 segundos de fuego continuo. Con las 3 cargadas tenés cerca de un minuto, y rotando entre ellas duran bastante más.
 
 1. **Agarrar.** Si no tenés ese chasis, alcanza con pasar por encima. Si ya lo tenés, un botón lo reemplaza. El arma vuela hasta tus manos y un cartel dice cuál es, para que todos vean quién la agarró.
 2. **Disparar y rotar.** Cambiás entre tus 3 armas al instante, sin animación de espera.
 3. **Elegir.** Si una pieza del arma te tienta, la marcás. Por defecto no hay ninguna marcada.
 4. **Tirar.** El arma explota donde cae. Si marcaste una pieza, vuelve volando desde la explosión en medio segundo, tu monstruo la muerde con un “¡Ñam!” y queda en tus slots fijos. Si no marcaste nada, tu build queda igual. Seguís con la próxima arma cargada.
 
-Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pasás a la siguiente. Si te quedás sin ninguna arma, te cae una pistola básica al lado.
+Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pasás a la siguiente. Si te quedás sin ninguna arma, te cae una pistola básica al lado, con Nail y 15 tiros.
 
 | Acción | Gamepad | Teclado y mouse |
 | --- | --- | --- |
 | Moverse / apuntar | Stick izquierdo / derecho | WASD / mouse |
 | Disparar | RT | Clic izquierdo |
 | Tirar el arma | LT | Clic derecho |
-| Saltar | LB | Espacio |
+| Saltar | A | Espacio |
 | Cambiar de arma | RB | Rueda, o 1 / 2 / 3 |
 | Marcar una pieza | Clic del stick derecho | Q |
 | Reemplazar el arma | X | E |
 
-Todo lo que se usa en plena pelea se aprieta sin sacar el pulgar de la mira.
+Todo lo que se usa en plena pelea se aprieta sin sacar el pulgar de la mira, salvo el salto.
+
+- **Cualquier botón sirve para sumarse**, en un mando o en el teclado con mouse.
+- **El stick a medias camina más lento.** A fondo se llega a la velocidad máxima.
+- **El personaje mira hacia donde apunta.** Si no apunta, mira hacia donde camina.
 
 ### Streak
 
@@ -110,13 +114,14 @@ Las balas enemigas son más lentas a propósito: apenas más rápidas que correr
 El salto reemplaza al dash, así que no suma botones. Es corto, rápido y va hacia donde te movés. Se puede disparar y tirar armas en el aire. Al aterrizar hay 0,3 segundos más lentos y sin poder saltar: saltar sirve para esquivar y subir, no para ir más rápido.
 
 - **Esquiva:** las balas al ras del piso, los charcos y las Rats pasan por debajo.
-- **Sube:** es la forma de llegar a una plataforma. Para bajar alcanza con caminar.
-- **Pega:** caer sobre una Rat la aplasta.
+- **Sube:** es la forma de llegar a una plataforma. Para bajar alcanza con caminar, y así no hay 0,3 segundos lentos.
+- **Pega:** caer sobre una Rat la aplasta, venga de un salto o de bajar caminando.
 
 ### Dos alturas
 
 - Hay solo dos niveles: piso y plataforma. Más niveles no se leen bien en 3/4.
 - Desde arriba, tus tiros pasan por encima de las coberturas. A cambio quedás más expuesto.
+- El borde de una plataforma frena los tiros hechos desde el piso. Los hechos en un salto pasan por encima.
 - La puntería ajusta la altura sola: apuntás en 2D y el tiro sube o baja hasta el blanco.
 - La sombra marca siempre dónde vas a caer. Lo que queda tapado detrás de una plataforma se ve como silueta.
 
@@ -124,6 +129,7 @@ El salto reemplaza al dash, así que no suma botones. Es corto, rápido y va hac
 
 - Cajas, barriles y contenedores frenan las balas de los dos bandos.
 - Todas se rompen con pocos tiros, y los barriles rojos explotan. Cubrirse da un respiro de 1 o 2 segundos.
+- A las cajas sueltas y los barriles se sube saltando, y cuentan como plataforma. Si se rompen, el que está arriba cae.
 - El Brick avanza sobre las coberturas y las destruye, para sacarte de ahí.
 - **Cobertura móvil, solo en The Conveyor.** Las cintas llevan ataúdes, cajas y barriles que frenan balas y se rompen como cualquier otra. La cobertura pasa y se va, así que hay que moverse con ella o soltarla. Por el borde de la sala siguen entrando nuevas.
 
@@ -138,7 +144,8 @@ Ejemplo: con **Double** y **Bounce** en los slots fijos, un arma con **Nail → 
 - Hay un lugar para la Pistol, uno para la SMG y uno para el Cannon. Nunca llevás dos del mismo chasis.
 - **Las 3 comparten los mismos slots fijos.** Cambiar una pieza fija cambia las 3 armas a la vez.
 - Reemplazar un arma tira la vieja hacia donde apuntás, con las reglas de cualquier tirada.
-- Cada arma recuerda su munición y su pieza marcada aunque no la estés usando.
+- Cada arma recuerda su munición y su pieza marcada aunque no la estés usando. También lleva su propia espera entre tiros.
+- La que agarrás pasa a la mano solo si no tenías ninguna o si reemplaza a la que estabas usando.
 
 ### Slots fijos
 
@@ -150,15 +157,17 @@ Ejemplo: con **Double** y **Bounce** en los slots fijos, un arma con **Nail → 
 
 ### Slots del arma
 
-- Cada arma trae de 1 a 3 piezas.
+- Cada arma trae de 1 a 3 piezas, y al menos una es un proyectil.
+- En el piso hay hasta 8 armas. Si cae otra, desaparece la más vieja.
 - Al agarrarla **no hay ninguna marcada**. Tirarla así no toca tu build.
 - Un botón recorre las opciones: ninguna, primera, segunda, tercera y vuelta a ninguna. Hay **una sola marcada a la vez**.
 - La pieza marcada se conserva al tirar. Las demás se pierden con la explosión.
 
 ### Tirar
 
+- El arma vuela 144 px en 0,35 segundos, por encima de las coberturas. Si antes toca a un enemigo o una pared, explota ahí.
 - La explosión suelta de golpe el 60% del daño que le quedaba al arma. Vale igual para los 3 chasis.
-- Ese daño se reparte en hasta 8 ejecuciones de la cadena: llena son 8, a la mitad son 4.
+- Ese daño se reparte en hasta 8 ejecuciones de la cadena: llena son 8, a la mitad son 4. Salen repartidas en círculo, y cada una tiene su propio tope de 64.
 - Un arma vacía ejecuta la cadena una vez, para que tirar nunca se sienta inútil.
 - La decisión es una sola: exprimir el cargador o gastarlo todo ahora.
 
@@ -168,7 +177,7 @@ Ejemplo: con **Double** y **Bounce** en los slots fijos, un arma con **Nail → 
 | --- | --- | --- | --- | --- | --- |
 | Pistol | 60 | 3 | × 1 | 1 a 3 | Básica, confiable |
 | SMG | 200 | 10 | × 0,35 | 1 a 3 | Repetir efectos chicos muchas veces |
-| Cannon | 16 | 0,8 | × 4 | 1 a 3 | Cadenas largas y golpes enormes |
+| Cannon | 16 | 1 | × 4 | 1 a 3 | Cadenas largas y golpes enormes |
 
 El daño por tiro empareja a los tres: con la misma cadena pegan parecido por segundo, y cambia cómo se sienten.
 
@@ -180,25 +189,25 @@ Algunos chasis traen un defecto, visible en su silueta: dispara también para at
 
 Tres reglas definen cómo se combinan:
 
-- **Modificadores y multiplicadores** se guardan hasta el próximo proyectil de la cadena y se aplican a ese. Si no queda ninguno después, se aplican al anterior.
+- **Modificadores y multiplicadores** se guardan hasta el próximo proyectil de la cadena y se aplican a ese. Si no queda ninguno después, se aplican al anterior. Si antes de ese proyectil hay un disparador, se aplican al anterior, si lo hay. **Bounce y Magnet** solo se aplican a proyectiles que vuelan, así que saltean a Blast. Buscan primero uno que vuele de su lado del disparador. Si no hay, cruzan: van al anterior que vuele y, si no hay, al siguiente. Solo se pierden si en toda la cadena no vuela nada.
 - **Los disparadores se enganchan a un proyectil:** al anterior o, si no hay ninguno antes, al siguiente. Así funcionan también desde un slot fijo.
-- **Si después del disparador no queda nada para ejecutar**, repite una vez el proyectil al que está enganchado, sin modificadores.
+- **Si después del disparador no queda ningún proyectil**, repite una vez el que tiene enganchado, solo con los modificadores que vengan después del disparador.
 
 | Pieza | Tipo | Efecto |
 | --- | --- | --- |
 | Nail | Proyectil | Rápido y recto |
-| Saw | Proyectil | Lenta, atraviesa enemigos |
+| Saw | Proyectil | Lenta, atraviesa enemigos. Le pega una vez a cada uno, y otra después de cada rebote |
 | Acid | Proyectil | Corroe: el enemigo sigue perdiendo vida unos segundos. Si muere, deja un charco |
 | Lava | Proyectil | Lenta y pesada, pega fuerte. Si mata, deja un charco |
 | Blast | Proyectil | Estalla en el lugar |
-| Bounce | Modificador | Lo siguiente rebota en paredes |
+| Bounce | Modificador | Lo siguiente rebota en paredes, coberturas y bordes de plataforma |
 | Magnet | Modificador | Lo siguiente persigue enemigos |
 | Giant | Modificador | Lo siguiente es más grande y pega más |
 | Double | Multiplicador | Lo siguiente sale dos veces |
 | On Hit | Disparador | La primera vez que el proyectil le pega a un enemigo, ejecuta lo que sigue |
 | On Kill | Disparador | Si el proyectil mata, ejecuta lo que sigue |
 
-Si la cadena completa no tiene ningún proyectil, dispara un clavo débil. Cada disparo tiene un tope de 64 ejecuciones, para que los combos rotos no congelen el juego.
+Si la cadena completa no tiene ningún proyectil, dispara un clavo débil, como si estuviera al principio. Cada disparo tiene un tope de 64 ejecuciones, para que los combos rotos no congelen el juego.
 
 ### Charcos
 
@@ -294,12 +303,13 @@ La próxima pieza que conserves va a reemplazar a **Double**.
 
 - **Estela del color del jugador.** El centro de la bala muestra la pieza (clavo, sierra, ácido) y la estela dice de quién es.
 - **Munición en los pies.** El anillo de cada monstruo se vacía con los tiros y titila en rojo cuando queda poco.
+- **Espera entre tiros, en el mismo anillo.** Una línea más gruesa, del color del jugador, lo recorre hasta que el arma puede volver a disparar. Se nota sobre todo con el Cannon. Con la SMG no aparece, porque sería un parpadeo.
 - **Números de daño** en el color de cada jugador, sumados por enemigo para no llenar la pantalla.
 - **Paneles que se vuelven transparentes** cuando hay un jugador o un enemigo detrás.
 
 ### Drops que se ven de lejos
 
-Todo lo que se agarra tiene haz de luz, y lo que no se agarra nunca lo tiene. Vale para cualquier drop que se sume después. Cada drop cae rebotando y levanta su haz. El color y la cantidad de anillos dicen qué es sin leer nada:
+Todo lo que se agarra tiene haz de luz, y lo que no se agarra nunca lo tiene. Vale para cualquier drop que se sume después. Cada drop cae rebotando y levanta su haz. Mientras espera, flota apenas sobre el piso y gira despacio. El color y la cantidad de anillos dicen qué es sin leer nada:
 
 | Haz | Qué es |
 | --- | --- |
@@ -349,6 +359,19 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 | Brick | Lento, con escudo adelante | Tirarle un arma o rodearlo |
 
 Entre runs se desbloquean chasis y piezas nuevas, que se suman a lo que puede caer. Lo único permanente son las cartas y el estómago de cada personaje, explicado en Personajes y builds.
+
+### Vida y daño
+
+Son números de partida, para ajustar jugando.
+
+| Quién | Vida | Daño | Velocidad, en píxeles por segundo |
+| --- | --- | --- | --- |
+| Jugador | 100 | Según su arma | 165 |
+| Rat | 20 | 10 al tocar | 120 |
+| Cobertura | 40 |  |  |
+
+- **Un clavo hace 10 de daño:** una Rat cae con 2 y una cobertura se rompe con 4.
+- **Tras un golpe**, el jugador pasa medio segundo sin recibir daño.
 
 ## Personajes y builds
 
@@ -767,8 +790,9 @@ El juego es multi idioma desde el primer día. Sale en español e inglés, y sum
 - **Lugar de sobra.** Los carteles soportan textos 40% más largos que en español.
 - **Números y plurales por idioma:** 1.180 en español, 1,180 en inglés.
 - **Los títulos se adaptan, no se traducen literal.** “Manos largas” sería “Sticky Fingers”.
+- **En español, el juego tutea.** Nada de voseo.
 - **Tipografía pixel con acentos, ñ y signos de apertura.** Japonés, chino, coreano o ruso necesitan otra tipografía, que se elige por idioma.
-- **Detección automática** del idioma del sistema, con selector en el menú.
+- **Detección automática** del idioma del sistema, con selector en el menú. Si el juego no tiene ese idioma, sale en inglés.
 - **Idioma de prueba.** Uno falso, con textos alargados y símbolos raros, muestra enseguida qué quedó sin traducir o se corta.
 
 ## Sistemas: la base para crecer
