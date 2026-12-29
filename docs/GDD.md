@@ -401,7 +401,7 @@ Hay un grupo de personajes ya armados, cada uno con su forma, su falla y su mane
 
 Todos los nombres propios del juego van en inglés en todos los idiomas: personajes, enemigos, armas, piezas, cartas, biomas, jefes y moneda. Las palabras comunes, como slot, charco o estómago, sí se traducen. Falta revisar que ningún nombre de personaje lo use otro juego.
 
-- **La forma dice quién es y el color dice quién lo maneja.** Cualquier personaje puede ser celeste, amarillo, naranja o blanco.
+- **La forma dice quién es y el color dice quién lo maneja.** Cualquier personaje puede ser celeste, amarillo, naranja o turquesa.
 - Ninguna falla suma daño directo. Todas cambian la forma de jugar.
 - Jitters, Skidmark, Tantrum y Klepto están desde el principio. Dumpster y Migraine se desbloquean jugando.
 
@@ -633,7 +633,7 @@ Cada bioma se reconoce por sus objetos y su peligro, no solo por el color: pilas
 ### Reglas para leer rápido
 
 - El fondo es apagado y oscuro. El color fuerte queda para jugadores, enemigos, balas y loot.
-- Los jugadores son celeste, amarillo, naranja y blanco. El verde queda solo para la vida. Cada enemigo tiene una silueta única.
+- Los jugadores son celeste, amarillo, naranja y turquesa. Ninguno es blanco, porque se perdería entre las Rats y el Brick. El verde queda solo para la vida. Cada enemigo tiene una silueta única.
 - Las balas enemigas usan un solo color, que no usa nada más.
 
 ### Fuentes de modelos y sprites

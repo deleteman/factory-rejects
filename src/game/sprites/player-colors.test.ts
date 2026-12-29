@@ -6,7 +6,7 @@ it.each([
   [0, 'celeste', 0x6edcfa],
   [1, 'amarillo', 0xfff682],
   [2, 'naranja', 0xff9e52],
-  [3, 'blanco', 0xfafaff],
+  [3, 'turquesa', 0x4ef0d6],
 ] as const)('el jugador %d es %s', (id, _name, color) => {
   expect(playerColor(colors, id)).toBe(color);
 });
@@ -15,7 +15,7 @@ it.each([
   [0, 0xbdeffc],
   [1, 0xfffac6],
   [2, 0xffd3b1],
-  [3, 0xfcfcff],
+  [3, 0xaff8ec],
 ] as const)('el arma del jugador %d lleva el borde de su personaje', (id, border) => {
   expect(playerBorder(colors, id)).toBe(border);
 });
