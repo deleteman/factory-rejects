@@ -34,6 +34,8 @@ La rueda cambia de a una arma por vez, con 0,08 s de espera, para que un panel t
 
 Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
 
+A pedido del autor, cada jugador tiene un óvalo en los pies, y una línea gruesa lo recorre mientras el arma no puede disparar. Se ve con la Pistol y el Cannon. Con la SMG no, porque espera 0,1 s y sería un parpadeo. El anillo de munición del GDD va en ese mismo óvalo, en la tarea 7: la línea fina se vacía con los tiros, y la gruesa sigue siendo la espera. Falta que el autor lo juzgue.
+
 ### Decidido por el autor (29 dic 2026)
 
 - La pistola básica trae Nail y 15 tiros, y tarda 1,5 s en caer.

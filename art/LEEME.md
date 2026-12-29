@@ -43,6 +43,10 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 
 El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre encima de todo esto.
 
+## HUD
+
+`hud/anillo` es el óvalo de los pies. `hud/anillo_recarga` es la línea gruesa que lo recorre entre un tiro y otro: 32 cuadros, del primer pedacito a la vuelta entera. Los escribe `art/scripts/hud.py`.
+
 ## Rehacer el arte
 
 Probado en Linux con Python 3.13:

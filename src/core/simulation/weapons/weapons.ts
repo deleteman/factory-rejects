@@ -5,6 +5,7 @@ import {
   type GameContent,
   type LoadoutContent,
 } from '../../content/schemas';
+import { TICKS_PER_SECOND } from '../../simulation-constants';
 import type { WeaponSwap } from '../commands';
 import type { PlayerState, WeaponState } from '../simulation-state';
 
@@ -42,6 +43,11 @@ export function activeWeapon({ weapons, active }: Armed): WeaponState | null {
 /** Las piezas que se ejecutan al disparar: los slots fijos valen para las tres armas. */
 export function buildOf(player: Armed): Build {
   return { slots: player.slots, weapon: activeWeapon(player)?.pieces ?? [] };
+}
+
+/** Cuántos pasos pasan entre un tiro y el siguiente. */
+export function cooldownTicks(chassis: ChassisName, content: Pick<GameContent, 'chassis'>): number {
+  return Math.round(TICKS_PER_SECOND / content.chassis[chassis].shotsPerSecond);
 }
 
 /** Cambia en el acto, sin espera. A un chasis que no tiene no cambia, y al recorrerlos lo saltea. */

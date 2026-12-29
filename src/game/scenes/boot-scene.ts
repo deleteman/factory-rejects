@@ -3,6 +3,7 @@ import { loadContent } from '../content/load-content';
 import { bulletSprites } from '../room/bullets-view';
 import { BONE_SPRITES } from '../room/bones-view';
 import { BLAST_SPRITE } from '../room/explosions-view';
+import { FEET_RING_SPRITES } from '../room/feet-ring';
 import { SHADOW_SPRITE } from '../room/ground-shadow';
 import { IMPACT_SPRITES } from '../room/impacts-view';
 import { CHARACTER_SPRITES } from '../room/player-view';
@@ -41,6 +42,7 @@ export class BootScene extends Phaser.Scene {
     await sprites.load([
       ...roomSprites(content.room),
       SHADOW_SPRITE,
+      ...FEET_RING_SPRITES,
       ...WEAPON_SPRITES,
       ...bulletSprites(content),
       ...IMPACT_SPRITES,

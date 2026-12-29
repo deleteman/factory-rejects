@@ -5,6 +5,7 @@ import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { coveredParts } from './covered-parts';
+import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
 import { hurtLook, type HurtLook } from './hurt-look';
 import { jumpStretch } from './jump-stretch';
@@ -29,10 +30,11 @@ interface Layer {
   hidden: Silhouette;
 }
 
-/** Lo que se ve de un jugador: la sombra, el cuerpo, el arma y, si tiene, los brazos encima. */
+/** Lo que se ve de un jugador: la sombra, el óvalo de los pies, el cuerpo, el arma y, si tiene, los brazos encima. */
 export class PlayerView {
   readonly #sprites: SpriteLibrary;
   readonly #shadow: Phaser.GameObjects.Image;
+  readonly #ring: FeetRing;
   readonly #layers: readonly Layer[];
   readonly #weapon: WeaponView;
   readonly #hiddenWeapon: Silhouette;
@@ -43,6 +45,7 @@ export class PlayerView {
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
     this.#shadow = addShadow(scene);
+    this.#ring = new FeetRing(scene, sprites);
     const character = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
     const addLayer = (name: string): Layer => {
       const image = scene.add.image(0, 0, name);
@@ -79,6 +82,8 @@ export class PlayerView {
     const at = { x: column, y: ground };
     placeShadow(this.#shadow, { ...player, radius: players.bodyRadius }, { room, at });
     const look = hurtLook(player, view.tick - this.#hitAt);
+    const visible = look.fallen === 0;
+    this.#ring.update(player, this.#shadow, { content: view.content, visible });
     for (const { name, image } of this.#layers) {
       image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.

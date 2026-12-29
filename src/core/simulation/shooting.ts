@@ -9,7 +9,7 @@ import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
 import { steer } from './homing';
 import { corrode, damageRat, ratTarget } from './rats/rat-damage';
-import { activeWeapon, buildOf } from './weapons/weapons';
+import { activeWeapon, buildOf, cooldownTicks } from './weapons/weapons';
 import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
 import { closeShots, launch, openShot, releaseFrom } from './volley';
 
@@ -39,9 +39,9 @@ export function shoot(
 ): SimulationEvent[] {
   const weapon = activeWeapon(player);
   if (!weapon || weapon.shots === 0 || weapon.cooldown > 0) return [];
-  const { shotsPerSecond, muzzleDistance, damageFactor } = content.chassis[player.active];
+  const { muzzleDistance, damageFactor } = content.chassis[player.active];
   weapon.shots--;
-  weapon.cooldown = Math.round(TICKS_PER_SECOND / shotsPerSecond);
+  weapon.cooldown = cooldownTicks(player.active, content);
   const { position, height, facing } = player;
   const plan = planChain(buildOf(player), content).map((planned) => ({
     ...planned,
