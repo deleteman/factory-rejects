@@ -9,10 +9,10 @@ import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { comfort } from '../effects/comfort';
 import { Footfalls } from '../sound/footfalls';
 import { biteStretch } from './bite-stretch';
-import { coveredParts } from './covered-parts';
+import type { Cover } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
-import { hurtLook, type HurtLook } from './hurt-look';
+import { healTint, hurtLook, scaldTint, type HurtLook } from './hurt-look';
 import { jumpStretch } from './jump-stretch';
 import { MarkedPiece } from './marked-piece';
 import { Silhouette } from './silhouette';
@@ -54,6 +54,9 @@ export class PlayerView {
 
   #hitAt = -Infinity;
   #bittenAt = -Infinity;
+  #healedAt = -Infinity;
+  /** El último charco que lo lastimó. */
+  #scalded = { kind: '', at: -Infinity };
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
@@ -70,7 +73,7 @@ export class PlayerView {
     // A la misma altura en la pantalla, se dibuja encima lo que se creó después.
     const [body = character, ...arms] = sprites.layersOf(character);
     const bodyLayer = addLayer(body);
-    this.#weapon = new WeaponView(scene, sprites, arms.length > 0);
+    this.#weapon = new WeaponView(scene, sprites, { isHeld: arms.length > 0 });
     this.#hiddenWeapon = new Silhouette(scene);
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
   }
@@ -78,6 +81,16 @@ export class PlayerView {
   /** Le pegaron en ese paso. */
   hit(tick: number): void {
     this.#hitAt = tick;
+  }
+
+  /** Agarró vida en ese paso. */
+  heal(tick: number): void {
+    this.#healedAt = tick;
+  }
+
+  /** Está pisando un charco. */
+  scald(kind: string, tick: number): void {
+    this.#scalded = { kind, at: tick };
   }
 
   /** Se comió una pieza en ese paso. */
@@ -89,7 +102,7 @@ export class PlayerView {
   update(
     player: PlayerState,
     position: DrawPosition,
-    view: { tick: number; content: GameContent },
+    view: { tick: number; content: GameContent; covers: readonly Cover[] },
   ): ReturnType<Footfalls['update']> {
     const { x, y, height } = position;
     const direction = directionName(player.facing);
@@ -107,6 +120,7 @@ export class PlayerView {
     const look = hurtLook(player, view.tick - this.#hitAt);
     const visible = look.fallen === 0;
     this.#ring.update(player, this.#shadow, { ...view, visible });
+    const tint = healTint(view.tick - this.#healedAt) ?? scaldTint(this.#scalded, view.tick);
     for (const { name, image } of this.#layers) {
       image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.
@@ -119,7 +133,7 @@ export class PlayerView {
         .setScale(stretch.x, stretch.y)
         .setAngle(90 * look.fallen)
         .setAlpha(look.alpha);
-      paint(image, look);
+      paint(image, look, tint);
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
     this.#weapon.update(player.active, player.facing, hand, y);
@@ -128,32 +142,35 @@ export class PlayerView {
     const marked = visible ? weapon?.pieces[weapon.marked ?? -1] : undefined;
     this.#marked.update(marked, { x: column, y: ground - height }, view.tick);
     this.#weapon.show(look.fallen === 0 && armed, look.alpha);
-    if (look.fallen === 0) this.#showCovered(y, view.content, armed);
+    if (look.fallen === 0) this.#showCovered(y, view.covers, armed);
     else this.#hideCovered();
     return this.#feet.update({ pose, inTheAir, isDown: isDown(player) });
   }
 
   #hideCovered(): void {
-    for (const { image, hidden } of this.#layers) hidden.show(image, []);
-    this.#hiddenWeapon.show(this.#weapon.image, []);
+    for (const { hidden } of this.#layers) hidden.hide();
+    this.#hiddenWeapon.hide();
   }
 
-  /** Lo que tapa una plataforma se ve como silueta. */
-  #showCovered(depth: number, { room, players }: GameContent, armed: boolean): void {
-    if (!armed) this.#hiddenWeapon.show(this.#weapon.image, []);
+  /** Lo que tapa una plataforma o una prensa se ve como silueta. */
+  #showCovered(depth: number, covers: readonly Cover[], armed: boolean): void {
+    if (!armed) this.#hiddenWeapon.hide();
     for (const { image, hidden } of [
       ...this.#layers,
       ...(armed ? [{ image: this.#weapon.image, hidden: this.#hiddenWeapon }] : []),
     ]) {
-      const { x: left, y: top } = image.getTopLeft();
-      const body = { x: left, y: top, width: image.displayWidth, height: image.displayHeight };
-      hidden.show(image, coveredParts({ ...body, depth }, room.platforms, players.bodyRadius));
+      hidden.update(image, depth, covers);
     }
   }
 }
 
-function paint(image: Phaser.GameObjects.Image, { flash, fallen }: HurtLook): void {
+function paint(
+  image: Phaser.GameObjects.Image,
+  { flash, fallen }: HurtLook,
+  tint: number | null,
+): void {
   if (flash && comfort.flash > 0) image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);
   else if (fallen > 0) image.setTint(DOWN_COLOR).setTintMode(Phaser.TintModes.MULTIPLY);
+  else if (tint !== null) image.setTint(tint).setTintMode(Phaser.TintModes.MULTIPLY);
   else image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
 }

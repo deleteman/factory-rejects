@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 4. Presión, sin empezar. El autor aprobó el Control A el 29 dic 2026.
-**Próximo paso:** planificarla con `/planificar-fase 4`. La música entra en la fase 8; se le propuso al autor un loop provisorio al empezar la 4, y no lo decidió.
+**Fase actual:** 5. De a dos, sin empezar. La fase 4 está cerrada.
+**Próximo paso:** planificar la fase 5 con `/planificar-fase 5`.
 
 ## Hecho
 
@@ -11,6 +11,150 @@
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 - **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+- **Fase 4. Presión**, cerrada el 30 dic 2026 con la aprobación del autor. Con dos o más jugadores es mucho más fácil, según los bots: mirarlo al planificar la fase 5. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+
+## Tareas de la fase 4 (cerrada)
+
+**Meta:** aguantar oleadas de Rats, Gunners y Bricks, con charcos en el piso, vida para recuperar y una Streak que sube y se corta. Se trabaja en la rama `fase-4`.
+
+- [x] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
+- [x] 2. **Críticos y números de daño.** Cada chasis con su chance. El crítico empuja a los otros números.
+- [x] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
+- [x] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
+- [x] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
+- [x] 6. **Streak en el núcleo**, con bajas compartidas.
+- [x] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
+- [x] 8. **Director simple:** oleadas, y armas según la Streak.
+- [x] 9. **Drops de vida:** haz verde con una cruz, 6 segundos en el piso, y cura solo a quien la agarra.
+- [x] 10. **Bots y ajuste de números**, con `npm run bots`. Los números cumplen la meta sin tocarlos.
+- [x] 11. **Sala de prueba con una cinta y una prensa**, para saber qué base común piden los peligros. Paso agregado por el autor.
+- [x] 12. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
+
+Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
+
+La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánto multiplica, `critFactor`, en `content/cadena.json`. Las dos se cambian en el panel. Se sortea con la semilla, en cada golpe a cada enemigo, y con chance cero no se gasta azar. El núcleo avisa cada daño con `damageDealt`: de quién, cuánto y si fue crítico. El de un barril es de quien lo encendió, también en cadena, y lleva su color. Si lo encendió un enemigo, no es de nadie y va en rojo claro. Al principio era gris y chico, y el autor no lo vio: el fuego lo tapaba. Ahora va con letra grande y espera a que se vaya.
+
+Un número normal espera quieto 8 pasos, mientras se suma, y después sube cada vez más rápido y se apaga. Con la SMG se junta en uno; con la Pistol y el Cannon, cada tiro tiene el suyo. El crítico aparece al doble, sin moverse, y corre hacia los costados a los que tapa. Aparecen hasta 12 por cuadro y se ven hasta 32. Están en `src/ui/damage-numbers.ts`. Falta que el autor los juzgue, y también el sonido `critico`.
+
+Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus pasos dan el mismo estado que antes. Ninguna tiene críticos todavía: los suman las nuevas de la tarea 12. Las que hayas guardado antes ya no sirven.
+
+El Gunner se acerca hasta 170 px, avisa medio segundo con una bala que crece en la punta del arma, dispara y se corre de costado. Si está a menos de 100 px, también se va para atrás. Sus números están en `gun`, dentro de su tipo. Sus balas van en una lista propia del estado, `enemyBullets`: las frenan las coberturas, a las que dañan, y las paredes; atraviesan a los otros enemigos y se esquivan con un salto. En pantalla van por encima de todo. Falta que el autor juzgue la dificultad, el aviso, la estela y el sonido `disparo-enemigo`.
+
+El autor casi no veía la estela de los tiros. Ahora es el doble de larga, más gruesa y maciza, y cada tiro lleva atrás un brillo del color del jugador (`balas/brillo`). Falta que lo vuelva a juzgar.
+
+El Brick combina `touch`, `shield` y `smashesCovers`. Su escudo cubre 120° (`shield.arc`) y gira 90° por segundo (`shield.turn`): el GDD pide que se lo pueda rodear y no decía a qué velocidad gira. Medido en una sala vacía, corriendo alrededor se le gana la espalda en 0,7 s a 50 px y en 3,4 s a 80; a 120 px, nunca. Falta que el autor lo juzgue.
+
+El escudo frena el tiro entero: tampoco pasan el ácido ni Saw. Bounce rebota en él, y On Hit se activa igual. Contra él no se sortean críticos. Lo que sale de un arma tirada lo ignora. Se ve con un destello y chispas, y suena `escudo`, que falta que el autor escuche.
+
+El Brick no rodea las coberturas ni se sube: las rompe apenas las toca, y a un barril rojo lo enciende. Si explota adelante suyo, no lo lastima.
+
+Cuánto corre una explosión a cada tipo es `blastPush`: 24, 24 y 10. También empujan los barriles. Giant le suma sus 12 px.
+
+**Error encontrado con el Brick, que ya estaba.** Pegado a la esquina de una plataforma, un enemigo creía que podía ir derecho y quedaba trabado para siempre. Está corregido en `chase-field.ts`, con su prueba. Llega a toda la sala, plataformas incluidas.
+
+Ese arreglo cambia por dónde caminan las Rats, así que las cinco partidas grabadas se volvieron a calcular en Chrome, y Node da lo mismo en todos los pasos. Antes del arreglo, el formato nuevo daba el mismo estado que el viejo en todos. `chrome-tirar-y-comer` se grabó de nuevo, con cuatro jugadores manejados por reglas simples: con los controles viejos ya no se tiraban la SMG ni el Cannon. Ninguna tiene Gunners, Bricks ni críticos: los suman las de la tarea 12. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: el escudo en ocho direcciones, los tiros y Blast de frente, el arma tirada y los tres tipos juntos. Con 20 Rats, 6 Gunners y 6 Bricks, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: Bounce contra el escudo, cómo rompe las coberturas y el Brick subiendo a una plataforma; están cubiertos por pruebas del núcleo.
+
+Mirado en Chrome sin ventana: el Gunner, su aviso y sus balas, y los números de daño de tiros, Blast, ácido al pegar y armas tiradas. Con 20 Rats, 6 Gunners y una SMG con Double, Nail y Bounce sin parar, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima de una bala, el tiro a quien está en una plataforma y el número del ácido por segundo; los dos primeros están cubiertos por pruebas del núcleo.
+
+Los charcos están en `content/charcos.json` y en el panel (`puddles`). Qué charco deja cada pieza es `puddle`, en `piezas.json`, y el tamaño según el enemigo, `puddle`, en `enemigos.json`. Muerden 10 veces por segundo, y cuentan los pies: el que salta pasa por encima. Dos encimados no suman, vale el más fuerte. Lastiman un óvalo un poco más chico que el dibujo.
+
+Lo que no estaba escrito, para que el autor lo juzgue: si la lava mata a un enemigo corroído, el charco es de lava; quien muere **por** un charco deja otro, pero si lo mata un clavo mientras lo pisa, no; y el daño de un charco es de quien lo dejó, para la Streak. Sobre una plataforma el charco se corre para no salirse del borde, y si se rompe la caja que tenía debajo, cae al piso.
+
+El jugador que pisa uno se tiñe de a ratos con su color, y suena `quemadura`. Al aparecer suena `charco`. Falta que el autor escuche los dos. Las manchas de los tiros ahora son más chicas, más apagadas y duran 4 segundos. Los huesos en el piso van debajo de los charcos: tapaban al de las Rats la mitad de lo que dura.
+
+Sin charcos, las cinco partidas grabadas dan el mismo estado que antes en todos los pasos. Con charcos cambian las dos que matan con ácido o lava, y se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: los seis charcos, sobre el piso, una plataforma y una caja, el jugador parado en los dos, el barril que explota, y peleas con Acid y con Lava. Con 32 enemigos y 8 charcos grandes, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima y cuánto frena el ácido; están cubiertos por pruebas del núcleo.
+
+La Streak de cada jugador está en `src/core/streak/`, y sus números en `content/streak.json` y en el panel (`streak`). El panel de depuración muestra nivel, bajas y segundos que quedan. El núcleo avisa `streakRaised`, `streakCut` y, en `enemyKilled`, a quiénes les suma (`killers`): con eso se arma lo que se ve, y la tarea 8 decide qué cae.
+
+Lo que no estaba escrito, para que el autor lo juzgue: al Brick hay que sacarle vida para que llene el tiempo, y lo que frena el escudo no cuenta, tampoco para compartir la baja; el ácido por segundo y los charcos sí. Una Streak en cero no empieza por pegarle a un Brick. Al cortarse, x3 queda en x2 con sus 2 segundos enteros. A un caído no le suman las bajas. Un barril que encendió un enemigo no le suma a quien lo mata, salvo que le haya pegado antes.
+
+La Streak no cambia nada de lo demás: sin sus campos, las cinco partidas grabadas dan el mismo estado que antes en todos los pasos. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
+
+En pantalla, la Streak va al lado del panel de cada uno, del lado del medio: el número, el arma que sueltan sus enemigos, con uno, dos o tres lugares llenos, y la barra. Sin ninguna baja, no está. De cada baja salta una calavera por jugador que la ganó: gira 0,3 s, vuela y llega en menos de un segundo. El número sube cuando llega, no antes. Las que salen a menos de 10 pasos y 120 px se juntan en una, que vale por todas. Van por debajo de las balas enemigas. Está en `src/ui/hud/` (`streaks.ts`, `skull-flights.ts`, `streak-look.ts`).
+
+La barra y el número titilan en rojo en el último 40% del tiempo, salvo que esté frenado, y quedan en rojo un momento al cortarse. Los colores son marfil en x1, ámbar en x2 y violeta en x3. El cartel (“¡Streak x2!”) va un renglón más arriba que los otros. Lo que no estaba escrito: la primera baja no lleva cartel ni sonido, y perder una de x1 tampoco suena, porque pasaría con cada baja suelta. Los sonidos son `streak-sube` y `streak-se-corta`.
+
+Mirado en Chrome sin ventana, a tamaño real y en cuadros seguidos: una calavera, varias que se juntan, bajas seguidas al pasar a x3, los dos cortes, el jugador que cae, el que queda atrás del panel, y bajas compartidas entre cuatro. Con 24 bajas por segundo y cuatro jugadores, 60 cuadros por segundo, sin ninguno largo. Sin mirar: una baja arriba de una plataforma, el cartel junto con otro y mandos reales. Falta que el autor juzgue todo esto, y que escuche los dos sonidos.
+
+Las oleadas están en `content/oleadas.json` y en el panel (`waves`). De cada tipo dice desde qué oleada viene, cuántos, cuántos más en cada una (`growth`) y el tope con un jugador (`most`). La primera trae 6 Rats; los Gunners entran en la segunda y el Brick en la tercera. La próxima entra medio segundo después de que quedan 2 enemigos o menos, repartida entre los dos puntos más lejanos. Si caen todos, vuelve la primera. El panel muestra el número de oleada, y al entrar suena `oleada`, que falta que el autor escuche.
+
+Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador en pie, y además las que suelta cada tipo (`weaponDrop`, en `enemigos.json`). Cuántas piezas traen depende de la Streak más alta entre los que se llevaron la baja (`pieces`, en `streak.json`). Ahora también sueltan armas los que mueren en un charco. Lo que la segura esperó de más vale para la próxima, y si nadie mata a nadie se juntan dos como mucho. La chance de más piezas raras en x3 espera a que existan.
+
+**El Brick trababa la llegada a x3**, como dijo el autor. Medido con un bot provisorio, que no está en el repo: con los grupos de antes no llegó nunca a x3 y el 70% del tiempo quedaban solo Bricks. Con las oleadas llega en unos 20 segundos, pasa cerca del 8% del tiempo en x3 y quedan solo Bricks el 8%. El tope de Bricks es 2, para que solos no frenen la próxima. No se le tocó la vida. Un bot no juega como una persona: los números finos son de la tarea 10.
+
+**El límite para que entre la próxima crece con los jugadores**, por decisión del autor (29 dic 2026): 2, 3, 4 y 5 enemigos, igual que la oleada. Con el límite fijo en 2, cuatro bots pasaban el 37% del tiempo solo con Bricks (5 por oleada); con 5, el 15%.
+
+Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms. En la tarea 12 ya no aparecieron. Sin mirar: el arma que suelta un Brick.
+
+La vida está en `content/vida.json` y en el panel (`healthDrops`), y cuánto la suelta cada tipo, en `healthDrop` de `enemigos.json`. Cae igual que las armas, con el mismo código (`drops/falling.ts`) y los números de `fall`. Los 6 segundos cuentan desde que toca el piso, y en el último segundo y medio la cruz titila. La agarra el más cercano. Con la vida llena no se agarra, y sigue ahí para otro: el autor lo aprobó y está en el GDD.
+
+Al curarse, el jugador titila en verde y sale el número de lo que recuperó. La cruz gira, y pasa rápido de canto para que casi siempre se vea que es una cruz. Falta que el autor juzgue eso, si se distingue del ácido, y el sonido `curarse`.
+
+A las cinco partidas grabadas se les sumó la vida con chance cero: sin el campo nuevo, todos sus pasos dan el mismo estado que antes. Ninguna tiene vida que cae: la suman las de la tarea 12. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: la vida que suelta una Rat, cómo rebota, en el piso, sobre una plataforma, al lado de ácido y de un arma, cuando titila, al agarrarla y con cuatro jugadores. Sin mirar: la que cae sobre una caja, la que sueltan un Gunner y un Brick, y curarse parado en ácido.
+
+Los bots están en `tools/bots/`, y por qué son así, en `docs/decisiones/0009-bots.md`. `npm run bots` juega las 200 partidas de la meta en unos 2 minutos y medio. Se puede cambiar con `-- --runs 48 --players 4 --minutes 3 --seed 1`, y probar un número sin tocar los archivos con `--set waves.kinds.rat.count=4`, con los nombres del panel.
+
+**Con los números de ahora se cumple la meta, y no se cambió ninguno.** En 200 partidas de 5 minutos con un jugador, cae el 42%, corta la Streak 7,3 veces por minuto y pasa el 33% del tiempo en x3. Un bot más torpe cae el 68% y uno más hábil, el 23% (40 partidas cada uno).
+
+De las 84 que caen, 60 lo hacen en los dos primeros minutos, con pocas piezas: 35, 25, 7, 12 y 5 en cada minuto. Después la build crece más que las oleadas. Empezar con 4 Rats en lugar de 6 parece bajar las caídas (33% contra 52% en 48 partidas), pero con tan pocas no es seguro. Falta que el autor diga si el arranque le resulta duro.
+
+**Para que el autor decida: con más jugadores, a los bots les resulta demasiado fácil.** Con dos cayeron juntos en 1 de 16 partidas, y con cuatro no cayó ninguno de los 32 jugadores de 8 partidas. Duplicar los enemigos por cada jugador que se suma tampoco alcanzó. Los bots no se estorban como las personas, así que falta probarlo con gente. No se cambió nada: el 50% lo decidió el autor.
+
+Para que las partidas de los bots entren en pocos minutos, el núcleo dejó de repetir cuentas: el camino de los enemigos se arma solo hasta donde hace falta, y los obstáculos de la sala, una vez por sala. Las cinco partidas grabadas dan el mismo estado en todos los pasos. No se volvió a mirar en Chrome.
+
+La sala de prueba es `content/salas/sala-peligros.tmj`. Se elige en el panel, en “Sala”, y al recargar vuelve la de siempre. Los números están en `content/peligros.json` y en el panel (`hazards`). Lo que comparten los peligros, y lo que van a pedir los que faltan, está en `docs/decisiones/0010-peligros.md`.
+
+La cinta lleva 60 px por segundo hacia la derecha, y termina justo en la prensa. Mueve a jugadores, enemigos, armas y vida, pero no a los charcos. La prensa cae cada 3 s. A pedido del autor, está siempre a la vista, colgada de un brazo que llega hasta el borde de arriba de la sala. En los últimos 0,8 s la placa del piso titila en rojo y la prensa baja. Quien queda atrás se ve como silueta, igual que con las plataformas. Al pegar, la pantalla tiembla hasta 3 px, solo si la prensa está a la vista. La prensa y el brazo tienen PNG propios, con los colores de la sala, porque el original resaltaba demasiado. Saca 30 a los jugadores y los empuja afuera, y 100 a los enemigos.
+
+Lo que no estaba escrito: la prensa también le pega al que salta; el medio segundo sin daño después de un golpe también protege de ella; si alguien le pegó al enemigo en los últimos 2 segundos, la baja es suya, como con los barriles; y a las armas y la vida no les hace nada. El autor aprobó que le pegue al que salta y de quién es la baja: están en el GDD.
+
+Los peligros no guardan nada en el estado: las cinco partidas grabadas dan lo mismo en todos los pasos. A las cinco se les sumó el contenido nuevo; las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: la cinta con un jugador, un Brick, un arma y una vida; la prensa sobre dos Rats y un Brick, sobre uno y sobre cuatro jugadores; el Gunner que la rodea, y el cambio de sala. En 15 minutos de bots en esa sala, ningún enemigo quedó trabado. Sin mirar: mandos reales. Falta que el autor escuche `prensa`.
+
+**Cierre técnico.** Hay dos partidas grabadas nuevas, jugadas por bots en Chrome con los números de ahora, y Node da lo mismo en todos los pasos. `chrome-tres-enemigos`, 70 segundos con cuatro jugadores, llega a la oleada 12: críticos y bajas de los tres enemigos, escudos, los dos charcos, vida y toda la Streak. `chrome-cinta-y-prensa`, 45 segundos con dos jugadores: la prensa les pega a enemigos y a un jugador, y la sala vuelve a empezar. Una prueba controla que no les falte nada de eso.
+
+Las cadenas y las armas tiradas al azar ahora también pegan contra Bricks. `random-fights.test.ts` suma 48 peleas enteras con cuatro jugadores que hacen cualquier cosa, los tres enemigos, charcos, una cinta y una prensa. En cada paso controla los topes, que nadie salga de la sala y que cada enemigo pierda justo la vida que se avisó. No encontró errores. Con dos fallas puestas a propósito, las detecta.
+
+**Rendimiento** con cuatro jugadores que no mueren, desde la oleada 15 y con hasta 58 enemigos, en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo, sin ninguno largo de 1500 en cada caso. De los 16,7 ms de cada cuadro, el código usa unos 4 con las armas que caen, en las dos salas; 5 a 6 con ácido o lava, 8 charcos y explosiones; y 7 en lo peor, sierras que rebotan con las 256 balas al tope, con un pico de 17. Falta medirlo con cuatro mandos reales y a pantalla completa.
+
+**Encontrado al empezar el cierre.** Quien quedaba quieto justo en la unión de dos pedazos de cinta se frenaba ahí, y también las armas y la vida. Está corregido, con su prueba, y las siete partidas grabadas dan lo mismo. Lo que cae detrás de una prensa o de una plataforma ahora se ve como silueta: antes la cabeza de la prensa tapaba la vida entera. Mirado en Chrome sin ventana, además: el salto sobre la cinta, un caído arriba de ella, el Brick que rompe una cobertura y Bounce contra el escudo.
+
+Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
+
+### Decidido por el autor (29 dic 2026)
+
+- **Escudo del Brick.** PNG aparte, que gira a su alrededor. Cubre 120° adelante y anula el daño de tiros y explosiones que vienen de ese lado, pero **no el empujón**. Bounce rebota en él y On Hit se activa igual. Lo que sale de un arma tirada lo ignora.
+- **Las explosiones empujan a los enemigos:** 24 px a una Rat o a un Gunner y 10 a un Brick. Los tiros con Giant que frena el escudo también empujan.
+- **Críticos.** Chance base: SMG 5%, Pistol 10%, Cannon 15%. Pegan el doble. Se sortean en cada golpe a cada enemigo y valen para todo lo que sale de la cadena, también Blast y las armas tiradas, con la chance de su chasis. No valen para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena el escudo.
+- **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte. El autor vio el estallido detrás y no le gustó: pidió que los números suban con aceleración y se apaguen, y que el crítico aparezca de golpe en su lugar, más grande, y empuje a los otros hacia los lados. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
+- **Sweet Tooth**, pieza del taller para la fase 6: normal, 60 Fangs, +15 puntos de crítico a todas las armas. Ocupa un slot fijo.
+- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos con un jugador, y ese límite crece igual que la oleada. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
+- **Gunner:** 30 de vida, 90 px/s, 10 por bala, un tiro cada 2 s con 0,5 s de aviso. Le puede pegar a quien está en una plataforma.
+- **Brick:** 160 de vida, 55 px/s, 20 al tocar.
+- **Charcos, por segundo:** el ácido saca 10 a enemigos y 5 a jugadores, y frena un 40%. La lava saca 40 y 12. No dan ni respetan el medio segundo sin daño. Quien muere en uno deja otro. Un enemigo corroído lo deja siempre, lo remate lo que lo remate.
+- **Vida:** cura 20. La sueltan el 4% de las Rats, el 15% de los Gunners y el 50% de los Bricks.
+- **Armas:** además de la garantizada cada 15 s, sueltan una el 2% de las Rats, el 10% de los Gunners y el 40% de los Bricks. De 1, 2 y 3 piezas: x1, 70, 25 y 5%; x2, 35, 50 y 15%; x3, 15, 45 y 40%.
+- **Streak.** También suman los pisotones, a quien los dio, y los barriles, a quien los encendió. Se hace completa en esta fase; la 5 solo agrega los colores de los personajes.
+- Solo se aplasta a las Rats. El ácido sigue verde: la vida se distingue por el haz y la cruz.
+- **Meta de los bots:** 200 partidas de 5 minutos con un jugador. Cae antes del final entre el 30 y el 70%, corta la Streak al menos una vez por minuto y pasa menos del 40% del tiempo en x3.
+- La música espera a la fase 8.
+- **Trampas del escenario.** Además de los peligros del GDD, eligió tres: el botón al que se le dispara, la grúa con carga y una sierra gigante que se columpia en una parte de una sala. Se suman a los cinco peligros; las otras ideas quedan afuera.
+  - La baja es de quien activó la trampa, como con los barriles. Si va por ritmo fijo, no es de nadie.
+  - La que activa un jugador también lastima a sus compañeros.
+  - Las Rats no las esquivan, los Gunners sí, y el Brick las cruza y aguanta.
+  - Siempre avisan, afectan a los dos bandos, se pasan sin esperar y no lastiman desde fuera de la pantalla. Una principal por sala y una secundaria como mucho.
+  - Las salas se hacen más largas, no más grandes en todo: arena, pasillo de unos 1600 × 400 y anillo.
+  - Al cerrar la fase 4 se arma una sala de prueba con una cinta y una prensa.
+  - Los cambios ya están en el GDD y en el PLAN, con la aprobación del autor.
 
 ## Tareas de la fase 3 (cerrada)
 
@@ -139,7 +283,7 @@ Magnet dobla el tiro hasta 270° por segundo hacia la Rat más cercana a menos d
 
 Acid saca 5 al pegar y 5 más por segundo durante 3 segundos: una gota sola mata a una Rat (`pieces.acid.corrosion` en el panel). No se acumula: otro golpe vuelve a contar los 3 segundos, sin atrasar la próxima mordida, y vale el más fuerte. La Rat se ve verde mientras dura. Si muere por el ácido, On Kill actúa ahí mismo, y la baja es del último tiro que la corroyó. A las coberturas solo les hace el golpe. Lava vuela a 430 px/s y saca 20: mata a una Rat de un tiro. Falta que el autor lo juzgue.
 
-Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. El autor las tomó por charcos, y decidió dejarlas como están (29 dic 2026). Los charcos son de la fase 4: cuando lleguen, revisar que no se confundan.
+Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. El autor las tomó por charcos, y decidió dejarlas como están (29 dic 2026). En la fase 4, con los charcos, se achicaron, se apagaron y duran 4 segundos.
 
 **Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
 
@@ -271,6 +415,6 @@ Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms
 
 | Control | Después de | Decisión  |
 | ------- | ---------- | --------- |
-| A       | Fase 3     | Pendiente |
+| A       | Fase 3     | Aprobado  |
 | B       | Fase 6     | Pendiente |
 | C       | Fase 8     | Pendiente |

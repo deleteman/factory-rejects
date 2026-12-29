@@ -20,7 +20,7 @@ const TOUCHING = 1e-6;
 const MAX_PUSHES = 8;
 
 /** Lo que hay que mover un círculo para sacarlo de un rectángulo. En cero, si no se tocan. */
-function pushOut({ x, y }: Vector, radius: number, solid: Rect): Vector {
+export function exitFrom({ x, y }: Vector, radius: number, solid: Rect): Vector {
   const right = solid.x + solid.width;
   const bottom = solid.y + solid.height;
   const away = { x: x - clamp(x, solid.x, right), y: y - clamp(y, solid.y, bottom) };
@@ -44,7 +44,7 @@ function pushOut({ x, y }: Vector, radius: number, solid: Rect): Vector {
 
 /** Cuánto se mete un círculo en un rectángulo. */
 export function overlap(center: Vector, radius: number, solid: Rect): number {
-  return vectorLength(pushOut(center, radius, solid));
+  return vectorLength(exitFrom(center, radius, solid));
 }
 
 /** Si un círculo pisa un rectángulo. Apoyarse contra su borde no cuenta. */
@@ -57,7 +57,7 @@ function deepestPush(center: Vector, radius: number, solids: readonly Rect[]): V
   let deepest: Vector | null = null;
   let depth = TOUCHING;
   for (const solid of solids) {
-    const push = pushOut(center, radius, solid);
+    const push = exitFrom(center, radius, solid);
     const length = vectorLength(push);
     if (length <= depth) continue;
     deepest = push;
@@ -88,6 +88,10 @@ export function resolvePosition(
   }
   // No entra: se queda donde estaba.
   return { ...from };
+}
+
+export function isInside({ x, y }: Vector, area: Rect): boolean {
+  return x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.height;
 }
 
 /**

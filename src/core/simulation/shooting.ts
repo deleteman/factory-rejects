@@ -1,15 +1,24 @@
-import { bounceOff, entryInto } from '../collision/collision';
+import { bounceOff, entryInto, isInside } from '../collision/collision';
 import type { BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import { vectorLength, type Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
-import { firstHit, firstRat, grow, isInside, targetsNow } from './bullet-targets';
+import { firstHit, firstEnemy, grow, targetsNow } from './bullet-targets';
 import { damageCover } from './covers';
+import type { PlayerId } from './commands';
 import type { SimulationEvent } from './events';
 import { steer } from './homing';
-import { corrode, damageRat, ratTarget } from './rats/rat-damage';
+import { corrode, damageEnemy, enemyTarget } from './enemies/enemy-damage';
+import { bounceOffShield } from './enemies/shield';
+import { puddleFrom } from './puddles/leave-puddle';
 import { activeWeapon, buildOf, cooldownTicks } from './weapons/weapons';
-import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
+import type {
+  BulletState,
+  EnemyState,
+  HitSource,
+  PlayerState,
+  SimulationState,
+} from './simulation-state';
 import { closeShots, launch, openShot, planWith, releaseFrom } from './volley';
 
 /**
@@ -38,11 +47,12 @@ export function shoot(
 ): SimulationEvent[] {
   const weapon = activeWeapon(player);
   if (!weapon || weapon.shots === 0 || weapon.cooldown > 0) return [];
-  const { muzzleDistance, damageFactor } = content.chassis[player.active];
+  const { muzzleDistance, damageFactor, critChance } = content.chassis[player.active];
   weapon.shots--;
   weapon.cooldown = cooldownTicks(player.active, content);
   const { position, height, facing } = player;
-  const shot = openShot(state, player.id, planWith(buildOf(player), damageFactor, content));
+  const plan = planWith(buildOf(player), damageFactor, content);
+  const shot = openShot(state, { playerId: player.id, critChance, ignoresShields: false }, plan);
   const muzzle = { x: facing.x * muzzleDistance, y: facing.y * muzzleDistance };
   const origin = { position, height, facing, leaving: null, ...reachOf(player) };
   const blastAt = reachablePoint(state, { ...origin, distance: muzzle }, content);
@@ -105,6 +115,10 @@ function moveAll(
   return events;
 }
 
+function ownerOf({ shots }: SimulationState, { shot }: BulletState): PlayerId | null {
+  return shots.active.find(({ id }) => id === shot)?.playerId ?? null;
+}
+
 function directionOf({ velocity: { x, y } }: BulletState): Vector {
   const speed = vectorLength({ x, y });
   return { x: x / speed, y: y / speed };
@@ -124,11 +138,44 @@ function sourceOf(bullet: BulletState): HitSource {
   return { shot, step, height, overCovers, overPlatforms, facing: directionOf(bullet) };
 }
 
-/** Si ya terminó de atravesar a la Rat de la que salió, le puede volver a pegar. */
-function finishLeaving({ rats }: SimulationState, bullet: BulletState, content: GameContent) {
-  const rat = rats.alive.find(({ id }) => id === bullet.leaving);
-  const area = rat && grow(ratTarget(rat, bullet, content), bullet.radius);
+/** Si ya terminó de atravesar al enemigo del que salió, le puede volver a pegar. */
+function finishLeaving({ enemies }: SimulationState, bullet: BulletState, content: GameContent) {
+  const enemy = enemies.alive.find(({ id }) => id === bullet.leaving);
+  const area = enemy && grow(enemyTarget(enemy, bullet, content), bullet.radius);
   if (!area || !isInside(bullet.position, area)) bullet.leaving = null;
+}
+
+/** Le pega a ese enemigo, y ejecuta lo que sale al pegar. Un escudo no deja pasar el ácido. */
+function hitEnemy(
+  state: SimulationState,
+  { bullet, enemy }: { bullet: BulletState; enemy: EnemyState },
+  content: GameContent,
+): { blocked: boolean; events: SimulationEvent[]; released: BulletState[] } {
+  const { damage, knockback, corrosion } = bullet;
+  const source = sourceOf(bullet);
+  const { x, y } = source.facing;
+  const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
+  const by = state.shots.active.find(({ id }) => id === bullet.shot) ?? null;
+  const puddle = by && puddleFrom(by, bullet.step);
+  const blow = { damage, push, by, from: { x: -x, y: -y }, puddle };
+  const { killed, blocked, events } = damageEnemy(state, enemy, blow, content);
+  events.push(...impactOf(state, bullet));
+  if (corrosion && !blocked) corrode(enemy, corrosion, source);
+  const first = !bullet.hasHit;
+  bullet.hasHit = true;
+  const enemyWasHit = { enemy: enemy.id, killed, first, position: bullet.position };
+  const next = releaseFrom(state, source, enemyWasHit, content);
+  return { blocked, events: [...events, ...next.events], released: next.bullets };
+}
+
+/** Gasta un rebote contra ese escudo. Devuelve lo que le faltaba recorrer, para el otro lado. */
+function leaveShield(bullet: BulletState, enemy: EnemyState, left: Vector): Vector {
+  bullet.bounces--;
+  bullet.hits = [];
+  // De costado puede salir rozando el cuerpo: que no le pegue por adentro del escudo.
+  bullet.leaving = enemy.id;
+  bullet.velocity = bounceOffShield(bullet.velocity, enemy);
+  return bounceOffShield(left, enemy);
 }
 
 /** Recorre esa distancia. Si rebota, lo que le faltaba lo hace para el otro lado. */
@@ -137,35 +184,26 @@ function moveBullet(
   { bullet, distance }: { bullet: BulletState; distance: Vector },
   content: GameContent,
 ): { flying: boolean; events: SimulationEvent[]; released: BulletState[] } {
-  const { damage, knockback } = bullet;
   const events: SimulationEvent[] = [];
   const released: BulletState[] = [];
   let left = distance;
-  // Cada vuelta gasta un rebote o atraviesa a otra Rat, así que siempre termina.
+  // Cada vuelta gasta un rebote o atraviesa a otro enemigo, así que siempre termina.
   for (;;) {
     const from = bullet.position;
     const to = { x: from.x + left.x, y: from.y + left.y };
     const hit = firstHit(targetsNow(state, content, bullet), (area) => entryInto(from, to, area));
-    const ratHit = firstRat(state, bullet, to, content);
-    if (ratHit && (!hit || ratHit.at < hit.at)) {
-      const { rat } = ratHit.target;
-      bullet.position = { x: from.x + left.x * ratHit.at, y: from.y + left.y * ratHit.at };
-      const source = sourceOf(bullet);
-      const { x, y } = source.facing;
-      const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
-      const event = damageRat(state, rat, { damage, push });
-      events.push(event, ...impactOf(state, bullet));
-      const killed = event.type === 'ratKilled';
-      if (bullet.corrosion) corrode(rat, bullet.corrosion, source);
-      const first = !bullet.hasHit;
-      bullet.hasHit = true;
-      const ratWasHit = { rat: rat.id, killed, first, position: bullet.position };
-      const next = releaseFrom(state, source, ratWasHit, content);
-      events.push(...next.events);
-      released.push(...next.bullets);
-      if (!bullet.pierces) return { flying: false, events, released };
-      bullet.hits.push(rat.id);
-      left = { x: left.x * (1 - ratHit.at), y: left.y * (1 - ratHit.at) };
+    const enemyHit = firstEnemy(state, bullet, to, content);
+    if (enemyHit && (!hit || enemyHit.at < hit.at)) {
+      const { enemy } = enemyHit.target;
+      bullet.position = { x: from.x + left.x * enemyHit.at, y: from.y + left.y * enemyHit.at };
+      const struck = hitEnemy(state, { bullet, enemy }, content);
+      events.push(...struck.events);
+      released.push(...struck.released);
+      left = { x: left.x * (1 - enemyHit.at), y: left.y * (1 - enemyHit.at) };
+      const goesOn = struck.blocked ? bullet.bounces > 0 : bullet.pierces;
+      if (!goesOn) return { flying: false, events, released };
+      if (struck.blocked) left = leaveShield(bullet, enemy, left);
+      else bullet.hits.push(enemy.id);
       continue;
     }
     if (!hit) {
@@ -175,13 +213,15 @@ function moveBullet(
     }
     const { target, area, at } = hit;
     if (target.cover !== undefined) {
-      events.push(damageCover(state, { cover: target.cover, damage }, content));
+      const by = ownerOf(state, bullet);
+      const { damage } = bullet;
+      events.push(damageCover(state, { cover: target.cover, damage, by }, content));
     }
     bullet.position = { x: from.x + left.x * at, y: from.y + left.y * at };
     events.push(...impactOf(state, bullet));
     if (bullet.bounces === 0) return { flying: false, events, released };
     bullet.bounces--;
-    // De vuelta, les puede pegar otra vez a las que ya atravesó.
+    // De vuelta, les puede pegar otra vez a los que ya atravesó.
     bullet.hits = [];
     const turn = bounceOff(from, to, area);
     const { velocity } = bullet;

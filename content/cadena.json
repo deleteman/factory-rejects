@@ -1,5 +1,6 @@
 {
   "fan": 8,
   "hitTurn": 45,
+  "critFactor": 2,
   "weakNail": { "speed": 600, "damage": 5, "radius": 3 }
 }

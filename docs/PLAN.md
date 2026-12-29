@@ -182,6 +182,7 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 - Gunner y Brick, armados combinando comportamientos chicos.
 - Director simple: oleadas, y al menos un arma cada 15 segundos por jugador.
 - Drops de vida, Streak con bajas compartidas, charcos.
+- Al final, sala de prueba con una cinta y una prensa, para saber qué base común piden los peligros.
 
 **Listo cuando:** un bot sobrevive y muere en proporciones razonables, y la Streak se corta de vez en cuando.
 
@@ -215,6 +216,7 @@ Recién acá conviene invertir en herramientas, porque ya se sabe qué contenido
 ### 8. Una etapa terminada
 
 - The Scrapheap con tres salas, puertas, oleada final, aprendizaje jugando y calidad final de arte y sonido.
+- The Scrapheap estrena la caída de cajas y la grúa.
 
 **Control C.** Esta etapa es la vara para las otras cuatro. Si algo cuesta demasiado de producir, se cambia ahora.
 
@@ -222,6 +224,7 @@ Recién acá conviene invertir en herramientas, porque ya se sabe qué contenido
 
 - Un bioma por vez, y cada uno estrena un peligro: cintas, prensas, lava, huevos.
 - The Press junto con The Shredder, y Management al final.
+- The Shredder suma el botón y la sierra gigante.
 - Tienda completa, con rarezas, carta tapada, oferta y legendarias.
 - De 2 a 4 jugadores, con el rendimiento medido en la peor sala.
 

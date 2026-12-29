@@ -55,6 +55,14 @@ const tilesets = {
         ...shape(24),
         properties: [{ name: 'cuelga', type: 'int', value: 14 }],
       },
+      {
+        ...{ id: 9, type: 'Cinta', image: '../belt.png', imagewidth: 26, imageheight: 34 },
+        ...shape(24),
+      },
+      {
+        ...{ id: 10, type: 'Prensa', image: '../plate.png', imagewidth: 26, imageheight: 34 },
+        ...shape(24),
+      },
     ],
   },
 };
@@ -125,6 +133,7 @@ describe('una sala de Tiled', () => {
         },
       ],
       decorations: [{ sprite: 'escenario/bone', x: 9, y: 9 }],
+      hazards: [],
       playerSpawns: [
         { x: 10, y: 5 },
         { x: 20, y: 5 },
@@ -162,6 +171,28 @@ it('una antorcha cuelga de la pared: se ve en su lugar, y apoya en el piso de ab
 it('una cobertura no puede colgar', () => {
   const covers = [{ ...box, gid: 18 }];
   expect(() => convertRoom(mapWith({ covers }), tilesets)).toThrow('tiene que ser un decorado');
+});
+
+describe('peligros', () => {
+  const hazards = (objects: object[]) => [{ name: 'peligros', type: 'objectgroup', objects }];
+  const belt = { ...box, gid: 19 };
+
+  it('de una cinta y de una prensa queda el piso que ocupan', () => {
+    const extra = hazards([belt, { ...belt, id: 8, gid: 20, y: 40 }]);
+    expect(convertRoom(mapWith({ covers: [], extra }), tilesets).hazards).toEqual([
+      { type: 'belt', area: { x: 28, y: 16, width: 24, height: 14 } },
+      { type: 'press', area: { x: 28, y: 26, width: 24, height: 14 } },
+    ]);
+  });
+
+  it('avisa si se enciman con una caja', () => {
+    expect(() => convertRoom(mapWith({ extra: hazards([belt]) }), tilesets)).toThrow('se encima');
+  });
+
+  it('en su capa no va otra cosa', () => {
+    const extra = hazards([{ ...box, id: 9 }]);
+    expect(() => convertRoom(mapWith({ covers: [], extra }), tilesets)).toThrow('Cinta o Prensa');
+  });
 });
 
 describe('plataformas', () => {

@@ -20,12 +20,33 @@
     "pack": "rubberduck-bang",
     "original": "cannon_04.ogg"
   },
+  "disparo-enemigo": {
+    "volumen": 0.4,
+    "espera": 0.06,
+    "variacion": 80,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_wpn_laser7.wav"
+  },
   "golpe": {
     "volumen": 0.35,
     "espera": 0.05,
     "variacion": 150,
     "pack": "rubberduck-breaking",
     "original": "bfh1_hit_05.ogg"
+  },
+  "critico": {
+    "volumen": 0.5,
+    "espera": 0.07,
+    "variacion": 120,
+    "pack": "rubberduck-wood-metal",
+    "original": "wood_slam_01.ogg + wood_cracking_04.ogg"
+  },
+  "escudo": {
+    "volumen": 0.45,
+    "espera": 0.07,
+    "variacion": 120,
+    "pack": "rubberduck-wood-metal",
+    "original": "metal_hit_01.ogg"
   },
   "explosion": {
     "volumen": 0.45,
@@ -47,6 +68,34 @@
     "variacion": 60,
     "pack": "rubberduck-rpg",
     "original": "spell_fire_07.ogg"
+  },
+  "oleada": {
+    "volumen": 0.3,
+    "espera": 1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_alarm_loop3.wav"
+  },
+  "charco": {
+    "volumen": 0.35,
+    "espera": 0.1,
+    "variacion": 150,
+    "pack": "rubberduck-rpg",
+    "original": "creature_slime_02.ogg"
+  },
+  "prensa": {
+    "volumen": 0.45,
+    "espera": 0.1,
+    "variacion": 60,
+    "pack": "rubberduck-wood-metal",
+    "original": "metal_slam_01.ogg"
+  },
+  "quemadura": {
+    "volumen": 0.4,
+    "espera": 0.4,
+    "variacion": 100,
+    "pack": "rubberduck-rpg",
+    "original": "spell_fire_06.ogg"
   },
   "cobertura-rota": {
     "volumen": 0.5,
@@ -90,6 +139,13 @@
     "pack": "subspaceaudio-512",
     "original": "sfx_wpn_reload.wav"
   },
+  "curarse": {
+    "volumen": 0.4,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_powerup13.wav"
+  },
   "tirar": {
     "volumen": 0.35,
     "espera": 0.05,
@@ -103,6 +159,20 @@
     "variacion": 60,
     "pack": "rubberduck-creature",
     "original": "eat_02.ogg"
+  },
+  "streak-sube": {
+    "volumen": 0.4,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_powerup8.wav"
+  },
+  "streak-se-corta": {
+    "volumen": 0.4,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_error15.wav"
   },
   "paso": {
     "volumen": 0.14,

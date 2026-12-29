@@ -62,10 +62,10 @@ describe('partida grabada', () => {
   it('puede empezar en plena pelea, con tiros volando, ácido y un barril encendido', () => {
     const footprint = { x: 500, y: 100, width: 30, height: 30 };
     const barrel = { sprite: 'barril', x: 515, y: 130, footprint, explosive: true as const };
-    const { enemies, room } = content;
+    const { waves, room } = content;
     const fight = {
       ...content,
-      enemies: { ...enemies, groups: { ...enemies.groups, size: 6 } },
+      waves: { ...waves, kinds: { rat: { from: 1, count: 6, growth: 0, most: 6 } } },
       room: { ...room, covers: [barrel] },
     };
     const state = createSimulation(42);
@@ -79,12 +79,12 @@ describe('partida grabada', () => {
     const [player] = state.players;
     if (!player) throw new Error('El jugador no se sumó');
     arm(player, { slots: ['double', 'magnet', 'onKill'], weapon: ['acid', 'blast'] });
-    const isCorroded = () => state.rats.alive.some(({ corrosion }) => corrosion);
+    const isCorroded = () => state.enemies.alive.some(({ corrosion }) => corrosion);
     for (let tick = 0; tick < 600 && !(isCorroded() && state.bullets.length > 0); tick++) {
       stepSimulation(state, commands, fight);
     }
     expect(isCorroded()).toBe(true);
-    state.covers = [{ index: 0, health: 0, fuse: 3 }];
+    state.covers = [{ index: 0, health: 0, fuse: 3, litBy: null }];
     const replay = createReplay(42, fight, state);
     for (let tick = 0; tick < 120; tick++) {
       stepSimulation(state, commands, fight);

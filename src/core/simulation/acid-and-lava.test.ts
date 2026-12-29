@@ -8,12 +8,12 @@ function hitRat(build: Partial<Build>, { health = 1000, ticks = 0 } = {}) {
   const { state, events, step, fire } = game;
   // Que no muerda: acá no importa.
   game.player.safeTicks = 1_000_000;
-  state.rats.alive = [ratAt(0, 200, health)];
+  state.enemies.alive = [ratAt(0, 200, health)];
   events.length = 0;
   fire();
   for (let tick = 0; tick < 30 && events.length === 0; tick++) step();
   step(ticks);
-  return { ...game, health: () => state.rats.alive[0]?.health };
+  return { ...game, health: () => state.enemies.alive[0]?.health };
 }
 
 describe('Acid', () => {
@@ -27,13 +27,19 @@ describe('Acid', () => {
       lost.push(1000 - (health() ?? 0));
     }
     expect(lost).toEqual([5, 10, 15, 20, 20, 20]);
-    expect(state.rats.alive[0]?.corrosion).toBeNull();
+    expect(state.enemies.alive[0]?.corrosion).toBeNull();
   });
 
   it('cada mordida avisa, y una sola gota mata a una Rat en 3 segundos', () => {
     const { events, state } = hitRat(acid, { health: 20, ticks: 180 });
-    expect(events.map(({ type }) => type)).toEqual(['ratHit', 'ratHit', 'ratHit', 'ratKilled']);
-    expect(state.rats.alive).toEqual([]);
+    expect(events.map(({ type }) => type)).toEqual([
+      'enemyHit',
+      'enemyHit',
+      'enemyHit',
+      'enemyKilled',
+      'puddleLeft',
+    ]);
+    expect(state.enemies.alive).toEqual([]);
   });
 
   it('no se acumula: otro golpe vuelve a contar los 3 segundos, sin atrasar la mordida', () => {
@@ -42,7 +48,7 @@ describe('Acid', () => {
     step(29);
     // Dos golpes y la primera mordida, que llega al segundo del primero.
     expect(1000 - (health() ?? 0)).toBe(15);
-    expect(state.rats.alive[0]?.corrosion?.bitesLeft).toBe(2);
+    expect(state.enemies.alive[0]?.corrosion?.bitesLeft).toBe(2);
     step(300);
     expect(1000 - (health() ?? 0)).toBe(5 + 5 + 3 * 5);
   });
@@ -60,7 +66,7 @@ describe('Acid', () => {
     arm(player, { weapon: ['acid'] });
     fire();
     step(20);
-    expect(state.rats.alive[0]?.corrosion?.damage).toBe(7.5);
+    expect(state.enemies.alive[0]?.corrosion?.damage).toBe(7.5);
   });
 
   it('On Kill también actúa si muere después, por el ácido', () => {
@@ -70,7 +76,7 @@ describe('Acid', () => {
     expect(state.bullets).toEqual([]);
     expect(state.shots.active).toHaveLength(1);
     step(10);
-    expect(state.rats.alive).toEqual([]);
+    expect(state.enemies.alive).toEqual([]);
     expect(state.bullets).toMatchObject([{ damage: 10 }]);
   });
 
@@ -78,7 +84,7 @@ describe('Acid', () => {
     const { state, step } = hitRat({ weapon: ['acid', 'onHit', 'nail'] }, { health: 20 });
     expect(state.bullets).toHaveLength(1);
     step(180);
-    expect(state.rats.alive).toEqual([]);
+    expect(state.enemies.alive).toEqual([]);
     expect(state.bullets).toEqual([]);
   });
 
@@ -94,6 +100,6 @@ describe('Lava', () => {
     fire();
     expect(state.bullets).toMatchObject([{ velocity: { x: 430 }, damage: 20, corrosion: null }]);
     const { events } = hitRat({ weapon: ['lava'] }, { health: 20 });
-    expect(events).toMatchObject([{ type: 'ratKilled' }]);
+    expect(events).toMatchObject([{ type: 'enemyKilled' }, { type: 'puddleLeft' }]);
   });
 });

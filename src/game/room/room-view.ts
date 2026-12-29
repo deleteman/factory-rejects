@@ -9,6 +9,7 @@ import {
 } from './platform-tiles';
 import { blinkCover, collapseCover, leaveRemains, type PieceImages } from './cover-view';
 import { flash } from './flash';
+import { hazardSprites } from './hazards-view';
 import { addOutline } from './outline';
 import { TORCH, TORCH_SPRITES, TorchLight } from './torch-light';
 import { FLOOR_DEPTH, JOINT_DEPTH, pieceDepth, raisedDepth, SHADOW_DEPTH } from './room-depth';
@@ -31,6 +32,7 @@ export function roomSprites(room: Room): string[] {
       ROUND_SHADOW,
       FLOOR_JOINT,
       ...TORCH_SPRITES,
+      ...hazardSprites(room),
       ...piecesOf(room).map(({ sprite }) => sprite),
     ]),
   ];

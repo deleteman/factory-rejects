@@ -122,10 +122,10 @@ describe('cuánto suelta la explosión', () => {
   it('Blast estalla donde explotó el arma', () => {
     const { state, player, throwIt } = game({ pistol: ['blast'] });
     if (player.weapons.pistol) player.weapons.pistol.shots = 0;
-    state.rats.alive = [ratAt(0, 280)];
+    state.enemies.alive = [ratAt(0, 280)];
     const events = throwIt();
     expect(events).toContainEqual(expect.objectContaining({ type: 'explosion', radius: 40 }));
-    expect(events).toContainEqual(expect.objectContaining({ type: 'ratKilled' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'enemyKilled' }));
   });
 });
 
@@ -188,11 +188,11 @@ describe('el vuelo', () => {
 
   it('si toca a una Rat explota ahí, la mata y los demás clavos siguen', () => {
     const { state, step, throwIt } = game();
-    state.rats.alive = [ratAt(0, 170)];
+    state.enemies.alive = [ratAt(0, 170)];
     const events = throwIt();
     expect(explosionOf(events)?.position.x).toBeLessThan(170);
     events.push(...step({}, 3));
-    expect(events).toContainEqual(expect.objectContaining({ type: 'ratKilled', rat: 0 }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'enemyKilled', enemy: 0 }));
     expect(state.bullets.length).toBeGreaterThanOrEqual(6);
   });
 

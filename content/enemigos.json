@@ -1,11 +1,51 @@
 {
-  "rat": {
-    "health": 20,
-    "damage": 10,
-    "runSpeed": 120,
-    "bodyRadius": 8,
-    "body": { "width": 20, "height": 26 },
-    "hop": { "warning": 0.5, "duration": 0.4, "height": 30 }
-  },
-  "groups": { "size": 6, "delay": 1.5, "spread": 24 }
+  "kinds": {
+    "rat": {
+      "health": 20,
+      "bodyRadius": 8,
+      "body": { "width": 20, "height": 26 },
+      "runSpeed": 120,
+      "blastPush": 24,
+      "puddle": "small",
+      "weaponDrop": 0.02,
+      "healthDrop": 0.04,
+      "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
+      "touch": { "damage": 10 },
+      "crushable": true
+    },
+    "gunner": {
+      "health": 30,
+      "bodyRadius": 8,
+      "body": { "width": 22, "height": 35 },
+      "runSpeed": 90,
+      "blastPush": 24,
+      "puddle": "medium",
+      "weaponDrop": 0.1,
+      "healthDrop": 0.15,
+      "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
+      "gun": {
+        "interval": 2,
+        "warning": 0.5,
+        "range": { "min": 100, "max": 170 },
+        "muzzleDistance": 40,
+        "bullet": { "speed": 215, "damage": 10, "radius": 4, "clearance": 12 }
+      },
+      "avoidsPresses": true
+    },
+    "brick": {
+      "health": 160,
+      "bodyRadius": 11,
+      "body": { "width": 32, "height": 46 },
+      "runSpeed": 55,
+      "blastPush": 10,
+      "puddle": "large",
+      "weaponDrop": 0.4,
+      "healthDrop": 0.5,
+      "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
+      "touch": { "damage": 20 },
+      "shield": { "arc": 120, "turn": 90 },
+      "smashesCovers": true,
+      "refillsStreak": true
+    }
+  }
 }

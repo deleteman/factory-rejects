@@ -44,8 +44,9 @@ const motionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('landing'), ticks: ticksSchema }),
 ]);
 
-const ratSchema = z.strictObject({
+const enemySchema = z.strictObject({
   id: z.int().nonnegative(),
+  kind: z.string(),
   position: vectorSchema,
   height: z.number(),
   motion: z.discriminatedUnion('type', [
@@ -71,6 +72,14 @@ const ratSchema = z.strictObject({
       }),
     })
     .nullable(),
+  gun: z
+    .strictObject({
+      cooldown: ticksSchema,
+      aiming: ticksSchema.nullable(),
+      side: z.literal([-1, 1]),
+    })
+    .nullable(),
+  hitBy: z.array(z.strictObject({ playerId: playerIdSchema, at: ticksSchema })),
 });
 
 const plannedFields = {
@@ -92,6 +101,7 @@ const plannedSchema = z.discriminatedUnion('type', [
     radius: z.number(),
     pierces: z.literal(true).optional(),
     corrosion: corrosionSchema.optional(),
+    puddle: z.string().optional(),
     ...plannedFields,
   }),
   z.strictObject({
@@ -117,6 +127,14 @@ const weaponSchema = z
   })
   .nullable();
 
+const droppedFields = {
+  position: vectorSchema,
+  height: z.number(),
+  velocity: vectorSchema,
+  rise: z.number(),
+  landed: z.boolean(),
+};
+
 const stateSchema = z.strictObject({
   tick: ticksSchema,
   random: z.strictObject({ value: z.int() }),
@@ -138,6 +156,7 @@ const stateSchema = z.strictObject({
       weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
       active: z.literal(CHASSIS_NAMES),
       unarmedTicks: ticksSchema,
+      streak: z.strictObject({ kills: z.int().nonnegative(), left: ticksSchema }),
     }),
   ),
   bullets: z.array(
@@ -167,6 +186,8 @@ const stateSchema = z.strictObject({
       z.strictObject({
         id: z.int().nonnegative(),
         playerId: playerIdSchema,
+        critChance: z.number(),
+        ignoresShields: z.boolean(),
         plan: z.array(plannedSchema),
         executionsLeft: z.int().nonnegative(),
       }),
@@ -178,12 +199,45 @@ const stateSchema = z.strictObject({
       index: z.int().nonnegative(),
       health: z.number(),
       fuse: ticksSchema.nullable(),
+      litBy: playerIdSchema.nullable(),
     }),
   ),
-  rats: z.strictObject({
-    alive: z.array(ratSchema),
+  enemies: z.strictObject({
+    alive: z.array(enemySchema),
     nextId: z.int().nonnegative(),
-    emptyTicks: ticksSchema,
+    wave: z.int().nonnegative(),
+    waitedTicks: ticksSchema,
+  }),
+  enemyBullets: z.array(
+    z.strictObject({
+      position: vectorSchema,
+      velocity: vectorSchema,
+      height: z.number(),
+      from: z.number(),
+      to: z.number(),
+      reach: z.number(),
+      flown: z.number(),
+      muzzleDistance: z.number(),
+      overCovers: z.boolean(),
+      overPlatforms: z.boolean(),
+      damage: z.number(),
+      radius: z.number(),
+      clearance: z.number(),
+    }),
+  ),
+  puddles: z.strictObject({
+    active: z.array(
+      z.strictObject({
+        id: z.int().nonnegative(),
+        kind: z.string(),
+        size: z.enum(['small', 'medium', 'large']),
+        position: vectorSchema,
+        height: z.number(),
+        ticks: ticksSchema,
+        by: playerIdSchema.nullable(),
+      }),
+    ),
+    nextId: z.int().nonnegative(),
   }),
   floorWeapons: z.strictObject({
     lying: z.array(
@@ -192,16 +246,18 @@ const stateSchema = z.strictObject({
         chassis: z.literal(CHASSIS_NAMES),
         pieces: weaponPiecesSchema,
         shots: z.int().nonnegative(),
-        position: vectorSchema,
-        height: z.number(),
-        velocity: vectorSchema,
-        rise: z.number(),
-        landed: z.boolean(),
+        ...droppedFields,
         basicOf: playerIdSchema.nullable(),
       }),
     ),
     nextId: z.int().nonnegative(),
     waitedTicks: ticksSchema,
+  }),
+  healthDrops: z.strictObject({
+    lying: z.array(
+      z.strictObject({ id: z.int().nonnegative(), ...droppedFields, ticks: ticksSchema }),
+    ),
+    nextId: z.int().nonnegative(),
   }),
   thrown: z.array(
     z.strictObject({

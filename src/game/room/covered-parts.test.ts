@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { RoomPiece } from '../../core/content/room-schema';
-import { coveredParts } from './covered-parts';
+import { coveredParts, platformCovers } from './covered-parts';
 import { pieceDepth } from './room-depth';
 
 const RADIUS = 8;
 // En la pantalla se ve de y = 176 a y = 260.
 const area = { x: 100, y: 200, width: 64, height: 60 };
-const platforms = { height: 24, cells: [], areas: [area] };
+const covers = platformCovers({ height: 24, cells: [], areas: [area] }, RADIUS);
 
 /** Un personaje de 40 × 40 con los pies en ese punto. */
 const bodyAt = (x: number, feet: number, height = 0) => ({
@@ -19,13 +19,13 @@ const bodyAt = (x: number, feet: number, height = 0) => ({
 
 describe('lo tapado por una plataforma', () => {
   it('el que está pegado atrás tiene tapados los pies', () => {
-    expect(coveredParts(bodyAt(130, 192), platforms, RADIUS)).toEqual([
+    expect(coveredParts(bodyAt(130, 192), covers)).toEqual([
       { x: 110, y: 176, width: 40, height: 20 },
     ]);
   });
 
   it('en la esquina, solo se tapa el lado de la plataforma', () => {
-    expect(coveredParts(bodyAt(100, 192), platforms, RADIUS)).toEqual([
+    expect(coveredParts(bodyAt(100, 192), covers)).toEqual([
       { x: 100, y: 176, width: 20, height: 20 },
     ]);
   });
@@ -36,7 +36,7 @@ describe('lo tapado por una plataforma', () => {
     ['encima, justo en el borde de atrás', bodyAt(130, 192.5, 24)],
     ['atrás y lejos', bodyAt(130, 150)],
   ])('%s no tiene nada tapado', (_name, body) => {
-    expect(coveredParts(body, platforms, RADIUS)).toEqual([]);
+    expect(coveredParts(body, covers)).toEqual([]);
   });
 });
 

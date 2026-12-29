@@ -1,0 +1,6 @@
+{
+  "heal": 20,
+  "duration": 6,
+  "bodyRadius": 6,
+  "pickup": { "distance": 20, "height": 20 }
+}

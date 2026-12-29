@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import type { Rect } from '../../core/collision/collision';
+import { coveredParts, type Cover } from './covered-parts';
 
 const PLAYER_COLOR = 0xb8d8e8;
 const ALPHA = 0.55;
 // Encima de toda la sala, y debajo del panel de depuración.
 const DEPTH = 100_000;
 
-/** Muestra en un solo color los pedazos tapados de un personaje. */
+/** Muestra en un solo color los pedazos tapados de un personaje o de algo que se agarra. */
 export class Silhouette {
   readonly #scene: Phaser.Scene;
   readonly #color: number;
@@ -17,8 +18,19 @@ export class Silhouette {
     this.#color = color;
   }
 
+  /** Lo que tapa algo de adelante se ve en un solo color. `depth` es dónde apoya. */
+  update(body: Phaser.GameObjects.Image, depth: number, covers: readonly Cover[]): void {
+    const { x, y } = body.getTopLeft();
+    const { displayWidth: width, displayHeight: height } = body;
+    this.#show(body, coveredParts({ x, y, width, height, depth }, covers));
+  }
+
+  hide(): void {
+    for (const piece of this.#pieces) piece.setVisible(false);
+  }
+
   /** Copia la pose de `body` y deja ver solo esas partes, que van en píxeles de la sala. */
-  show(body: Phaser.GameObjects.Image, parts: readonly Rect[]): void {
+  #show(body: Phaser.GameObjects.Image, parts: readonly Rect[]): void {
     for (const [index, part] of parts.entries()) this.#place(this.#pieceAt(index), body, part);
     for (const piece of this.#pieces.slice(parts.length)) piece.setVisible(false);
   }

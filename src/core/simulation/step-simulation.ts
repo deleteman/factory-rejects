@@ -3,7 +3,7 @@ import type { PlayerId, SimulationCommand } from './commands';
 import { advanceFuses } from './barrels';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
-import { createPlayer, isDown, ratsBite, restartWhenAllDown } from './health';
+import { createPlayer, isDown, touchPlayers, restartWhenAllDown } from './health';
 import {
   advanceKnockback,
   advanceMotion,
@@ -11,18 +11,26 @@ import {
   movePlayer,
   startJump,
 } from './player-movement';
-import { advanceCorrosion } from './rats/corrosion';
-import { crushRats } from './rats/rat-damage';
-import { advanceGroups } from './rats/rat-groups';
-import { advanceRats } from './rats/rat-movement';
+import { advanceHealthDrops, dropHealth, pickUpHealth } from './drops/health-drops';
+import { advanceCorrosion } from './enemies/corrosion';
+import { crushEnemies } from './enemies/enemy-damage';
+import { advanceStreaks } from '../streak/streak';
+import { advanceEnemyBullets } from './enemies/enemy-bullets';
+import { advanceEnemies } from './enemies/enemy-movement';
+import { advanceBelts } from './hazards/belts';
+import { advancePresses } from './hazards/presses';
+import { smashCovers } from './enemies/smash-covers';
+import { advanceWaves } from './enemies/waves';
+import { advancePuddles } from './puddles/advance-puddles';
+import { speedLeft } from './puddles/under-feet';
 import { advanceBullets, shoot } from './shooting';
 import {
   advanceFloorWeapons,
   dropBasicPistols,
-  dropWeapons,
   pickUpWeapons,
   replaceWeapon,
 } from './weapons/floor-weapons';
+import { dropWeapons } from './weapons/drop-weapons';
 import { advanceKeptPieces, markNext } from './weapons/keep-piece';
 import { advanceThrown, isSpent, throwActive } from './weapons/throw';
 import { coolWeapons, swapWeapon } from './weapons/weapons';
@@ -37,7 +45,7 @@ function control(
   const player = state.players.find(({ id }) => id === command.playerId);
   if (!player || isDown(player)) return [];
   if (command.jump) startJump(player);
-  movePlayer(player, command.move, current);
+  movePlayer(player, command.move, { content: current, speed: speedLeft(state, player, content) });
   facePlayer(player, command.move, command.aim);
   if (command.swap) swapWeapon(player, command.swap);
   if (command.mark) markNext(player);
@@ -67,7 +75,7 @@ function advancePlayer(
   advanceMotion(player, current);
   coolWeapons(player);
   if (player.safeTicks > 0) player.safeTicks--;
-  return player.height < height && !isDown(player) ? crushRats(state, player, current) : [];
+  return player.height < height && !isDown(player) ? crushEnemies(state, player, current) : [];
 }
 
 /** Avanza la partida un paso: modifica `state` y devuelve lo que pasó. */
@@ -97,11 +105,21 @@ export function stepSimulation(
   advanceFloorWeapons(state, current);
   dropBasicPistols(state, current);
   events.push(...pickUpWeapons(state, content));
-  dropWeapons(state, events, content);
-  advanceRats(state, current);
+  advanceHealthDrops(state, current);
+  events.push(...pickUpHealth(state, content));
+  events.push(...advanceEnemies(state, current));
+  advanceBelts(state, current);
+  events.push(...smashCovers(state, content));
+  events.push(...advanceEnemyBullets(state, content));
+  events.push(...advancePuddles(state, content));
+  events.push(...advancePresses(state, content));
   // Después de aplastar: a quien les cae encima no lo lastiman.
-  events.push(...ratsBite(state, current));
-  advanceGroups(state, current);
+  events.push(...touchPlayers(state, current));
+  events.push(...advanceStreaks(state, events, content));
+  // Con la Streak al día: de ella depende lo que cae.
+  dropWeapons(state, events, content);
+  dropHealth(state, events, content);
+  events.push(...advanceWaves(state, current));
   events.push(...restartWhenAllDown(state, content));
   state.tick++;
   return events;

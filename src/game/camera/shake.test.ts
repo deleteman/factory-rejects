@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Shake, shakeWithin } from './shake';
+import { isInView, Shake, shakeWithin } from './shake';
 
 const FRAME_MS = 1000 / 60;
 
@@ -27,6 +27,20 @@ describe('sacudida', () => {
 
   it('se termina sola en medio segundo', () => {
     expect(farthest(run([1]).slice(30))).toBe(0);
+  });
+});
+
+describe('lo que está en pantalla', () => {
+  const screen = { width: 640, height: 360 };
+  const scroll = { x: 100, y: 200 };
+
+  it.each([
+    ['en el medio', { x: 400, y: 400 }, true],
+    ['justo en la esquina', { x: 100, y: 200 }, true],
+    ['a la izquierda', { x: 99, y: 400 }, false],
+    ['abajo', { x: 400, y: 561 }, false],
+  ])('%s', (_name, point, seen) => {
+    expect(isInView(point, scroll, screen)).toBe(seen);
   });
 });
 

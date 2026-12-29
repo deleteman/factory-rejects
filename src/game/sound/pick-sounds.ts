@@ -4,48 +4,72 @@ export const SOUND_NAMES = [
   'disparo-pistol',
   'disparo-smg',
   'disparo-cannon',
+  'disparo-enemigo',
   'golpe',
+  'critico',
+  'escudo',
   'explosion',
   'explosion-arma',
   'mecha',
+  'oleada',
+  'charco',
+  'prensa',
+  'quemadura',
   'cobertura-rota',
   'muere-rat',
   'jugador-golpeado',
   'jugador-caido',
   'sumarse',
   'agarrar',
+  'curarse',
   'tirar',
   'comer',
+  'streak-sube',
+  'streak-se-corta',
   'paso',
   'caida',
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
 /** Un tipo de evento nuevo no compila hasta decidir acá cómo suena, o que no suena. */
+type HasItsOwnRule = 'weaponFired' | 'damageDealt' | 'streakRaised' | 'streakCut';
 const SOUND_OF: Readonly<
-  Record<Exclude<SimulationEvent['type'], 'weaponFired'>, SoundName | null>
+  Record<Exclude<SimulationEvent['type'], HasItsOwnRule>, SoundName | null>
 > = {
   weaponThrown: 'tirar',
   weaponPicked: 'agarrar',
+  healthPicked: 'curarse',
   weaponExploded: 'explosion-arma',
   pieceEaten: 'comer',
   bulletHit: 'golpe',
   explosion: 'explosion',
   coverLit: 'mecha',
   coverBroken: 'cobertura-rota',
-  ratKilled: 'muere-rat',
+  waveEntered: 'oleada',
+  enemyFired: 'disparo-enemigo',
+  shieldHit: 'escudo',
+  enemyKilled: 'muere-rat',
   playerJoined: 'sumarse',
   playerHit: 'jugador-golpeado',
   playerDown: 'jugador-caido',
+  playerScalded: 'quemadura',
+  puddleLeft: 'charco',
+  pressFell: 'prensa',
   // El tiro que las daña ya suena como golpe.
   coverHit: null,
-  ratHit: null,
+  enemyHit: null,
   // Llega un paso después de la última caída, que ya suena.
   roomRestarted: null,
 };
 
 export function soundOf(event: SimulationEvent): SoundName | null {
-  return event.type === 'weaponFired' ? `disparo-${event.chassis}` : SOUND_OF[event.type];
+  if (event.type === 'weaponFired') return `disparo-${event.chassis}`;
+  // El golpe común ya suena con el tiro o la explosión que lo hizo.
+  if (event.type === 'damageDealt') return event.critical ? 'critico' : null;
+  // Una Streak en x1 empieza y se corta con cada baja suelta: sonaría todo el tiempo.
+  if (event.type === 'streakRaised') return event.level === 'x1' ? null : 'streak-sube';
+  if (event.type === 'streakCut') return event.lost === 'x1' ? null : 'streak-se-corta';
+  return SOUND_OF[event.type];
 }
 
 /** La tirada más débil se oye a la mitad que la de un arma llena. */

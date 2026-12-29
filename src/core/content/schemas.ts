@@ -69,6 +69,8 @@ const chassisSchema = z.strictObject({
   shotsPerSecond: z.number().positive().max(TICKS_PER_SECOND),
   /** Por cuánto multiplica el daño de todo lo que dispara. */
   damageFactor: z.number().positive(),
+  /** De 0 a 1, qué parte de sus golpes a enemigos es crítica. */
+  critChance: z.number().min(0).max(1),
   /** Del centro del cuerpo a donde aparece el tiro. */
   muzzleDistance: pixels,
 });
@@ -99,6 +101,8 @@ const pieceSchema = z.discriminatedUnion('type', [
     /** Sigue de largo después de pegarle a un enemigo. A cada uno le pega una vez por rebote. */
     pierces: z.literal(true).optional(),
     corrosion: corrosionSchema.optional(),
+    /** Qué charco deja el enemigo al que mata. */
+    puddle: z.string().optional(),
   }),
   z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
   z
@@ -122,6 +126,8 @@ const chainSchema = z.strictObject({
   fan: z.number().nonnegative().max(90),
   /** Cuántos grados se abre, hacia un lado al azar, lo que sale al pegar o al matar. */
   hitTurn: z.number().nonnegative().max(90),
+  /** Por cuánto multiplica su daño un golpe crítico. */
+  critFactor: z.number().min(1),
   /** Lo que sale cuando la cadena no tiene ningún proyectil. */
   weakNail: z.strictObject(projectileNumbers),
 });
@@ -133,50 +139,179 @@ const coversSchema = z.strictObject({
   explosive: z.strictObject({ ...explosionNumbers, fuse: seconds }),
 });
 
-const ratSchema = z.strictObject({
-  health: z.number().positive(),
-  /** Lo que saca al tocar a un jugador. */
-  damage: z.number().positive(),
-  runSpeed: pixelsPerSecond,
-  /** Lo que ocupa en el piso. */
-  bodyRadius: pixels,
-  /** Lo que se ve de ella, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
-  body: z.strictObject({ width: pixels, height: pixels }),
-  /** El brinco para subirse a algo, con su aviso. */
-  hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
+const PUDDLE_SIZES = ['small', 'medium', 'large'] as const;
+/** Más de lo que se dibuja sería injusto: el borde del PNG es irregular. */
+const puddleSize = z.strictObject({ width: pixels, height: pixels });
+
+/** Lo que deja en el piso quien muere por ácido o por lava. */
+const puddlesSchema = z.strictObject({
+  /** Cada cuánto muerde. El daño se escribe por segundo. */
+  interval: seconds,
+  /** Cuántos hay a la vez, como mucho. */
+  limit: z.int().positive(),
+  /** El óvalo que lastima. */
+  sizes: z.strictObject({ small: puddleSize, medium: puddleSize, large: puddleSize }),
+  kinds: z.record(
+    z.string(),
+    z.strictObject({
+      duration: seconds,
+      damage: z.strictObject({ enemies: z.number().positive(), players: z.number().positive() }),
+      /** De 0 a 1, qué parte de la velocidad le saca a quien lo pisa. */
+      slow: z.number().positive().max(1).optional(),
+      /** Hace explotar los barriles rojos que toca. */
+      lightsBarrels: z.literal(true).optional(),
+    }),
+  ),
 });
 
-/** Provisorio, hasta que la fase 4 traiga las oleadas: al morir todas, llega otro grupo. */
-const groupsSchema = z.strictObject({
-  /** En cero, no viene nadie. */
-  size: z.int().nonnegative(),
+/** Un tipo de enemigo: sus números, y qué comportamientos combina. El que falta, no lo tiene. */
+const enemySchema = z.strictObject({
+  health: z.number().positive(),
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  /** Lo que se ve de él, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
+  body: z.strictObject({ width: pixels, height: pixels }),
+  runSpeed: pixelsPerSecond,
+  /** Cuánto lo corre una explosión. */
+  blastPush: z.number().nonnegative(),
+  /** El tamaño del charco que deja. */
+  puddle: z.enum(PUDDLE_SIZES),
+  /** De 0 a 1, cuántas veces suelta un arma al morir, además de las que caen cada tanto. */
+  weaponDrop: z.number().min(0).max(1),
+  /** De 0 a 1, cuántas veces suelta vida. */
+  healthDrop: z.number().min(0).max(1),
+  /** El brinco para subirse a algo, con su aviso. */
+  hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
+  /** Lastima al que toca. */
+  touch: z.strictObject({ damage: z.number().positive() }).optional(),
+  /** Dispara de lejos, y entre un tiro y otro se reubica. */
+  gun: z
+    .strictObject({
+      /** De un tiro al otro, contando el aviso: mientras avisa se queda quieto. */
+      interval: seconds,
+      warning: seconds,
+      /** Más cerca se aleja, y más lejos se acerca. */
+      range: z.strictObject({ min: pixels, max: pixels }),
+      /** Del centro del cuerpo a donde aparece la bala. */
+      muzzleDistance: pixels,
+      bullet: z.strictObject({
+        speed: pixelsPerSecond,
+        damage: z.number().positive(),
+        radius: pixels,
+        /** Cuánta altura de diferencia hace falta para que pase por debajo, o por encima. */
+        clearance: pixels,
+      }),
+    })
+    .refine(
+      ({ interval, warning }) => warning < interval,
+      'el aviso tiene que entrar en el intervalo',
+    )
+    .refine(({ range }) => range.min < range.max, 'range.min tiene que ser menor que range.max')
+    .optional(),
+  /** Frena el daño de los tiros y las explosiones que le llegan de adelante, pero no el empujón. */
+  shield: z
+    .strictObject({
+      /** Cuántos grados cubre, repartidos a los dos lados de donde mira. */
+      arc: z.number().positive().max(360),
+      /** Cuántos grados por segundo gira, para que se lo pueda rodear. */
+      turn: z.number().positive(),
+    })
+    .optional(),
+  /** Avanza sobre las coberturas y rompe las que toca. */
+  smashesCovers: z.literal(true).optional(),
+  /** Tarda en caer: pegarle vuelve a llenar el tiempo de la Streak. */
+  refillsStreak: z.literal(true).optional(),
+  /** Rodea las prensas. Los demás las cruzan. */
+  avoidsPresses: z.literal(true).optional(),
+  /** Muere si le caen encima. */
+  crushable: z.literal(true).optional(),
+});
+
+/** Cuántos vienen de un tipo. Suben de a poco y no terminan nunca. */
+const waveKindSchema = z.strictObject({
+  /** Desde qué oleada vienen. La primera es la 1. */
+  from: z.int().positive(),
+  /** Cuántos vienen en esa. */
+  count: z.number().nonnegative(),
+  /** Cuántos más en cada una de las siguientes. Con 0.5, uno más cada dos oleadas. */
+  growth: z.number().nonnegative(),
+  /** Hasta cuántos, con un jugador. En cero, no vienen. */
+  most: z.int().nonnegative(),
+});
+
+const wavesSchema = z.strictObject({
+  /** Con un jugador, la próxima entra cuando quedan estos enemigos, o menos. */
+  enterWith: z.int().nonnegative(),
   delay: seconds,
-  /** A cuánto del punto de aparición pueden salir, para cada lado. */
+  /** Entre cuántos puntos de aparición se reparte. Usa los más lejanos a los jugadores. */
+  points: z.int().positive(),
+  /** A cuánto del punto pueden salir, para cada lado. */
   spread: pixels,
+  /** Qué parte más trae cada jugador después del primero. `enterWith` crece igual. */
+  perPlayer: z.number().nonnegative(),
+  kinds: z.record(z.string(), waveKindSchema),
+});
+
+/** De cada tantas armas, cuántas traen una, dos o tres piezas. */
+const pieceChancesSchema = z
+  .strictObject({
+    one: z.number().nonnegative(),
+    two: z.number().nonnegative(),
+    three: z.number().nonnegative(),
+  })
+  .refine(({ one, two, three }) => one + two + three > 0, 'alguna cantidad tiene que poder salir');
+
+/** Del más bajo al más alto. */
+export const STREAK_LEVELS = ['x1', 'x2', 'x3'] as const;
+export type StreakLevel = (typeof STREAK_LEVELS)[number];
+
+const streakLevelSchema = z
+  .strictObject({
+    /** Desde cuántas bajas seguidas. */
+    from: z.int().positive(),
+    /** Cuánto hay para la próxima baja. */
+    time: seconds,
+    /** Con cuántas queda si se corta. */
+    cutTo: z.int().nonnegative(),
+    /** Las piezas que traen las armas que sueltan sus enemigos. */
+    pieces: pieceChancesSchema,
+  })
+  .refine(({ from, cutTo }) => cutTo < from, 'cutTo tiene que ser menor que from');
+
+const streakSchema = z.strictObject({
+  /** Hasta cuánto después de pegarle a un enemigo cuenta la baja, si lo remata otro. */
+  sharedWindow: seconds,
+  levels: z
+    .strictObject({ x1: streakLevelSchema, x2: streakLevelSchema, x3: streakLevelSchema })
+    .refine(
+      ({ x1, x2, x3 }) => x1.from < x2.from && x2.from < x3.from,
+      'cada nivel tiene que empezar después del anterior',
+    ),
+});
+
+/** Qué tan cerca hay que pasar para agarrar algo, por el piso y en altura. */
+const pickupSchema = z.strictObject({ distance: pixels, height: pixels });
+
+/** La vida que sueltan los enemigos. Cae igual que un arma. */
+const healthDropsSchema = z.strictObject({
+  heal: z.number().positive(),
+  /** Cuánto queda en el piso antes de desaparecer. */
+  duration: seconds,
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  pickup: pickupSchema,
 });
 
 /** Las armas que caen y se agarran. */
 const floorWeaponsSchema = z.strictObject({
-  /** Provisorio, hasta el director de la fase 4: cada cuánto le toca un arma a cada jugador. */
+  /** Cada cuánto cae una por cada jugador en pie, como mucho. */
   interval: seconds,
-  /** De cada tantas armas, cuántas traen una, dos o tres piezas. */
-  pieceChances: z
-    .strictObject({
-      one: z.number().nonnegative(),
-      two: z.number().nonnegative(),
-      three: z.number().nonnegative(),
-    })
-    .refine(
-      ({ one, two, three }) => one + two + three > 0,
-      'alguna cantidad tiene que poder salir',
-    ),
   /** Cuántas hay a la vez, como mucho. */
   limit: z.int().positive(),
   /** Lo que ocupa en el piso. */
   bodyRadius: pixels,
-  /** Qué tan cerca hay que pasar, por el piso y en altura. */
-  pickup: z.strictObject({ distance: pixels, height: pixels }),
-  /** Las velocidades van en píxeles por segundo, y `gravity`, en píxeles por segundo cada segundo. */
+  pickup: pickupSchema,
+  /** Cómo cae todo lo que se agarra. Las velocidades van en píxeles por segundo, y `gravity`, en píxeles por segundo cada segundo. */
   fall: z.strictObject({
     /** Con cuánta velocidad salta para arriba. */
     launch: pixelsPerSecond,
@@ -214,6 +349,24 @@ const throwSchema = z.strictObject({
   returnDuration: seconds,
 });
 
+/** Lo que tiene el escenario, y le hace lo mismo a los dos bandos. Dónde está cada uno se dibuja en Tiled. */
+const hazardsSchema = z.strictObject({
+  /** Mueve a los que la pisan. */
+  belt: z.strictObject({ speed: pixelsPerSecond }),
+  /** Aplasta lo que tiene abajo. */
+  press: z
+    .strictObject({
+      /** De una caída a la otra, contando el aviso. */
+      interval: seconds,
+      warning: seconds,
+      damage: z.strictObject({ enemies: z.number().positive(), players: z.number().positive() }),
+    })
+    .refine(
+      ({ interval, warning }) => warning < interval,
+      'el aviso tiene que entrar en el intervalo',
+    ),
+});
+
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
@@ -226,10 +379,15 @@ export const contentFiles = {
   covers: { file: 'coberturas.json', schema: coversSchema },
   enemies: {
     file: 'enemigos.json',
-    schema: z.strictObject({ rat: ratSchema, groups: groupsSchema }),
+    schema: z.strictObject({ kinds: z.record(z.string(), enemySchema) }),
   },
+  waves: { file: 'oleadas.json', schema: wavesSchema },
+  puddles: { file: 'charcos.json', schema: puddlesSchema },
+  streak: { file: 'streak.json', schema: streakSchema },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
+  healthDrops: { file: 'vida.json', schema: healthDropsSchema },
   throwing: { file: 'tirar.json', schema: throwSchema },
+  hazards: { file: 'peligros.json', schema: hazardsSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
@@ -241,11 +399,27 @@ export const contentSchema = z
     chain: contentFiles.chain.schema,
     covers: contentFiles.covers.schema,
     enemies: contentFiles.enemies.schema,
+    waves: contentFiles.waves.schema,
+    puddles: contentFiles.puddles.schema,
+    streak: contentFiles.streak.schema,
     floorWeapons: contentFiles.floorWeapons.schema,
+    healthDrops: contentFiles.healthDrops.schema,
     throwing: contentFiles.throwing.schema,
+    hazards: contentFiles.hazards.schema,
     room: contentFiles.room.schema,
   })
-  .superRefine(({ players, pieces, floorWeapons }, context) => {
+  .superRefine(({ players, pieces, enemies, waves, puddles, floorWeapons }, context) => {
+    for (const [name, piece] of Object.entries(pieces)) {
+      const puddle = piece.type === 'projectile' ? piece.puddle : undefined;
+      if (puddle === undefined || Object.hasOwn(puddles.kinds, puddle)) continue;
+      const path = ['pieces', name, 'puddle'];
+      context.addIssue({ code: 'custom', path, message: `no existe el charco ${puddle}` });
+    }
+    for (const kind of Object.keys(waves.kinds)) {
+      if (Object.hasOwn(enemies.kinds, kind)) continue;
+      const path = ['waves', 'kinds', kind];
+      context.addIssue({ code: 'custom', path, message: `no existe el enemigo ${kind}` });
+    }
     const { slots, weapons } = players.startingBuild;
     const lists = [
       { part: ['players', 'startingBuild', 'slots'], names: slots },
@@ -272,4 +446,8 @@ export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
 export type CorrosionContent = z.infer<typeof corrosionSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;
-export type RatContent = GameContent['enemies']['rat'];
+export type PieceChances = z.infer<typeof pieceChancesSchema>;
+export type EnemyContent = GameContent['enemies']['kinds'][string];
+export type PuddleContent = GameContent['puddles']['kinds'][string];
+export type PuddleSize = EnemyContent['puddle'];
+export type GunContent = NonNullable<EnemyContent['gun']>;

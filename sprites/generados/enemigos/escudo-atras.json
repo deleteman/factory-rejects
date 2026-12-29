@@ -1,0 +1,10 @@
+{
+ "ancho": 80,
+ "alto": 80,
+ "columnas": 8,
+ "angulos": 32,
+ "ancla": [
+  40,
+  54
+ ]
+}

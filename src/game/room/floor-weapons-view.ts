@@ -8,9 +8,11 @@ import { PieceRow } from '../../ui/components/piece-row';
 import { SIGN_DEPTH } from '../../ui/styles';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { BorderedWeapon } from './bordered-weapon';
+import type { Cover } from './covered-parts';
 import { DropBeam } from './drop-beam';
 import { addShadow, placeShadow } from './ground-shadow';
 import { hover } from './hover';
+import { Silhouette } from './silhouette';
 
 /** El borde y el haz de las armas, según el GDD. */
 const WHITE = 0xffffff;
@@ -27,6 +29,7 @@ const FLY_RISE = 14;
 interface View {
   tick: number;
   content: GameContent;
+  covers: readonly Cover[];
 }
 
 class FloorWeaponView {
@@ -34,6 +37,7 @@ class FloorWeaponView {
   readonly #beam: DropBeam;
   readonly #pieces: PieceRow;
   readonly #shadow: Phaser.GameObjects.Image;
+  readonly #hidden: Silhouette;
   readonly #startAngle: number;
   readonly #chassis: FloorWeaponState['chassis'];
   #landedAt: number | null = null;
@@ -49,12 +53,13 @@ class FloorWeaponView {
     this.#pieces = new PieceRow(scene, sprites, { pieces, depth: SIGN_DEPTH });
     this.#shadow = addShadow(scene);
     this.#weapon = new BorderedWeapon(scene, sprites, WHITE);
+    this.#hidden = new Silhouette(scene, WHITE);
     this.#chassis = chassis;
     // Una para cada lado, para que varias juntas no se vean calcadas.
     this.#startAngle = id % 2 === 0 ? 0 : Math.PI;
   }
 
-  update(weapon: FloorWeaponState, position: DrawPosition, { tick, content }: View): void {
+  update(weapon: FloorWeaponState, position: DrawPosition, { tick, content, covers }: View): void {
     if (weapon.landed) this.#landedAt ??= tick;
     if (weapon.landed && weapon.rise === 0) this.#restingSince ??= tick;
     else this.#restingSince = null;
@@ -81,6 +86,7 @@ class FloorWeaponView {
       position.y,
       this.#facing,
     );
+    this.#hidden.update(this.#weapon.image, position.y, covers);
   }
 
   /** Ya no está en el piso: solo queda el arma, camino a quien la agarró. */
@@ -88,6 +94,7 @@ class FloorWeaponView {
     this.#beam.destroy();
     this.#pieces.destroy();
     this.#shadow.destroy();
+    this.#hidden.hide();
     const { x, y } = this.#weapon.image;
     return { x, y };
   }
@@ -101,6 +108,7 @@ class FloorWeaponView {
     this.#pieces.destroy();
     this.#shadow.destroy();
     this.#weapon.destroy();
+    this.#hidden.destroy();
   }
 
   #place(at: Vector, depth: number, facing: Vector): void {

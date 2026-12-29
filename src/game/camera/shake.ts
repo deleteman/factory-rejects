@@ -30,6 +30,12 @@ export class Shake {
   }
 }
 
+/** Si ese punto de la sala se ve, con la pantalla puesta ahí. */
+export function isInView(point: Vector, scroll: Vector, screen: CameraView['screen']): boolean {
+  const { x, y } = { x: point.x - scroll.x, y: point.y - scroll.y };
+  return x >= 0 && y >= 0 && x <= screen.width && y <= screen.height;
+}
+
 /** Contra un borde se sacude para el otro lado: así no muestra afuera de la sala, y se nota igual. */
 export function shakeWithin(scroll: Vector, offset: Vector, { screen, room }: CameraView): Vector {
   const move = (from: number, by: number, last: number) => {

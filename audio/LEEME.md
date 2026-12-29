@@ -17,4 +17,4 @@ Son provisorios: sirven para que cada cosa que pasa se oiga, no son los definiti
 
 Las pruebas avisan si falta un archivo o una licencia, o si sobra alguno.
 
-`cobertura-rota` junta tres originales. A `paso` y `caida` se les sacaron los agudos. A los originales se les sacó el silencio del principio, se los pasó a un solo canal y se les emparejó el volumen con ffmpeg. Qué suena con cada cosa está en `src/game/sound/pick-sounds.ts`.
+`cobertura-rota` junta tres originales. `critico` junta dos: un golpe y un crujido. A `paso`, `caida` y `disparo-enemigo` se les sacaron los agudos. A los originales se les sacó el silencio del principio, se los pasó a un solo canal y se les emparejó el volumen con ffmpeg. Qué suena con cada cosa está en `src/game/sound/pick-sounds.ts`.

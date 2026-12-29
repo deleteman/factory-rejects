@@ -1,8 +1,9 @@
 import type Phaser from 'phaser';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { addOutline } from './outline';
+import { BONES_DEPTH } from './room-depth';
 
-type RatKilled = Extract<SimulationEvent, { type: 'ratKilled' }>;
+type EnemyKilled = Extract<SimulationEvent, { type: 'enemyKilled' }>;
 
 const SKULL = 'escenario/hw_skull';
 const BONES = ['escenario/hw_bone_A', 'escenario/hw_bone_B', 'escenario/hw_bone_A'];
@@ -20,20 +21,18 @@ const PIECES = [
     scale: 0.8,
   })),
 ];
-/** Al morir aplastada los huesos salen rasantes y más lejos. */
+/** Al morir aplastado los huesos salen rasantes y más lejos. */
 const CRUSHED = { reach: 1.6, rise: 0.3 };
 const BODY_CENTER = 10;
 const FLIGHT_MS = 320;
 const REST_MS = 900;
 const FADE_MS = 250;
-// Debajo de los personajes y encima del piso: quedan tirados, no estorban la vista.
-const FLOOR_DEPTH = -0.4;
 
-/** Una Rat se desarma: los huesos saltan, quedan un momento en el piso y desaparecen. */
-export function scatterBones(scene: Phaser.Scene, { rat, position, height, cause }: RatKilled) {
+/** Un enemigo se desarma: los huesos saltan, quedan un momento en el piso y desaparecen. */
+export function scatterBones(scene: Phaser.Scene, { enemy, position, height, cause }: EnemyKilled) {
   const { reach, rise } = cause === 'crushed' ? CRUSHED : { reach: 1, rise: 1 };
-  // Una para cada lado, para que un montón no se vea calcado.
-  const side = rat % 2 === 0 ? 1 : -1;
+  // Uno para cada lado, para que un montón no se vea calcado.
+  const side = enemy % 2 === 0 ? 1 : -1;
   for (const piece of PIECES) {
     const image = scene.add.image(position.x, position.y, piece.sprite).setScale(piece.scale);
     const outline = addOutline(image).map((copy) => copy.setScale(piece.scale));
@@ -45,7 +44,7 @@ export function scatterBones(scene: Phaser.Scene, { rat, position, height, cause
       const arc = 4 * piece.rise * rise * progress * (1 - progress);
       const x = position.x + land.x * progress;
       const ground = position.y + land.y * progress;
-      const depth = progress < 1 || onPlatform ? ground : FLOOR_DEPTH;
+      const depth = progress < 1 || onPlatform ? ground : BONES_DEPTH;
       image
         .setPosition(Math.round(x), Math.round(ground - start - arc))
         .setAngle(side * (piece.rest + 360 * (1 - progress)))

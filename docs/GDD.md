@@ -98,6 +98,7 @@ Las salas son más grandes que la pantalla y tienen dos alturas. El escenario si
 
 - La pantalla muestra 640 × 360 píxeles de juego. Las salas miden cerca de 1000 × 600 y la cámara sigue al grupo.
 - Con más jugadores hay más enemigos y salas más grandes.
+- Hay tres formas de sala: arena, de unos 1000 × 600; pasillo, de unos 1600 × 400; y anillo, con un peligro grande en el centro.
 
 | Qué | Velocidad, en píxeles por segundo |
 | --- | --- |
@@ -185,6 +186,10 @@ La cantidad de piezas no depende del chasis: una Pistol puede traer 3 y un Canno
 
 Algunos chasis traen un defecto, visible en su silueta: dispara también para atrás, te empuja con cada tiro o ejecuta la cadena en orden aleatorio.
 
+### Golpe crítico
+
+Cada golpe a un enemigo puede ser crítico y pegar el doble. La chance depende del chasis: SMG 5%, Pistol 10%, Cannon 15%. Vale para todo lo que sale de la cadena, también Blast y las armas tiradas. No vale para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena un escudo.
+
 ### Piezas iniciales
 
 Tres reglas definen cómo se combinan:
@@ -223,7 +228,7 @@ Cuando un enemigo muere por ácido o por lava, deja un charco en el lugar. Daña
 - **Hay un tope de 8 a la vez.** Si aparece otro, se apaga el más viejo.
 - **Se lee de reojo:** borde brillante, burbujas y un parpadeo antes de apagarse. Las balas enemigas siempre se ven por encima.
 - **Los enemigos no los esquivan.** Matar a uno en una puerta o en un pasillo es una trampa para los que vienen atrás.
-- **A los jugadores les sacan poca vida**, pero alcanza para complicar un rescate del loot. Es la única arma propia que lastima a los compañeros.
+- **A los jugadores les sacan poca vida**, pero alcanza para complicar un rescate del loot. Junto con las trampas, es lo único propio que lastima a los compañeros.
 - **Acid+ y Lava+** agrandan el charco y lo hacen durar 1 segundo más.
 
 ### Piezas del piso y piezas del taller
@@ -247,6 +252,7 @@ Las raras solo vienen en armas de 3 piezas, y aparecen más con la Streak en x3.
 | Vampire | Cada 10 bajas recuperás vida | Normal |
 | Last Bullet | El último tiro del cargador pega 5 veces más | Normal |
 | Sharp Fangs | Cuando el imán te trae Fangs, lastiman a los enemigos que cruzan en el camino | Normal |
+| Sweet Tooth | +15 puntos de crítico a todas tus armas | Normal |
 | On Landing | Cada salto ejecuta tu cadena donde caés | Especial |
 | Fuse | Las armas que tirás explotan dos veces | Especial |
 | On Swap | El primer tiro después de cambiar de arma sale triple | Especial |
@@ -304,7 +310,7 @@ La próxima pieza que conserves va a reemplazar a **Double**.
 - **Estela del color del jugador.** El centro de la bala muestra la pieza (clavo, sierra, ácido) y la estela dice de quién es.
 - **Munición en los pies.** El anillo de cada monstruo se vacía con los tiros y titila en rojo cuando queda poco.
 - **Espera entre tiros, en el mismo anillo.** Una línea más gruesa, del color del jugador, lo recorre hasta que el arma puede volver a disparar. Se nota sobre todo con el Cannon. Con la SMG no aparece, porque sería un parpadeo.
-- **Números de daño** en el color de cada jugador, sumados por enemigo para no llenar la pantalla.
+- **Números de daño** en el color de cada jugador, sumados por enemigo. Suben cada vez más rápido y se apagan. El crítico aparece de golpe en su lugar, más grande, y empuja a los otros hacia los costados. Lo que frena un escudo no muestra número.
 - **Paneles que se vuelven transparentes** cuando hay un jugador o un enemigo detrás.
 
 ### Drops que se ven de lejos
@@ -336,7 +342,7 @@ De 1 a 4 jugadores cooperan en la misma pantalla, y cualquiera se suma o se va e
 - **Cámara compartida.** Encuadra a todos, sin pantalla dividida. Al que se queda atrás, el borde lo arrastra.
 - **El loot es de quien llega primero.** Caen más armas cuantos más jugadores hay, pero no se reparten. La pelea por el arma buena es parte del chiste.
 - **Volver solo.** Un jugador caído vuelve a los 5 segundos, sin ayuda de nadie. Mientras espera mueve una marca en el piso, y cae del cielo ahí: el golpe daña a los enemigos cercanos. Cada caída en la misma sala suma 2 segundos de espera. Vuelve con la mitad de la vida, sus armas y 1,5 segundos sin recibir daño.
-- **Sin fuego amigo.** Las explosiones empujan a los compañeros, pero no los dañan. La excepción son los charcos de ácido y lava, que lastiman a cualquiera.
+- **Sin fuego amigo.** Las explosiones empujan a los compañeros, pero no los dañan. Las excepciones son los charcos de ácido y lava, y las trampas que activa un jugador: lastiman a cualquiera.
 - **Un panel por jugador.** Cada uno tiene su HUD en una esquina, con el color de su personaje.
 - **Streak de cada uno.** Nadie depende de la de otro, y las bajas entre varios suman para todos los que le pegaron.
 
@@ -348,7 +354,7 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 
 - **Salas de 30 a 60 segundos.** Las puertas se abren en el instante en que cae el último enemigo.
 - **Elegir camino corriendo.** Cada sala tiene 2 puertas con un ícono de lo que hay detrás: más armas, vida o una sala difícil con mejor loot. Se elige cruzando. En grupo, el primero que cruza decide, y los demás tienen 3 segundos para agarrar lo que quede antes de aparecer a su lado. Los Fangs sueltos vuelan solos al jugador más cercano.
-- **Vida.** Se recupera con drops que sueltan los enemigos y se levantan al pasar por encima. Desaparecen a los 6 segundos, así que curarse es avanzar y no esconderse. En grupo, cura al que lo agarra.
+- **Vida.** Se recupera con drops que sueltan los enemigos y se levantan al pasar por encima. Desaparecen a los 6 segundos, así que curarse es avanzar y no esconderse. Cada uno recupera 20. En grupo, cura al que lo agarra. Con la vida llena no se agarra, y queda para otro.
 - **Armas suficientes.** Cae por lo menos un arma cada 15 segundos por jugador, porque cada una aguanta unos 20 de fuego continuo.
 - **Aprender jugando.** En la primera run, cada sala de la etapa 1 presenta una sola cosa: tirar, marcar una pieza y saltar.
 
@@ -357,6 +363,9 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 | Rat | Corre hacia vos en grupo | Moverte y pegar en área |
 | Gunner | Dispara de lejos y se reubica | Ir a buscarlo |
 | Brick | Lento, con escudo adelante | Tirarle un arma o rodearlo |
+
+- **Escudo del Brick.** Cubre 120° adelante y anula el daño de tiros y explosiones, pero no el empujón. Lo que sale de un arma tirada lo ignora.
+- **Empujón.** Las explosiones corren 24 px a una Rat o a un Gunner, y 10 a un Brick.
 
 Entre runs se desbloquean chasis y piezas nuevas, que se suman a lo que puede caer. Lo único permanente son las cartas y el estómago de cada personaje, explicado en Personajes y builds.
 
@@ -368,6 +377,8 @@ Son números de partida, para ajustar jugando.
 | --- | --- | --- | --- |
 | Jugador | 100 | Según su arma | 165 |
 | Rat | 20 | 10 al tocar | 120 |
+| Gunner | 30 | 10 por bala | 90 |
+| Brick | 160 | 20 al tocar | 55 |
 | Cobertura | 40 |  |  |
 
 - **Un clavo hace 10 de daño:** una Rat cae con 2 y una cobertura se rompe con 4.
@@ -489,6 +500,17 @@ Las etapas son las cinco pruebas que pasa un monstruo antes de salir a la venta,
 | 5 | The Hatchery | Producción | Piedra clara, luz verde y huevos | Huevos de los que salen enemigos en vivo: romperlos corta la oleada | Jefe: Management |
 
 Cada peligro daña a los dos bandos, así el escenario es una herramienta más y no solo un obstáculo.
+
+- **Cinta:** lleva a 60 píxeles por segundo.
+- **Prensa:** cae cada 3 segundos y avisa 0,8 segundos antes. Saca 30 a los jugadores y los empuja afuera, y 100 a los enemigos. También le pega al que salta.
+
+**Trampas.** Se suman al peligro de algunos biomas:
+
+- **Grúa con carga, en The Scrapheap.** Al pegarle al gancho cae la carga, que aplasta lo que hay abajo y queda como cobertura.
+- **Botón, en The Shredder.** Al pegarle, baja una prensa.
+- **Sierra gigante, en The Shredder.** Se columpia por una franja marcada en el piso, a ritmo fijo.
+
+Toda trampa avisa antes, se pasa sin esperar y no lastima desde fuera de la pantalla. Hay una principal por sala y una secundaria como mucho. La baja es de quien la activó; si va a ritmo fijo, no es de nadie, salvo que alguien le haya pegado a ese enemigo en los últimos 2 segundos. Las Rats no las esquivan, los Gunners sí, y el Brick las cruza y aguanta.
 
 ### Por qué las reglas son así
 

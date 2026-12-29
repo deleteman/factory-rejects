@@ -1,5 +1,5 @@
 import type { PlannedProjectile } from '../chain/chain';
-import type { ChassisName, CorrosionContent } from '../content/schemas';
+import type { ChassisName, CorrosionContent, PuddleSize } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
@@ -50,6 +50,8 @@ export interface PlayerState {
   active: ChassisName;
   /** Cuántos pasos lleva sin ninguna arma, y sin que le haya caído otra. */
   unarmedTicks: number;
+  /** Sus bajas seguidas, y cuántos pasos quedan para la próxima. */
+  streak: { kills: number; left: number };
 }
 
 export interface BulletState {
@@ -75,11 +77,11 @@ export interface BulletState {
   corrosion: CorrosionContent | null;
   /** Si sigue de largo después de pegarle a un enemigo. */
   pierces: boolean;
-  /** Las Rats que atravesó desde el último rebote: no les vuelve a pegar hasta el próximo. */
+  /** Los enemigos que atravesó desde el último rebote: no les vuelve a pegar hasta el próximo. */
   hits: number[];
-  /** Si ya le pegó a alguna: On Hit actúa solo la primera vez. */
+  /** Si ya le pegó a alguno: On Hit actúa solo la primera vez. */
   hasHit: boolean;
-  /** A cuántos píxeles busca Rats para doblar hacia ellas. En cero, no busca. */
+  /** A cuántos píxeles busca enemigos para doblar hacia ellos. En cero, no busca. */
   homingRange: number;
   /** Cuántos grados por segundo puede doblar. */
   homingTurn: number;
@@ -88,15 +90,19 @@ export interface BulletState {
   /** De qué disparo es, y qué paso de su plan. */
   shot: number;
   step: number;
-  /** La Rat de la que salió, hasta que termina de atravesarla: mientras tanto no le pega. */
+  /** El enemigo del que salió, hasta que termina de atravesarlo: mientras tanto no le pega. */
   leaving: number | null;
 }
 
-/** Una ejecución de la cadena que todavía tiene tiros volando, o ácido en alguna Rat. */
+/** Una ejecución de la cadena que todavía tiene tiros volando, o ácido en algún enemigo. */
 export interface ShotState {
   /** No se repite en toda la partida. */
   id: number;
   playerId: PlayerId;
+  /** La de su chasis, para cada golpe a un enemigo. */
+  critChance: number;
+  /** Si es de un arma tirada: los escudos no la frenan. */
+  ignoresShields: boolean;
   /** Lo que se dispara, y lo que sale después al pegar o al matar. */
   plan: PlannedProjectile[];
   /** Cuántos proyectiles más puede sacar, entre todos sus tiros. */
@@ -111,10 +117,12 @@ export interface CoverState {
   health: number;
   /** Cuántos pasos faltan para que explote. `null` si no está encendida. */
   fuse: number | null;
+  /** Quién lo encendió: lo que mate es suyo. `null` si fue un enemigo. */
+  litBy: PlayerId | null;
 }
 
 /** `warning` es el aviso antes del brinco: se agacha y no camina. */
-export type RatMotion =
+export type EnemyMotion =
   | { type: 'grounded' }
   | { type: 'warning'; ticks: number }
   | { type: 'airborne'; ticks: number; from: number }
@@ -129,7 +137,7 @@ export interface HitSource extends Pick<
   facing: Vector;
 }
 
-/** El ácido de una Rat: pierde `damage` cada segundo. */
+/** El ácido de un enemigo: pierde `damage` cada segundo. */
 export interface CorrosionState {
   damage: number;
   bitesLeft: number;
@@ -139,46 +147,114 @@ export interface CorrosionState {
   source: HitSource;
 }
 
-export interface RatState {
+/** El arma de un enemigo que dispara. */
+export interface EnemyGunState {
+  /** Cuántos pasos faltan para que pueda apuntar. */
+  cooldown: number;
+  /** Cuántos pasos le quedan de aviso. `null` si no está apuntando. */
+  aiming: number | null;
+  /** Hacia qué lado del jugador camina entre un tiro y otro. */
+  side: -1 | 1;
+}
+
+/** Una bala enemiga. Va lento, para que se la pueda esquivar, y la salta quien está más alto. */
+export interface EnemyBulletState {
+  /** El punto del piso que tiene debajo: con eso choca. */
+  position: Vector;
+  /** En píxeles por segundo. */
+  velocity: Vector;
+  height: number;
+  /** De qué altura a qué altura va: sube o baja hasta donde pisaba su blanco. */
+  from: number;
+  to: number;
+  /** A cuánto estaba el blanco, y cuánto voló. */
+  reach: number;
+  flown: number;
+  /** Lo que recorre de golpe al salir: del cuerpo a la punta del arma. */
+  muzzleDistance: number;
+  /** Como en un tiro propio. */
+  overCovers: boolean;
+  overPlatforms: boolean;
+  damage: number;
+  radius: number;
+  clearance: number;
+}
+
+export interface EnemyState {
   /** No se repite en toda la partida. */
   id: number;
+  /** Su tipo, con el nombre que lleva en el contenido. */
+  kind: string;
   /** Centro del cuerpo, en los pies. */
   position: Vector;
   height: number;
-  motion: RatMotion;
+  motion: EnemyMotion;
   /** Hacia dónde mira, con largo 1. */
   facing: Vector;
   health: number;
-  /** Lo que le falta recorrer de un empujón. Mientras tanto no persigue. */
+  /** Lo que le falta recorrer de un empujón. Mientras tanto no camina. */
   push: Vector;
   corrosion: CorrosionState | null;
+  /** `null` en los tipos que no disparan. */
+  gun: EnemyGunState | null;
+  /** En qué paso le sacó vida cada jugador por última vez. */
+  hitBy: { playerId: PlayerId; at: number }[];
 }
 
-export interface RatsState {
-  /** Las vivas, de la más vieja a la más nueva. */
-  alive: RatState[];
-  /** El número de la próxima. */
+export interface EnemiesState {
+  /** Los vivos, del más viejo al más nuevo. */
+  alive: EnemyState[];
+  /** El número del próximo. */
   nextId: number;
-  /** Hace cuántos pasos que no queda ninguna. */
-  emptyTicks: number;
+  /** La última que entró. En cero, todavía no vino ninguna. */
+  wave: number;
+  /** Hace cuántos pasos que quedan tan pocos que puede entrar la próxima. */
+  waitedTicks: number;
+}
+
+/** Lo que dejó en el piso un enemigo que murió por ácido o por lava. */
+export interface PuddleState {
+  /** No se repite en toda la partida. */
+  id: number;
+  /** Su tipo, con el nombre que lleva en el contenido. */
+  kind: string;
+  size: PuddleSize;
+  position: Vector;
+  height: number;
+  /** Hace cuántos pasos que está. */
+  ticks: number;
+  /** De quién es lo que lastima. `null` si no es de nadie. */
+  by: PlayerId | null;
+}
+
+/** Algo que soltó un enemigo: salta, rebota y queda en el piso. */
+export interface DroppedState {
+  position: Vector;
+  height: number;
+  /** Hacia dónde se corre mientras rebota, en píxeles por segundo. */
+  velocity: Vector;
+  /** A cuánto sube, en píxeles por segundo. En cero, está quieto. */
+  rise: number;
+  /** Si ya tocó el piso alguna vez. Antes no se puede agarrar: así se lo ve caer. */
+  landed: boolean;
+}
+
+/** Vida que nadie agarró todavía. */
+export interface HealthDropState extends DroppedState {
+  /** No se repite en toda la partida. */
+  id: number;
+  /** Hace cuántos pasos que tocó el piso. */
+  ticks: number;
 }
 
 /** Un arma que cayó y nadie agarró todavía. */
-export interface FloorWeaponState {
+export interface FloorWeaponState extends DroppedState {
   /** No se repite en toda la partida. */
   id: number;
   chassis: ChassisName;
   /** En el orden en que se ejecutan. */
   pieces: string[];
   shots: number;
-  position: Vector;
-  height: number;
-  /** Hacia dónde se corre mientras rebota, en píxeles por segundo. */
-  velocity: Vector;
-  /** A cuánto sube, en píxeles por segundo. En cero, está quieta. */
-  rise: number;
-  /** Si ya tocó el piso alguna vez. Antes no se puede agarrar: así se la ve caer. */
-  landed: boolean;
   /** Si es la pistola básica de alguien, de quién. Cualquiera la puede agarrar. */
   basicOf: PlayerId | null;
 }
@@ -230,14 +306,28 @@ export interface SimulationState {
   };
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
-  rats: RatsState;
+  enemies: EnemiesState;
+  /** De la más vieja a la más nueva. */
+  enemyBullets: EnemyBulletState[];
+  puddles: {
+    /** Del más viejo al más nuevo. */
+    active: PuddleState[];
+    /** El número del próximo. */
+    nextId: number;
+  };
   floorWeapons: {
     /** De la más vieja a la más nueva. */
     lying: FloorWeaponState[];
     /** El número de la próxima. */
     nextId: number;
-    /** Lo que pasó desde la última, sumado entre todos los que están en pie. */
+    /** Lo que se juntó para la próxima que cae seguro, sumado entre todos los que están en pie. */
     waitedTicks: number;
+  };
+  healthDrops: {
+    /** De la más vieja a la más nueva. */
+    lying: HealthDropState[];
+    /** El número de la próxima. */
+    nextId: number;
   };
   /** En el orden en que se tiraron. */
   thrown: ThrownWeaponState[];
@@ -255,8 +345,11 @@ export function createSimulation(seed: number): SimulationState {
     bullets: [],
     shots: { active: [], nextId: 0 },
     covers: [],
-    rats: { alive: [], nextId: 0, emptyTicks: 0 },
+    enemies: { alive: [], nextId: 0, wave: 0, waitedTicks: 0 },
+    enemyBullets: [],
+    puddles: { active: [], nextId: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
+    healthDrops: { lying: [], nextId: 0 },
     thrown: [],
     keptPieces: [],
     allDownTicks: 0,

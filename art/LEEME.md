@@ -34,12 +34,18 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 | Archivo | Uso |
 | --- | --- |
 | `balas/` nail, saw, acid, lava, enemy | Apuntan a la derecha; el código las gira. `saw` se anima sola y no hace falta girarla |
+| `balas/estela` | La cola de los tiros propios. Blanca: el juego la tiñe con el color de quien tiró. La escribe `art/scripts/estela.py` |
+| `balas/brillo` | El brillo alrededor de los tiros propios. Blanco: se tiñe igual que la estela. Lo escribe el mismo script |
+| `enemigos/escudo` y `enemigos/escudo-atras` | El escudo del Brick, con 32 ángulos. En dos hojas, para que el cuerpo quede en el medio: lo que pasa por adelante y lo que pasa por atrás. Lo escribe `art/scripts/escudo.py` |
 | `charcos/` acid y lava, en small, medium y large | Tamaño según el enemigo: Rat, Gunner, Brick. Animaciones: `aparecer`, `quieto` (en bucle) y `apagarse`, que ya incluye el parpadeo |
 | `efectos/` acid_splash, lava_splash | 4 filas = 4 variantes, elegir una al azar |
 | `efectos/` acid_stain, lava_stain | Mancha sin daño que queda en el piso, 4 variantes. Es opcional |
 | `efectos/` destello, onda, brasa, mordisco | El golpe de tirar y el de comer. `destello` y `onda` son blancos: el juego los tiñe. Los escribe `art/scripts/golpes.py` |
+| `streak/` calavera, calavera_chica, botin | La calavera de cada baja gira en 8 cuadros. Blanca: el juego la tiñe con el color de quien la ganó. La chica se usa en x2 y x3. `botin` es el arma que sueltan los enemigos en cada nivel. Los escribe `art/scripts/streak.py` |
+| `drops/` vida | La cruz verde que cura, en 16 ángulos, en el mismo orden que las armas. La escribe `art/scripts/vida.py` |
 | `efectos/` blast, saw_spark | Explosión y chispas de la sierra |
 | `escenario/` barrel_red_small, barrel_red_large | 3 cuadros: entero, avisa (alternar con entero antes de explotar) y roto |
+| `escenario/` conveyor_belt_run, press_plate, press_head, press_arm | La cinta andando, con un cuadro por píxel, la placa que marca dónde cae la prensa, la prensa, y su brazo, que el juego repite hasta el borde de arriba. `press.png` es la primera versión, más clara, y el juego ya no la usa. Los escribe `art/scripts/peligros.py`. En Tiled la cinta se dibuja con `conveyor_belt` |
 | `escenario/lava_terrain` | Terreno para Tiled: 16 combinaciones de esquinas de 32 x 32, y 4 filas de animación. Usarlo como Terrain Set de tipo Corner |
 
 El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre encima de todo esto.

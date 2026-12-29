@@ -3,12 +3,12 @@ import { bulletTargets } from '../collision/room-solids';
 import { clamp, type Vector } from '../math/vector';
 import type { GameContent } from '../content/schemas';
 import { distanceBetween } from '../navigation/chase-field';
-import type { PlayerId } from './commands';
 import { damageCover, isBroken } from './covers';
 import type { SimulationEvent } from './events';
 import { standing } from './health';
 import { pushAway } from './push';
-import { damageRat, ratTarget } from './rats/rat-damage';
+import { damageEnemy, enemyTarget, type Attacker } from './enemies/enemy-damage';
+import { contentOf } from './enemies/enemy-kind';
 import type { SimulationState } from './simulation-state';
 
 interface Explosion {
@@ -19,17 +19,19 @@ interface Explosion {
   radius: number;
   /** Cuánto corre a los jugadores que alcanza. */
   push: number;
-  /** Cuánto corre a las Rats que alcanza. */
+  /** Cuánto más corre a los enemigos que alcanza, además de lo que se corre cada tipo. */
   knockback: number;
-  /** Al que la causó no lo empuja. `null` si es de un barril: empuja a todos. */
-  playerId: PlayerId | null;
+  /** `null` si no es de nadie. */
+  by: Attacker | null;
+  /** La de un barril empuja a todos. Las demás, a todos menos a quien la causó. */
+  barrel?: boolean;
 }
 
-/** Una Rat a la que le pegó algo de la cadena. */
-export interface RatHit {
-  rat: number;
+/** Un enemigo al que le pegó algo de la cadena. */
+export interface EnemyHit {
+  enemy: number;
   killed: boolean;
-  /** Si es la primera a la que le pega ese tiro o esa explosión. */
+  /** Si es el primero al que le pega ese tiro o esa explosión. */
   first: boolean;
   /** Dónde estaba, contado igual que la posición de un tiro. */
   position: Vector;
@@ -48,44 +50,51 @@ function distanceTo({ x, y }: Vector, area: Rect): number {
 }
 
 /**
- * Daña a las Rats y a las coberturas que alcanza, donde se las ve en la pantalla, y empuja a los
- * jugadores sin dañarlos. Nada le hace de escudo a otra cosa. Devuelve las Rats de la más cercana a
- * la más lejana.
+ * Daña a los enemigos y a las coberturas que alcanza, donde se los ve en la pantalla, y empuja a los
+ * jugadores sin dañarlos. Nada le hace de escudo a otra cosa. Devuelve los enemigos del más cercano al
+ * más lejano.
  */
 export function explode(
   state: SimulationState,
-  { position, height, damage, radius, push, knockback, playerId }: Explosion,
+  { position, height, damage, radius, push, knockback, by, barrel = false }: Explosion,
   content: GameContent,
-): { events: SimulationEvent[]; hits: RatHit[] } {
+): { events: SimulationEvent[]; hits: EnemyHit[] } {
   const { players, room } = content;
+  const owner = by?.playerId ?? null;
   const events: SimulationEvent[] = [
     { type: 'explosion', position: { ...position }, height, radius },
   ];
-  const reached = state.rats.alive
-    .map((rat) => {
-      const area = ratTarget(rat, { height }, content);
-      return { rat, position: middleOf(area), distance: distanceTo(position, area) };
+  const reached = state.enemies.alive
+    .map((enemy) => {
+      const area = enemyTarget(enemy, { height }, content);
+      return { enemy, position: middleOf(area), distance: distanceTo(position, area) };
     })
     .filter(({ distance }) => distance < radius)
     .sort((one, other) => one.distance - other.distance);
-  const hits = reached.map(({ rat, position: middle }, index) => {
-    const away = knockback > 0 ? pushAway(position, middle, knockback) : null;
-    const event = damageRat(state, rat, { damage, push: away });
-    events.push(event);
-    const killed = event.type === 'ratKilled';
-    return { rat: rat.id, killed, first: index === 0, position: middle };
+  const hits = reached.map(({ enemy, position: middle }, index) => {
+    const pushed = contentOf(enemy, content).blastPush + knockback;
+    const away = pushed > 0 ? pushAway(position, middle, pushed) : null;
+    // De qué lado estalló se mide en el piso, como hacia dónde mira.
+    const from = {
+      x: position.x - enemy.position.x,
+      y: position.y - height - (enemy.position.y - enemy.height),
+    };
+    const blow = { damage, push: away, by, from, puddle: null, barrel };
+    const { killed, events: hurt } = damageEnemy(state, enemy, blow, content);
+    events.push(...hurt);
+    return { enemy: enemy.id, killed, first: index === 0, position: middle };
   });
-  // Lo que sigue se mide en el piso: ahí, el centro está debajo de donde se la ve.
+  // Lo que sigue se mide en el piso: ahí, el centro está debajo de donde se lo ve.
   const center = { x: position.x, y: position.y - height };
   const reach = { overCovers: false, overPlatforms: true, handHeight: players.handHeight };
   for (const { cover, areas } of bulletTargets(room, reach)) {
     if (cover === undefined || isBroken(state, cover)) continue;
     if (!areas.some((area) => overlaps(center, radius, area))) continue;
-    events.push(damageCover(state, { cover, damage }, content));
+    events.push(damageCover(state, { cover, damage, by: owner }, content));
   }
   for (const player of standing(state.players)) {
     const seen = { x: player.position.x, y: player.position.y - player.height };
-    if (player.id === playerId) continue;
+    if (!barrel && player.id === owner) continue;
     if (distanceBetween(center, seen) >= radius + players.bodyRadius) continue;
     player.push = pushAway(center, seen, push);
   }

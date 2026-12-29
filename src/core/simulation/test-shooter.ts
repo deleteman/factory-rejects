@@ -5,15 +5,18 @@ import type { Vector } from '../math/vector';
 import type { SimulationCommand } from './commands';
 import type { SimulationEvent } from './events';
 import { createWeapons } from './weapons/weapons';
-import { createSimulation, type PlayerState, type RatState } from './simulation-state';
+import { createSimulation, type PlayerState, type EnemyState } from './simulation-state';
 import { stepSimulation } from './step-simulation';
 
 export const STILL = { x: 0, y: 0 };
 export const RIGHT = { x: 1, y: 0 };
 
-/** Los avisos de cada disparo y de cada golpe van aparte: casi ninguna prueba los mira. */
+/** Los avisos de cada disparo, de cada golpe, de cuánto sacó y de la Streak van aparte: casi ninguna prueba los mira. */
 export const withoutShooting = (events: readonly SimulationEvent[]) =>
-  events.filter(({ type }) => type !== 'bulletHit' && type !== 'weaponFired');
+  events.filter(
+    ({ type }) =>
+      !['bulletHit', 'weaponFired', 'damageDealt', 'streakRaised', 'streakCut'].includes(type),
+  );
 
 /** Le da una Pistol cargada con esas piezas. Puede llevar más de las que entran en el juego. */
 export function arm(player: PlayerState, build: Partial<Build>): void {
@@ -60,7 +63,7 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
 }
 
 /** Una Rat parada a la altura del jugador de `shooter`. */
-export const ratAt = (id: number, x: number, health = 20): RatState => ({
-  ...{ id, position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
-  ...{ facing: RIGHT, health, push: STILL, corrosion: null },
+export const ratAt = (id: number, x: number, health = 20): EnemyState => ({
+  ...{ id, kind: 'rat', position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
+  ...{ facing: RIGHT, health, push: STILL, corrosion: null, gun: null, hitBy: [] },
 });

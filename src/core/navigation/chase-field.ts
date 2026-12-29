@@ -1,7 +1,7 @@
-import { entryInto, overlaps, type Rect } from '../collision/collision';
+import { entryInto, isInside, overlaps, type Rect } from '../collision/collision';
 import { roomSolids } from '../collision/room-solids';
 import type { Room } from '../content/room-schema';
-import { vectorLength, type Vector } from '../math/vector';
+import { clamp, cross, dot, vectorLength, type Vector } from '../math/vector';
 
 /** Lado de cada casilla, en píxeles: menos que lo que mide un cuerpo. */
 export const CELL = 16;
@@ -38,6 +38,12 @@ export class ChaseField {
   readonly #costs: Float64Array;
   /** La casilla que sigue. Un negativo es un blanco: -1 el primero, -2 el segundo. */
   readonly #next: Int32Array;
+  readonly #climbCost: number;
+  readonly #steps: readonly { sideways: number; upright: number; distance: number }[];
+  /** Las que faltan recorrer. Los costos son enteros: una lista por costo evita ordenar. */
+  readonly #pending: number[][] = [];
+  /** Las que cuestan menos que esto ya se recorrieron. */
+  #spent = 0;
 
   constructor(
     room: Room,
@@ -60,7 +66,13 @@ export class ChaseField {
       this.#levels[cell] = 0;
     });
     this.#raiseSolids(room, radius);
-    this.#spread(this.#start(), Math.round(climbCost));
+    this.#climbCost = Math.round(climbCost);
+    this.#steps = NEIGHBORS.map(({ column, row }) => ({
+      sideways: column,
+      upright: row * this.#columns,
+      distance: column !== 0 && row !== 0 ? DIAGONAL : CELL,
+    }));
+    for (const cell of this.#start()) (this.#pending[this.#costAt(cell)] ??= []).push(cell);
   }
 
   /** Por dónde sigue el camino desde ahí, hasta el blanco. Vacío si no se puede llegar. */
@@ -68,9 +80,11 @@ export class ChaseField {
     // Contra una caja, el centro de su casilla ya puede ser arriba de la caja: no sale de ahí.
     let start: number | null = null;
     let shortest = Infinity;
-    for (const cell of this.#around(position)) {
+    const near = this.#around(position).filter((cell) => this.#levelAt(cell) <= height);
+    this.#spreadTo(near);
+    for (const cell of near) {
       const total = this.#costAt(cell) + distanceBetween(this.#centerOf(cell), position);
-      if (total >= shortest || this.#levelAt(cell) > height) continue;
+      if (total >= shortest) continue;
       start = cell;
       shortest = total;
     }
@@ -112,34 +126,38 @@ export class ChaseField {
     );
   }
 
-  /** Reparte los costos desde los blancos hacia afuera, siempre desde la casilla más cercana. */
-  #spread(start: readonly number[], climbCost: number): void {
-    // Los costos son enteros: una lista por costo evita ordenar.
-    const pending: number[][] = [];
-    const steps = NEIGHBORS.map(({ column, row }) => ({
-      sideways: column,
-      upright: row * this.#columns,
-      distance: column !== 0 && row !== 0 ? DIAGONAL : CELL,
-    }));
-    const expand = (cell: number) => {
-      const level = this.#levelAt(cell);
-      for (const { sideways, upright, distance } of steps) {
-        const neighbor = cell + sideways + upright;
-        const neighborLevel = this.#levelAt(neighbor);
-        const cost = this.#costAt(cell) + distance + (level > neighborLevel ? climbCost : 0);
-        if (neighborLevel === BLOCKED || cost >= this.#costAt(neighbor)) continue;
-        // En diagonal no se corta por la esquina de una pared.
-        if (this.#levelAt(cell + sideways) === BLOCKED) continue;
-        if (this.#levelAt(cell + upright) === BLOCKED) continue;
-        this.#costs[neighbor] = cost;
-        this.#next[neighbor] = cell;
-        (pending[cost] ??= []).push(neighbor);
-      }
-    };
-    for (const cell of start) (pending[this.#costAt(cell)] ??= []).push(cell);
-    for (let cost = 0; cost < pending.length; cost++) {
+  /**
+   * Reparte los costos desde los blancos hacia afuera, siempre desde la casilla más cercana, hasta que
+   * esas ya no pueden cambiar. El próximo que pregunte sigue desde ahí.
+   */
+  #spreadTo(cells: readonly number[]): void {
+    while (this.#spent < this.#pending.length) {
+      if (cells.every((cell) => this.#costAt(cell) <= this.#spent)) return;
+      const cost = this.#spent++;
       // Las que ya no tienen ese costo encontraron un camino más corto después de anotarse.
-      for (const cell of pending[cost] ?? []) if (this.#costAt(cell) === cost) expand(cell);
+      for (const cell of this.#pending[cost] ?? []) {
+        if (this.#costs[cell] === cost) this.#expand(cell, cost);
+      }
+    }
+  }
+
+  #expand(cell: number, spent: number): void {
+    // Es lo que más se repite de todo el paso: así se lee cada lista una vez por vecina.
+    const levels = this.#levels;
+    const costs = this.#costs;
+    const level = levels[cell] ?? BLOCKED;
+    for (const { sideways, upright, distance } of this.#steps) {
+      const neighbor = cell + sideways + upright;
+      const known = costs[neighbor] ?? Infinity;
+      if (spent + distance >= known) continue;
+      const neighborLevel = levels[neighbor] ?? BLOCKED;
+      const cost = spent + distance + (level > neighborLevel ? this.#climbCost : 0);
+      if (neighborLevel === BLOCKED || cost >= known) continue;
+      // En diagonal no se corta por la esquina de una pared.
+      if (levels[cell + sideways] === BLOCKED || levels[cell + upright] === BLOCKED) continue;
+      costs[neighbor] = cost;
+      this.#next[neighbor] = cell;
+      (this.#pending[cost] ??= []).push(neighbor);
     }
   }
 
@@ -182,6 +200,23 @@ export function distanceBetween(a: Vector, b: Vector): number {
   return vectorLength({ x: a.x - b.x, y: a.y - b.y });
 }
 
+/**
+ * Un cuerpo redondo pegado a una esquina ya está adentro del rectángulo agrandado, que ahí es
+ * cuadrado. Desde ese lugar pasa si se aleja de la esquina, o si la esquiva por lo que mide.
+ */
+function clearsCorner(
+  { position, to }: { position: Vector; to: Vector },
+  solid: Rect,
+  margin: number,
+): boolean {
+  const way = { x: to.x - position.x, y: to.y - position.y };
+  const corner = {
+    x: clamp(position.x, solid.x, solid.x + solid.width) - position.x,
+    y: clamp(position.y, solid.y, solid.y + solid.height) - position.y,
+  };
+  return dot(way, corner) <= 0 || Math.abs(cross(way, corner)) >= margin * vectorLength(way);
+}
+
 /** Si puede ir derecho hasta ahí, sin subirse a nada. */
 export function canWalkTo(room: Room, { position, height, radius }: Walker, to: Vector): boolean {
   const margin = radius - GRAZE;
@@ -193,6 +228,7 @@ export function canWalkTo(room: Room, { position, height, radius }: Walker, to: 
       width: solid.width + 2 * margin,
       height: solid.height + 2 * margin,
     };
+    if (isInside(position, wide)) return clearsCorner({ position, to }, solid, margin);
     return entryInto(position, to, wide) === null;
   });
 }

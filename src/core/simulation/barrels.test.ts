@@ -20,7 +20,7 @@ const barrelAt = (x: number): RoomPiece => ({
 /** Barriles rojos a la derecha del jugador. El primero está por romperse: le queda un clavo. */
 function withBarrels(...covers: RoomPiece[]) {
   const game = shooter({}, { covers });
-  game.state.covers = [{ index: 0, health: 10, fuse: null }];
+  game.state.covers = [{ index: 0, health: 10, fuse: null, litBy: null }];
   game.events.length = 0;
   const types = () => game.events.map(({ type }) => type);
   /** Dispara y espera hasta que el primero se enciende. */
@@ -51,7 +51,7 @@ describe('un barril rojo', () => {
     fire();
     step(20);
     expect(types()).toEqual(['coverHit']);
-    expect(state.covers).toEqual([{ index: 0, health: 30, fuse: null }]);
+    expect(state.covers).toEqual([{ index: 0, health: 30, fuse: null, litBy: null }]);
   });
 
   it('explota una sola vez, aunque le sigan pegando mientras arde', () => {
@@ -71,9 +71,9 @@ describe('un barril rojo', () => {
     const far = pieceAt({ x: 330, y: 170, width: 20, height: 20 });
     const { state, events, light, step } = withBarrels(barrelAt(250), near, far);
     light();
-    state.rats.alive = [ratAt(0, 290, 100), ratAt(1, 400, 100)];
+    state.enemies.alive = [ratAt(0, 290, 100), ratAt(1, 400, 100)];
     step(FUSE);
-    expect(state.rats.alive.map(({ health }) => health)).toEqual([60, 100]);
+    expect(state.enemies.alive.map(({ health }) => health)).toEqual([60, 100]);
     expect(events).toContainEqual({ type: 'coverBroken', cover: 1 });
     expect(state.covers.some(({ index }) => index === 2)).toBe(false);
   });

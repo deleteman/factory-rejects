@@ -1,10 +1,10 @@
-import { entryInto, type Rect } from '../collision/collision';
+import { entryInto, isInside, type Rect } from '../collision/collision';
 import { bulletTargets, type BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import { isBroken } from './covers';
-import { ratTarget } from './rats/rat-damage';
-import type { BulletState, RatsState, RatState, SimulationState } from './simulation-state';
+import { enemyTarget } from './enemies/enemy-damage';
+import type { BulletState, EnemiesState, EnemyState, SimulationState } from './simulation-state';
 
 /** Lo que un tiro puede chocar en este momento, según desde dónde se hizo. */
 export function targetsNow(state: SimulationState, content: GameContent, reach: BulletReach) {
@@ -42,16 +42,12 @@ export function firstHit<Target extends { areas: readonly Rect[] }>(
   return first;
 }
 
-export function isInside({ x, y }: Vector, area: Rect): boolean {
-  return x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.height;
-}
-
 export function grow({ x, y, width, height }: Rect, by: number): Rect {
   return { x: x - by, y: y - by, width: width + 2 * by, height: height + 2 * by };
 }
 
 /**
- * A diferencia de una caja, a una Rat que ya está encima del arma también le pega. Pero a la que
+ * A diferencia de una caja, a un enemigo que ya está encima del arma también le pega. Pero al que
  * solo roza por su tamaño, y queda atrás, no.
  */
 function entryIntoBody({ from, to }: Path, body: Rect, radius: number): number | null {
@@ -62,21 +58,21 @@ function entryIntoBody({ from, to }: Path, body: Rect, radius: number): number |
   return ahead || isInside(from, body) ? 0 : null;
 }
 
-/** A las que todavía les puede pegar ese tiro. */
-export function ratsFor({ alive }: RatsState, { leaving, hits }: BulletState): RatState[] {
+/** A los que todavía les puede pegar ese tiro. */
+export function enemiesFor({ alive }: EnemiesState, { leaving, hits }: BulletState): EnemyState[] {
   return alive.filter(({ id }) => id !== leaving && !hits.includes(id));
 }
 
-export function firstRat(
-  { rats }: SimulationState,
+export function firstEnemy(
+  { enemies }: SimulationState,
   bullet: BulletState,
   to: Vector,
   content: GameContent,
 ) {
   const path = { from: bullet.position, to };
-  const targets = ratsFor(rats, bullet).map((rat) => ({
-    rat,
-    areas: [ratTarget(rat, bullet, content)],
+  const targets = enemiesFor(enemies, bullet).map((enemy) => ({
+    enemy,
+    areas: [enemyTarget(enemy, bullet, content)],
   }));
   return firstHit(targets, (area) => entryIntoBody(path, area, bullet.radius));
 }

@@ -2,15 +2,16 @@ import { entryInto } from '../../collision/collision';
 import { bulletTargets, supportHeight } from '../../collision/room-solids';
 import type { Room } from '../../content/room-schema';
 import type { ChassisName, GameContent } from '../../content/schemas';
-import { rotate, type Vector } from '../../math/vector';
+import { rotateFar, type Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import { secondsToTicks } from '../../simulation-constants';
 import { firstHit } from '../bullet-targets';
+import { contentOf } from '../enemies/enemy-kind';
 import type { SimulationEvent } from '../events';
 import { addBullets } from '../shooting';
 import type {
   PlayerState,
-  RatState,
+  EnemyState,
   SimulationState,
   ThrownWeaponState,
   WeaponState,
@@ -18,9 +19,6 @@ import type {
 import { launch, openShot, planWith } from '../volley';
 import { releaseMarked } from './keep-piece';
 import { activeWeapon, dropActive } from './weapons';
-
-/** `rotate` es exacto en giros cortos: uno largo se hace de a pedazos. */
-const SMALL_TURN = 15;
 
 /** Tira la que tiene en la mano, y pasa a la próxima. */
 export function throwActive(
@@ -83,12 +81,13 @@ export function advanceThrown(state: SimulationState, content: GameContent): Sim
   return events;
 }
 
-/** Avanza un paso. Si llegó, o tocó una pared o una Rat, devuelve a qué altura explota. */
+/** Avanza un paso. Si llegó, o tocó una pared o un enemigo, devuelve a qué altura explota. */
 function flyOneStep(
-  { rats }: SimulationState,
+  { enemies }: SimulationState,
   weapon: ThrownWeaponState,
-  { throwing, room, players, enemies }: GameContent,
+  content: GameContent,
 ): number | null {
+  const { throwing, room, players } = content;
   const { distance, duration, arc, radius } = throwing;
   const { position: from, facing } = weapon;
   const total = secondsToTicks(duration);
@@ -103,18 +102,27 @@ function flyOneStep(
   const progress = weapon.ticks / total;
   weapon.height =
     weapon.from + (weapon.to - weapon.from) * progress + 4 * arc * progress * (1 - progress);
-  const touched = nearestRat(rats.alive, weapon.position, radius + enemies.rat.bodyRadius);
+  const touched = touchedEnemy(
+    enemies.alive,
+    weapon.position,
+    (enemy) => radius + contentOf(enemy, content).bodyRadius,
+  );
   if (touched) return touched.height;
   return wall || progress >= 1 ? topAt(room, weapon.position, radius) : null;
 }
 
-function nearestRat(rats: readonly RatState[], position: Vector, reach: number): RatState | null {
-  let nearest: RatState | null = null;
-  let distance = reach;
-  for (const rat of rats) {
-    const away = distanceBetween(rat.position, position);
-    if (away >= distance) continue;
-    nearest = rat;
+/** El más cercano de los que alcanza. */
+function touchedEnemy(
+  enemies: readonly EnemyState[],
+  position: Vector,
+  reachOf: (enemy: EnemyState) => number,
+): EnemyState | null {
+  let nearest: EnemyState | null = null;
+  let distance = Infinity;
+  for (const enemy of enemies) {
+    const away = distanceBetween(enemy.position, position);
+    if (away >= distance || away >= reachOf(enemy)) continue;
+    nearest = enemy;
     distance = away;
   }
   return nearest;
@@ -131,7 +139,7 @@ function explodeWeapon(
 ): SimulationEvent[] {
   const { playerId, chassis, pieces, slots, position } = weapon;
   const { damageShare, executions: most } = content.throwing;
-  const { shots: full, damageFactor } = content.chassis[chassis];
+  const { shots: full, damageFactor, critChance } = content.chassis[chassis];
   const executions = Math.max(1, Math.round((most * weapon.shots) / full));
   const factor = (damageFactor * damageShare * full) / most;
   const plan = planWith({ slots, weapon: pieces }, factor, content);
@@ -141,7 +149,7 @@ function explodeWeapon(
   const reach = { overCovers: height > 0, overPlatforms: height > 0 };
   let { facing } = weapon;
   for (let execution = 0; execution < executions; execution++) {
-    const shot = openShot(state, playerId, plan);
+    const shot = openShot(state, { playerId, critChance, ignoresShields: true }, plan);
     const origin = { position, height, facing, leaving: null, ...reach };
     const {
       bullets,
@@ -150,14 +158,7 @@ function explodeWeapon(
     } = launch(state, { shot, step: 0, ...origin }, content);
     addBullets(state, [...bullets, ...released]);
     events.push(...happened);
-    facing = turn(facing, 360 / executions);
+    facing = rotateFar(facing, 360 / executions);
   }
   return events;
-}
-
-function turn(facing: Vector, degrees: number): Vector {
-  const parts = Math.ceil(degrees / SMALL_TURN);
-  let turned = facing;
-  for (let part = 0; part < parts; part++) turned = rotate(turned, degrees / parts);
-  return turned;
 }

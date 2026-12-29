@@ -31,12 +31,15 @@ export class DropBeam {
   readonly #beam: Phaser.GameObjects.Image;
   readonly #floor: Phaser.GameObjects.Image;
   readonly #rings: Phaser.GameObjects.Image[];
+  /** 1 es el de un arma. */
+  readonly #height: number;
 
   constructor(
     scene: Phaser.Scene,
     sprites: SpriteLibrary,
-    { color, rings }: { color: number; rings: number },
+    { color, rings, height = 1 }: { color: number; rings: number; height?: number },
   ) {
+    this.#height = height;
     const add = (name: string) => {
       const image = scene.add.image(0, 0, name).setTint(color).setVisible(false);
       sprites.apply(image, name);
@@ -61,7 +64,11 @@ export class DropBeam {
     const rise = Math.min(1, age / RISE_TICKS);
     const visible = rise > 0;
     const breath = 1 - BREATH.depth * (0.5 - 0.5 * Math.cos((age / BREATH.ticks) * 2 * Math.PI));
-    this.#beam.setPosition(x, y).setDepth(depth).setScale(1, rise).setAlpha(breath);
+    this.#beam
+      .setPosition(x, y)
+      .setDepth(depth)
+      .setScale(1, rise * this.#height)
+      .setAlpha(breath);
     this.#floor.setPosition(x, y).setDepth(floorDepth).setScale(rise).setAlpha(breath);
     this.#rings.forEach((ring, index) => {
       const up = Math.round((FIRST_RING + RING_GAP * index) * rise);
