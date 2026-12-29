@@ -3,6 +3,11 @@ import Phaser from 'phaser';
 const FLASH_COLOR = 0xffffff;
 const FLASH_MS = 60;
 
+/** Si todavía se la ve blanca por un golpe. */
+export function isFlashing(image: Phaser.GameObjects.Image): boolean {
+  return image.tintMode === Phaser.TintModes.FILL;
+}
+
 /** Un golpe: la imagen se pone blanca un instante. */
 export function flash(image: Phaser.GameObjects.Image): void {
   image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);

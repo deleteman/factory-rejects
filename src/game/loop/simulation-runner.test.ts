@@ -103,6 +103,7 @@ it('un tiro se dibuja entre el paso anterior y el actual, y en pausa donde está
     radius: 3,
     knockback: 0,
     pierces: false,
+    corrosion: null,
     hits: [],
     hasHit: false,
     homingRange: 0,

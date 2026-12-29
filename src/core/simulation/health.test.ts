@@ -21,6 +21,7 @@ function ratAt(position: Vector, id = 0): RatState {
     facing: RIGHT,
     health: 20,
     push: STILL,
+    corrosion: null,
   };
 }
 

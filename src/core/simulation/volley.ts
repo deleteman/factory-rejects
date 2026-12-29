@@ -5,7 +5,9 @@ import { nextRandom } from '../random/random';
 import type { PlayerId } from './commands';
 import type { SimulationEvent } from './events';
 import { explode, type RatHit } from './explosions';
-import type { BulletState, ShotState, SimulationState } from './simulation-state';
+import type { BulletState, HitSource, ShotState, SimulationState } from './simulation-state';
+
+type FlyingPlan = Extract<PlannedProjectile, { type: 'projectile' }>;
 
 /** Empieza un disparo. Lo que salga al pegar o al matar cuenta para el mismo tope. */
 export function openShot(
@@ -19,10 +21,16 @@ export function openShot(
   return shot;
 }
 
-/** Olvida los disparos a los que no les queda ningún tiro volando. */
-export function closeShots({ shots, bullets }: SimulationState): void {
-  const flying = new Set(bullets.map(({ shot }) => shot));
-  shots.active = shots.active.filter(({ id }) => flying.has(id));
+/** Olvida los disparos a los que no les queda ningún tiro volando, ni ácido en ninguna Rat. */
+export function closeShots({ shots, bullets, rats }: SimulationState): void {
+  const pending = new Set(bullets.map(({ shot }) => shot));
+  for (const { corrosion } of rats.alive) if (corrosion) pending.add(corrosion.source.shot);
+  shots.active = shots.active.filter(({ id }) => pending.has(id));
+}
+
+/** Giant también hace más fuerte lo que queda después del golpe. */
+function corrosionOf({ corrosion, damageFactor }: FlyingPlan): BulletState['corrosion'] {
+  return corrosion ? { ...corrosion, damage: corrosion.damage * damageFactor } : null;
 }
 
 /** Hacia dónde sale cada proyectil: en abanico, parejo a los dos lados de donde se apunta. */
@@ -64,8 +72,7 @@ export function launch(
   const steps = executionsFrom(shot.plan, first, shot.executionsLeft);
   shot.executionsLeft -= steps.length;
   const launched: Launched = { bullets: [], released: [], events: [] };
-  const flying: { step: number; projectile: Extract<PlannedProjectile, { type: 'projectile' }> }[] =
-    [];
+  const flying: { step: number; projectile: FlyingPlan }[] = [];
   for (const step of steps) {
     const planned = shot.plan[step];
     if (planned?.type === 'projectile') flying.push({ step, projectile: planned });
@@ -92,6 +99,7 @@ export function launch(
       damage: projectile.damage * projectile.damageFactor,
       radius: projectile.radius * projectile.sizeFactor,
       pierces: projectile.pierces === true,
+      corrosion: corrosionOf(projectile),
       hits: [],
       hasHit: false,
       ...{ bounces, knockback, homingRange, homingTurn, shot: shot.id, step },
@@ -123,4 +131,17 @@ export function release(
     }
   }
   return { bullets, events };
+}
+
+/** Lo mismo, para el golpe de un tiro. */
+export function releaseFrom(
+  state: SimulationState,
+  { shot: id, ...source }: HitSource,
+  hit: RatHit,
+  content: GameContent,
+): { bullets: BulletState[]; events: SimulationEvent[] } {
+  const shot = state.shots.active.find((candidate) => candidate.id === id);
+  if (!shot) return { bullets: [], events: [] };
+  const origin = { ...source, position: hit.position, leaving: null };
+  return release(state, { ...origin, shot, hits: [hit] }, content);
 }

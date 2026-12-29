@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { buildSchema, contentSchema, triggerSchema } from '../content/schemas';
+import { buildSchema, contentSchema, corrosionSchema, triggerSchema } from '../content/schemas';
 import { spanishErrors } from '../content/spanish-errors';
 import { REPLAY_VERSION, type Replay } from './replay';
 
@@ -43,6 +43,21 @@ const ratSchema = z.strictObject({
   facing: vectorSchema,
   health: z.number(),
   push: vectorSchema,
+  corrosion: z
+    .strictObject({
+      damage: z.number(),
+      bitesLeft: z.int().positive(),
+      nextBite: ticksSchema,
+      source: z.strictObject({
+        shot: z.int().nonnegative(),
+        step: z.int().nonnegative(),
+        height: z.number(),
+        overCovers: z.boolean(),
+        overPlatforms: z.boolean(),
+        facing: vectorSchema,
+      }),
+    })
+    .nullable(),
 });
 
 const plannedFields = {
@@ -63,6 +78,7 @@ const plannedSchema = z.discriminatedUnion('type', [
     speed: z.number(),
     radius: z.number(),
     pierces: z.literal(true).optional(),
+    corrosion: corrosionSchema.optional(),
     ...plannedFields,
   }),
   z.strictObject({
@@ -101,6 +117,7 @@ const stateSchema = z.strictObject({
       radius: z.number(),
       knockback: z.number(),
       pierces: z.boolean(),
+      corrosion: corrosionSchema.nullable(),
       hits: z.array(z.int().nonnegative()),
       hasHit: z.boolean(),
       homingRange: z.number(),

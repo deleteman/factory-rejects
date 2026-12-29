@@ -20,6 +20,8 @@ const sheetSchema = z.object({
     .optional(),
   /** De los que se animan solos, como los efectos. */
   cuadrosPorSegundo: z.number().positive().optional(),
+  /** Cuántos dibujos distintos de lo mismo trae, para elegir uno al azar. */
+  variantes: z.int().positive().optional(),
   /** Cómo se ve una pieza según lo que le pasa. */
   cuadros: z.record(z.string(), z.int().nonnegative()).optional(),
   /** PNG de la capa de brazos, en la misma carpeta. */
@@ -108,6 +110,11 @@ export class SpriteLibrary {
       this.#sheets.get(name) ?? {};
     if (!frames || !perSecond || !width) throw new Error(`A ${name}.json le faltan sus cuadros`);
     return { frames, perSecond, width };
+  }
+
+  /** Cuántos dibujos distintos trae. En un efecto, cada uno es una fila de cuadros. */
+  variants(name: string): number {
+    return this.#sheets.get(name)?.variantes ?? 1;
   }
 
   /** El cuadro que se ve en ese segundo, si se anima solo y sin fin. Si no, siempre el primero. */

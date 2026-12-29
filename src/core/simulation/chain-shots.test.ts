@@ -83,7 +83,7 @@ describe('el abanico', () => {
     state.bullets = Array.from({ length: MAX_BULLETS }, () => ({
       ...old,
       ...reach,
-      ...{ damage: 1, radius: 3, knockback: 0, pierces: false, hits: [] },
+      ...{ damage: 1, radius: 3, knockback: 0, pierces: false, corrosion: null, hits: [] },
       ...{ hasHit: false, homingRange: 0, homingTurn: 0 },
       ...{ bounces: 0, shot: 0, step: 0, leaving: null },
     }));
@@ -170,7 +170,7 @@ describe('Bounce', () => {
 
   it('contra una Rat no rebota: le pega y se termina', () => {
     const { state, events, step, fire } = shooter(bouncing);
-    const calm = { height: 0, facing: RIGHT, health: 20, push: STILL };
+    const calm = { height: 0, facing: RIGHT, health: 20, push: STILL, corrosion: null };
     state.rats.alive = [
       { id: 0, position: { x: 200, y: 180 }, motion: { type: 'grounded' }, ...calm },
     ];

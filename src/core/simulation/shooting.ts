@@ -7,11 +7,10 @@ import { TICKS_PER_SECOND } from '../simulation-constants';
 import { firstHit, firstRat, grow, isInside, targetsNow } from './bullet-targets';
 import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
-import type { RatHit } from './explosions';
 import { steer } from './homing';
-import { damageRat, ratTarget } from './rats/rat-damage';
-import type { BulletState, PlayerState, SimulationState } from './simulation-state';
-import { closeShots, launch, openShot, release } from './volley';
+import { corrode, damageRat, ratTarget } from './rats/rat-damage';
+import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
+import { closeShots, launch, openShot, releaseFrom } from './volley';
 
 /** Un límite técnico, no de balance: cuatro jugadores tirando de a cuatro clavos no llegan a 100. */
 export const MAX_BULLETS = 256;
@@ -24,7 +23,7 @@ function reachOf({ motion, height }: PlayerState): BulletReach {
 }
 
 /** Suma tiros. Si no entran, desaparecen los más viejos. */
-function addBullets(state: SimulationState, bullets: readonly BulletState[]): void {
+export function addBullets(state: SimulationState, bullets: readonly BulletState[]): void {
   state.bullets = [...state.bullets, ...bullets].slice(-MAX_BULLETS);
 }
 
@@ -115,19 +114,9 @@ function impactOf({ shots }: SimulationState, bullet: BulletState): SimulationEv
   return [{ type: 'bulletHit', piece, position: { ...position }, height, size }];
 }
 
-/** Lo que sigue en la cadena, si ese golpe cumple alguno de sus disparadores. */
-function releaseFrom(
-  state: SimulationState,
-  bullet: BulletState,
-  hit: RatHit,
-  content: GameContent,
-) {
-  const shot = state.shots.active.find(({ id }) => id === bullet.shot);
-  if (!shot) return { bullets: [], events: [] };
-  const { step, position, height, overCovers, overPlatforms } = bullet;
-  const facing = directionOf(bullet);
-  const origin = { position, height, overCovers, overPlatforms, leaving: null };
-  return release(state, { shot, step, facing, ...origin, hits: [hit] }, content);
+function sourceOf(bullet: BulletState): HitSource {
+  const { shot, step, height, overCovers, overPlatforms } = bullet;
+  return { shot, step, height, overCovers, overPlatforms, facing: directionOf(bullet) };
 }
 
 /** Si ya terminó de atravesar a la Rat de la que salió, le puede volver a pegar. */
@@ -156,15 +145,17 @@ function moveBullet(
     if (ratHit && (!hit || ratHit.at < hit.at)) {
       const { rat } = ratHit.target;
       bullet.position = { x: from.x + left.x * ratHit.at, y: from.y + left.y * ratHit.at };
-      const { x, y } = directionOf(bullet);
+      const source = sourceOf(bullet);
+      const { x, y } = source.facing;
       const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
       const event = damageRat(state, rat, { damage, push });
       events.push(event, ...impactOf(state, bullet));
       const killed = event.type === 'ratKilled';
+      if (bullet.corrosion) corrode(rat, bullet.corrosion, source);
       const first = !bullet.hasHit;
       bullet.hasHit = true;
       const ratWasHit = { rat: rat.id, killed, first, position: bullet.position };
-      const next = releaseFrom(state, bullet, ratWasHit, content);
+      const next = releaseFrom(state, source, ratWasHit, content);
       events.push(...next.events);
       released.push(...next.bullets);
       if (!bullet.pierces) return { flying: false, events, released };

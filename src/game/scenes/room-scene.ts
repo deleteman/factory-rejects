@@ -12,7 +12,7 @@ import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
 import { scatterBones } from '../room/bones-view';
 import { showExplosion } from '../room/explosions-view';
-import { showImpact } from '../room/impacts-view';
+import { ImpactsView } from '../room/impacts-view';
 import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
@@ -35,6 +35,7 @@ export class RoomScene extends Phaser.Scene {
   #bullets!: BulletsView;
   #rats!: RatsView;
   #room!: RoomView;
+  #impacts!: ImpactsView;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -68,6 +69,7 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets = new BulletsView(this, this.#sprites);
     this.#rats = new RatsView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
+    this.#impacts = new ImpactsView(this, this.#sprites);
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
@@ -109,6 +111,7 @@ export class RoomScene extends Phaser.Scene {
 
   #showRoom(room: Room): void {
     this.#room.show(room, this.#runner.content.players.bodyRadius);
+    this.#impacts.clear();
   }
 
   #onEvent(event: SimulationEvent): void {
@@ -147,7 +150,7 @@ export class RoomScene extends Phaser.Scene {
 
   #showEffect(event: EffectEvent): void {
     const { content } = this.#runner;
-    if (event.type === 'bulletHit') showImpact(this, this.#sprites, event, content);
+    if (event.type === 'bulletHit') this.#impacts.show(event, content);
     else {
       const { handHeight } = content.players;
       showExplosion(this, this.#sprites, { ...event, handHeight });

@@ -11,6 +11,7 @@ import {
   movePlayer,
   startJump,
 } from './player-movement';
+import { advanceCorrosion } from './rats/corrosion';
 import { crushRats } from './rats/rat-damage';
 import { advanceGroups } from './rats/rat-groups';
 import { advanceRats } from './rats/rat-movement';
@@ -58,7 +59,11 @@ export function stepSimulation(
   content: GameContent,
 ): SimulationEvent[] {
   // Antes que los controles: un clavo nuevo se ve primero en la punta del arma.
-  const events = [...advanceFuses(state, content), ...advanceBullets(state, content)];
+  const events = [
+    ...advanceFuses(state, content),
+    ...advanceCorrosion(state, content),
+    ...advanceBullets(state, content),
+  ];
   const current = { ...content, room: standingRoom(state, content.room) };
   for (const command of commands) {
     events.push(

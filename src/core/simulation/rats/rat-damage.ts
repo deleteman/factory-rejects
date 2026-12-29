@@ -1,10 +1,17 @@
 import type { Rect } from '../../collision/collision';
 import { supportHeight } from '../../collision/room-solids';
-import type { GameContent } from '../../content/schemas';
+import type { CorrosionContent, GameContent } from '../../content/schemas';
 import type { Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
+import { TICKS_PER_SECOND } from '../../simulation-constants';
 import type { SimulationEvent } from '../events';
-import type { BulletState, PlayerState, RatState, SimulationState } from '../simulation-state';
+import type {
+  BulletState,
+  HitSource,
+  PlayerState,
+  RatState,
+  SimulationState,
+} from '../simulation-state';
 
 /**
  * Dónde le pega un tiro: donde se la ve en la pantalla. El tiro choca con su punto del piso, así que
@@ -35,6 +42,23 @@ export function damageRat(
   rat.health -= damage;
   if (push) rat.push = push;
   return rat.health > 0 ? { type: 'ratHit', rat: rat.id } : killRat(state, rat, 'shot');
+}
+
+/**
+ * No se acumula: otro golpe vuelve a contar los segundos y vale el más fuerte. La próxima mordida no
+ * se atrasa: si no, a quien le pegan seguido no le haría nada.
+ */
+export function corrode(
+  rat: RatState,
+  { damage, duration }: CorrosionContent,
+  source: HitSource,
+): void {
+  rat.corrosion = {
+    damage: Math.max(damage, rat.corrosion?.damage ?? 0),
+    bitesLeft: Math.max(duration, rat.corrosion?.bitesLeft ?? 0),
+    nextBite: rat.corrosion?.nextBite ?? TICKS_PER_SECOND,
+    source,
+  };
 }
 
 /**

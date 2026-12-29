@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 8, Acid y Lava.
+**Próximo paso:** tarea 9, cierre técnico.
 
 ## Hecho
 
@@ -21,7 +21,7 @@
 - [x] 5. **Barriles rojos.** Explotan y encienden al de al lado. Tres en la sala.
 - [x] 6. **Saw y Giant.**
 - [x] 7. **Magnet.**
-- [ ] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
+- [x] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
 - [ ] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
 
 Cada jugador tiene su build, que sale de `startingBuild`, en `content/jugadores.json`, y se conserva cuando la sala vuelve a empezar. Cambiarla desde el panel empieza otra grabación.
@@ -50,9 +50,13 @@ Giant multiplica el daño por 1,5 y el tamaño por 1,75, y corre 12 px a la Rat 
 
 Magnet dobla el tiro hasta 270° por segundo hacia la Rat más cercana a menos de 160 px (`pieces.magnet` en el panel). Solo busca a las que tiene adelante, para no quedar dando vueltas, y a la vista: no dobla hacia una tapada por una pared o una cobertura. Dos Magnet doblan el doble, pero no buscan más lejos. A Blast solo no le hace nada, como Bounce. Falta que el autor lo juzgue.
 
+Acid saca 5 al pegar y 5 más por segundo durante 3 segundos: una gota sola mata a una Rat (`pieces.acid.corrosion` en el panel). No se acumula: otro golpe vuelve a contar los 3 segundos, sin atrasar la próxima mordida, y vale el más fuerte. La Rat se ve verde mientras dura. Si muere por el ácido, On Kill actúa ahí mismo, y la baja es del último tiro que la corroyó. A las coberturas solo les hace el golpe. Lava vuela a 430 px/s y saca 20: mata a una Rat de un tiro. Falta que el autor lo juzgue.
+
+Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. Los charcos son de la fase 4.
+
 **Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
 
-Las tres partidas grabadas se regeneraron siete veces: seis por campos nuevos del estado o del contenido (tareas 2 a 7) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14. En ellas el clavo conserva radio 0: el nuevo queda grabado en la tarea 9.
+Las tres partidas grabadas se regeneraron ocho veces: siete por campos nuevos del estado o del contenido (tareas 2 a 8) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14. En ellas el clavo conserva radio 0: el nuevo queda grabado en la tarea 9.
 
 ### Decidido por el autor (28 dic 2026)
 

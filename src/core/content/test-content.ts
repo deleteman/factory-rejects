@@ -16,6 +16,11 @@ export const testContent: GameContent = {
   pieces: {
     nail: { type: 'projectile', speed: 600, damage: 10, radius: 3 },
     saw: { type: 'projectile', speed: 430, damage: 10, radius: 8, pierces: true },
+    acid: {
+      ...{ type: 'projectile', speed: 520, damage: 5, radius: 5 },
+      corrosion: { damage: 5, duration: 3 },
+    },
+    lava: { type: 'projectile', speed: 430, damage: 20, radius: 5 },
     blast: { type: 'explosion', damage: 15, radius: 40, push: 32 },
     bounce: { type: 'modifier', bounces: 3 },
     magnet: { type: 'modifier', homing: { range: 160, turn: 270 } },

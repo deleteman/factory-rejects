@@ -1,4 +1,5 @@
 import type { Build, PlannedProjectile } from '../chain/chain';
+import type { CorrosionContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
@@ -52,6 +53,8 @@ export interface BulletState {
   radius: number;
   /** Cuánto corre a los enemigos a los que les pega. */
   knockback: number;
+  /** Lo que le deja a los enemigos a los que les pega. */
+  corrosion: CorrosionContent | null;
   /** Si sigue de largo después de pegarle a un enemigo. */
   pierces: boolean;
   /** Las Rats que atravesó desde el último rebote: no les vuelve a pegar hasta el próximo. */
@@ -71,7 +74,7 @@ export interface BulletState {
   leaving: number | null;
 }
 
-/** Una ejecución de la cadena que todavía tiene tiros volando. */
+/** Una ejecución de la cadena que todavía tiene tiros volando, o ácido en alguna Rat. */
 export interface ShotState {
   /** No se repite en toda la partida. */
   id: number;
@@ -99,6 +102,25 @@ export type RatMotion =
   | { type: 'airborne'; ticks: number; from: number }
   | { type: 'falling'; ticks: number; from: number };
 
+/** El tiro que hizo un golpe: con eso se ejecuta lo que sigue en su cadena, aunque ya no exista. */
+export interface HitSource extends Pick<
+  BulletState,
+  'shot' | 'step' | 'height' | 'overCovers' | 'overPlatforms'
+> {
+  /** Hacia dónde iba, con largo 1. */
+  facing: Vector;
+}
+
+/** El ácido de una Rat: pierde `damage` cada segundo. */
+export interface CorrosionState {
+  damage: number;
+  bitesLeft: number;
+  /** Cuántos pasos faltan para la próxima. */
+  nextBite: number;
+  /** El último tiro que la corroyó: si muere por esto, la baja es suya. */
+  source: HitSource;
+}
+
 export interface RatState {
   /** No se repite en toda la partida. */
   id: number;
@@ -111,6 +133,7 @@ export interface RatState {
   health: number;
   /** Lo que le falta recorrer de un empujón. Mientras tanto no persigue. */
   push: Vector;
+  corrosion: CorrosionState | null;
 }
 
 export interface RatsState {

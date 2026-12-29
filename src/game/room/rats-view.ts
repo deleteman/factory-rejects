@@ -5,7 +5,7 @@ import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { coveredParts } from './covered-parts';
-import { flash } from './flash';
+import { flash, isFlashing } from './flash';
 import { addShadow, placeShadow } from './ground-shadow';
 import { ratStretch } from './rat-stretch';
 import { Silhouette } from './silhouette';
@@ -17,6 +17,9 @@ const PIXELS_PER_RUN_FRAME = 9;
 const APPEAR_TICKS = 12;
 /** Distinta de la de los personajes: detrás de una plataforma hay que saber quién es quién. */
 const HIDDEN_COLOR = 0xff7a6b;
+/** El verde del ácido, mientras la corroe. */
+const CORRODED_COLOR = 0x86e04a;
+const NO_TINT = 0xffffff;
 
 interface View {
   tick: number;
@@ -53,6 +56,7 @@ class RatView {
       .setPosition(at.x, Math.round(at.y - height))
       .setDepth(y)
       .setScale(stretch.x * size, stretch.y * size);
+    if (!isFlashing(this.#image)) this.#image.setTint(rat.corrosion ? CORRODED_COLOR : NO_TINT);
     placeShadow(this.#shadow, { ...rat, radius: ratContent.bodyRadius }, { room, at });
     const { x: left, y: top } = this.#image.getTopLeft();
     const { displayWidth: width, displayHeight } = this.#image;

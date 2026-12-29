@@ -49,5 +49,6 @@ function addRat({ rats, random }: SimulationState, spawn: Vector, content: GameC
     facing: { x: 0, y: 1 },
     health: rat.health,
     push: { x: 0, y: 0 },
+    corrosion: null,
   });
 }

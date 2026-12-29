@@ -66,6 +66,12 @@ const projectileNumbers = {
   radius: z.number().nonnegative(),
 };
 
+/** Lo que un enemigo sigue perdiendo después del golpe: `damage` por segundo, en segundos enteros. */
+export const corrosionSchema = z.strictObject({
+  damage: z.number().positive(),
+  duration: z.int().positive(),
+});
+
 /** Qué tiene que hacerle el proyectil a un enemigo para que salga lo que sigue en la cadena. */
 export const triggerSchema = z.literal(['hit', 'kill']);
 
@@ -75,6 +81,7 @@ const pieceSchema = z.discriminatedUnion('type', [
     ...projectileNumbers,
     /** Sigue de largo después de pegarle a un enemigo. A cada uno le pega una vez por rebote. */
     pierces: z.literal(true).optional(),
+    corrosion: corrosionSchema.optional(),
   }),
   z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
   z
@@ -171,5 +178,6 @@ export type BuildContent = z.infer<typeof buildSchema>;
 export type PieceContent = z.infer<typeof pieceSchema>;
 export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
+export type CorrosionContent = z.infer<typeof corrosionSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;
 export type RatContent = GameContent['enemies']['rat'];

@@ -9,13 +9,9 @@ import {
 import { blinkCover, collapseCover, leaveRemains, type PieceImages } from './cover-view';
 import { flash } from './flash';
 import { addOutline } from './outline';
-import { pieceDepth, raisedDepth } from './room-depth';
+import { FLOOR_DEPTH, pieceDepth, raisedDepth, SHADOW_DEPTH } from './room-depth';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
-// Los personajes y las piezas se ordenan por su altura en la pantalla, que nunca es negativa.
-const FLOOR_DEPTH = -1;
-// Encima del piso, y debajo de la sombra de los personajes.
-const SHADOW_DEPTH = -0.9;
 // La luz viene de arriba a la izquierda.
 const PLATFORM_SHADOW_OFFSET = { x: 10, y: 8 };
 const ROUND_SHADOW = 'efectos/sombra_redonda';

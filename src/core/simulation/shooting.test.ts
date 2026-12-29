@@ -124,6 +124,7 @@ describe('disparar', () => {
       radius: 3,
       knockback: 0,
       pierces: false,
+      corrosion: null,
       hits: [],
       hasHit: false,
       homingRange: 0,
