@@ -6,6 +6,7 @@
       "body": { "width": 20, "height": 26 },
       "runSpeed": 120,
       "blastPush": 24,
+      "puddle": "small",
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "touch": { "damage": 10 },
       "crushable": true
@@ -16,6 +17,7 @@
       "body": { "width": 22, "height": 35 },
       "runSpeed": 90,
       "blastPush": 24,
+      "puddle": "medium",
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "gun": {
         "interval": 2,
@@ -31,6 +33,7 @@
       "body": { "width": 32, "height": 46 },
       "runSpeed": 55,
       "blastPush": 10,
+      "puddle": "large",
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "touch": { "damage": 20 },
       "shield": { "arc": 120, "turn": 90 },

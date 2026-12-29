@@ -19,7 +19,13 @@ const sheetSchema = z.object({
   // Los personajes nombran cada fila con su dirección. Las balas y los efectos solo dicen cuántas hay.
   filas: z.union([z.array(z.string()), z.int().positive()]).optional(),
   animaciones: z
-    .object({ quieto: z.array(z.int()).min(1), correr: z.array(z.int()).min(1) })
+    .object({
+      quieto: z.array(z.int()).min(1),
+      correr: z.array(z.int()).min(1).optional(),
+      // De los charcos.
+      aparecer: z.array(z.int()).min(1).optional(),
+      apagarse: z.array(z.int()).min(1).optional(),
+    })
     .optional(),
   /** De los que se animan solos, como los efectos. */
   cuadrosPorSegundo: z.number().positive().optional(),
@@ -126,6 +132,13 @@ export class SpriteLibrary {
   /** Cuántos dibujos distintos trae. En un efecto, cada uno es una fila de cuadros. */
   variants(name: string): number {
     return this.#sheets.get(name)?.variantes ?? 1;
+  }
+
+  /** Los cuadros de una de sus animaciones. */
+  framesOf(name: string, animation: AnimationName): readonly number[] {
+    const frames = this.#sheets.get(name)?.animaciones?.[animation];
+    if (!frames) throw new Error(`A ${name}.json le falta la animación ${animation}`);
+    return frames;
   }
 
   /** El cuadro que se ve en ese segundo, si se anima solo y sin fin. Si no, siempre el primero. */

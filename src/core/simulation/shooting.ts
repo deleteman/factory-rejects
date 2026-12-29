@@ -9,6 +9,7 @@ import type { SimulationEvent } from './events';
 import { steer } from './homing';
 import { corrode, damageEnemy, enemyTarget } from './enemies/enemy-damage';
 import { bounceOffShield } from './enemies/shield';
+import { puddleFrom } from './puddles/leave-puddle';
 import { activeWeapon, buildOf, cooldownTicks } from './weapons/weapons';
 import type {
   BulletState,
@@ -150,7 +151,8 @@ function hitEnemy(
   const { x, y } = source.facing;
   const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
   const by = state.shots.active.find(({ id }) => id === bullet.shot) ?? null;
-  const blow = { damage, push, by, from: { x: -x, y: -y } };
+  const puddle = by && puddleFrom(by, bullet.step);
+  const blow = { damage, push, by, from: { x: -x, y: -y }, puddle };
   const { killed, blocked, events } = damageEnemy(state, enemy, blow, content);
   events.push(...impactOf(state, bullet));
   if (corrosion && !blocked) corrode(enemy, corrosion, source);

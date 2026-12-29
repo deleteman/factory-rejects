@@ -76,6 +76,7 @@ export class SimulationRunner {
   changeRoom(room: Room): void {
     this.content = { ...this.content, room };
     this.state.covers = [];
+    this.state.puddles.active = [];
     this.state.floorWeapons.lying = [];
     this.state.thrown = [];
     this.state.keptPieces = [];

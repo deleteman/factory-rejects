@@ -6,6 +6,8 @@ import type { PlayerId } from './commands';
 export type SimulationEvent =
   | { type: 'playerJoined'; playerId: PlayerId }
   | { type: 'playerHit'; playerId: PlayerId }
+  /** Pisa un charco: le saca vida de a poco, muchas veces por segundo. */
+  | { type: 'playerScalded'; playerId: PlayerId; kind: string }
   | { type: 'playerDown'; playerId: PlayerId }
   /** Todos vuelven a aparecer, y las coberturas están enteras. */
   | { type: 'roomRestarted' }
@@ -38,6 +40,7 @@ export type SimulationEvent =
   | { type: 'enemyHit'; enemy: number }
   /** Un escudo frenó un golpe: no le sacó nada. */
   | { type: 'shieldHit'; enemy: number }
+  | { type: 'puddleLeft'; kind: string; position: Vector; height: number }
   | { type: 'enemyFired'; enemy: number; kind: string }
   /** Cuánto le sacó un golpe a un enemigo. Llega antes que `enemyHit` o `enemyKilled`. */
   | {

@@ -76,7 +76,7 @@ export function explode(
       x: position.x - enemy.position.x,
       y: position.y - height - (enemy.position.y - enemy.height),
     };
-    const blow = { damage, push: away, by, from };
+    const blow = { damage, push: away, by, from, puddle: null };
     const { killed, events: hurt } = damageEnemy(state, enemy, blow, content);
     events.push(...hurt);
     return { enemy: enemy.id, killed, first: index === 0, position: middle };

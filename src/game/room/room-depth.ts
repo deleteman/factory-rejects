@@ -6,6 +6,10 @@ export const FLOOR_DEPTH = -1;
 /** Las juntas de las baldosas. */
 export const JOINT_DEPTH = -0.99;
 export const STAIN_DEPTH = -0.95;
+/** Los huesos en el piso, con su contorno un poco más atrás. No tapan el charco de quien los dejó. */
+export const BONES_DEPTH = -0.935;
+/** Encima de las manchas y de los huesos: es lo que hay que ver. */
+export const PUDDLE_DEPTH = -0.93;
 /** De las piezas. Encima del piso, y debajo de la sombra de los personajes. */
 export const SHADOW_DEPTH = -0.9;
 

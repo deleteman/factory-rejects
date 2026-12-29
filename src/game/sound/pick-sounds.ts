@@ -11,6 +11,8 @@ export const SOUND_NAMES = [
   'explosion',
   'explosion-arma',
   'mecha',
+  'charco',
+  'quemadura',
   'cobertura-rota',
   'muere-rat',
   'jugador-golpeado',
@@ -42,6 +44,8 @@ const SOUND_OF: Readonly<
   playerJoined: 'sumarse',
   playerHit: 'jugador-golpeado',
   playerDown: 'jugador-caido',
+  playerScalded: 'quemadura',
+  puddleLeft: 'charco',
   // El tiro que las daña ya suena como golpe.
   coverHit: null,
   enemyHit: null,

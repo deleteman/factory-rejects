@@ -7,8 +7,11 @@ import { STAIN_DEPTH } from './room-depth';
 
 // Con más, el piso deja de leerse. Al pasar el tope se va la más vieja.
 const MAX_STAINS = 40;
-const REST_MS = 5000;
+const REST_MS = 2500;
 const FADE_MS = 1500;
+// Más chicas y apagadas que un charco: no hacen nada, y no se tienen que confundir.
+const SCALE = 0.7;
+const ALPHA = 0.45;
 
 interface Stain {
   sprite: string;
@@ -35,7 +38,8 @@ export class StainsView {
     if (oldest) this.#remove(oldest);
     const image = this.#scene.add
       .image(Math.round(position.x), Math.round(position.y), sprite)
-      .setScale(size)
+      .setScale(size * SCALE)
+      .setAlpha(ALPHA)
       .setDepth(STAIN_DEPTH);
     this.#sprites.apply(image, sprite, Phaser.Math.Between(0, this.#sprites.variants(sprite) - 1));
     this.#images.push(image);

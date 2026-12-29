@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { addOutline } from './outline';
+import { BONES_DEPTH } from './room-depth';
 
 type EnemyKilled = Extract<SimulationEvent, { type: 'enemyKilled' }>;
 
@@ -26,8 +27,6 @@ const BODY_CENTER = 10;
 const FLIGHT_MS = 320;
 const REST_MS = 900;
 const FADE_MS = 250;
-// Debajo de los personajes y encima del piso: quedan tirados, no estorban la vista.
-const FLOOR_DEPTH = -0.4;
 
 /** Un enemigo se desarma: los huesos saltan, quedan un momento en el piso y desaparecen. */
 export function scatterBones(scene: Phaser.Scene, { enemy, position, height, cause }: EnemyKilled) {
@@ -45,7 +44,7 @@ export function scatterBones(scene: Phaser.Scene, { enemy, position, height, cau
       const arc = 4 * piece.rise * rise * progress * (1 - progress);
       const x = position.x + land.x * progress;
       const ground = position.y + land.y * progress;
-      const depth = progress < 1 || onPlatform ? ground : FLOOR_DEPTH;
+      const depth = progress < 1 || onPlatform ? ground : BONES_DEPTH;
       image
         .setPosition(Math.round(x), Math.round(ground - start - arc))
         .setAngle(side * (piece.rest + 360 * (1 - progress)))

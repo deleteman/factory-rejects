@@ -70,6 +70,7 @@ export function restartWhenAllDown(
   state.enemies.alive = [];
   state.enemies.emptyTicks = 0;
   state.enemyBullets = [];
+  state.puddles.active = [];
   state.floorWeapons.lying = [];
   state.floorWeapons.waitedTicks = 0;
   state.thrown = [];

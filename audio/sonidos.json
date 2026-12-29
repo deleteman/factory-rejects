@@ -69,6 +69,20 @@
     "pack": "rubberduck-rpg",
     "original": "spell_fire_07.ogg"
   },
+  "charco": {
+    "volumen": 0.35,
+    "espera": 0.1,
+    "variacion": 150,
+    "pack": "rubberduck-rpg",
+    "original": "creature_slime_02.ogg"
+  },
+  "quemadura": {
+    "volumen": 0.4,
+    "espera": 0.4,
+    "variacion": 100,
+    "pack": "rubberduck-rpg",
+    "original": "spell_fire_06.ogg"
+  },
   "cobertura-rota": {
     "volumen": 0.5,
     "espera": 0.08,

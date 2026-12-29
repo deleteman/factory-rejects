@@ -37,6 +37,7 @@ describe('Acid', () => {
       'enemyHit',
       'enemyHit',
       'enemyKilled',
+      'puddleLeft',
     ]);
     expect(state.enemies.alive).toEqual([]);
   });
@@ -99,6 +100,6 @@ describe('Lava', () => {
     fire();
     expect(state.bullets).toMatchObject([{ velocity: { x: 430 }, damage: 20, corrosion: null }]);
     const { events } = hitRat({ weapon: ['lava'] }, { health: 20 });
-    expect(events).toMatchObject([{ type: 'enemyKilled' }]);
+    expect(events).toMatchObject([{ type: 'enemyKilled' }, { type: 'puddleLeft' }]);
   });
 });

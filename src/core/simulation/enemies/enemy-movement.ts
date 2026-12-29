@@ -10,6 +10,7 @@ import type { SimulationEvent } from '../events';
 import { planShot } from './enemy-gun';
 import { contentOf } from './enemy-kind';
 import { faceTowards } from './shield';
+import { speedLeft } from '../puddles/under-feet';
 import { advancePush } from '../push';
 import type { PlayerState, EnemyState, SimulationState } from '../simulation-state';
 
@@ -42,11 +43,14 @@ export function advanceEnemies(state: SimulationState, content: GameContent): Si
       moveTo(enemy, target, { room: own.room, radius: contentOf(enemy, content).bodyRadius });
       // Sin nadie en pie se quedan donde están.
     } else if (players.length > 0) {
+      const speed = speedLeft(state, enemy, content);
       const plan = planShot(state, { enemy, players }, content);
       if (plan.type === 'fire')
         events.push({ type: 'enemyFired', enemy: enemy.id, kind: enemy.kind });
-      if (plan.type === 'chase') chase(enemy, fieldFor(enemy), { players, content: own });
-      if (plan.type === 'walk') relocate(enemy, plan.way, own);
+      if (plan.type === 'chase') {
+        chase(enemy, fieldFor(enemy), { players, content: own, speed });
+      }
+      if (plan.type === 'walk') relocate(enemy, plan.way, { content: own, speed });
     }
     advanceMotion(enemy, own);
   }
@@ -63,9 +67,13 @@ function contentByEnemy(content: GameContent): ContentFor {
 }
 
 /** Camina hacia ese lado sin dejar de mirar al jugador. Si algo lo frena, prueba para el otro. */
-function relocate(enemy: EnemyState, way: Vector, content: GameContent): void {
+function relocate(
+  enemy: EnemyState,
+  way: Vector,
+  { content, speed }: { content: GameContent; speed: number },
+): void {
   const { runSpeed, bodyRadius: radius } = contentOf(enemy, content);
-  const step = runSpeed / TICKS_PER_SECOND;
+  const step = (runSpeed * speed) / TICKS_PER_SECOND;
   const { x, y } = enemy.position;
   moveTo(enemy, { x: x + way.x * step, y: y + way.y * step }, { room: content.room, radius });
   const blocked = distanceBetween(enemy.position, { x, y }) < step / 2;
@@ -128,7 +136,11 @@ function waypoint(
 function chase(
   enemy: EnemyState,
   field: ChaseField,
-  { players, content }: { players: readonly PlayerState[]; content: GameContent },
+  {
+    players,
+    content,
+    speed,
+  }: { players: readonly PlayerState[]; content: GameContent; speed: number },
 ): void {
   const { room } = content;
   const enemyContent = contentOf(enemy, content);
@@ -144,7 +156,7 @@ function chase(
   // Ya lo alcanzó: encimarse más lo taparía.
   const reach = radius + content.players.bodyRadius - OVERLAP;
   const gap = distanceBetween(enemy.position, player) - reach;
-  const step = Math.min(runSpeed / TICKS_PER_SECOND, Math.max(0, gap));
+  const step = Math.min((runSpeed * speed) / TICKS_PER_SECOND, Math.max(0, gap));
   const target = {
     x: enemy.position.x + direction.x * step,
     y: enemy.position.y + direction.y * step,

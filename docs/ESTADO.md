@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 5, charcos, cuando el autor lo diga.
+**Próximo paso:** tarea 6, la Streak en el núcleo, cuando el autor lo diga.
 
 ## Hecho
 
@@ -20,7 +20,7 @@
 - [x] 2. **Críticos y números de daño.** Cada chasis con su chance. El crítico empuja a los otros números.
 - [x] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
 - [x] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
-- [ ] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
+- [x] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
 - [ ] 6. **Streak en el núcleo**, con bajas compartidas.
 - [ ] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
 - [ ] 8. **Director simple:** oleadas, y armas según la Streak.
@@ -57,6 +57,16 @@ Ese arreglo cambia por dónde caminan las Rats, así que las cinco partidas grab
 Mirado en Chrome sin ventana: el escudo en ocho direcciones, los tiros y Blast de frente, el arma tirada y los tres tipos juntos. Con 20 Rats, 6 Gunners y 6 Bricks, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: Bounce contra el escudo, cómo rompe las coberturas y el Brick subiendo a una plataforma; están cubiertos por pruebas del núcleo.
 
 Mirado en Chrome sin ventana: el Gunner, su aviso y sus balas, y los números de daño de tiros, Blast, ácido al pegar y armas tiradas. Con 20 Rats, 6 Gunners y una SMG con Double, Nail y Bounce sin parar, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima de una bala, el tiro a quien está en una plataforma y el número del ácido por segundo; los dos primeros están cubiertos por pruebas del núcleo.
+
+Los charcos están en `content/charcos.json` y en el panel (`puddles`). Qué charco deja cada pieza es `puddle`, en `piezas.json`, y el tamaño según el enemigo, `puddle`, en `enemigos.json`. Muerden 10 veces por segundo, y cuentan los pies: el que salta pasa por encima. Dos encimados no suman, vale el más fuerte. Lastiman un óvalo un poco más chico que el dibujo.
+
+Lo que no estaba escrito, para que el autor lo juzgue: si la lava mata a un enemigo corroído, el charco es de lava; quien muere **por** un charco deja otro, pero si lo mata un clavo mientras lo pisa, no; y el daño de un charco es de quien lo dejó, para la Streak. Sobre una plataforma el charco se corre para no salirse del borde, y si se rompe la caja que tenía debajo, cae al piso.
+
+El jugador que pisa uno se tiñe de a ratos con su color, y suena `quemadura`. Al aparecer suena `charco`. Falta que el autor escuche los dos. Las manchas de los tiros ahora son más chicas, más apagadas y duran 4 segundos. Los huesos en el piso van debajo de los charcos: tapaban al de las Rats la mitad de lo que dura.
+
+Sin charcos, las cinco partidas grabadas dan el mismo estado que antes en todos los pasos. Con charcos cambian las dos que matan con ácido o lava, y se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: los seis charcos, sobre el piso, una plataforma y una caja, el jugador parado en los dos, el barril que explota, y peleas con Acid y con Lava. Con 32 enemigos y 8 charcos grandes, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima y cuánto frena el ácido; están cubiertos por pruebas del núcleo.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 
@@ -205,7 +215,7 @@ Magnet dobla el tiro hasta 270° por segundo hacia la Rat más cercana a menos d
 
 Acid saca 5 al pegar y 5 más por segundo durante 3 segundos: una gota sola mata a una Rat (`pieces.acid.corrosion` en el panel). No se acumula: otro golpe vuelve a contar los 3 segundos, sin atrasar la próxima mordida, y vale el más fuerte. La Rat se ve verde mientras dura. Si muere por el ácido, On Kill actúa ahí mismo, y la baja es del último tiro que la corroyó. A las coberturas solo les hace el golpe. Lava vuela a 430 px/s y saca 20: mata a una Rat de un tiro. Falta que el autor lo juzgue.
 
-Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. El autor las tomó por charcos, y decidió dejarlas como están (29 dic 2026). Los charcos son de la fase 4: cuando lleguen, revisar que no se confundan.
+Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. El autor las tomó por charcos, y decidió dejarlas como están (29 dic 2026). En la fase 4, con los charcos, se achicaron, se apagaron y duran 4 segundos.
 
 **Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
 

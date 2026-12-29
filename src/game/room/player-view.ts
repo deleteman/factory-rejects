@@ -12,7 +12,7 @@ import { biteStretch } from './bite-stretch';
 import { coveredParts } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
-import { hurtLook, type HurtLook } from './hurt-look';
+import { hurtLook, scaldTint, type HurtLook } from './hurt-look';
 import { jumpStretch } from './jump-stretch';
 import { MarkedPiece } from './marked-piece';
 import { Silhouette } from './silhouette';
@@ -54,6 +54,8 @@ export class PlayerView {
 
   #hitAt = -Infinity;
   #bittenAt = -Infinity;
+  /** El último charco que lo lastimó. */
+  #scalded = { kind: '', at: -Infinity };
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
@@ -78,6 +80,11 @@ export class PlayerView {
   /** Le pegaron en ese paso. */
   hit(tick: number): void {
     this.#hitAt = tick;
+  }
+
+  /** Está pisando un charco. */
+  scald(kind: string, tick: number): void {
+    this.#scalded = { kind, at: tick };
   }
 
   /** Se comió una pieza en ese paso. */
@@ -119,7 +126,7 @@ export class PlayerView {
         .setScale(stretch.x, stretch.y)
         .setAngle(90 * look.fallen)
         .setAlpha(look.alpha);
-      paint(image, look);
+      paint(image, look, scaldTint(this.#scalded, view.tick));
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
     this.#weapon.update(player.active, player.facing, hand, y);
@@ -152,8 +159,13 @@ export class PlayerView {
   }
 }
 
-function paint(image: Phaser.GameObjects.Image, { flash, fallen }: HurtLook): void {
+function paint(
+  image: Phaser.GameObjects.Image,
+  { flash, fallen }: HurtLook,
+  scald: number | null,
+): void {
   if (flash && comfort.flash > 0) image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);
   else if (fallen > 0) image.setTint(DOWN_COLOR).setTintMode(Phaser.TintModes.MULTIPLY);
+  else if (scald !== null) image.setTint(scald).setTintMode(Phaser.TintModes.MULTIPLY);
   else image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
 }

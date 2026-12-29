@@ -3,6 +3,7 @@ import players from '../../../content/jugadores.json';
 import chassis from '../../../content/chasis.json';
 import covers from '../../../content/coberturas.json';
 import enemies from '../../../content/enemigos.json';
+import puddles from '../../../content/charcos.json';
 import pieces from '../../../content/piezas.json';
 import floorWeapons from '../../../content/armas-piso.json';
 import throwing from '../../../content/tirar.json';
@@ -19,6 +20,7 @@ const validFiles = {
   'cadena.json': chain,
   'coberturas.json': covers,
   'enemigos.json': enemies,
+  'charcos.json': puddles,
   'armas-piso.json': floorWeapons,
   'tirar.json': throwing,
   'salas/sala-1.tmj': room,
@@ -110,6 +112,28 @@ describe('la vida', () => {
   });
 });
 
+describe('los charcos', () => {
+  const content = parseContent(validFiles);
+
+  it('el ácido dura 4 segundos y frena un 40%. La lava dura 2,5 y enciende barriles', () => {
+    expect(content.puddles.limit).toBe(8);
+    expect(content.puddles.kinds).toEqual({
+      acid: { duration: 4, damage: { enemies: 10, players: 5 }, slow: 0.4 },
+      lava: { duration: 2.5, damage: { enemies: 40, players: 12 }, lightsBarrels: true },
+    });
+  });
+
+  it('chico con una Rat, mediano con un Gunner y grande con un Brick', () => {
+    const { rat, gunner, brick } = content.enemies.kinds;
+    expect([rat, gunner, brick].map((kind) => kind?.puddle)).toEqual(['small', 'medium', 'large']);
+  });
+
+  it('hasta el más grande se cruza de un salto', () => {
+    const { airSpeed, duration } = content.players.jump;
+    expect(content.puddles.sizes.large.width).toBeLessThan(airSpeed * duration);
+  });
+});
+
 describe('la Rat', () => {
   it('aguanta 20, o sea 2 clavos, y corre a 120 píxeles por segundo', () => {
     const { rat } = parseContent(validFiles).enemies.kinds;
@@ -181,6 +205,13 @@ describe('un dato inválido nombra el archivo y el campo', () => {
       });
     expect(parse).toThrow('runSpeed');
     expect(parse).toThrow('width');
+  });
+
+  it('una pieza que deja un charco que no existe', () => {
+    const lava = { ...pieces.lava, puddle: 'barro' };
+    expect(() => parseContent({ ...validFiles, 'piezas.json': { ...pieces, lava } })).toThrow(
+      'content/piezas.json → lava.puddle: no existe el charco barro',
+    );
   });
 
   it('un grupo de un enemigo que no existe', () => {

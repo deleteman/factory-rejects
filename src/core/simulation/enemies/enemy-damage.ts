@@ -6,6 +6,7 @@ import { distanceBetween } from '../../navigation/chase-field';
 import { nextRandom } from '../../random/random';
 import { TICKS_PER_SECOND } from '../../simulation-constants';
 import type { SimulationEvent } from '../events';
+import { leavePuddle, type PuddleSource } from '../puddles/leave-puddle';
 import { contentOf } from './enemy-kind';
 import { isShielded } from './shield';
 import type {
@@ -32,17 +33,19 @@ export function enemyTarget(
   return { x: position.x - body.width / 2, y: feet - body.height, ...body };
 }
 
-function killEnemy({ enemies }: SimulationState, enemy: EnemyState, cause: 'shot' | 'crushed') {
+function killEnemy(
+  state: SimulationState,
+  enemy: EnemyState,
+  { cause, puddle }: { cause: 'shot' | 'crushed'; puddle: PuddleSource | null },
+  content: GameContent,
+): SimulationEvent[] {
+  const { enemies } = state;
   enemies.alive = enemies.alive.filter((other) => other !== enemy);
   const { id, kind, position, height } = enemy;
-  return {
-    type: 'enemyKilled',
-    enemy: id,
-    kind,
-    position: { ...position },
-    height,
-    cause,
-  } as const;
+  return [
+    { type: 'enemyKilled', enemy: id, kind, position: { ...position }, height, cause },
+    ...leavePuddle(state, enemy, { source: puddle, content }),
+  ];
 }
 
 /** De quién es un golpe, qué chance tiene de ser crítico y si pasa los escudos. */
@@ -56,6 +59,8 @@ interface Blow {
   by: Attacker | null;
   /** Del enemigo hacia donde vino. `null` si no viene de ningún lado, como el ácido. */
   from: Vector | null;
+  /** El charco que deja si lo mata. Sin uno, igual deja el suyo un enemigo corroído. */
+  puddle: PuddleSource | null;
 }
 
 /** Sin chance no se sortea nada. */
@@ -67,7 +72,7 @@ function isCritical({ random }: SimulationState, by: Attacker | null): boolean {
 export function damageEnemy(
   state: SimulationState,
   enemy: EnemyState,
-  { damage: base, push, by, from }: Blow,
+  { damage: base, push, by, from, puddle }: Blow,
   content: GameContent,
 ): { killed: boolean; blocked: boolean; events: SimulationEvent[] } {
   if (push) enemy.push = push;
@@ -83,10 +88,10 @@ export function damageEnemy(
     ...{ type: 'damageDealt', playerId: by?.playerId ?? null, enemy: id, kind, damage, critical },
     ...{ position: { ...position }, height },
   };
-  const result = killed
-    ? killEnemy(state, enemy, 'shot')
-    : ({ type: 'enemyHit', enemy: id } as const);
-  return { killed, blocked: false, events: [dealt, result] };
+  const result: SimulationEvent[] = killed
+    ? killEnemy(state, enemy, { cause: 'shot', puddle }, content)
+    : [{ type: 'enemyHit', enemy: id }];
+  return { killed, blocked: false, events: [dealt, ...result] };
 }
 
 /**
@@ -126,5 +131,5 @@ export function crushEnemies(
       const falling = support <= enemy.height && above >= 0 && above < body.height;
       return falling && distanceBetween(enemy.position, position) < players.bodyRadius + bodyRadius;
     })
-    .map((enemy) => killEnemy(state, enemy, 'crushed'));
+    .flatMap((enemy) => killEnemy(state, enemy, { cause: 'crushed', puddle: null }, content));
 }

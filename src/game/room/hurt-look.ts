@@ -5,6 +5,18 @@ const BLINK_TICKS = 4;
 const BLINK_ALPHA = 0.45;
 const FALL_TICKS = 10;
 
+/** Un poco más que lo que tarda en morder otra vez: no titila entre una y otra. */
+const SCALD_TICKS = 10;
+const SCALD_BLINK_TICKS = 6;
+/** Con qué se tiñe quien pisa cada charco. */
+const SCALD_COLORS: Partial<Record<string, number>> = { acid: 0x86e04a, lava: 0xffa050 };
+
+/** El color de quien está pisando un charco: va y viene, para que se note. `null` si no lo pisa. */
+export function scaldTint({ kind, at }: { kind: string; at: number }, tick: number): number | null {
+  if (tick - at >= SCALD_TICKS || Math.floor(tick / SCALD_BLINK_TICKS) % 2 === 1) return null;
+  return SCALD_COLORS[kind] ?? null;
+}
+
 export interface HurtLook {
   /** Todo blanco: recién le pegaron. */
   flash: boolean;

@@ -1,5 +1,5 @@
 import type { PlannedProjectile } from '../chain/chain';
-import type { ChassisName, CorrosionContent } from '../content/schemas';
+import type { ChassisName, CorrosionContent, PuddleSize } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
@@ -204,6 +204,21 @@ export interface EnemiesState {
   emptyTicks: number;
 }
 
+/** Lo que dejó en el piso un enemigo que murió por ácido o por lava. */
+export interface PuddleState {
+  /** No se repite en toda la partida. */
+  id: number;
+  /** Su tipo, con el nombre que lleva en el contenido. */
+  kind: string;
+  size: PuddleSize;
+  position: Vector;
+  height: number;
+  /** Hace cuántos pasos que está. */
+  ticks: number;
+  /** De quién es lo que lastima. `null` si no es de nadie. */
+  by: PlayerId | null;
+}
+
 /** Un arma que cayó y nadie agarró todavía. */
 export interface FloorWeaponState {
   /** No se repite en toda la partida. */
@@ -274,6 +289,12 @@ export interface SimulationState {
   enemies: EnemiesState;
   /** De la más vieja a la más nueva. */
   enemyBullets: EnemyBulletState[];
+  puddles: {
+    /** Del más viejo al más nuevo. */
+    active: PuddleState[];
+    /** El número del próximo. */
+    nextId: number;
+  };
   floorWeapons: {
     /** De la más vieja a la más nueva. */
     lying: FloorWeaponState[];
@@ -300,6 +321,7 @@ export function createSimulation(seed: number): SimulationState {
     covers: [],
     enemies: { alive: [], nextId: 0, emptyTicks: 0 },
     enemyBullets: [],
+    puddles: { active: [], nextId: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
     thrown: [],
     keptPieces: [],

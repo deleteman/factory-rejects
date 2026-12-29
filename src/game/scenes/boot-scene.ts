@@ -10,6 +10,7 @@ import { SHADOW_SPRITE } from '../room/ground-shadow';
 import { CHARACTER_SPRITES } from '../room/player-view';
 import { ENEMY_BULLET_SPRITE } from '../room/enemy-bullets-view';
 import { enemySprites } from '../room/enemies-view';
+import { puddleSprites } from '../room/puddles-view';
 import { roomSprites } from '../room/room-view';
 import { HUD_SPRITES } from '../../ui/hud/hud';
 import { loadSounds } from '../sound/load-sounds';
@@ -54,6 +55,7 @@ export class BootScene extends Phaser.Scene {
       ...EFFECT_SPRITES,
       ...enemySprites(content),
       ENEMY_BULLET_SPRITE,
+      ...puddleSprites(content),
       ...BONE_SPRITES,
       ...CHARACTER_SPRITES,
       ...HUD_SPRITES,

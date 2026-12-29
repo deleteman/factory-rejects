@@ -17,6 +17,8 @@ import { advanceEnemyBullets } from './enemies/enemy-bullets';
 import { advanceGroups } from './enemies/enemy-groups';
 import { advanceEnemies } from './enemies/enemy-movement';
 import { smashCovers } from './enemies/smash-covers';
+import { advancePuddles } from './puddles/advance-puddles';
+import { speedLeft } from './puddles/under-feet';
 import { advanceBullets, shoot } from './shooting';
 import {
   advanceFloorWeapons,
@@ -39,7 +41,7 @@ function control(
   const player = state.players.find(({ id }) => id === command.playerId);
   if (!player || isDown(player)) return [];
   if (command.jump) startJump(player);
-  movePlayer(player, command.move, current);
+  movePlayer(player, command.move, { content: current, speed: speedLeft(state, player, content) });
   facePlayer(player, command.move, command.aim);
   if (command.swap) swapWeapon(player, command.swap);
   if (command.mark) markNext(player);
@@ -103,6 +105,7 @@ export function stepSimulation(
   events.push(...advanceEnemies(state, current));
   events.push(...smashCovers(state, content));
   events.push(...advanceEnemyBullets(state, content));
+  events.push(...advancePuddles(state, content));
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));
   advanceGroups(state, current);

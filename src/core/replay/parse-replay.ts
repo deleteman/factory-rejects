@@ -100,6 +100,7 @@ const plannedSchema = z.discriminatedUnion('type', [
     radius: z.number(),
     pierces: z.literal(true).optional(),
     corrosion: corrosionSchema.optional(),
+    puddle: z.string().optional(),
     ...plannedFields,
   }),
   z.strictObject({
@@ -212,6 +213,20 @@ const stateSchema = z.strictObject({
       clearance: z.number(),
     }),
   ),
+  puddles: z.strictObject({
+    active: z.array(
+      z.strictObject({
+        id: z.int().nonnegative(),
+        kind: z.string(),
+        size: z.enum(['small', 'medium', 'large']),
+        position: vectorSchema,
+        height: z.number(),
+        ticks: ticksSchema,
+        by: playerIdSchema.nullable(),
+      }),
+    ),
+    nextId: z.int().nonnegative(),
+  }),
   floorWeapons: z.strictObject({
     lying: z.array(
       z.strictObject({

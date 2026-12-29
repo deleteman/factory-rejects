@@ -101,6 +101,8 @@ const pieceSchema = z.discriminatedUnion('type', [
     /** Sigue de largo después de pegarle a un enemigo. A cada uno le pega una vez por rebote. */
     pierces: z.literal(true).optional(),
     corrosion: corrosionSchema.optional(),
+    /** Qué charco deja el enemigo al que mata. */
+    puddle: z.string().optional(),
   }),
   z.strictObject({ type: z.literal('explosion'), ...explosionNumbers }),
   z
@@ -137,6 +139,31 @@ const coversSchema = z.strictObject({
   explosive: z.strictObject({ ...explosionNumbers, fuse: seconds }),
 });
 
+const PUDDLE_SIZES = ['small', 'medium', 'large'] as const;
+/** Más de lo que se dibuja sería injusto: el borde del PNG es irregular. */
+const puddleSize = z.strictObject({ width: pixels, height: pixels });
+
+/** Lo que deja en el piso quien muere por ácido o por lava. */
+const puddlesSchema = z.strictObject({
+  /** Cada cuánto muerde. El daño se escribe por segundo. */
+  interval: seconds,
+  /** Cuántos hay a la vez, como mucho. */
+  limit: z.int().positive(),
+  /** El óvalo que lastima. */
+  sizes: z.strictObject({ small: puddleSize, medium: puddleSize, large: puddleSize }),
+  kinds: z.record(
+    z.string(),
+    z.strictObject({
+      duration: seconds,
+      damage: z.strictObject({ enemies: z.number().positive(), players: z.number().positive() }),
+      /** De 0 a 1, qué parte de la velocidad le saca a quien lo pisa. */
+      slow: z.number().positive().max(1).optional(),
+      /** Hace explotar los barriles rojos que toca. */
+      lightsBarrels: z.literal(true).optional(),
+    }),
+  ),
+});
+
 /** Un tipo de enemigo: sus números, y qué comportamientos combina. El que falta, no lo tiene. */
 const enemySchema = z.strictObject({
   health: z.number().positive(),
@@ -147,6 +174,8 @@ const enemySchema = z.strictObject({
   runSpeed: pixelsPerSecond,
   /** Cuánto lo corre una explosión. */
   blastPush: z.number().nonnegative(),
+  /** El tamaño del charco que deja. */
+  puddle: z.enum(PUDDLE_SIZES),
   /** El brinco para subirse a algo, con su aviso. */
   hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
   /** Lastima al que toca. */
@@ -272,6 +301,7 @@ export const contentFiles = {
     file: 'enemigos.json',
     schema: z.strictObject({ kinds: z.record(z.string(), enemySchema), groups: groupsSchema }),
   },
+  puddles: { file: 'charcos.json', schema: puddlesSchema },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
   throwing: { file: 'tirar.json', schema: throwSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
@@ -285,11 +315,18 @@ export const contentSchema = z
     chain: contentFiles.chain.schema,
     covers: contentFiles.covers.schema,
     enemies: contentFiles.enemies.schema,
+    puddles: contentFiles.puddles.schema,
     floorWeapons: contentFiles.floorWeapons.schema,
     throwing: contentFiles.throwing.schema,
     room: contentFiles.room.schema,
   })
-  .superRefine(({ players, pieces, enemies, floorWeapons }, context) => {
+  .superRefine(({ players, pieces, enemies, puddles, floorWeapons }, context) => {
+    for (const [name, piece] of Object.entries(pieces)) {
+      const puddle = piece.type === 'projectile' ? piece.puddle : undefined;
+      if (puddle === undefined || Object.hasOwn(puddles.kinds, puddle)) continue;
+      const path = ['pieces', name, 'puddle'];
+      context.addIssue({ code: 'custom', path, message: `no existe el charco ${puddle}` });
+    }
     for (const kind of Object.keys(enemies.groups.sizes)) {
       if (Object.hasOwn(enemies.kinds, kind)) continue;
       const path = ['enemies', 'groups', 'sizes', kind];
@@ -322,4 +359,6 @@ export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
 export type CorrosionContent = z.infer<typeof corrosionSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;
 export type EnemyContent = GameContent['enemies']['kinds'][string];
+export type PuddleContent = GameContent['puddles']['kinds'][string];
+export type PuddleSize = EnemyContent['puddle'];
 export type GunContent = NonNullable<EnemyContent['gun']>;

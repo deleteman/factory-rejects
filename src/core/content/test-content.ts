@@ -26,8 +26,9 @@ export const testContent: GameContent = {
     acid: {
       ...{ type: 'projectile', speed: 520, damage: 5, radius: 5 },
       corrosion: { damage: 5, duration: 3 },
+      puddle: 'acid',
     },
-    lava: { type: 'projectile', speed: 430, damage: 20, radius: 5 },
+    lava: { type: 'projectile', speed: 430, damage: 20, radius: 5, puddle: 'lava' },
     blast: { type: 'explosion', damage: 15, radius: 40, push: 32 },
     bounce: { type: 'modifier', bounces: 3 },
     magnet: { type: 'modifier', homing: { range: 160, turn: 270 } },
@@ -46,6 +47,7 @@ export const testContent: GameContent = {
         body: { width: 20, height: 26 },
         runSpeed: 120,
         blastPush: 24,
+        puddle: 'small',
         hop: { warning: 0.5, duration: 0.4, height: 30 },
         touch: { damage: 10 },
         crushable: true,
@@ -53,6 +55,19 @@ export const testContent: GameContent = {
     },
     // Sin Rats: cada prueba que las necesita las pone.
     groups: { sizes: { rat: 0 }, delay: 1.5, spread: 24 },
+  },
+  puddles: {
+    interval: 0.1,
+    limit: 8,
+    sizes: {
+      small: { width: 26, height: 16 },
+      medium: { width: 40, height: 23 },
+      large: { width: 57, height: 33 },
+    },
+    kinds: {
+      acid: { duration: 4, damage: { enemies: 10, players: 5 }, slow: 0.4 },
+      lava: { duration: 2.5, damage: { enemies: 40, players: 12 }, lightsBarrels: true },
+    },
   },
   floorWeapons: {
     interval: 15,

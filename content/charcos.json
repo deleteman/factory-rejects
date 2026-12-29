@@ -1,0 +1,13 @@
+{
+  "interval": 0.1,
+  "limit": 8,
+  "sizes": {
+    "small": { "width": 26, "height": 16 },
+    "medium": { "width": 40, "height": 23 },
+    "large": { "width": 57, "height": 33 }
+  },
+  "kinds": {
+    "acid": { "duration": 4, "damage": { "enemies": 10, "players": 5 }, "slow": 0.4 },
+    "lava": { "duration": 2.5, "damage": { "enemies": 40, "players": 12 }, "lightsBarrels": true }
+  }
+}

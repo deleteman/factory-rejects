@@ -17,10 +17,15 @@ export function startJump(player: PlayerState): void {
   player.motion = { type: 'airborne', ticks: 0, from: player.height };
 }
 
-export function movePlayer(player: PlayerState, move: Vector, content: GameContent): void {
+/** `speed` es qué parte de su velocidad le deja lo que pisa. */
+export function movePlayer(
+  player: PlayerState,
+  move: Vector,
+  { content, speed }: { content: GameContent; speed: number },
+): void {
   // En diagonal el teclado da un vector más largo que 1: sin el límite se correría más rápido.
   const direction = limitLength(move, 1);
-  const distance = speedOf(player, content.players) / TICKS_PER_SECOND;
+  const distance = (speedOf(player, content.players) * speed) / TICKS_PER_SECOND;
   const { x, y } = player.position;
   moveTo(player, { x: x + direction.x * distance, y: y + direction.y * distance }, content);
 }
