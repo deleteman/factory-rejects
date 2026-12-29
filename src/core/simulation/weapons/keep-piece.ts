@@ -37,12 +37,17 @@ export function advanceKeptPieces(state: SimulationState, content: GameContent):
   return events;
 }
 
-/** Primero en un slot vacío. Si no hay, en el próximo, y la marca avanza: 1, 2, 3 y vuelve a 1. */
+/** Dónde entra la próxima pieza: en el primer slot vacío y, si no hay, en el próximo. */
+export function slotToFill({ slots, nextSlot }: Pick<PlayerState, 'slots' | 'nextSlot'>): number {
+  const empty = slots.indexOf(null);
+  return empty >= 0 ? empty : nextSlot;
+}
+
+/** Si reemplaza a otra, la marca avanza: 1, 2, 3 y vuelve a 1. */
 function eat(player: PlayerState, piece: string): { slot: number; lost: string | null } {
-  const empty = player.slots.indexOf(null);
-  const slot = empty >= 0 ? empty : player.nextSlot;
+  const slot = slotToFill(player);
   const lost = player.slots[slot] ?? null;
   player.slots[slot] = piece;
-  if (empty < 0) player.nextSlot = (slot + 1) % player.slots.length;
+  if (lost !== null) player.nextSlot = (slot + 1) % player.slots.length;
   return { slot, lost };
 }

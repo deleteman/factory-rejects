@@ -29,6 +29,8 @@ const sheetSchema = z.object({
   cuadros: z.record(z.string(), z.int().nonnegative()).optional(),
   /** Las que trae una hoja de letras. El resto de sus datos los lee `bitmapFont`. */
   letras: z.string().optional(),
+  /** De un marco que se estira, cuánto miden sus esquinas, que quedan quietas. */
+  borde: z.int().positive().optional(),
   /** PNG de la capa de brazos, en la misma carpeta. */
   brazos: z.string().optional(),
 });
@@ -139,6 +141,32 @@ export class SpriteLibrary {
     if (sheet) image.setOrigin(sheet.ancla[0] / sheet.ancho, sheet.ancla[1] / sheet.alto);
   }
 
+  /** Suma el sprite a un grupo, con su ancla. */
+  addTo(parent: Phaser.GameObjects.Container, name: string): Phaser.GameObjects.Image {
+    const image = new Phaser.GameObjects.Image(parent.scene, 0, 0, name);
+    this.apply(image, name);
+    parent.add(image);
+    return image;
+  }
+
+  /** Suma un marco estirado a ese tamaño. `x` e `y` son su esquina de arriba a la izquierda. */
+  addFrameTo(
+    parent: Phaser.GameObjects.Container,
+    name: string,
+    { x, y, width, height }: { x: number; y: number; width: number; height: number },
+  ): Phaser.GameObjects.NineSlice {
+    const border = this.#sheets.get(name)?.borde;
+    if (border === undefined) throw new Error(`A ${name}.json le falta su borde`);
+    // Sin el alto de las esquinas desde el principio, Phaser arma uno de tres partes y no lo cambia más.
+    const frame = new Phaser.GameObjects.NineSlice(
+      parent.scene,
+      ...([x + width / 2, y + height / 2, name, 0, width, height] as const),
+      ...([border, border, border, border] as const),
+    );
+    parent.add(frame);
+    return frame;
+  }
+
   /** Solo en desarrollo: escucha los archivos que se guardan. Devuelve cómo dejar de escuchar. */
   watch(): () => void {
     const onChange = (change: SpriteChange) => {
@@ -183,6 +211,11 @@ export class SpriteLibrary {
     for (const { object, frame } of shown) {
       this.apply(object, name, textures.get(name).has(frame) ? frame : 0);
     }
+    for (const object of this.#shownObjects()) {
+      if (object instanceof Phaser.GameObjects.NineSlice && object.texture.key === name) {
+        object.setTexture(name, 0).updateUVs();
+      }
+    }
   }
 
   /** Una hoja de letras también se registra como tipografía, con el mismo nombre. */
@@ -198,7 +231,10 @@ export class SpriteLibrary {
   }
 
   #shownObjects(): Phaser.GameObjects.GameObject[] {
-    return this.#game.scene.getScenes(false).flatMap((scene) => scene.children.list);
+    // Lo que está en un grupo no figura en la lista de la escena.
+    const inside = (object: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject[] =>
+      object instanceof Phaser.GameObjects.Container ? object.list.flatMap(inside) : [object];
+    return this.#game.scene.getScenes(false).flatMap((scene) => scene.children.list.flatMap(inside));
   }
 
   #imagesShowing(name: string): Phaser.GameObjects.Image[] {

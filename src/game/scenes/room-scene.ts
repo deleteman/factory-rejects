@@ -5,7 +5,7 @@ import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { isDown, standing } from '../../core/simulation/health';
-import { JoinPrompt } from '../../ui/join-prompt';
+import { Hud } from '../../ui/hud/hud';
 import { loadTexts } from '../../ui/text/load-texts';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
@@ -52,7 +52,7 @@ export class RoomScene extends Phaser.Scene {
   #keptPieces!: KeptPiecesView;
   #room!: RoomView;
   #impacts!: ImpactsView;
-  #joinPrompt!: JoinPrompt;
+  #hud!: Hud;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -90,7 +90,10 @@ export class RoomScene extends Phaser.Scene {
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#impacts = new ImpactsView(this, this.#sprites);
-    this.#joinPrompt = new JoinPrompt(this, loadTexts(navigator.languages));
+    this.#hud = new Hud(this, {
+      sprites: this.#sprites,
+      texts: loadTexts(navigator.languages),
+    });
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
@@ -124,17 +127,19 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
-    this.#joinPrompt.update(players.length);
-    this.#follow(positions, elapsedMs);
+    const scroll = this.#follow(positions, elapsedMs);
+    this.#hud.update(this.#runner.state, view.content, { scroll, elapsedMs });
   }
 
-  #follow(positions: readonly Vector[], elapsedMs: number): void {
+  /** Devuelve la esquina de la sala que se ve. */
+  #follow(positions: readonly Vector[], elapsedMs: number): Vector {
     const { room } = this.#runner.content;
     const camera = this.cameras.main;
     // Antes de que se sume alguien, se ve dónde va a aparecer.
     const group = positions.length > 0 ? positions : room.playerSpawns;
-    const { x, y } = this.#camera.update(group, { screen: camera, room }, elapsedMs);
-    camera.setScroll(x, y);
+    const scroll = this.#camera.update(group, { screen: camera, room }, elapsedMs);
+    camera.setScroll(scroll.x, scroll.y);
+    return scroll;
   }
 
   #showRoom(room: Room): void {

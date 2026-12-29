@@ -23,7 +23,7 @@ def guarda(nombre,cuadros,borde=None):
 
 guarda('panel',dict(normal=caja(24,24,[INK+(255,),BLANCO+(255,),INK+(255,)],FONDO+(200,),2)),borde=6)
 
-# El slot mide 24 y deja 18 para el icono. El proximo a reemplazar lleva una muesca abajo, para no depender del color.
+# El slot mide 24 y deja 18 para el icono. El proximo a reemplazar lleva una muesca abajo, para no depender del color; el juego lo tine con el del jugador.
 S=24
 def slot(linea,grosor,fondo,muesca=False,punteado=False):
     capas=[INK+(255,)]*(3-grosor)+[linea+(255,)]*grosor
@@ -40,7 +40,7 @@ guarda('slot',dict(
     vacio=slot((104,98,126),1,FONDO+(170,),punteado=True),
     pieza=slot(GRIS,1,(44,38,64,235)),
     marcada=slot(BLANCO,3,(74,64,104,245)),
-    proximo=slot(GRIS,1,(44,38,64,235),muesca=True)))
+    proximo=slot(BLANCO,2,(44,38,64,235),muesca=True)))
 
 # La barra es un marco que se estira, y su relleno, que se estira aparte.
 guarda('barra',dict(normal=caja(12,8,[INK+(255,)],(52,46,70,235),1)),borde=3)

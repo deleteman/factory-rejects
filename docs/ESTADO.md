@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 6, el panel de cada jugador. La fase termina en el Control A.
+**Próximo paso:** tarea 7, las señales en la pelea. La fase termina en el Control A.
 
 ## Hecho
 
@@ -20,7 +20,7 @@
 - [x] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
 - [x] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
 - [x] 5. **Letras, íconos y marcos en PNG**, con tres scripts nuevos.
-- [ ] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
+- [x] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
 - [ ] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
 - [ ] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
 - [ ] 9. **Sonidos provisorios** atados a eventos.
@@ -48,9 +48,11 @@ La pistola básica toca el piso a los 1,5 s, a 24 px, del lado hacia donde se mi
 
 Se marca con el clic del stick derecho o Q: ninguna, primera, segunda, tercera y ninguna. Cada arma recuerda la suya, y una recién agarrada viene sin marcar. Al explotar, la pieza marcada vuelve en 0,5 s y entra en el primer slot fijo vacío. Si no hay, reemplaza al próximo, y la marca avanza. Llenar un vacío no la mueve. Vale igual si el arma se tira sola o si se la reemplaza.
 
-La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál está marcada, y en qué slot va a entrar, se ve por ahora solo en el panel de depuración.
+La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál está marcada, y en qué slot va a entrar, se ve en el panel del jugador.
 
-Las letras salen de Pixel Operator, CC0, en dos tamaños: `letras/chica`, de 8 px, y `letras/grande`, de 16 en negrita. Una prueba controla que estén todos los caracteres de los textos en español, en inglés y en el idioma de prueba. Al agregar un texto con un signo que falta, avisa. Hay un ícono por pieza, grande y chico, y uno por chasis. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Los marcos de panel, slot y barra están hechos, y se usan recién en la tarea 6. Falta que el autor juzgue los íconos.
+Las letras salen de Pixel Operator, CC0, en dos tamaños: `letras/chica`, de 8 px, y `letras/grande`, de 16 en negrita. Una prueba controla que estén todos los caracteres de los textos en español, en inglés y en el idioma de prueba. Al agregar un texto con un signo que falta, avisa. Hay un ícono por pieza, grande y chico, y uno por chasis. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Falta que el autor juzgue los íconos.
+
+Cada jugador tiene su panel en una esquina, con su color. A la izquierda, la vida y los slots fijos. A la derecha, el arma que usa, sus tiros y sus piezas. Abajo, las otras dos en chico, y apagada la que no tiene. La marcada lleva un marco blanco y se levanta. El próximo slot en llenarse lleva el color del jugador, y si tiene una pieza que se va a perder, titila mientras haya una marcada. El panel se vuelve transparente si tapa a un jugador en pie o a una Rat, y también si su jugador cayó. Está en `src/ui/hud/`. Falta que el autor lo juzgue.
 
 Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 
