@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { hurtLook, scaldTint } from './hurt-look';
+import { healTint, hurtLook, scaldTint } from './hurt-look';
 
 it('entero se ve normal', () => {
   const normal = { flash: false, alpha: 1, fallen: 0 };
@@ -28,4 +28,11 @@ it('quien pisa un charco se tiñe con su color, y deja de hacerlo apenas sale', 
   expect(seen('acid', 0).size).toBe(2);
   expect(seen('acid', 0)).not.toEqual(seen('lava', 0));
   expect(scaldTint({ kind: 'lava', at: 0 }, 12)).toBeNull();
+});
+
+it('al curarse titila en verde un momento, y se le va', () => {
+  const tints = Array.from({ length: 60 }, (_, ticks) => healTint(ticks));
+  expect(tints[0]).not.toBeNull();
+  expect(tints.slice(0, 24)).toContain(null);
+  expect(tints.slice(24).every((tint) => tint === null)).toBe(true);
 });

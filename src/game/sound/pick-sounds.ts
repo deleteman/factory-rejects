@@ -20,6 +20,7 @@ export const SOUND_NAMES = [
   'jugador-caido',
   'sumarse',
   'agarrar',
+  'curarse',
   'tirar',
   'comer',
   'streak-sube',
@@ -36,6 +37,7 @@ const SOUND_OF: Readonly<
 > = {
   weaponThrown: 'tirar',
   weaponPicked: 'agarrar',
+  healthPicked: 'curarse',
   weaponExploded: 'explosion-arma',
   pieceEaten: 'comer',
   bulletHit: 'golpe',

@@ -127,6 +127,14 @@ const weaponSchema = z
   })
   .nullable();
 
+const droppedFields = {
+  position: vectorSchema,
+  height: z.number(),
+  velocity: vectorSchema,
+  rise: z.number(),
+  landed: z.boolean(),
+};
+
 const stateSchema = z.strictObject({
   tick: ticksSchema,
   random: z.strictObject({ value: z.int() }),
@@ -238,16 +246,18 @@ const stateSchema = z.strictObject({
         chassis: z.literal(CHASSIS_NAMES),
         pieces: weaponPiecesSchema,
         shots: z.int().nonnegative(),
-        position: vectorSchema,
-        height: z.number(),
-        velocity: vectorSchema,
-        rise: z.number(),
-        landed: z.boolean(),
+        ...droppedFields,
         basicOf: playerIdSchema.nullable(),
       }),
     ),
     nextId: z.int().nonnegative(),
     waitedTicks: ticksSchema,
+  }),
+  healthDrops: z.strictObject({
+    lying: z.array(
+      z.strictObject({ id: z.int().nonnegative(), ...droppedFields, ticks: ticksSchema }),
+    ),
+    nextId: z.int().nonnegative(),
   }),
   thrown: z.array(
     z.strictObject({

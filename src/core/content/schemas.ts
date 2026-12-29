@@ -178,6 +178,8 @@ const enemySchema = z.strictObject({
   puddle: z.enum(PUDDLE_SIZES),
   /** De 0 a 1, cuántas veces suelta un arma al morir, además de las que caen cada tanto. */
   weaponDrop: z.number().min(0).max(1),
+  /** De 0 a 1, cuántas veces suelta vida. */
+  healthDrop: z.number().min(0).max(1),
   /** El brinco para subirse a algo, con su aviso. */
   hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
   /** Lastima al que toca. */
@@ -285,6 +287,19 @@ const streakSchema = z.strictObject({
     ),
 });
 
+/** Qué tan cerca hay que pasar para agarrar algo, por el piso y en altura. */
+const pickupSchema = z.strictObject({ distance: pixels, height: pixels });
+
+/** La vida que sueltan los enemigos. Cae igual que un arma. */
+const healthDropsSchema = z.strictObject({
+  heal: z.number().positive(),
+  /** Cuánto queda en el piso antes de desaparecer. */
+  duration: seconds,
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  pickup: pickupSchema,
+});
+
 /** Las armas que caen y se agarran. */
 const floorWeaponsSchema = z.strictObject({
   /** Cada cuánto cae una por cada jugador en pie, como mucho. */
@@ -293,9 +308,8 @@ const floorWeaponsSchema = z.strictObject({
   limit: z.int().positive(),
   /** Lo que ocupa en el piso. */
   bodyRadius: pixels,
-  /** Qué tan cerca hay que pasar, por el piso y en altura. */
-  pickup: z.strictObject({ distance: pixels, height: pixels }),
-  /** Las velocidades van en píxeles por segundo, y `gravity`, en píxeles por segundo cada segundo. */
+  pickup: pickupSchema,
+  /** Cómo cae todo lo que se agarra. Las velocidades van en píxeles por segundo, y `gravity`, en píxeles por segundo cada segundo. */
   fall: z.strictObject({
     /** Con cuánta velocidad salta para arriba. */
     launch: pixelsPerSecond,
@@ -351,6 +365,7 @@ export const contentFiles = {
   puddles: { file: 'charcos.json', schema: puddlesSchema },
   streak: { file: 'streak.json', schema: streakSchema },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
+  healthDrops: { file: 'vida.json', schema: healthDropsSchema },
   throwing: { file: 'tirar.json', schema: throwSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
@@ -367,6 +382,7 @@ export const contentSchema = z
     puddles: contentFiles.puddles.schema,
     streak: contentFiles.streak.schema,
     floorWeapons: contentFiles.floorWeapons.schema,
+    healthDrops: contentFiles.healthDrops.schema,
     throwing: contentFiles.throwing.schema,
     room: contentFiles.room.schema,
   })

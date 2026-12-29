@@ -24,6 +24,8 @@ export type SimulationEvent =
   | { type: 'bulletHit'; piece: string; position: Vector; height: number; size: number }
   /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */
   | { type: 'explosion'; position: Vector; height: number; radius: number }
+  /** `healed` es cuánto recuperó: menos que lo que cura, si le faltaba poco. */
+  | { type: 'healthPicked'; playerId: PlayerId; healed: number }
   /** `weapon` es su número en el piso, donde ya no está. */
   | { type: 'weaponPicked'; playerId: PlayerId; weapon: number; chassis: ChassisName }
   /** Un arma tirada. `executions` es cuántas veces ejecutó su cadena: más cuanto más llena. */

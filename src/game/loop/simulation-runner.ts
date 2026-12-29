@@ -8,7 +8,7 @@ import {
   createSimulation,
   type BulletState,
   type EnemyBulletState,
-  type FloorWeaponState,
+  type DroppedState,
   type PlayerState,
   type EnemyState,
   type SimulationState,
@@ -31,7 +31,7 @@ export interface DrawPosition extends Vector {
 }
 
 type Bullet = BulletState | EnemyBulletState;
-type Body = PlayerState | EnemyState | FloorWeaponState | ThrownWeaponState;
+type Body = PlayerState | EnemyState | DroppedState | ThrownWeaponState;
 
 interface RunnerOptions {
   seed: number;
@@ -78,6 +78,7 @@ export class SimulationRunner {
     this.state.covers = [];
     this.state.puddles.active = [];
     this.state.floorWeapons.lying = [];
+    this.state.healthDrops.lying = [];
     this.state.thrown = [];
     this.state.keptPieces = [];
     this.removeEnemies();
@@ -133,8 +134,8 @@ export class SimulationRunner {
     return this.#drawBody(enemy);
   }
 
-  drawWeapon(weapon: FloorWeaponState | ThrownWeaponState): DrawPosition {
-    return this.#drawBody(weapon);
+  drawDrop(drop: DroppedState | ThrownWeaponState): DrawPosition {
+    return this.#drawBody(drop);
   }
 
   #drawBody(body: Body): DrawPosition {
@@ -170,8 +171,9 @@ export class SimulationRunner {
   }
 
   #step(): SimulationEvent[] {
-    const { players, enemies, floorWeapons, thrown } = this.state;
-    for (const body of [...players, ...enemies.alive, ...floorWeapons.lying, ...thrown]) {
+    const { players, enemies, floorWeapons, healthDrops, thrown } = this.state;
+    const drops = [...floorWeapons.lying, ...healthDrops.lying, ...thrown];
+    for (const body of [...players, ...enemies.alive, ...drops]) {
       this.#previousPositions.set(body, { ...body.position, height: body.height });
     }
     for (const bullet of [...this.state.bullets, ...this.state.enemyBullets]) {

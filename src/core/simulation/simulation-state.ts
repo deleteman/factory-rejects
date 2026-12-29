@@ -227,22 +227,34 @@ export interface PuddleState {
   by: PlayerId | null;
 }
 
+/** Algo que soltó un enemigo: salta, rebota y queda en el piso. */
+export interface DroppedState {
+  position: Vector;
+  height: number;
+  /** Hacia dónde se corre mientras rebota, en píxeles por segundo. */
+  velocity: Vector;
+  /** A cuánto sube, en píxeles por segundo. En cero, está quieto. */
+  rise: number;
+  /** Si ya tocó el piso alguna vez. Antes no se puede agarrar: así se lo ve caer. */
+  landed: boolean;
+}
+
+/** Vida que nadie agarró todavía. */
+export interface HealthDropState extends DroppedState {
+  /** No se repite en toda la partida. */
+  id: number;
+  /** Hace cuántos pasos que tocó el piso. */
+  ticks: number;
+}
+
 /** Un arma que cayó y nadie agarró todavía. */
-export interface FloorWeaponState {
+export interface FloorWeaponState extends DroppedState {
   /** No se repite en toda la partida. */
   id: number;
   chassis: ChassisName;
   /** En el orden en que se ejecutan. */
   pieces: string[];
   shots: number;
-  position: Vector;
-  height: number;
-  /** Hacia dónde se corre mientras rebota, en píxeles por segundo. */
-  velocity: Vector;
-  /** A cuánto sube, en píxeles por segundo. En cero, está quieta. */
-  rise: number;
-  /** Si ya tocó el piso alguna vez. Antes no se puede agarrar: así se la ve caer. */
-  landed: boolean;
   /** Si es la pistola básica de alguien, de quién. Cualquiera la puede agarrar. */
   basicOf: PlayerId | null;
 }
@@ -311,6 +323,12 @@ export interface SimulationState {
     /** Lo que se juntó para la próxima que cae seguro, sumado entre todos los que están en pie. */
     waitedTicks: number;
   };
+  healthDrops: {
+    /** De la más vieja a la más nueva. */
+    lying: HealthDropState[];
+    /** El número de la próxima. */
+    nextId: number;
+  };
   /** En el orden en que se tiraron. */
   thrown: ThrownWeaponState[];
   /** En el orden en que salieron. */
@@ -331,6 +349,7 @@ export function createSimulation(seed: number): SimulationState {
     enemyBullets: [],
     puddles: { active: [], nextId: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
+    healthDrops: { lying: [], nextId: 0 },
     thrown: [],
     keptPieces: [],
     allDownTicks: 0,

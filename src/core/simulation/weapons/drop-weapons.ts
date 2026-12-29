@@ -3,6 +3,7 @@ import { CHASSIS_NAMES, type GameContent, type PieceChances } from '../../conten
 import { nextRandom, pickRandom, type RandomState } from '../../random/random';
 import { secondsToTicks } from '../../simulation-constants';
 import { levelOf } from '../../streak/streak';
+import { tossFrom } from '../drops/falling';
 import { contentOf } from '../enemies/enemy-kind';
 import type { SimulationEvent } from '../events';
 import { standing } from '../health';
@@ -59,19 +60,13 @@ function createFloorWeapon(
   content: GameContent,
 ): Omit<FloorWeaponState, 'id'> {
   const { random } = state;
-  const { launch, spread } = content.floorWeapons.fall;
-  const sideways = () => (nextRandom(random) * 2 - 1) * spread;
   const chassis = pickRandom(random, CHASSIS_NAMES);
   const count = pieceCount(random, pieceChancesFor(killed, state, content));
   return {
     chassis,
     pieces: randomPieces(random, count, content),
     shots: content.chassis[chassis].shots,
-    position: { ...killed.position },
-    height: killed.height,
-    velocity: { x: sideways(), y: sideways() },
-    rise: launch,
-    landed: false,
+    ...tossFrom(random, killed, content),
     basicOf: null,
   };
 }

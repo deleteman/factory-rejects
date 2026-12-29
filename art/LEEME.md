@@ -42,6 +42,7 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 | `efectos/` acid_stain, lava_stain | Mancha sin daño que queda en el piso, 4 variantes. Es opcional |
 | `efectos/` destello, onda, brasa, mordisco | El golpe de tirar y el de comer. `destello` y `onda` son blancos: el juego los tiñe. Los escribe `art/scripts/golpes.py` |
 | `streak/` calavera, calavera_chica, botin | La calavera de cada baja gira en 8 cuadros. Blanca: el juego la tiñe con el color de quien la ganó. La chica se usa en x2 y x3. `botin` es el arma que sueltan los enemigos en cada nivel. Los escribe `art/scripts/streak.py` |
+| `drops/` vida | La cruz verde que cura, en 16 ángulos, en el mismo orden que las armas. La escribe `art/scripts/vida.py` |
 | `efectos/` blast, saw_spark | Explosión y chispas de la sierra |
 | `escenario/` barrel_red_small, barrel_red_large | 3 cuadros: entero, avisa (alternar con entero antes de explotar) y roto |
 | `escenario/lava_terrain` | Terreno para Tiled: 16 combinaciones de esquinas de 32 x 32, y 4 filas de animación. Usarlo como Terrain Set de tipo Corner |

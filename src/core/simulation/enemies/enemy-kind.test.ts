@@ -7,9 +7,19 @@ import { ratAt } from '../test-shooter';
 import { contentOf } from './enemy-kind';
 
 const rat = contentOf({ kind: 'rat' }, testContent);
-const { health, bodyRadius, body, runSpeed, blastPush, puddle, weaponDrop, hop } = rat;
+const { health, bodyRadius, body, runSpeed, blastPush, puddle, weaponDrop, healthDrop, hop } = rat;
 /** Sin ningún comportamiento optativo: ni lastima al tocar, ni se lo aplasta. */
-const plain = { health, bodyRadius, body, runSpeed, blastPush, puddle, weaponDrop, hop };
+const plain = {
+  health,
+  bodyRadius,
+  body,
+  runSpeed,
+  blastPush,
+  puddle,
+  weaponDrop,
+  healthDrop,
+  hop,
+};
 
 /** Un jugador en (300, 180) y un enemigo de cada uno de esos tipos. */
 function meet(kinds: Record<string, EnemyContent>, places: Record<string, number>) {

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 9, los drops de vida, cuando el autor lo diga.
+**Próximo paso:** tarea 10, los bots y el ajuste de números, cuando el autor lo diga.
 
 ## Hecho
 
@@ -24,7 +24,7 @@
 - [x] 6. **Streak en el núcleo**, con bajas compartidas.
 - [x] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
 - [x] 8. **Director simple:** oleadas, y armas según la Streak.
-- [ ] 9. **Drops de vida.**
+- [x] 9. **Drops de vida:** haz verde con una cruz, 6 segundos en el piso, y cura solo a quien la agarra.
 - [ ] 10. **Bots y ajuste de números**, con `npm run bots`.
 - [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
 
@@ -89,6 +89,14 @@ Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador 
 Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms: revisarlo en la tarea 11. Sin mirar: el arma que suelta un Brick.
+
+La vida está en `content/vida.json` y en el panel (`healthDrops`), y cuánto la suelta cada tipo, en `healthDrop` de `enemigos.json`. Cae igual que las armas, con el mismo código (`drops/falling.ts`) y los números de `fall`. Los 6 segundos cuentan desde que toca el piso, y en el último segundo y medio la cruz titila. La agarra el más cercano. **El GDD no lo dice, y quedó así:** con la vida llena no se agarra, y sigue ahí para otro. Falta que el autor lo decida.
+
+Al curarse, el jugador titila en verde y sale el número de lo que recuperó. La cruz gira, y pasa rápido de canto para que casi siempre se vea que es una cruz. Falta que el autor juzgue eso, si se distingue del ácido, y el sonido `curarse`.
+
+A las cinco partidas grabadas se les sumó la vida con chance cero: sin el campo nuevo, todos sus pasos dan el mismo estado que antes. Ninguna tiene vida que cae: la suman las de la tarea 11. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: la vida que suelta una Rat, cómo rebota, en el piso, sobre una plataforma, al lado de ácido y de un arma, cuando titila, al agarrarla y con cuatro jugadores. Sin mirar: la que cae sobre una caja, la que sueltan un Gunner y un Brick, y curarse parado en ácido.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

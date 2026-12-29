@@ -14,8 +14,18 @@ import { levelOf } from './streak';
 const { rat } = testContent.enemies.kinds;
 if (!rat) throw new Error('Falta la Rat');
 // Se queda quieta y no lastima: acá solo importa la cuenta.
-const { health, bodyRadius, body, blastPush, puddle, weaponDrop, hop } = rat;
-const still = { health, bodyRadius, body, blastPush, puddle, weaponDrop, hop, runSpeed: 1e-9 };
+const { health, bodyRadius, body, blastPush, puddle, weaponDrop, healthDrop, hop } = rat;
+const still = {
+  health,
+  bodyRadius,
+  body,
+  blastPush,
+  puddle,
+  weaponDrop,
+  healthDrop,
+  hop,
+  runSpeed: 1e-9,
+};
 
 /** Jugadores lejos de una Rat que no molesta, para que el tiempo corra. */
 function game({

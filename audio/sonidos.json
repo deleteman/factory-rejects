@@ -132,6 +132,13 @@
     "pack": "subspaceaudio-512",
     "original": "sfx_wpn_reload.wav"
   },
+  "curarse": {
+    "volumen": 0.4,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_powerup13.wav"
+  },
   "tirar": {
     "volumen": 0.35,
     "espera": 0.05,

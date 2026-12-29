@@ -9,7 +9,7 @@ import { isDown, standing } from '../../core/simulation/health';
 import { Hud } from '../../ui/hud/hud';
 import { DamageSigns } from '../../ui/damage-signs';
 import { FloatingSigns, SECOND_ROW } from '../../ui/floating-signs';
-import { STREAK_COLORS } from '../../ui/styles';
+import { COLORS, STREAK_COLORS } from '../../ui/styles';
 import type { Texts } from '../../ui/text/texts';
 import { loadTexts } from '../../ui/text/load-texts';
 import { PlayerInput } from '../../input/player-input';
@@ -23,6 +23,7 @@ import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
 import { scatterBones } from '../room/bones-view';
 import { FloorWeaponsView } from '../room/floor-weapons-view';
+import { HealthDropsView } from '../room/health-drops-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PuddlesView } from '../room/puddles-view';
 import { PlayerView } from '../room/player-view';
@@ -70,6 +71,11 @@ type HurtEvent = Extract<SimulationEvent, { type: 'playerHit' | 'playerDown' | '
 
 type StreakEvent = Extract<SimulationEvent, { type: 'streakRaised' | 'streakCut' }>;
 
+type PickEvent = Extract<SimulationEvent, { type: 'healthPicked' | 'weaponPicked' }>;
+
+type PlayerEvent =
+  Extract<SimulationEvent, { type: 'playerJoined' }> | HurtEvent | StreakEvent | PickEvent;
+
 export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
   #sounds!: SoundPlayer;
@@ -81,6 +87,7 @@ export class RoomScene extends Phaser.Scene {
   #enemyBullets!: EnemyBulletsView;
   #puddles!: PuddlesView;
   #floorWeapons!: FloorWeaponsView;
+  #healthDrops!: HealthDropsView;
   #thrown!: ThrownWeaponsView;
   #keptPieces!: KeptPiecesView;
   #room!: RoomView;
@@ -131,6 +138,7 @@ export class RoomScene extends Phaser.Scene {
     this.#enemyBullets = new EnemyBulletsView(this, this.#sprites);
     this.#puddles = new PuddlesView(this, this.#sprites);
     this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
+    this.#healthDrops = new HealthDropsView(this, this.#sprites);
     this.#thrown = new ThrownWeaponsView(this, this.#sprites);
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
@@ -174,10 +182,13 @@ export class RoomScene extends Phaser.Scene {
     this.#puddles.update(this.#runner.state.puddles.active, view);
     this.#damage.update(tick, view.content);
     this.#floorWeapons.update(floorWeapons.lying, view, {
-      weapon: (weapon) => this.#runner.drawWeapon(weapon),
+      weapon: (weapon) => this.#runner.drawDrop(weapon),
       player: (id) => this.#runner.drawPosition(id),
     });
-    this.#thrown.update(thrown, view.content, (weapon) => this.#runner.drawWeapon(weapon));
+    this.#healthDrops.update(this.#runner.state.healthDrops.lying, view, (drop) =>
+      this.#runner.drawDrop(drop),
+    );
+    this.#thrown.update(thrown, view.content, (weapon) => this.#runner.drawDrop(weapon));
     this.#keptPieces.update(keptPieces, view.content, (id) => this.#runner.drawPosition(id));
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
@@ -224,6 +235,11 @@ export class RoomScene extends Phaser.Scene {
       this.#changeEnemy(event);
       return;
     }
+    if (event.type === 'roomRestarted') this.#showRoom(this.#runner.content.room);
+    else this.#changePlayer(event);
+  }
+
+  #changePlayer(event: PlayerEvent): void {
     switch (event.type) {
       case 'playerJoined':
         this.#players.set(event.playerId, new PlayerView(this, this.#sprites, event.playerId));
@@ -233,18 +249,13 @@ export class RoomScene extends Phaser.Scene {
       case 'playerScalded':
         this.#hurtPlayer(event);
         break;
-      case 'roomRestarted':
-        this.#showRoom(this.#runner.content.room);
-        break;
       case 'streakRaised':
       case 'streakCut':
         this.#changeStreak(event);
         break;
+      case 'healthPicked':
       case 'weaponPicked':
-        this.#floorWeapons.pick(event.weapon, event.playerId, this.#runner.state.tick);
-        this.#signs.show(event.playerId, this.#texts.text(`chassis.${event.chassis}`), {
-          tick: this.#runner.state.tick,
-        });
+        this.#pickUp(event);
         break;
     }
   }
@@ -266,6 +277,24 @@ export class RoomScene extends Phaser.Scene {
       shout: true,
       color: STREAK_COLORS[level],
     });
+  }
+
+  #pickUp(event: PickEvent): void {
+    const { tick } = this.#runner.state;
+    const { playerId } = event;
+    if (event.type === 'weaponPicked') {
+      this.#floorWeapons.pick(event.weapon, playerId, tick);
+      this.#signs.show(playerId, this.#texts.text(`chassis.${event.chassis}`), { tick });
+      return;
+    }
+    this.#players.get(playerId)?.heal(tick);
+    this.#signs.show(
+      playerId,
+      this.#texts.text('health.healed', { amount: Math.ceil(event.healed) }),
+      {
+        ...{ tick, color: COLORS.health },
+      },
+    );
   }
 
   #hurtPlayer(event: HurtEvent): void {

@@ -12,7 +12,7 @@ import { biteStretch } from './bite-stretch';
 import { coveredParts } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
-import { hurtLook, scaldTint, type HurtLook } from './hurt-look';
+import { healTint, hurtLook, scaldTint, type HurtLook } from './hurt-look';
 import { jumpStretch } from './jump-stretch';
 import { MarkedPiece } from './marked-piece';
 import { Silhouette } from './silhouette';
@@ -54,6 +54,7 @@ export class PlayerView {
 
   #hitAt = -Infinity;
   #bittenAt = -Infinity;
+  #healedAt = -Infinity;
   /** El último charco que lo lastimó. */
   #scalded = { kind: '', at: -Infinity };
 
@@ -80,6 +81,11 @@ export class PlayerView {
   /** Le pegaron en ese paso. */
   hit(tick: number): void {
     this.#hitAt = tick;
+  }
+
+  /** Agarró vida en ese paso. */
+  heal(tick: number): void {
+    this.#healedAt = tick;
   }
 
   /** Está pisando un charco. */
@@ -114,6 +120,7 @@ export class PlayerView {
     const look = hurtLook(player, view.tick - this.#hitAt);
     const visible = look.fallen === 0;
     this.#ring.update(player, this.#shadow, { ...view, visible });
+    const tint = healTint(view.tick - this.#healedAt) ?? scaldTint(this.#scalded, view.tick);
     for (const { name, image } of this.#layers) {
       image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.
@@ -126,7 +133,7 @@ export class PlayerView {
         .setScale(stretch.x, stretch.y)
         .setAngle(90 * look.fallen)
         .setAlpha(look.alpha);
-      paint(image, look, scaldTint(this.#scalded, view.tick));
+      paint(image, look, tint);
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
     this.#weapon.update(player.active, player.facing, hand, y);
@@ -162,10 +169,10 @@ export class PlayerView {
 function paint(
   image: Phaser.GameObjects.Image,
   { flash, fallen }: HurtLook,
-  scald: number | null,
+  tint: number | null,
 ): void {
   if (flash && comfort.flash > 0) image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);
   else if (fallen > 0) image.setTint(DOWN_COLOR).setTintMode(Phaser.TintModes.MULTIPLY);
-  else if (scald !== null) image.setTint(scald).setTintMode(Phaser.TintModes.MULTIPLY);
+  else if (tint !== null) image.setTint(tint).setTintMode(Phaser.TintModes.MULTIPLY);
   else image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
 }

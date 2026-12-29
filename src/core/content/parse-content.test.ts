@@ -8,6 +8,7 @@ import streak from '../../../content/streak.json';
 import pieces from '../../../content/piezas.json';
 import floorWeapons from '../../../content/armas-piso.json';
 import waves from '../../../content/oleadas.json';
+import healthDrops from '../../../content/vida.json';
 import throwing from '../../../content/tirar.json';
 import chain from '../../../content/cadena.json';
 import { parseContent } from './parse-content';
@@ -26,6 +27,7 @@ const validFiles = {
   'charcos.json': puddles,
   'streak.json': streak,
   'armas-piso.json': floorWeapons,
+  'vida.json': healthDrops,
   'tirar.json': throwing,
   'salas/sala-1.tmj': room,
 };
@@ -88,6 +90,17 @@ it('cae un arma cada 15 segundos por jugador, y trae más piezas cuanto más alt
     ['rat', 0.02],
     ['gunner', 0.1],
     ['brick', 0.4],
+  ]);
+});
+
+it('la vida cura 20 y dura 6 segundos, y la sueltan más los más grandes', () => {
+  const { healthDrops, enemies: foes } = parseContent(validFiles);
+  expect(healthDrops).toMatchObject({ heal: 20, duration: 6 });
+  const drops = Object.entries(foes.kinds).map(([kind, { healthDrop }]) => [kind, healthDrop]);
+  expect(drops).toEqual([
+    ['rat', 0.04],
+    ['gunner', 0.15],
+    ['brick', 0.5],
   ]);
 });
 

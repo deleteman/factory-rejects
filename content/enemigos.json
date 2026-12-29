@@ -8,6 +8,7 @@
       "blastPush": 24,
       "puddle": "small",
       "weaponDrop": 0.02,
+      "healthDrop": 0.04,
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "touch": { "damage": 10 },
       "crushable": true
@@ -20,6 +21,7 @@
       "blastPush": 24,
       "puddle": "medium",
       "weaponDrop": 0.1,
+      "healthDrop": 0.15,
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "gun": {
         "interval": 2,
@@ -37,6 +39,7 @@
       "blastPush": 10,
       "puddle": "large",
       "weaponDrop": 0.4,
+      "healthDrop": 0.5,
       "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
       "touch": { "damage": 20 },
       "shield": { "arc": 120, "turn": 90 },

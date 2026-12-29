@@ -11,6 +11,7 @@ import {
   movePlayer,
   startJump,
 } from './player-movement';
+import { advanceHealthDrops, dropHealth, pickUpHealth } from './drops/health-drops';
 import { advanceCorrosion } from './enemies/corrosion';
 import { crushEnemies } from './enemies/enemy-damage';
 import { advanceStreaks } from '../streak/streak';
@@ -102,6 +103,8 @@ export function stepSimulation(
   advanceFloorWeapons(state, current);
   dropBasicPistols(state, current);
   events.push(...pickUpWeapons(state, content));
+  advanceHealthDrops(state, current);
+  events.push(...pickUpHealth(state, content));
   events.push(...advanceEnemies(state, current));
   events.push(...smashCovers(state, content));
   events.push(...advanceEnemyBullets(state, content));
@@ -111,6 +114,7 @@ export function stepSimulation(
   events.push(...advanceStreaks(state, events, content));
   // Con la Streak al día: de ella depende lo que cae.
   dropWeapons(state, events, content);
+  dropHealth(state, events, content);
   events.push(...advanceWaves(state, current));
   events.push(...restartWhenAllDown(state, content));
   state.tick++;

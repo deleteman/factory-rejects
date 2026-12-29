@@ -17,6 +17,15 @@ export function scaldTint({ kind, at }: { kind: string; at: number }, tick: numb
   return SCALD_COLORS[kind] ?? null;
 }
 
+const HEAL = { ticks: 24, blink: 4, color: 0x8dff8d };
+
+/** Recién curado, titila en verde un momento. */
+export function healTint(ticksSinceHeal: number): number | null {
+  if (ticksSinceHeal >= HEAL.ticks || Math.floor(ticksSinceHeal / HEAL.blink) % 2 === 1)
+    return null;
+  return HEAL.color;
+}
+
 export interface HurtLook {
   /** Todo blanco: recién le pegaron. */
   flash: boolean;

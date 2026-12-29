@@ -49,6 +49,7 @@ export const testContent: GameContent = {
         blastPush: 24,
         puddle: 'small',
         weaponDrop: 0,
+        healthDrop: 0,
         hop: { warning: 0.5, duration: 0.4, height: 30 },
         touch: { damage: 10 },
         crushable: true,
@@ -86,6 +87,7 @@ export const testContent: GameContent = {
     fall: { launch: 200, gravity: 640, bounciness: 0.45, spread: 40 },
     basic: { delay: 1.5, pieces: ['nail'], shots: 15, distance: 24, fallHeight: 80 },
   },
+  healthDrops: { heal: 20, duration: 6, bodyRadius: 6, pickup: { distance: 20, height: 20 } },
   throwing: {
     distance: 144,
     duration: 0.35,
