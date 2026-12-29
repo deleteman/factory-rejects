@@ -8,6 +8,7 @@ import {
   numberLook,
   placeOf,
   shownAmount,
+  styleOf,
   type Blow,
   type DamageNumber,
 } from './damage-numbers';
@@ -76,9 +77,11 @@ export class DamageSigns {
     return sign.label;
   }
 
-  #create({ playerId, critical }: DamageNumber): Phaser.GameObjects.BitmapText {
+  #create(number: DamageNumber): Phaser.GameObjects.BitmapText {
+    const { playerId, critical } = number;
+    const font = styleOf(number) === 'normal' ? FONTS.small : FONTS.large;
     return this.#scene.add
-      .bitmapText(0, 0, critical ? FONTS.large : FONTS.small, '')
+      .bitmapText(0, 0, font, '')
       .setTint(playerId === null ? COLORS.nobody : this.#sprites.playerColor(playerId))
       .setDepth(critical ? DAMAGE_DEPTH + 1 : DAMAGE_DEPTH);
   }

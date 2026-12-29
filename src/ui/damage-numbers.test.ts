@@ -85,7 +85,7 @@ describe('qué números se ven', () => {
 
 describe('cómo se mueven', () => {
   const look = (critical: boolean, tick: number, changedAt = 0) =>
-    numberLook({ critical, changedAt }, tick);
+    numberLook({ critical, playerId: 0, changedAt }, tick);
 
   it('espera quieto, sube cada vez más rápido mientras se apaga, y desaparece', () => {
     expect(look(false, 8)).toEqual({ lift: 0, alpha: 1, scale: 1 });
@@ -101,6 +101,13 @@ describe('cómo se mueven', () => {
     expect(look(true, 0)).toEqual({ lift: 0, alpha: 1, scale: 2 });
     expect(look(true, 22)).toEqual({ lift: 0, alpha: 1, scale: 2 });
     expect(look(true, 34)).toMatchObject({ scale: 1 });
+  });
+
+  it('el de un barril espera quieto a que se vaya el fuego', () => {
+    // La explosión dura 27 pasos: 9 cuadros, a 20 por segundo.
+    const barrel = { critical: false, playerId: null, changedAt: 0 };
+    expect(numberLook(barrel, 27)).toEqual({ lift: 0, alpha: 1, scale: 1 });
+    expect(numberLook(barrel, 54)).toBeNull();
   });
 
   it('al aparecer empuja a los que tapa: el de la izquierda a la izquierda, y al revés', () => {

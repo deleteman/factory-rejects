@@ -10,8 +10,8 @@ export const COLORS = {
   health: 0x5fd35f,
   shots: 0xf2e8d0,
   warning: 0xff3b3b,
-  /** El daño que no hizo ningún jugador. */
-  nobody: 0xa79fb5,
+  /** El daño que no hizo ningún jugador, como el de un barril rojo. Ninguno lleva este color. */
+  nobody: 0xff6a5c,
 } as const;
 
 /** Lo que falta o no se puede usar se apaga. */

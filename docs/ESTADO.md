@@ -30,7 +30,7 @@
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
-La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánto multiplica, `critFactor`, en `content/cadena.json`. Las dos se cambian en el panel. Se sortea con la semilla, en cada golpe a cada enemigo, y con chance cero no se gasta azar. El núcleo avisa cada daño con `damageDealt`: de quién, cuánto y si fue crítico. El de un barril no es de nadie, y va en gris hasta que la Streak sepa quién lo encendió.
+La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánto multiplica, `critFactor`, en `content/cadena.json`. Las dos se cambian en el panel. Se sortea con la semilla, en cada golpe a cada enemigo, y con chance cero no se gasta azar. El núcleo avisa cada daño con `damageDealt`: de quién, cuánto y si fue crítico. El de un barril no es de nadie, y va en rojo claro hasta que la Streak sepa quién lo encendió. Al principio era gris y chico, y el autor no lo vio: el fuego lo tapaba. Ahora va con letra grande y espera a que se vaya.
 
 Un número normal espera quieto 8 pasos, mientras se suma, y después sube cada vez más rápido y se apaga. Con la SMG se junta en uno; con la Pistol y el Cannon, cada tiro tiene el suyo. El crítico aparece al doble, sin moverse, y corre hacia los costados a los que tapa. Aparecen hasta 12 por cuadro y se ven hasta 32. Están en `src/ui/damage-numbers.ts`. Falta que el autor los juzgue, y también el sonido `critico`.
 

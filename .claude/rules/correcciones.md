@@ -32,3 +32,9 @@ Formato de cada entrada:
 - **Pasó:** la rotura de coberturas, que son de madera, usaba `wood_breaking_01` y el autor dijo que parecía cerámica. Se había elegido por el nombre, la duración y el volumen (29 dic 2026).
 - **Vale para:** todo sonido nuevo o reemplazado, y cualquier recurso que no se pueda oír o ver directamente.
 - **Comprobar:** de qué material es lo que suena en el juego, y el espectro del archivo contra el de los otros candidatos. La madera tiene la energía abajo de 1000 Hz; con más de la mitad arriba de 2500 Hz suena a cerámica o a vidrio. Decir siempre que falta que el autor lo escuche.
+
+## Lo que se ve se mira en cada situación en la que aparece
+
+- **Pasó:** el autor no vio el daño de los barriles. El número salía, pero gris, chico y apagándose mientras el fuego todavía estaba en pantalla. Se habían mirado los números solo con tiros, y los del barril se dieron por buenos sin verlos (29 dic 2026).
+- **Vale para:** todo número, cartel, ícono o efecto que sale por más de una causa.
+- **Comprobar:** hacer la lista de causas (tiro, explosión, barril, arma tirada, ácido) y mirar cada una en el juego, con lo que tenga encima o atrás en ese momento. Si algo dura menos que el efecto que lo acompaña, no se lee. Si una causa no se miró, decirlo.

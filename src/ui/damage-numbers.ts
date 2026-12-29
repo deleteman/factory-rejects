@@ -12,8 +12,14 @@ export interface Blow {
   at: Vector;
 }
 
-/** Cuánto espera quieto desde el último golpe. Uno normal se suma mientras tanto. */
-const HOLD = { normal: 8, critical: 22 };
+/** `nobody` es el que no hizo ningún jugador, como el de un barril. */
+export type NumberStyle = 'normal' | 'critical' | 'nobody';
+
+/**
+ * Cuánto espera quieto desde el último golpe. Uno normal se suma mientras tanto. El de un barril
+ * espera a que se vaya el fuego: antes no se lee.
+ */
+const HOLD: Readonly<Record<NumberStyle, number>> = { normal: 8, critical: 22, nobody: 28 };
 /** Después sube cada vez más rápido, mientras se apaga. */
 const LEAVE = { ticks: 26, height: 40 };
 /** Dos críticos casi juntos son uno solo: los tiros de un mismo abanico, por ejemplo. */
@@ -24,7 +30,11 @@ const SHOVE_TICKS = 7;
 export const MAX_NEW_PER_FRAME = 12;
 export const MAX_SHOWN = 32;
 /** Lo que ocupa cada cifra. La del crítico, al doble. */
-const DIGIT = { normal: { width: 6, height: 9 }, critical: { width: 16, height: 26 } };
+const DIGIT: Readonly<Record<NumberStyle, { width: number; height: number }>> = {
+  normal: { width: 6, height: 9 },
+  critical: { width: 16, height: 26 },
+  nobody: { width: 8, height: 13 },
+};
 const GAP = 3;
 
 interface Shove {
@@ -44,6 +54,14 @@ export interface DamageNumber {
   at: Vector;
   /** Los empujones que recibió, hacia los costados. */
   shoves: Shove[];
+}
+
+export function styleOf({
+  critical,
+  playerId,
+}: Pick<DamageNumber, 'critical' | 'playerId'>): NumberStyle {
+  if (critical) return 'critical';
+  return playerId === null ? 'nobody' : 'normal';
 }
 
 /** Un daño nunca se muestra como cero. */
@@ -103,11 +121,13 @@ function canGrow(number: DamageNumber, blow: Blow, tick: number): boolean {
   const { playerId, enemy, critical, startedAt, changedAt } = number;
   if (playerId !== blow.playerId || enemy !== blow.enemy || critical !== blow.critical)
     return false;
-  return critical ? tick - startedAt < SAME_CRITICAL_TICKS : tick - changedAt <= HOLD.normal;
+  return critical
+    ? tick - startedAt < SAME_CRITICAL_TICKS
+    : tick - changedAt <= HOLD[styleOf(number)];
 }
 
 function sizeOf(number: DamageNumber): { width: number; height: number } {
-  const { width, height } = number.critical ? DIGIT.critical : DIGIT.normal;
+  const { width, height } = DIGIT[styleOf(number)];
   return { width: width * String(shownAmount(number)).length, height };
 }
 
@@ -159,16 +179,16 @@ export function placeOf(number: DamageNumber, tick: number): Vector {
 
 /** Cuánto subió, cuánto se ve y de qué tamaño. `null` si ya se fue. */
 export function numberLook(
-  { critical, changedAt }: Pick<DamageNumber, 'critical' | 'changedAt'>,
+  number: Pick<DamageNumber, 'critical' | 'playerId' | 'changedAt'>,
   tick: number,
 ): { lift: number; alpha: number; scale: number } | null {
-  const hold = critical ? HOLD.critical : HOLD.normal;
-  const progress = Math.max(0, (tick - changedAt - hold) / LEAVE.ticks);
+  const waited = tick - number.changedAt - HOLD[styleOf(number)];
+  const progress = Math.max(0, waited / LEAVE.ticks);
   if (progress >= 1) return null;
   return {
     lift: LEAVE.height * progress * progress,
     alpha: 1 - progress,
     // Nada entre el doble y el normal: las letras se verían rotas.
-    scale: critical && progress === 0 ? 2 : 1,
+    scale: number.critical && progress === 0 ? 2 : 1,
   };
 }
