@@ -71,6 +71,7 @@ A pedido del autor, cada jugador tiene un óvalo en los pies, de su color, y una
 - La explosión reparte las ejecuciones en círculo. Cada una vale siempre un octavo de la explosión llena: cambia la cantidad, con un mínimo de una. Cada ejecución tiene su tope de 64.
 - El arma agarrada pasa a la mano solo si no había ninguna o si reemplaza a la que se usaba.
 - Cada arma lleva su propio tiempo entre tiros.
+- El Cannon dispara 1 tiro por segundo, porque con 0,8 era muy lento. Falta que el autor cambie la tabla de chasis del GDD.
 - Si caen todos, se vuelve a empezar con la Pistol con Nail y los slots vacíos.
 - Hasta 8 armas en el piso: si cae otra, se va la más vieja.
 - Sin piezas iniciales de cada monstruo ni slots protegidos en esta fase.
