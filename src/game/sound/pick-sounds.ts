@@ -21,14 +21,17 @@ export const SOUND_NAMES = [
   'agarrar',
   'tirar',
   'comer',
+  'streak-sube',
+  'streak-se-corta',
   'paso',
   'caida',
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
 /** Un tipo de evento nuevo no compila hasta decidir acá cómo suena, o que no suena. */
+type HasItsOwnRule = 'weaponFired' | 'damageDealt' | 'streakRaised' | 'streakCut';
 const SOUND_OF: Readonly<
-  Record<Exclude<SimulationEvent['type'], 'weaponFired' | 'damageDealt'>, SoundName | null>
+  Record<Exclude<SimulationEvent['type'], HasItsOwnRule>, SoundName | null>
 > = {
   weaponThrown: 'tirar',
   weaponPicked: 'agarrar',
@@ -51,15 +54,15 @@ const SOUND_OF: Readonly<
   enemyHit: null,
   // Llega un paso después de la última caída, que ya suena.
   roomRestarted: null,
-  // Van con su cartel, en la próxima tarea.
-  streakRaised: null,
-  streakCut: null,
 };
 
 export function soundOf(event: SimulationEvent): SoundName | null {
   if (event.type === 'weaponFired') return `disparo-${event.chassis}`;
   // El golpe común ya suena con el tiro o la explosión que lo hizo.
   if (event.type === 'damageDealt') return event.critical ? 'critico' : null;
+  // Una Streak en x1 empieza y se corta con cada baja suelta: sonaría todo el tiempo.
+  if (event.type === 'streakRaised') return event.level === 'x1' ? null : 'streak-sube';
+  if (event.type === 'streakCut') return event.lost === 'x1' ? null : 'streak-se-corta';
   return SOUND_OF[event.type];
 }
 

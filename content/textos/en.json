@@ -4,5 +4,6 @@
   "chassis.smg": "SMG",
   "chassis.cannon": "Cannon",
   "piece.eaten": "Nom!",
+  "streak.raised": "Streak {level}!",
   "fangs.amount": { "one": "{count} Fang", "other": "{count} Fangs" }
 }

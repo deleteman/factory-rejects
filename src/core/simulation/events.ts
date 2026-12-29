@@ -69,5 +69,5 @@ export type SimulationEvent =
       killers: PlayerId[];
     }
   | { type: 'streakRaised'; playerId: PlayerId; level: StreakLevel }
-  /** `level` es en el que quedó. `null` si perdió todo. */
-  | { type: 'streakCut'; playerId: PlayerId; level: StreakLevel | null };
+  /** `lost` es el nivel que tenía, y `level`, en el que quedó. `null` si perdió todo. */
+  | { type: 'streakCut'; playerId: PlayerId; lost: StreakLevel; level: StreakLevel | null };

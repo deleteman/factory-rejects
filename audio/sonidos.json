@@ -139,6 +139,20 @@
     "pack": "rubberduck-creature",
     "original": "eat_02.ogg"
   },
+  "streak-sube": {
+    "volumen": 0.4,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_powerup8.wav"
+  },
+  "streak-se-corta": {
+    "volumen": 0.4,
+    "espera": 0.1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_sounds_error15.wav"
+  },
   "paso": {
     "volumen": 0.14,
     "espera": 0.09,

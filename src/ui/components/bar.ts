@@ -37,6 +37,11 @@ export class Bar {
       .setDisplaySize(width, BAR_HEIGHT - 2 * PADDING);
   }
 
+  tint(color: number): this {
+    this.#fill.setTint(color);
+    return this;
+  }
+
   setVisible(visible: boolean): void {
     this.#frame.setVisible(visible);
     this.#fill.setVisible(visible);

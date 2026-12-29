@@ -8,6 +8,15 @@ import { FONTS } from './text/bitmap-font';
 
 // Por encima de la pieza marcada.
 const ABOVE_FEET = 54;
+/** Un renglón más arriba, para que se lean dos a la vez. */
+export const SECOND_ROW = 18;
+
+interface Look {
+  tick: number;
+  shout?: boolean;
+  /** Si no, el del jugador. */
+  color?: number;
+}
 
 interface Sign {
   label: Phaser.GameObjects.BitmapText;
@@ -15,27 +24,25 @@ interface Sign {
   shout: boolean;
 }
 
-/** Un cartel corto sobre la cabeza de cada jugador, con su color: qué agarró, o que comió. */
+/** Un cartel corto sobre la cabeza de cada jugador: qué agarró, que comió, o que subió su Streak. */
 export class FloatingSigns {
   readonly #scene: Phaser.Scene;
   readonly #sprites: SpriteLibrary;
+  readonly #above: number;
   readonly #signs = new Map<PlayerId, Sign>();
 
-  constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary, row = 0) {
     this.#scene = scene;
     this.#sprites = sprites;
+    this.#above = ABOVE_FEET + row;
   }
 
   /** Si ya había uno de ese jugador, lo reemplaza. */
-  show(
-    playerId: PlayerId,
-    text: string,
-    { tick, shout = false }: { tick: number; shout?: boolean },
-  ): void {
+  show(playerId: PlayerId, text: string, { tick, shout = false, color }: Look): void {
     this.#signs.get(playerId)?.label.destroy();
     const label = this.#scene.add
       .bitmapText(0, 0, FONTS.large, text)
-      .setTint(this.#sprites.playerColor(playerId))
+      .setTint(color ?? this.#sprites.playerColor(playerId))
       .setDepth(SIGN_DEPTH);
     this.#signs.set(playerId, { label, startedAt: tick, shout });
   }
@@ -54,7 +61,7 @@ export class FloatingSigns {
         this.#signs.delete(id);
         continue;
       }
-      const bottom = { x: feet.x, y: feet.y - feet.height - ABOVE_FEET - look.lift };
+      const bottom = { x: feet.x, y: feet.y - feet.height - this.#above - look.lift };
       label.setScale(look.scale);
       const { x, y } = signCorner(bottom, label, screen);
       label.setPosition(x, y).setAlpha(look.alpha);

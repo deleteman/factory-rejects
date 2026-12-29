@@ -8,7 +8,8 @@ import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import { isDown, standing } from '../../core/simulation/health';
 import { Hud } from '../../ui/hud/hud';
 import { DamageSigns } from '../../ui/damage-signs';
-import { FloatingSigns } from '../../ui/floating-signs';
+import { FloatingSigns, SECOND_ROW } from '../../ui/floating-signs';
+import { STREAK_COLORS } from '../../ui/styles';
 import type { Texts } from '../../ui/text/texts';
 import { loadTexts } from '../../ui/text/load-texts';
 import { PlayerInput } from '../../input/player-input';
@@ -16,7 +17,7 @@ import { GroupCamera } from '../camera/group-camera';
 import { Shake, shakeWithin } from '../camera/shake';
 import { comfort } from '../effects/comfort';
 import { Effects } from '../effects/effects';
-import { isEffect } from '../effects/pick-effects';
+import { isEffect, type EffectEvent } from '../effects/pick-effects';
 import { attachDebugPanel } from '../debug/debug-panel';
 import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
@@ -53,26 +54,19 @@ function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is Ene
   return 'enemy' in event;
 }
 
-type StreakChange = 'streakRaised' | 'streakCut';
-
 /** De estos, lo que se ve ya sale del estado. */
 type HeardEvent = Extract<
   SimulationEvent,
-  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' | StreakChange }
+  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' }
 >;
 
 function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
-  return [
-    'weaponFired',
-    'weaponThrown',
-    'enemyFired',
-    'puddleLeft',
-    'streakRaised',
-    'streakCut',
-  ].includes(event.type);
+  return ['weaponFired', 'weaponThrown', 'enemyFired', 'puddleLeft'].includes(event.type);
 }
 
 type HurtEvent = Extract<SimulationEvent, { type: 'playerHit' | 'playerDown' | 'playerScalded' }>;
+
+type StreakEvent = Extract<SimulationEvent, { type: 'streakRaised' | 'streakCut' }>;
 
 export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
@@ -95,6 +89,7 @@ export class RoomScene extends Phaser.Scene {
   #scroll: Vector = { x: 0, y: 0 };
   #hud!: Hud;
   #signs!: FloatingSigns;
+  #streakSigns!: FloatingSigns;
   #damage!: DamageSigns;
   readonly #players = new Map<PlayerId, PlayerView>();
 
@@ -141,6 +136,7 @@ export class RoomScene extends Phaser.Scene {
     this.#texts = loadTexts(navigator.languages);
     this.#hud = new Hud(this, { sprites: this.#sprites, texts: this.#texts });
     this.#signs = new FloatingSigns(this, this.#sprites);
+    this.#streakSigns = new FloatingSigns(this, this.#sprites, SECOND_ROW);
     this.#damage = new DamageSigns(this, { sprites: this.#sprites, texts: this.#texts });
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
@@ -188,7 +184,9 @@ export class RoomScene extends Phaser.Scene {
     this.#follow(positions, elapsedMs);
     const scroll = this.#scroll;
     const { width, height } = this.cameras.main;
-    this.#signs.update(tick, { ...scroll, width, height }, (id) => this.#runner.drawPosition(id));
+    for (const signs of [this.#signs, this.#streakSigns]) {
+      signs.update(tick, { ...scroll, width, height }, (id) => this.#runner.drawPosition(id));
+    }
     this.#hud.update(this.#runner.state, view.content, { scroll, elapsedMs });
   }
 
@@ -208,12 +206,12 @@ export class RoomScene extends Phaser.Scene {
     this.#effects.clear();
     this.#damage.clear();
     this.#puddles.clear();
+    this.#hud.clear();
   }
 
   #onEvent(event: Exclude<SimulationEvent, HeardEvent>): void {
     if (isEffect(event)) {
-      this.#effects.add(event);
-      if (event.type === 'pieceEaten') this.#eat(event);
+      this.#showEffect(event);
       return;
     }
     if (isCoverChange(event)) {
@@ -236,6 +234,10 @@ export class RoomScene extends Phaser.Scene {
       case 'roomRestarted':
         this.#showRoom(this.#runner.content.room);
         break;
+      case 'streakRaised':
+      case 'streakCut':
+        this.#changeStreak(event);
+        break;
       case 'weaponPicked':
         this.#floorWeapons.pick(event.weapon, event.playerId, this.#runner.state.tick);
         this.#signs.show(event.playerId, this.#texts.text(`chassis.${event.chassis}`), {
@@ -243,6 +245,25 @@ export class RoomScene extends Phaser.Scene {
         });
         break;
     }
+  }
+
+  #showEffect(event: EffectEvent): void {
+    this.#effects.add(event);
+    if (event.type === 'pieceEaten') this.#eat(event);
+  }
+
+  #changeStreak({ type, playerId, level }: StreakEvent): void {
+    if (type === 'streakCut') {
+      this.#hud.cutStreak(playerId, this.#runner.state.tick);
+      return;
+    }
+    // La primera baja no lleva cartel: aparecería después de cada corte.
+    if (level === 'x1') return;
+    this.#streakSigns.show(playerId, this.#texts.text('streak.raised', { level }), {
+      tick: this.#runner.state.tick,
+      shout: true,
+      color: STREAK_COLORS[level],
+    });
   }
 
   #hurtPlayer(event: HurtEvent): void {
@@ -262,7 +283,10 @@ export class RoomScene extends Phaser.Scene {
     if (event.type === 'damageDealt') this.#damage.add(event);
     else if (event.type === 'enemyHit') this.#enemies.hit(event.enemy);
     else if (event.type === 'shieldHit') this.#enemies.block(event.enemy, this.#runner.state.tick);
-    else scatterBones(this, event);
+    else {
+      scatterBones(this, event);
+      this.#hud.kill(event, this.#runner.state, this.#runner.content);
+    }
   }
 
   #eat({ playerId, slot }: Extract<SimulationEvent, { type: 'pieceEaten' }>): void {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { hidesSomeone, panelCorner } from './corners';
+import { hidesSomeone, panelCorner, streakCorner } from './corners';
 
 const SCREEN = { width: 640, height: 360 };
 const PANEL = { width: 160, height: 60 };
@@ -11,6 +11,18 @@ it('cada jugador tiene su esquina', () => {
     [476, 4],
     [4, 296],
     [476, 296],
+  ]);
+});
+
+it('la Streak va al lado del panel, y arriba al centro queda lugar para la vida del jefe', () => {
+  const places = [0, 1, 2, 3].map((index) =>
+    streakCorner(index, panelCorner(index, SCREEN, PANEL), { width: 58, height: 60 }),
+  );
+  expect(places.map(({ x, y }) => [x, y])).toEqual([
+    [166, 4],
+    [416, 4],
+    [166, 296],
+    [416, 296],
   ]);
 });
 

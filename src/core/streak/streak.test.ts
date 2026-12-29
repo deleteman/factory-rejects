@@ -105,17 +105,18 @@ describe('los niveles', () => {
 
 describe('el tiempo para la próxima baja', () => {
   it.each([
-    [1, 150, 0, null],
-    [6, 120, 0, null],
-    [14, 90, 6, 'x2'],
-  ])('con %d bajas se corta a los %d pasos, y quedan %d', (kills, ticks, left, level) => {
+    { kills: 1, ticks: 150, left: 0, lost: 'x1', level: null },
+    { kills: 6, ticks: 120, left: 0, lost: 'x2', level: null },
+    { kills: 14, ticks: 90, left: 6, lost: 'x3', level: 'x2' },
+  ])('con $kills bajas se corta a los $ticks pasos, y quedan $left', (expected) => {
+    const { kills, ticks, left, lost, level } = expected;
     const match = game();
     kill(match, kills);
     match.step(ticks - 1);
     expect(match.streak()?.kills).toBe(kills);
     match.step();
     expect(match.streak()?.kills).toBe(left);
-    expect(match.events.at(-1)).toEqual({ type: 'streakCut', playerId: 0, level });
+    expect(match.events.at(-1)).toEqual({ type: 'streakCut', playerId: 0, lost, level });
   });
 
   it('de x3 baja a x2 con su tiempo entero, y después a cero', () => {
@@ -186,7 +187,12 @@ describe('el tiempo para la próxima baja', () => {
     player.health = 0;
     match.step();
     expect(match.streak()).toEqual({ kills: 0, left: 0 });
-    expect(match.events.at(-1)).toEqual({ type: 'streakCut', playerId: 0, level: null });
+    expect(match.events.at(-1)).toEqual({
+      type: 'streakCut',
+      playerId: 0,
+      lost: 'x3',
+      level: null,
+    });
   });
 });
 

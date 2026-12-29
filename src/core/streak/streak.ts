@@ -38,13 +38,17 @@ function hitSlowOne(
   );
 }
 
-/** Se le acabó el tiempo: baja un nivel. */
-function cut(player: PlayerState, content: GameContent): SimulationEvent {
-  const { streak } = player;
-  const level = levelOf(streak.kills, content);
-  streak.kills = level === null ? 0 : content.streak.levels[level].cutTo;
-  streak.left = timeFor(streak.kills, content);
-  return { type: 'streakCut', playerId: player.id, level: levelOf(streak.kills, content) };
+/** La deja en esas bajas. Sin ninguna Streak, no hay nada que cortar. */
+function cut(
+  player: PlayerState,
+  killsLeft: (lost: StreakLevel) => number,
+  content: GameContent,
+): SimulationEvent[] {
+  const lost = levelOf(player.streak.kills, content);
+  if (lost === null) return [];
+  const kills = killsLeft(lost);
+  player.streak = { kills, left: timeFor(kills, content) };
+  return [{ type: 'streakCut', playerId: player.id, lost, level: levelOf(kills, content) }];
 }
 
 function advanceOne(
@@ -53,11 +57,7 @@ function advanceOne(
   content: GameContent,
 ): SimulationEvent[] {
   const { id: playerId, streak } = player;
-  if (isDown(player)) {
-    if (streak.kills === 0) return [];
-    player.streak = { kills: 0, left: 0 };
-    return [{ type: 'streakCut', playerId, level: null }];
-  }
+  if (isDown(player)) return cut(player, () => 0, content);
   const kills = killsBy(playerId, events);
   if (kills > 0) {
     const before = levelOf(streak.kills, content);
@@ -69,7 +69,9 @@ function advanceOne(
   if (streak.kills === 0) return [];
   if (hitSlowOne(playerId, events, content)) streak.left = timeFor(streak.kills, content);
   else if (!frozen) streak.left--;
-  return streak.left > 0 ? [] : [cut(player, content)];
+  if (streak.left > 0) return [];
+  // Se le acabó el tiempo: baja un nivel.
+  return cut(player, (lost) => content.streak.levels[lost].cutTo, content);
 }
 
 /** Al final de cada paso, con todo lo que pasó: suma las bajas de cada uno y corta la que se quedó sin tiempo. */

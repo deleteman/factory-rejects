@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 7, la Streak en pantalla, cuando el autor lo diga.
+**Próximo paso:** tarea 8, el director simple, cuando el autor lo diga.
 
 ## Hecho
 
@@ -22,8 +22,8 @@
 - [x] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
 - [x] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
 - [x] 6. **Streak en el núcleo**, con bajas compartidas.
-- [ ] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
-- [ ] 8. **Director simple:** oleadas, y armas según la Streak.
+- [x] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
+- [ ] 8. **Director simple:** oleadas, y armas según la Streak. Revisar que el Brick no trabe la llegada a x3: el autor no llegó porque tarda mucho en morir, y espera que lo arreglen las oleadas más grandes.
 - [ ] 9. **Drops de vida.**
 - [ ] 10. **Bots y ajuste de números**, con `npm run bots`.
 - [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
@@ -68,11 +68,17 @@ Sin charcos, las cinco partidas grabadas dan el mismo estado que antes en todos 
 
 Mirado en Chrome sin ventana: los seis charcos, sobre el piso, una plataforma y una caja, el jugador parado en los dos, el barril que explota, y peleas con Acid y con Lava. Con 32 enemigos y 8 charcos grandes, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima y cuánto frena el ácido; están cubiertos por pruebas del núcleo.
 
-La Streak de cada jugador está en `src/core/streak/`, y sus números en `content/streak.json` y en el panel (`streak`). Por ahora solo se lee arriba en el panel de depuración: nivel, bajas y segundos que quedan. El núcleo avisa `streakRaised`, `streakCut` y, en `enemyKilled`, a quiénes les suma (`killers`): eso es lo que usan las tareas 7 y 8. Sus sonidos van con el cartel, en la 7.
+La Streak de cada jugador está en `src/core/streak/`, y sus números en `content/streak.json` y en el panel (`streak`). El panel de depuración muestra nivel, bajas y segundos que quedan. El núcleo avisa `streakRaised`, `streakCut` y, en `enemyKilled`, a quiénes les suma (`killers`): con eso se arma lo que se ve, y la tarea 8 decide qué cae.
 
 Lo que no estaba escrito, para que el autor lo juzgue: al Brick hay que sacarle vida para que llene el tiempo, y lo que frena el escudo no cuenta, tampoco para compartir la baja; el ácido por segundo y los charcos sí. Una Streak en cero no empieza por pegarle a un Brick. Al cortarse, x3 queda en x2 con sus 2 segundos enteros. A un caído no le suman las bajas. Un barril que encendió un enemigo no le suma a quien lo mata, salvo que le haya pegado antes.
 
 La Streak no cambia nada de lo demás: sin sus campos, las cinco partidas grabadas dan el mismo estado que antes en todos los pasos. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
+
+En pantalla, la Streak va al lado del panel de cada uno, del lado del medio: el número, el arma que sueltan sus enemigos, con uno, dos o tres lugares llenos, y la barra. Sin ninguna baja, no está. De cada baja salta una calavera por jugador que la ganó: gira 0,3 s, vuela y llega en menos de un segundo. El número sube cuando llega, no antes. Las que salen a menos de 10 pasos y 120 px se juntan en una, que vale por todas. Van por debajo de las balas enemigas. Está en `src/ui/hud/` (`streaks.ts`, `skull-flights.ts`, `streak-look.ts`).
+
+La barra y el número titilan en rojo en el último 40% del tiempo, salvo que esté frenado, y quedan en rojo un momento al cortarse. Los colores son marfil en x1, ámbar en x2 y violeta en x3. El cartel (“¡Streak x2!”) va un renglón más arriba que los otros. Lo que no estaba escrito: la primera baja no lleva cartel ni sonido, y perder una de x1 tampoco suena, porque pasaría con cada baja suelta. Los sonidos son `streak-sube` y `streak-se-corta`. El arma del panel todavía no es verdad: lo que cae depende de la Streak desde la tarea 8.
+
+Mirado en Chrome sin ventana, a tamaño real y en cuadros seguidos: una calavera, varias que se juntan, bajas seguidas al pasar a x3, los dos cortes, el jugador que cae, el que queda atrás del panel, y bajas compartidas entre cuatro. Con 24 bajas por segundo y cuatro jugadores, 60 cuadros por segundo, sin ninguno largo. Sin mirar: una baja arriba de una plataforma, el cartel junto con otro y mandos reales. Falta que el autor juzgue todo esto, y que escuche los dos sonidos.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

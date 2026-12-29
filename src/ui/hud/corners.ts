@@ -7,6 +7,8 @@ interface Size {
 export type Rect = Vector & Size;
 
 const MARGIN = 4;
+/** Entre el panel de un jugador y el de su Streak. */
+const STREAK_GAP = 2;
 /** Lo que ocupa un cuerpo desde sus pies. */
 const BODY = { side: 12, height: 32 };
 
@@ -19,6 +21,13 @@ export function panelCorner(index: number, screen: Size, panel: Size): Rect {
     y: bottom ? screen.height - panel.height - MARGIN : MARGIN,
     ...panel,
   };
+}
+
+/** Al lado del panel, del lado del medio de la pantalla. */
+export function streakCorner(index: number, panel: Rect, streak: Size): Rect {
+  const right = index % 2 === 1;
+  const x = right ? panel.x - STREAK_GAP - streak.width : panel.x + panel.width + STREAK_GAP;
+  return { x, y: panel.y, ...streak };
 }
 
 /** Si el panel tapa a alguno de esos cuerpos. `feet` es dónde pisan, en la pantalla. */

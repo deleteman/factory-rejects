@@ -8,7 +8,7 @@ import { pushAway } from './push';
 import { createWeapons } from './weapons/weapons';
 import type { PlayerState, SimulationState } from './simulation-state';
 
-export function isDown({ health }: PlayerState): boolean {
+export function isDown({ health }: Pick<PlayerState, 'health'>): boolean {
   return health <= 0;
 }
 
