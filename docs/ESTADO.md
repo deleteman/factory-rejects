@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 11, el cierre técnico, cuando el autor lo diga.
+**Próximo paso:** tarea 11, la sala de prueba con una cinta y una prensa, cuando el autor apruebe el detalle.
 
 ## Hecho
 
@@ -26,7 +26,8 @@
 - [x] 8. **Director simple:** oleadas, y armas según la Streak.
 - [x] 9. **Drops de vida:** haz verde con una cruz, 6 segundos en el piso, y cura solo a quien la agarra.
 - [x] 10. **Bots y ajuste de números**, con `npm run bots`. Los números cumplen la meta sin tocarlos.
-- [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
+- [ ] 11. **Sala de prueba con una cinta y una prensa**, para saber qué base común piden los peligros. Paso agregado por el autor. Va antes del cierre porque cambia el estado de la partida, y así las grabaciones nuevas se hacen una sola vez.
+- [ ] 12. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
@@ -34,7 +35,7 @@ La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánt
 
 Un número normal espera quieto 8 pasos, mientras se suma, y después sube cada vez más rápido y se apaga. Con la SMG se junta en uno; con la Pistol y el Cannon, cada tiro tiene el suyo. El crítico aparece al doble, sin moverse, y corre hacia los costados a los que tapa. Aparecen hasta 12 por cuadro y se ven hasta 32. Están en `src/ui/damage-numbers.ts`. Falta que el autor los juzgue, y también el sonido `critico`.
 
-Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus pasos dan el mismo estado que antes. Ninguna tiene críticos todavía: los suman las nuevas de la tarea 11. Las que hayas guardado antes ya no sirven.
+Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus pasos dan el mismo estado que antes. Ninguna tiene críticos todavía: los suman las nuevas de la tarea 12. Las que hayas guardado antes ya no sirven.
 
 El Gunner se acerca hasta 170 px, avisa medio segundo con una bala que crece en la punta del arma, dispara y se corre de costado. Si está a menos de 100 px, también se va para atrás. Sus números están en `gun`, dentro de su tipo. Sus balas van en una lista propia del estado, `enemyBullets`: las frenan las coberturas, a las que dañan, y las paredes; atraviesan a los otros enemigos y se esquivan con un salto. En pantalla van por encima de todo. Falta que el autor juzgue la dificultad, el aviso, la estela y el sonido `disparo-enemigo`.
 
@@ -50,7 +51,7 @@ Cuánto corre una explosión a cada tipo es `blastPush`: 24, 24 y 10. También e
 
 **Error encontrado con el Brick, que ya estaba.** Pegado a la esquina de una plataforma, un enemigo creía que podía ir derecho y quedaba trabado para siempre. Está corregido en `chase-field.ts`, con su prueba. Llega a toda la sala, plataformas incluidas.
 
-Ese arreglo cambia por dónde caminan las Rats, así que las cinco partidas grabadas se volvieron a calcular en Chrome, y Node da lo mismo en todos los pasos. Antes del arreglo, el formato nuevo daba el mismo estado que el viejo en todos. `chrome-tirar-y-comer` se grabó de nuevo, con cuatro jugadores manejados por reglas simples: con los controles viejos ya no se tiraban la SMG ni el Cannon. Ninguna tiene Gunners, Bricks ni críticos: los suman las de la tarea 11. Las que hayas guardado antes ya no sirven.
+Ese arreglo cambia por dónde caminan las Rats, así que las cinco partidas grabadas se volvieron a calcular en Chrome, y Node da lo mismo en todos los pasos. Antes del arreglo, el formato nuevo daba el mismo estado que el viejo en todos. `chrome-tirar-y-comer` se grabó de nuevo, con cuatro jugadores manejados por reglas simples: con los controles viejos ya no se tiraban la SMG ni el Cannon. Ninguna tiene Gunners, Bricks ni críticos: los suman las de la tarea 12. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana: el escudo en ocho direcciones, los tiros y Blast de frente, el arma tirada y los tres tipos juntos. Con 20 Rats, 6 Gunners y 6 Bricks, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: Bounce contra el escudo, cómo rompe las coberturas y el Brick subiendo a una plataforma; están cubiertos por pruebas del núcleo.
 
@@ -88,13 +89,13 @@ Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador 
 
 Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
-Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms: revisarlo en la tarea 11. Sin mirar: el arma que suelta un Brick.
+Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms: revisarlo en la tarea 12. Sin mirar: el arma que suelta un Brick.
 
 La vida está en `content/vida.json` y en el panel (`healthDrops`), y cuánto la suelta cada tipo, en `healthDrop` de `enemigos.json`. Cae igual que las armas, con el mismo código (`drops/falling.ts`) y los números de `fall`. Los 6 segundos cuentan desde que toca el piso, y en el último segundo y medio la cruz titila. La agarra el más cercano. **El GDD no lo dice, y quedó así:** con la vida llena no se agarra, y sigue ahí para otro. Falta que el autor lo decida.
 
 Al curarse, el jugador titila en verde y sale el número de lo que recuperó. La cruz gira, y pasa rápido de canto para que casi siempre se vea que es una cruz. Falta que el autor juzgue eso, si se distingue del ácido, y el sonido `curarse`.
 
-A las cinco partidas grabadas se les sumó la vida con chance cero: sin el campo nuevo, todos sus pasos dan el mismo estado que antes. Ninguna tiene vida que cae: la suman las de la tarea 11. Las que hayas guardado antes ya no sirven.
+A las cinco partidas grabadas se les sumó la vida con chance cero: sin el campo nuevo, todos sus pasos dan el mismo estado que antes. Ninguna tiene vida que cae: la suman las de la tarea 12. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana: la vida que suelta una Rat, cómo rebota, en el piso, sobre una plataforma, al lado de ácido y de un arma, cuando titila, al agarrarla y con cuatro jugadores. Sin mirar: la que cae sobre una caja, la que sueltan un Gunner y un Brick, y curarse parado en ácido.
 
