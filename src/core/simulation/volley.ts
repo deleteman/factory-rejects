@@ -112,7 +112,7 @@ export function launch(
  * Si esos golpes cumplen los disparadores de ese paso, ejecuta lo que sigue en la cadena desde donde
  * pegaron. On Hit actúa una vez, con el primero, y On Kill con cada baja.
  */
-export function release(
+function release(
   state: SimulationState,
   { step, facing, hits, shot, ...origin }: Launch & { hits: readonly RatHit[] },
   content: GameContent,

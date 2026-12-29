@@ -61,12 +61,6 @@ function pieceOf(pieces: GameContent['pieces'], name: string): PieceContent {
   return piece;
 }
 
-export function projectileOf(pieces: GameContent['pieces'], name: string): ProjectilePiece {
-  const piece = pieceOf(pieces, name);
-  if (piece.type !== 'projectile') throw new Error(`La pieza ${name} no es un proyectil`);
-  return piece;
-}
-
 /** Si es algo que sale, y no algo que cambia o encadena lo que sale. */
 function isExecuted(piece: PieceContent): piece is ProjectilePiece | ExplosionPiece {
   return piece.type === 'projectile' || piece.type === 'explosion';

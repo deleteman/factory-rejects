@@ -5,7 +5,6 @@ import covers from '../../../content/coberturas.json';
 import enemies from '../../../content/enemigos.json';
 import pieces from '../../../content/piezas.json';
 import chain from '../../../content/cadena.json';
-import { projectileOf } from '../chain/chain';
 import { parseContent } from './parse-content';
 import { testContent } from './test-content';
 
@@ -33,13 +32,13 @@ describe('contenido del juego', () => {
   it('una cobertura aguanta 40 de daño, y un clavo hace 10', () => {
     const content = parseContent(validFiles);
     expect(content.covers.health).toBe(40);
-    expect(projectileOf(content.pieces, 'nail').damage).toBe(10);
+    expect(content.pieces.nail).toMatchObject({ damage: 10 });
   });
 
   it('la Pistol tira 3 veces por segundo, y un clavo vuela entre 430 y 640', () => {
     const content = parseContent(validFiles);
     expect(content.chassis.pistol.shotsPerSecond).toBe(3);
-    const { speed } = projectileOf(content.pieces, 'nail');
+    const { speed } = pieces.nail;
     expect(speed).toBeGreaterThanOrEqual(430);
     expect(speed).toBeLessThanOrEqual(640);
   });

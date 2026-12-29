@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import chain from '../../../content/cadena.json';
 import pieces from '../../../content/piezas.json';
 import { contentFiles } from '../content/schemas';
-import { executionsFrom, planChain, projectileOf } from './chain';
+import { executionsFrom, planChain } from './chain';
 
 const content = { pieces: contentFiles.pieces.schema.parse(pieces), chain };
 
@@ -296,8 +296,4 @@ it('es una función pura: no cambia lo que recibe, y repite el resultado', () =>
 
 it('una pieza que no existe es un error que la nombra', () => {
   expect(() => plan(['doble'], ['nail'])).toThrow('doble');
-});
-
-it('pedir como proyectil una pieza que no lo es también es un error', () => {
-  expect(() => projectileOf(content.pieces, 'bounce')).toThrow('bounce');
 });

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 2. La cadena.
-**Próximo paso:** que el autor pruebe la fase, y cerrarla con `/cerrar-fase`.
+**Fase actual:** 3. Tirar y comer. Falta planificarla.
+**Próximo paso:** `/planificar-fase 3`. Termina en el Control A.
 
 ## Hecho
 
@@ -9,8 +9,9 @@
 - Arte: packs CC0, scripts y PNG generados de los seis personajes, los tres enemigos, las tres armas y el escenario. Ver `art/LEEME.md`.
 - **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+- **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 
-## Tareas de la fase 2
+## Tareas de la fase 2 (cerrada)
 
 **Meta:** elegir cualquier combinación de piezas en el panel y que la Pistol dispare eso.
 
@@ -28,7 +29,7 @@ Cada jugador tiene su build, que sale de `startingBuild`, en `content/jugadores.
 
 El abanico es de 8° en total, sin importar cuántos tiros salgan (`chain.fan` en el panel). También separa a dos proyectiles distintos de la misma cadena, para que no vuelen encimados. Falta que el autor lo juzgue.
 
-Los tiros rebotan en paredes, coberturas, decorado que choca, bordes de plataforma y límites de la sala. Contra una Rat se terminan.
+Los tiros rebotan en paredes, coberturas, decorado que choca, bordes de plataforma y límites de la sala. Contra una Rat se terminan, salvo Saw.
 
 Con On Hit o On Kill, lo que sigue en la cadena sale desde donde pegó el tiro, a 45° hacia un lado al azar (`chain.hitTurn` en el panel). Falta que el autor lo juzgue. Si un proyectil tiene los dos y el golpe mata, lo que sigue sale dos veces, una por cada uno.
 
@@ -52,7 +53,7 @@ Magnet dobla el tiro hasta 270° por segundo hacia la Rat más cercana a menos d
 
 Acid saca 5 al pegar y 5 más por segundo durante 3 segundos: una gota sola mata a una Rat (`pieces.acid.corrosion` en el panel). No se acumula: otro golpe vuelve a contar los 3 segundos, sin atrasar la próxima mordida, y vale el más fuerte. La Rat se ve verde mientras dura. Si muere por el ácido, On Kill actúa ahí mismo, y la baja es del último tiro que la corroyó. A las coberturas solo les hace el golpe. Lava vuela a 430 px/s y saca 20: mata a una Rat de un tiro. Falta que el autor lo juzgue.
 
-Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. Los charcos son de la fase 4.
+Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 segundos y medio, con un tope de 40. Sobre las plataformas no quedan manchas. El autor las tomó por charcos, y decidió dejarlas como están (29 dic 2026). Los charcos son de la fase 4: cuando lleguen, revisar que no se confundan.
 
 **Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
 
