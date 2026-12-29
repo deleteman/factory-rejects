@@ -22,7 +22,7 @@ export function limitLength(vector: Vector, maxLength: number): Vector {
  */
 export function rotate({ x, y }: Vector, degrees: number): Vector {
   const half = (degrees * Math.PI) / 360;
-  const tangent = half + half ** 3 / 3;
+  const tangent = half + (half * half * half) / 3;
   const scale = 1 + tangent * tangent;
   const cosine = (1 - tangent * tangent) / scale;
   const sine = (2 * tangent) / scale;

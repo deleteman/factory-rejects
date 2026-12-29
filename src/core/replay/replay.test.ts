@@ -45,6 +45,41 @@ describe('partida grabada', () => {
     expect(playReplay(saved).divergedAt).toBe(5);
   });
 
+  it('puede empezar en plena pelea, con tiros volando, ácido y un barril encendido', () => {
+    const footprint = { x: 500, y: 100, width: 30, height: 30 };
+    const barrel = { sprite: 'barril', x: 515, y: 130, footprint, explosive: true as const };
+    const { enemies, room } = content;
+    const fight = {
+      ...content,
+      enemies: { ...enemies, groups: { ...enemies.groups, size: 6 } },
+      room: { ...room, covers: [barrel] },
+    };
+    const state = createSimulation(42);
+    const commands: SimulationCommand[] = [
+      {
+        ...{ type: 'control', playerId: 0, move: { x: 0, y: 0 }, aim: { x: -1, y: -0.6 } },
+        ...{ jump: false, shoot: true },
+      },
+    ];
+    stepSimulation(state, [{ type: 'join', playerId: 0 }], fight);
+    const [player] = state.players;
+    if (!player) throw new Error('El jugador no se sumó');
+    player.build = { slots: ['double', 'magnet', 'onKill'], weapon: ['acid', 'blast'] };
+    const isCorroded = () => state.rats.alive.some(({ corrosion }) => corrosion);
+    for (let tick = 0; tick < 600 && !(isCorroded() && state.bullets.length > 0); tick++) {
+      stepSimulation(state, commands, fight);
+    }
+    expect(isCorroded()).toBe(true);
+    state.covers = [{ index: 0, health: 0, fuse: 3 }];
+    const replay = createReplay(42, fight, state);
+    for (let tick = 0; tick < 120; tick++) {
+      stepSimulation(state, commands, fight);
+      recordStep(replay, commands, state);
+    }
+    const saved = parseReplay(JSON.parse(JSON.stringify(replay)));
+    expect(playReplay(saved).divergedAt).toBeNull();
+  });
+
   it('junta los pasos seguidos con las mismas acciones', () => {
     const { replay } = recordGame(120);
     expect(replay.runs.map((run) => run.ticks)).toEqual([1, 9, 110]);

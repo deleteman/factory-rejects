@@ -171,7 +171,9 @@ const replaySchema = z
 /** Valida una partida leída de un archivo. */
 export function parseReplay(data: unknown): Replay {
   const result = replaySchema.safeParse(data, { error: spanishErrors });
-  if (result.success) return result.data;
+  // Se devuelve lo que llegó y no `result.data`, que trae los campos en el orden del esquema: el
+  // resumen de cada paso depende de ese orden, y una partida en curso se separaría en el primero.
+  if (result.success) return data as Replay;
   const errors = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
   throw new Error(`Partida grabada inválida:\n${errors.join('\n')}`);
 }

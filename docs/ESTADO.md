@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 2. La cadena.
-**Próximo paso:** tarea 9, cierre técnico.
+**Próximo paso:** que el autor pruebe la fase, y cerrarla con `/cerrar-fase`.
 
 ## Hecho
 
@@ -22,7 +22,7 @@
 - [x] 6. **Saw y Giant.**
 - [x] 7. **Magnet.**
 - [x] 8. **Acid y Lava**, sin charcos. Con sus salpicaduras y manchas.
-- [ ] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
+- [x] 9. **Cierre técnico.** Cada ejemplo del GDD, miles de cadenas al azar, partidas grabadas de nuevo y rendimiento.
 
 Cada jugador tiene su build, que sale de `startingBuild`, en `content/jugadores.json`, y se conserva cuando la sala vuelve a empezar. Cambiarla desde el panel empieza otra grabación.
 
@@ -56,7 +56,13 @@ Donde pegan salpican, y dejan una mancha que no hace nada y se borra a los 6 seg
 
 **Los tiros ahora tienen tamaño** contra las Rats: el clavo ocupa 3 px de radio y la sierra 8 (`radius` en el panel). Antes el clavo era un punto, así que ahora acierta un poco más fácil. Contra la sala sigue chocando su centro, para que uno gigante pase por los mismos lugares.
 
-Las tres partidas grabadas se regeneraron ocho veces: siete por campos nuevos del estado o del contenido (tareas 2 a 8) y una por el borde de las plataformas. Los campos nuevos no cambiaron ningún paso, salvo un redondeo en el decimal 14. En ellas el clavo conserva radio 0: el nuevo queda grabado en la tarea 9.
+Con la cadena terminada se grabaron de nuevo las partidas de Chrome, con los números de ahora, y Node las repite idénticas: una desde el principio, con caídas y un reinicio; otra con un número cambiado; y una nueva, `chrome-cadenas.json`, con cuatro jugadores que usan las 11 piezas. `dos-jugadores.json` es de la fase 0 y conserva el clavo sin tamaño.
+
+**Error encontrado al grabar.** Una partida guardada a mitad de una pelea se separaba en el primer paso, porque el validador devolvía los campos en otro orden. Ya está corregido, con una prueba. Las partidas que hayas guardado antes desde el panel, si no empezaban de cero, pueden no repetirse.
+
+**Cadenas al azar:** 3000, de hasta 10 piezas, contra Rats, cajas, barriles y una plataforma. Todas terminan y ninguna saca más de 64.
+
+**Rendimiento** con 4 jugadores simulados y grupos de 30 Rats, en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo siempre, sin ningún cuadro largo. De los 16,7 ms de cada cuadro, el código usa unos 2 con Nail y entre 3 y 5 con builds fuertes. Lo peor que encontré, 16 sierras que rebotan y persiguen por jugador contra Rats que no mueren, usa 7,5, con picos de 14. El tope de 256 balas queda: se llena la mitad del tiempo solo con 16 sierras que rebotan por jugador. Hay que medirlo de nuevo en la fase 3, porque la SMG dispara mucho más seguido.
 
 ### Decidido por el autor (28 dic 2026)
 

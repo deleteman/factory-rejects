@@ -12,7 +12,10 @@ import { corrode, damageRat, ratTarget } from './rats/rat-damage';
 import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
 import { closeShots, launch, openShot, releaseFrom } from './volley';
 
-/** Un límite técnico, no de balance: cuatro jugadores tirando de a cuatro clavos no llegan a 100. */
+/**
+ * Un límite técnico, no de balance. Con la Pistol, cuatro jugadores tirando de a cuatro sierras que
+ * rebotan llegan a unas 150. Solo se llena con builds de 8 o más por tiro.
+ */
 export const MAX_BULLETS = 256;
 
 /** Por encima de qué pasan sus tiros. En un salto desde el piso, solo de las plataformas. */
