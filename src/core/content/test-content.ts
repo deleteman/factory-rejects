@@ -9,10 +9,17 @@ export const testContent: GameContent = {
     health: 100,
     hit: { protection: 0.5, push: 24, clearRadius: 32, clearPush: 40 },
     restartDelay: 1.5,
-    startingBuild: { slots: [null, null, null], weapon: ['nail'] },
+    startingBuild: {
+      slots: [null, null, null],
+      weapons: { pistol: ['nail'], smg: null, cannon: null },
+    },
     jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
   },
-  chassis: { pistol: { shotsPerSecond: 3, muzzleDistance: 24 } },
+  chassis: {
+    pistol: { shots: 60, shotsPerSecond: 3, damageFactor: 1, muzzleDistance: 24 },
+    smg: { shots: 200, shotsPerSecond: 10, damageFactor: 0.35, muzzleDistance: 24 },
+    cannon: { shots: 16, shotsPerSecond: 0.8, damageFactor: 4, muzzleDistance: 24 },
+  },
   pieces: {
     nail: { type: 'projectile', speed: 600, damage: 10, radius: 3 },
     saw: { type: 'projectile', speed: 430, damage: 10, radius: 8, pierces: true },

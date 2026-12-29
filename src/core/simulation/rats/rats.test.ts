@@ -63,7 +63,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
   state.rats.nextId = rats.length;
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;
   const step = (ticks = 1, controls: Controls = {}): SimulationEvent[] => {
-    const idle = { move: STILL, aim: STILL, jump: false, shoot: false };
+    const idle = { move: STILL, aim: STILL, jump: false, shoot: false, swap: null };
     const events = Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content),
     );

@@ -36,7 +36,7 @@ function shooter(changes: Partial<Room> = {}) {
   player.position = { x: 100, y: 180 };
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;
   const step = (controls: Controls = {}, ticks = 1) => {
-    const idle = { move: STILL, aim: STILL, jump: false, shoot: false };
+    const idle = { move: STILL, aim: STILL, jump: false, shoot: false, swap: null };
     for (let tick = 0; tick < ticks; tick++) {
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content);
     }
@@ -105,7 +105,7 @@ describe('disparar', () => {
     const { state, content } = shooter();
     stepSimulation(state, [{ type: 'join', playerId: 1 }], content);
     const both = ([0, 1] as const).map((playerId) => {
-      const controls = { move: STILL, aim: RIGHT, jump: false, shoot: true };
+      const controls = { move: STILL, aim: RIGHT, jump: false, shoot: true, swap: null };
       return { type: 'control', playerId, ...controls } as const;
     });
     stepSimulation(state, both, content);

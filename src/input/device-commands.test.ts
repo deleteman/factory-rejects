@@ -7,7 +7,16 @@ const ORIGIN = { x: 0, y: 0 };
 const NOBODY = { players: [], camera: ORIGIN, handHeight: 0 };
 
 function reading(device: DeviceReading['device'], changes: Partial<DeviceReading> = {}) {
-  return { device, pressed: false, jump: false, shoot: false, move: STILL, aim: STILL, ...changes };
+  return {
+    device,
+    pressed: false,
+    jump: false,
+    shoot: false,
+    swap: null,
+    move: STILL,
+    aim: STILL,
+    ...changes,
+  };
 }
 const joins = (commands: ReturnType<DeviceCommands['read']>) =>
   commands.filter(({ type }) => type === 'join').map(({ playerId }) => playerId);
@@ -47,13 +56,37 @@ describe('asignación de dispositivos', () => {
       move: { x: 0, y: -1 },
       jump: true,
       shoot: true,
+      swap: null,
     });
     expect(commands.read([right, up], NOBODY)).toEqual([
       { type: 'join', playerId: 0 },
-      { type: 'control', playerId: 0, move: { x: 1, y: 0 }, aim: STILL, jump: false, shoot: false },
+      {
+        type: 'control',
+        playerId: 0,
+        move: { x: 1, y: 0 },
+        aim: STILL,
+        jump: false,
+        shoot: false,
+        swap: null,
+      },
       { type: 'join', playerId: 1 },
-      { type: 'control', playerId: 1, move: { x: 0, y: -1 }, aim: STILL, jump: true, shoot: true },
+      {
+        type: 'control',
+        playerId: 1,
+        move: { x: 0, y: -1 },
+        aim: STILL,
+        jump: true,
+        shoot: true,
+        swap: null,
+      },
     ]);
+  });
+
+  it('el botón con el que se suma no cambia de arma, y después sí', () => {
+    const commands = new DeviceCommands();
+    const swapping = [reading('gamepad-0', { pressed: true, swap: 'next' })];
+    expect(commands.read(swapping, NOBODY)).toContainEqual(expect.objectContaining({ swap: null }));
+    expect(commands.read(swapping, NOBODY)).toMatchObject([{ type: 'control', swap: 'next' }]);
   });
 
   it('un mando desconectado deja quieto a su jugador y lo recupera al volver', () => {
@@ -80,6 +113,7 @@ describe('apuntar con el mouse', () => {
       aim: { x: 0.6, y: 0.8 },
       jump: false,
       shoot: false,
+      swap: null,
     });
   });
 

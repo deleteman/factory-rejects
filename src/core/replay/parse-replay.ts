@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { buildSchema, contentSchema, corrosionSchema, triggerSchema } from '../content/schemas';
+import {
+  CHASSIS_NAMES,
+  contentSchema,
+  corrosionSchema,
+  slotsSchema,
+  triggerSchema,
+  weaponPiecesSchema,
+} from '../content/schemas';
 import { spanishErrors } from '../content/spanish-errors';
 import { REPLAY_VERSION, type Replay } from './replay';
 
@@ -15,6 +22,7 @@ const commandSchema = z.discriminatedUnion('type', [
     aim: vectorSchema,
     jump: z.boolean(),
     shoot: z.boolean(),
+    swap: z.literal([...CHASSIS_NAMES, 'next', 'previous']).nullable(),
   }),
 ]);
 
@@ -89,6 +97,10 @@ const plannedSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+const weaponSchema = z
+  .strictObject({ pieces: weaponPiecesSchema, shots: z.int().nonnegative(), cooldown: ticksSchema })
+  .nullable();
+
 const stateSchema = z.strictObject({
   tick: ticksSchema,
   random: z.strictObject({ value: z.int() }),
@@ -99,11 +111,12 @@ const stateSchema = z.strictObject({
       height: z.number(),
       motion: motionSchema,
       facing: vectorSchema,
-      shotCooldown: ticksSchema,
       health: z.number(),
       safeTicks: ticksSchema,
       push: vectorSchema,
-      build: buildSchema,
+      slots: slotsSchema,
+      weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
+      active: z.literal(CHASSIS_NAMES),
     }),
   ),
   bullets: z.array(

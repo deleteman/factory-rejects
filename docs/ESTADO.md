@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 3. Tirar y comer. Falta planificarla.
-**Próximo paso:** `/planificar-fase 3`. Termina en el Control A.
+**Fase actual:** 3. Tirar y comer.
+**Próximo paso:** tarea 2, las armas en el piso. La fase termina en el Control A.
 
 ## Hecho
 
@@ -10,6 +10,44 @@
 - **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
+
+## Tareas de la fase 3
+
+**Meta:** jugar unos minutos contra Rats con el ciclo completo: agarrar, disparar, rotar, marcar, tirar y comer. Termina en el Control A.
+
+- [x] 1. **Tres armas con munición.** Se cambia con RB, la rueda o 1/2/3, y cada una recuerda sus tiros.
+- [ ] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
+- [ ] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
+- [ ] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
+- [ ] 5. **Letras, íconos y marcos en PNG**, con un script nuevo.
+- [ ] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
+- [ ] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
+- [ ] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
+- [ ] 9. **Sonidos provisorios** atados a eventos.
+- [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
+
+Provisorio, hasta la tarea 2: cada uno empieza con las tres armas, cargadas y con Nail (`startingBuild`). Una vacía no dispara, hasta que la tarea 3 la tire sola. Cambiar una pieza en el panel vuelve a cargar las tres armas de ese jugador, y el panel muestra cuántos tiros le quedan a la que usa.
+
+El daño del chasis multiplica todo lo que sale del disparo: los tiros, las explosiones, el ácido, el clavo débil y lo que ponen los slots fijos.
+
+La rueda cambia de a una arma por vez, con 0,08 s de espera, para que un panel táctil no las haga girar.
+
+Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
+
+### Decidido por el autor (29 dic 2026)
+
+- La pistola básica trae Nail y 15 tiros, y tarda 1,5 s en caer.
+- Provisorio, hasta el director de la fase 4: cada 15 s por jugador, la próxima Rat que muere suelta un arma, con 1, 2 o 3 piezas (60, 30 y 10%). Los tres chasis salen parejo.
+- Toda arma que cae trae al menos un proyectil. Los slots fijos también pueden tener proyectiles: salen junto con los del arma.
+- El arma tirada vuela 144 px en 0,35 s por encima de las coberturas, y explota antes si toca a un enemigo o una pared.
+- La explosión reparte las ejecuciones en círculo. Cada una vale siempre un octavo de la explosión llena: cambia la cantidad, con un mínimo de una. Cada ejecución tiene su tope de 64.
+- El arma agarrada pasa a la mano solo si no había ninguna o si reemplaza a la que se usaba.
+- Cada arma lleva su propio tiempo entre tiros.
+- Si caen todos, se vuelve a empezar con la Pistol con Nail y los slots vacíos.
+- Hasta 8 armas en el piso: si cae otra, se va la más vieja.
+- Sin piezas iniciales de cada monstruo ni slots protegidos en esta fase.
+- Un script nuevo agrega PNG a `sprites/generados/`, sin tocar los que hay. Se bajan una tipografía pixel y unos 12 sonidos, todo CC0 y con su licencia.
+- Los haces son un PNG que Phaser mueve y tiñe, con mezcla aditiva.
 
 ## Tareas de la fase 2 (cerrada)
 

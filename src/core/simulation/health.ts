@@ -3,6 +3,7 @@ import { distanceBetween } from '../navigation/chase-field';
 import { secondsToTicks } from '../simulation-constants';
 import type { SimulationEvent } from './events';
 import { pushAway } from './push';
+import { createWeapons } from './weapons/weapons';
 import type { PlayerState, RatState, SimulationState } from './simulation-state';
 
 export function isDown({ health }: PlayerState): boolean {
@@ -48,22 +49,19 @@ function hurt(
 
 /**
  * Provisorio, hasta que la fase 5 traiga la vuelta del caído: si no queda nadie en pie, espera un
- * momento y la sala vuelve a empezar, con todos.
+ * momento y la sala vuelve a empezar, con todos y con las armas del principio.
  */
 export function restartWhenAllDown(
   state: SimulationState,
-  { players, room }: GameContent,
+  content: GameContent,
 ): SimulationEvent[] {
   if (state.players.length === 0 || standing(state.players).length > 0) {
     state.allDownTicks = 0;
     return [];
   }
   state.allDownTicks++;
-  if (state.allDownTicks < secondsToTicks(players.restartDelay)) return [];
-  state.players = state.players.map(({ id, build }) => ({
-    ...createPlayer(id, { players, room }),
-    build,
-  }));
+  if (state.allDownTicks < secondsToTicks(content.players.restartDelay)) return [];
+  state.players = state.players.map(({ id }) => createPlayer(id, content));
   state.bullets = [];
   state.shots.active = [];
   state.covers = [];
@@ -75,7 +73,7 @@ export function restartWhenAllDown(
 
 export function createPlayer(
   id: PlayerState['id'],
-  { players, room }: Pick<GameContent, 'players' | 'room'>,
+  { players, room, chassis }: Pick<GameContent, 'players' | 'room' | 'chassis'>,
 ): PlayerState {
   return {
     id,
@@ -83,10 +81,9 @@ export function createPlayer(
     height: 0,
     motion: { type: 'grounded' },
     facing: { x: 0, y: 1 },
-    shotCooldown: 0,
     health: players.health,
     safeTicks: 0,
     push: { x: 0, y: 0 },
-    build: players.startingBuild,
+    ...createWeapons(players.startingBuild, { chassis }),
   };
 }

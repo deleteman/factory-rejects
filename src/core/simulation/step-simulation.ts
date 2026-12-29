@@ -16,6 +16,7 @@ import { crushRats } from './rats/rat-damage';
 import { advanceGroups } from './rats/rat-groups';
 import { advanceRats } from './rats/rat-movement';
 import { advanceBullets, shoot } from './shooting';
+import { coolWeapons, swapWeapon } from './weapons/weapons';
 import type { PlayerState, SimulationState } from './simulation-state';
 
 /** Lo que hace un jugador en este paso. Caído no hace nada. */
@@ -29,6 +30,7 @@ function control(
   if (command.jump) startJump(player);
   movePlayer(player, command.move, current);
   facePlayer(player, command.move, command.aim);
+  if (command.swap) swapWeapon(player, command.swap);
   return command.shoot ? shoot(state, player, content) : [];
 }
 
@@ -47,7 +49,7 @@ function advancePlayer(
   const { height } = player;
   advanceKnockback(player, current);
   advanceMotion(player, current);
-  if (player.shotCooldown > 0) player.shotCooldown--;
+  coolWeapons(player);
   if (player.safeTicks > 0) player.safeTicks--;
   return player.height < height && !isDown(player) ? crushRats(state, player, current) : [];
 }

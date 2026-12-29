@@ -1,5 +1,4 @@
-import type { Build } from '../../core/chain/chain';
-import type { GameContent } from '../../core/content/schemas';
+import type { GameContent, LoadoutContent } from '../../core/content/schemas';
 import { createReplay, recordStep, type Replay } from '../../core/replay/replay';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationRunner } from '../loop/simulation-runner';
@@ -38,9 +37,9 @@ export class Recording {
     this.restart();
   }
 
-  /** La build no es una acción de la partida: la grabación nueva ya empieza con ella puesta. */
-  changeBuild(id: PlayerId, build: Build): void {
-    this.#runner.setBuild(id, build);
+  /** Lo que lleva no es una acción de la partida: la grabación nueva ya empieza con eso puesto. */
+  changeLoadout(id: PlayerId, loadout: LoadoutContent): void {
+    this.#runner.setLoadout(id, loadout);
     this.restart();
   }
 }

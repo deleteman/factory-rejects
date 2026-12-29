@@ -1,4 +1,5 @@
 import type { Vector } from '../core/math/vector';
+import type { WeaponSwap } from '../core/simulation/commands';
 
 /** El teclado y el mouse son un solo dispositivo: los usa la misma persona. */
 export type DeviceId = 'keyboard' | `gamepad-${number}`;
@@ -10,6 +11,8 @@ export interface DeviceReading {
   pressed: boolean;
   jump: boolean;
   shoot: boolean;
+  /** Solo en la lectura en que lo apretó: mantenerlo no sigue cambiando. */
+  swap: WeaponSwap | null;
   move: Vector;
   aim: Vector;
   /** Dónde está el mouse, en píxeles de la pantalla del juego. Reemplaza a `aim`: la dirección sale del jugador. */

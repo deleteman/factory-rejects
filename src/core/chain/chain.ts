@@ -1,5 +1,4 @@
 import type {
-  BuildContent,
   ExplosionPiece,
   GameContent,
   PieceContent,
@@ -7,10 +6,12 @@ import type {
   Trigger,
 } from '../content/schemas';
 
-/** Lo mismo que en los datos, pero nadie la modifica: una build nueva reemplaza a la anterior. */
+/** Las piezas de un disparo, en el orden en que se ejecutan. */
 export interface Build {
-  slots: Readonly<BuildContent['slots']>;
-  weapon: Readonly<BuildContent['weapon']>;
+  /** Los slots fijos. `null` es uno vacío. */
+  slots: readonly (string | null)[];
+  /** Las del arma. */
+  weapon: readonly string[];
 }
 
 /** Lo que sale cuando la cadena no tiene ningún proyectil. No es una pieza: nadie lo puede llevar. */

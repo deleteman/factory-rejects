@@ -14,6 +14,7 @@ function runRight(tick: number): SimulationCommand[] {
       aim: { x: 0, y: 0 },
       jump: false,
       shoot: false,
+      swap: null,
     },
   ];
 }
@@ -66,6 +67,7 @@ describe('dibujar entre dos pasos', () => {
       aim: { x: 0, y: 0 },
       jump: true,
       shoot: false,
+      swap: null,
     };
     const runner = new SimulationRunner({
       seed: 1,
@@ -126,7 +128,7 @@ it('un tiro que rebota se dibuja entre sus dos posiciones, sin meterse en la par
   };
   const shoot = (tick: number): SimulationCommand[] => {
     if (tick === 0) return [{ type: 'join', playerId: 0 }];
-    const controls = { move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, jump: false };
+    const controls = { move: { x: 0, y: 0 }, aim: { x: 1, y: 0 }, jump: false, swap: null };
     return [{ type: 'control', playerId: 0, ...controls, shoot: tick === 1 }];
   };
   const room = { ...content.room, walls: [wall] };
@@ -136,7 +138,10 @@ it('un tiro que rebota se dibuja entre sus dos posiciones, sin meterse en la par
     readCommands: shoot,
   });
   runner.advance(1000 / 60);
-  runner.setBuild(0, { slots: ['bounce', null, null], weapon: ['nail'] });
+  runner.setLoadout(0, {
+    slots: ['bounce', null, null],
+    weapons: { pistol: ['nail'], smg: null, cannon: null },
+  });
   const drawn: number[] = [];
   for (let frame = 0; frame < 60; frame++) {
     runner.advance(1000 / 240);
@@ -153,10 +158,17 @@ it('cambiar la build de un jugador no toca la de los demás', () => {
   ];
   const runner = new SimulationRunner({ seed: 1, content, readCommands: () => join });
   runner.advance(1000 / 60);
-  const build = { slots: ['double', null, null], weapon: ['nail', 'bounce'] };
-  runner.setBuild(1, build);
-  const { startingBuild } = content.players;
-  expect(runner.state.players.map((player) => player.build)).toEqual([startingBuild, build]);
+  const weapons = { pistol: ['nail', 'bounce'], smg: null, cannon: null };
+  runner.setLoadout(1, { slots: ['double', null, null], weapons });
+  const [one, other] = runner.state.players;
+  expect(one).toMatchObject({
+    slots: [null, null, null],
+    weapons: { pistol: { pieces: ['nail'] } },
+  });
+  expect(other).toMatchObject({
+    slots: ['double', null, null],
+    weapons: { pistol: { pieces: ['nail', 'bounce'] } },
+  });
 });
 
 describe('pausa y paso a paso', () => {

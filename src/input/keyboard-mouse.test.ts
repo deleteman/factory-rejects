@@ -83,6 +83,42 @@ describe('teclado', () => {
   });
 });
 
+describe('cambiar de arma', () => {
+  // La hora de un evento es de solo lectura: hay que ponérsela aparte.
+  const wheel = (deltaY: number, timeStamp: number, data: object = {}) => {
+    const event = Object.assign(new Event('wheel'), { deltaY, ...data });
+    Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+    canvas.dispatchEvent(event);
+  };
+
+  it('1, 2 y 3 eligen cada una la suya, una sola vez aunque quede apretada', () => {
+    const chosen = ['Digit1', 'Digit2', 'Digit3'].map((code) => {
+      press(code);
+      return keyboard.read().swap;
+    });
+    expect(chosen).toEqual(['pistol', 'smg', 'cannon']);
+    send(page, 'keydown', { code: 'Digit3', repeat: true });
+    expect(keyboard.read().swap).toBeNull();
+  });
+
+  it('la rueda va a la siguiente o a la anterior', () => {
+    wheel(100, 1000);
+    expect(keyboard.read().swap).toBe('next');
+    expect(keyboard.read().swap).toBeNull();
+    wheel(-100, 2000);
+    expect(keyboard.read().swap).toBe('previous');
+  });
+
+  it('muchos avisos seguidos cuentan como uno, y con Ctrl es el zoom del navegador', () => {
+    wheel(5, 1000);
+    keyboard.read();
+    wheel(5, 1016);
+    expect(keyboard.read().swap).toBeNull();
+    wheel(100, 2000, { ctrlKey: true });
+    expect(keyboard.read().swap).toBeNull();
+  });
+});
+
 describe('mouse', () => {
   it('no apunta hasta que se mueve', () => {
     expect(keyboard.read().pointer).toBeUndefined();

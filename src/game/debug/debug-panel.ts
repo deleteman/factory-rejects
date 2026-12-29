@@ -22,7 +22,7 @@ const STYLE = `
   .debug button { width: 100%; margin-top: 4px; }
   .debug label { display: flex; justify-content: space-between; margin-top: 4px; }
   .debug input[type='number'] { width: 80px; }
-  .debug .build { display: grid; grid-template-columns: 5ch repeat(3, 1fr); gap: 2px 4px;
+  .debug .build { display: grid; grid-template-columns: 7ch repeat(3, 1fr); gap: 2px 4px;
     margin-top: 4px; }
   .debug .build select { min-width: 0; padding: 0; font-size: 11px; }
   .debug output { display: block; margin-top: 4px; white-space: pre-wrap; }
@@ -74,9 +74,9 @@ class DebugPanel {
     this.#groupSize = runner.content.enemies.groups.size;
     this.#recording = new Recording(runner);
     this.#collisions = new CollisionView(scene, runner);
-    this.#builds = new BuildFields((id, build) => {
-      this.#recording.changeBuild(id, build);
-      this.#message.textContent = `Cambió la build de J${id + 1}. Empezó otra grabación.`;
+    this.#builds = new BuildFields((id, loadout) => {
+      this.#recording.changeLoadout(id, loadout);
+      this.#message.textContent = `Cambió la build de J${id + 1}, con las armas cargadas. Empezó otra grabación.`;
     });
     this.#root = this.#build();
     document.body.append(this.#root);
@@ -89,7 +89,8 @@ class DebugPanel {
     this.#pauseButton.textContent = `${paused ? 'Seguir' : 'Pausar'} (${PAUSE_KEY})`;
     this.#stepButton.disabled = !paused;
     const lives = state.players.map(
-      ({ id, health }) => `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'}`,
+      ({ id, health, weapons, active }) =>
+        `J${id + 1}: ${health > 0 ? `${health} de vida` : 'caído'} · ${active} ${weapons[active]?.shots ?? 0}`,
     );
     this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
     this.#builds.update(state.players, this.#runner.content);

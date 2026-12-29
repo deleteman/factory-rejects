@@ -48,7 +48,7 @@ function fight({
   state.rats.alive = rats.map(ratAt);
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;
   const step = (ticks = 1, controls: Controls = {}): SimulationEvent[] => {
-    const idle = { move: STILL, aim: STILL, jump: false, shoot: false };
+    const idle = { move: STILL, aim: STILL, jump: false, shoot: false, swap: null };
     return Array.from({ length: ticks }, () =>
       stepSimulation(state, [{ type: 'control', playerId: 0, ...idle, ...controls }], content),
     ).flat();

@@ -11,12 +11,25 @@ const seconds = z.number().min(1 / TICKS_PER_SECOND);
 export const FIXED_SLOTS = 3;
 export const WEAPON_SLOTS = 3;
 
-/** Las piezas que dispara un jugador, en el orden en que se ejecutan. */
-export const buildSchema = z.strictObject({
-  /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
-  slots: z.array(z.string().nullable()).length(FIXED_SLOTS),
-  /** Las piezas del arma. */
-  weapon: z.array(z.string()).max(WEAPON_SLOTS),
+/** En el orden en que se recorren al cambiar de arma. Se lleva una de cada uno, como mucho. */
+export const CHASSIS_NAMES = ['pistol', 'smg', 'cannon'] as const;
+export type ChassisName = (typeof CHASSIS_NAMES)[number];
+
+/** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
+export const slotsSchema = z.array(z.string().nullable()).length(FIXED_SLOTS);
+/** Las piezas de un arma, en el orden en que se ejecutan. */
+export const weaponPiecesSchema = z.array(z.string()).max(WEAPON_SLOTS);
+
+/** Todo lo que lleva un jugador. `null` es un arma que no tiene. */
+const loadoutSchema = z.strictObject({
+  slots: slotsSchema,
+  weapons: z
+    .strictObject({
+      pistol: weaponPiecesSchema.nullable(),
+      smg: weaponPiecesSchema.nullable(),
+      cannon: weaponPiecesSchema.nullable(),
+    })
+    .refine((weapons) => Object.values(weapons).some(Boolean), 'hace falta al menos un arma'),
 });
 
 // strictObject: un campo mal escrito es un error, no un dato que se ignora en silencio.
@@ -37,8 +50,8 @@ const playersSchema = z.strictObject({
   }),
   /** Provisorio: con todos caídos, cuánto falta para que la sala vuelva a empezar. */
   restartDelay: seconds,
-  /** Provisorio, hasta que cada monstruo traiga la suya: con qué piezas empieza cada uno. */
-  startingBuild: buildSchema,
+  /** Provisorio, hasta que cada monstruo traiga la suya: con qué empieza cada uno. */
+  startingBuild: loadoutSchema,
   jump: z.strictObject({
     airSpeed: pixelsPerSecond,
     duration: seconds,
@@ -50,8 +63,12 @@ const playersSchema = z.strictObject({
 });
 
 const chassisSchema = z.strictObject({
+  /** Con cuántos viene cargada. */
+  shots: z.int().positive(),
   // Más de un tiro por paso no existe.
   shotsPerSecond: z.number().positive().max(TICKS_PER_SECOND),
+  /** Por cuánto multiplica el daño de todo lo que dispara. */
+  damageFactor: z.number().positive(),
   /** Del centro del cuerpo a donde aparece el tiro. */
   muzzleDistance: pixels,
 });
@@ -141,7 +158,10 @@ const groupsSchema = z.strictObject({
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
-  chassis: { file: 'chasis.json', schema: z.strictObject({ pistol: chassisSchema }) },
+  chassis: {
+    file: 'chasis.json',
+    schema: z.strictObject({ pistol: chassisSchema, smg: chassisSchema, cannon: chassisSchema }),
+  },
   pieces: { file: 'piezas.json', schema: z.record(z.string(), pieceSchema) },
   chain: { file: 'cadena.json', schema: chainSchema },
   covers: { file: 'coberturas.json', schema: coversSchema },
@@ -163,10 +183,15 @@ export const contentSchema = z
     room: contentFiles.room.schema,
   })
   .superRefine(({ players, pieces }, context) => {
-    for (const [part, names] of Object.entries(players.startingBuild)) {
+    const { slots, weapons } = players.startingBuild;
+    const lists = [
+      { part: ['slots'], names: slots },
+      ...CHASSIS_NAMES.map((name) => ({ part: ['weapons', name], names: weapons[name] ?? [] })),
+    ];
+    for (const { part, names } of lists) {
       for (const [index, name] of names.entries()) {
         if (name === null || Object.hasOwn(pieces, name)) continue;
-        const path = ['players', 'startingBuild', part, index];
+        const path = ['players', 'startingBuild', ...part, index];
         context.addIssue({ code: 'custom', path, message: `no existe la pieza ${name}` });
       }
     }
@@ -174,7 +199,7 @@ export const contentSchema = z
 
 export type GameContent = z.infer<typeof contentSchema>;
 export type PlayerContent = GameContent['players'];
-export type BuildContent = z.infer<typeof buildSchema>;
+export type LoadoutContent = z.infer<typeof loadoutSchema>;
 export type PieceContent = z.infer<typeof pieceSchema>;
 export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;

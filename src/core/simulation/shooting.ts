@@ -9,6 +9,7 @@ import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
 import { steer } from './homing';
 import { corrode, damageRat, ratTarget } from './rats/rat-damage';
+import { activeWeapon, buildOf } from './weapons/weapons';
 import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
 import { closeShots, launch, openShot, releaseFrom } from './volley';
 
@@ -30,17 +31,23 @@ export function addBullets(state: SimulationState, bullets: readonly BulletState
   state.bullets = [...state.bullets, ...bullets].slice(-MAX_BULLETS);
 }
 
-/** Ejecuta la cadena hacia donde mira, si ya pasó el tiempo desde el tiro anterior. */
+/** Ejecuta la cadena hacia donde mira, si al arma le quedan tiros y ya pasó el tiempo del anterior. */
 export function shoot(
   state: SimulationState,
   player: PlayerState,
   content: GameContent,
 ): SimulationEvent[] {
-  if (player.shotCooldown > 0) return [];
-  const { shotsPerSecond, muzzleDistance } = content.chassis.pistol;
-  player.shotCooldown = Math.round(TICKS_PER_SECOND / shotsPerSecond);
+  const weapon = activeWeapon(player);
+  if (!weapon || weapon.shots === 0 || weapon.cooldown > 0) return [];
+  const { shotsPerSecond, muzzleDistance, damageFactor } = content.chassis[player.active];
+  weapon.shots--;
+  weapon.cooldown = Math.round(TICKS_PER_SECOND / shotsPerSecond);
   const { position, height, facing } = player;
-  const shot = openShot(state, player.id, planChain(player.build, content));
+  const plan = planChain(buildOf(player), content).map((planned) => ({
+    ...planned,
+    damageFactor: planned.damageFactor * damageFactor,
+  }));
+  const shot = openShot(state, player.id, plan);
   const muzzle = { x: facing.x * muzzleDistance, y: facing.y * muzzleDistance };
   const origin = { position, height, facing, leaving: null, ...reachOf(player) };
   const blastAt = reachablePoint(state, { ...origin, distance: muzzle }, content);

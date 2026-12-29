@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Build } from '../chain/chain';
-import { ratAt, shooter } from './test-shooter';
+import { arm, ratAt, shooter } from './test-shooter';
 
 /** Le pega un solo tiro a una Rat que está a 100 px, y deja pasar esos pasos desde el golpe. */
 function hitRat(build: Partial<Build>, { health = 1000, ticks = 0 } = {}) {
@@ -57,7 +57,7 @@ describe('Acid', () => {
       { slots: ['giant', null, null], ...acid },
       { ticks: 20 },
     );
-    player.build = { slots: [null, null, null], weapon: ['acid'] };
+    arm(player, { weapon: ['acid'] });
     fire();
     step(20);
     expect(state.rats.alive[0]?.corrosion?.damage).toBe(7.5);

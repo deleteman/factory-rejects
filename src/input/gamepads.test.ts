@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readGamepads } from './gamepads';
+import { Gamepads } from './gamepads';
 
 function gamepad(changes: Partial<Gamepad> = {}): Gamepad {
   return {
@@ -12,6 +12,7 @@ function gamepad(changes: Partial<Gamepad> = {}): Gamepad {
   } as Gamepad;
 }
 
+const readGamepads = (pads: (Gamepad | null)[]) => new Gamepads().read(pads);
 const PRESSED = { pressed: true, touched: true, value: 1 };
 
 describe('mandos', () => {
@@ -51,6 +52,23 @@ describe('mandos', () => {
       gamepad({ buttons: buttons.with(6, PRESSED) }),
     ];
     expect(readGamepads(pads).map(({ shoot }) => shoot)).toEqual([true, false]);
+  });
+
+  it('RB cambia de arma una vez por toque, y no afecta a otro mando', () => {
+    const released = { pressed: false, touched: false, value: 0 };
+    const buttons = Array.from({ length: 17 }, () => released);
+    const [up, down] = [gamepad({ buttons }), gamepad({ buttons: buttons.with(5, PRESSED) })];
+    const other = gamepad({ index: 1, buttons });
+    const pads = new Gamepads();
+    const swaps = [down, down, up, down].map((pad) =>
+      pads.read([pad, other]).map(({ swap }) => swap),
+    );
+    expect(swaps).toEqual([
+      ['next', null],
+      [null, null],
+      [null, null],
+      ['next', null],
+    ]);
   });
 
   it('saltea los lugares vacíos y los desconectados, sin cambiar de número a los demás', () => {

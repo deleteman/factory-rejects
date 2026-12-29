@@ -94,7 +94,7 @@ export class PlayerView {
       paint(image, look);
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
-    this.#weapon.update(player.facing, hand, y);
+    this.#weapon.update(player.active, player.facing, hand, y);
     this.#weapon.show(look.fallen === 0, look.alpha);
     if (look.fallen === 0) this.#showCovered(y, view.content);
     else this.#hideCovered();

@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
+import { CHASSIS_NAMES, type ChassisName } from '../../core/content/schemas';
 import type { Vector } from '../../core/math/vector';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { directionName } from '../sprites/direction';
 import { INK, SIDES } from './outline';
 
-// La única que hay por ahora. Las otras dos llegan en la fase 2.
-export const WEAPON_SPRITE = 'armas/pistol';
+const spriteOf = (chassis: ChassisName) => `armas/${chassis}`;
+export const WEAPON_SPRITES = CHASSIS_NAMES.map(spriteOf);
 
 // Los dos bordes de los personajes: uno oscuro y, por fuera, el claro. El claro es el que traen sus
 // hojas, que por ahora son todas del jugador 1.
@@ -36,8 +37,8 @@ export class WeaponView {
     this.#sprites = sprites;
     this.#distance = isHeld ? HELD_DISTANCE : FLOATING_DISTANCE;
     const add = () => {
-      const image = scene.add.image(0, 0, WEAPON_SPRITE);
-      sprites.apply(image, WEAPON_SPRITE);
+      const image = scene.add.image(0, 0, spriteOf('pistol'));
+      sprites.apply(image, spriteOf('pistol'));
       return image;
     };
     const addTinted = (color: number) => () =>
@@ -54,17 +55,17 @@ export class WeaponView {
   }
 
   /** `hand` es el punto de la pantalla alrededor del que gira, y `depth`, la de su personaje. */
-  update(facing: Vector, hand: Vector, depth: number): void {
+  update(chassis: ChassisName, facing: Vector, hand: Vector, depth: number): void {
+    const sprite = spriteOf(chassis);
     const x = Math.round(hand.x + facing.x * this.#distance);
     const y = Math.round(hand.y + facing.y * this.#distance);
-    const frame = this.#sprites.weaponFrame(WEAPON_SPRITE, facing);
+    const frame = this.#sprites.weaponFrame(sprite, facing);
     // De espaldas, el arma queda del otro lado del cuerpo.
     const ownDepth = directionName(facing).startsWith('arriba') ? depth - BEHIND : depth;
-    const place = (image: Phaser.GameObjects.Image, offset: Vector, imageDepth: number) =>
-      image
-        .setFrame(frame)
-        .setPosition(x + offset.x, y + offset.y)
-        .setDepth(imageDepth);
+    const place = (image: Phaser.GameObjects.Image, offset: Vector, imageDepth: number) => {
+      this.#sprites.apply(image, sprite, frame);
+      image.setPosition(x + offset.x, y + offset.y).setDepth(imageDepth);
+    };
 
     place(this.image, { x: 0, y: 0 }, ownDepth);
     SIDES.forEach((side, index) => {

@@ -1,6 +1,5 @@
 {
-  "pistol": {
-    "shotsPerSecond": 3,
-    "muzzleDistance": 32
-  }
+  "pistol": { "shots": 60, "shotsPerSecond": 3, "damageFactor": 1, "muzzleDistance": 32 },
+  "smg": { "shots": 200, "shotsPerSecond": 10, "damageFactor": 0.35, "muzzleDistance": 47 },
+  "cannon": { "shots": 16, "shotsPerSecond": 0.8, "damageFactor": 4, "muzzleDistance": 44 }
 }

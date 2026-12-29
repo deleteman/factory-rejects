@@ -37,6 +37,7 @@ export class DeviceCommands {
     const commands: SimulationCommand[] = [];
     for (const reading of readings) {
       let playerId = this.#owners.get(reading.device);
+      const joining = playerId === undefined;
       if (playerId === undefined) {
         playerId = reading.pressed ? this.#takePlace(reading.device) : undefined;
         if (playerId === undefined) continue;
@@ -49,6 +50,8 @@ export class DeviceCommands {
         aim: aimOf(reading, playerId, placement),
         jump: reading.jump,
         shoot: reading.shoot,
+        // El botón con el que se suma no cambia además de arma.
+        swap: joining ? null : reading.swap,
       });
     }
     return commands;

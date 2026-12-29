@@ -1,5 +1,4 @@
-import type { Build } from '../../core/chain/chain';
-import type { GameContent } from '../../core/content/schemas';
+import type { GameContent, LoadoutContent } from '../../core/content/schemas';
 import type { Room } from '../../core/content/room-schema';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId, SimulationCommand } from '../../core/simulation/commands';
@@ -13,6 +12,7 @@ import {
   type SimulationState,
 } from '../../core/simulation/simulation-state';
 import { stepSimulation } from '../../core/simulation/step-simulation';
+import { createWeapons } from '../../core/simulation/weapons/weapons';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 
 // Con menos de 10 cuadros por segundo, o al volver de otra pestaña, la partida se atrasa en vez de
@@ -75,10 +75,13 @@ export class SimulationRunner {
     this.removeRats();
   }
 
-  /** Las piezas de un jugador. Los tiros que ya salieron no cambian. */
-  setBuild(id: PlayerId, build: Build): void {
+  /** Lo que lleva un jugador, con las armas cargadas. Los tiros que ya salieron no cambian. */
+  setLoadout(id: PlayerId, loadout: LoadoutContent): void {
     const player = this.state.players.find((candidate) => candidate.id === id);
-    if (player) player.build = build;
+    if (!player) return;
+    const { active } = player;
+    Object.assign(player, createWeapons(loadout, this.content));
+    if (player.weapons[active]) player.active = active;
   }
 
   /** Saca las que hay. Si el contenido lo permite, después llega otro grupo. */

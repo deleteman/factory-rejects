@@ -58,7 +58,7 @@ describe('un barril rojo', () => {
     const { state, types, light, step, fire } = withBarrels(barrelAt(140));
     light();
     state.players.forEach((player) => {
-      player.shotCooldown = 0;
+      if (player.weapons.pistol) player.weapons.pistol.cooldown = 0;
     });
     fire();
     step(30);

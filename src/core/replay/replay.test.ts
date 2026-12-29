@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { testContent as content } from '../content/test-content';
 import type { SimulationCommand } from '../simulation/commands';
+import { arm } from '../simulation/test-shooter';
 import { createSimulation, type SimulationState } from '../simulation/simulation-state';
 import { stepSimulation } from '../simulation/step-simulation';
 import { parseReplay } from './parse-replay';
@@ -11,7 +12,17 @@ import { createReplay, recordStep, type Replay } from './replay';
 function commandsAt(tick: number): SimulationCommand[] {
   if (tick === 1) return [{ type: 'join', playerId: 0 }];
   const move = tick > 10 ? { x: 1, y: -0.3 } : { x: 0, y: 0 };
-  return [{ type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false, shoot: false }];
+  return [
+    {
+      type: 'control',
+      playerId: 0,
+      move,
+      aim: { x: 0, y: 0 },
+      jump: false,
+      shoot: false,
+      swap: null,
+    },
+  ];
 }
 
 function recordGame(ticks: number): { replay: Replay; state: SimulationState } {
@@ -58,13 +69,13 @@ describe('partida grabada', () => {
     const commands: SimulationCommand[] = [
       {
         ...{ type: 'control', playerId: 0, move: { x: 0, y: 0 }, aim: { x: -1, y: -0.6 } },
-        ...{ jump: false, shoot: true },
+        ...{ jump: false, shoot: true, swap: null },
       },
     ];
     stepSimulation(state, [{ type: 'join', playerId: 0 }], fight);
     const [player] = state.players;
     if (!player) throw new Error('El jugador no se sumó');
-    player.build = { slots: ['double', 'magnet', 'onKill'], weapon: ['acid', 'blast'] };
+    arm(player, { slots: ['double', 'magnet', 'onKill'], weapon: ['acid', 'blast'] });
     const isCorroded = () => state.rats.alive.some(({ corrosion }) => corrosion);
     for (let tick = 0; tick < 600 && !(isCorroded() && state.bullets.length > 0); tick++) {
       stepSimulation(state, commands, fight);
@@ -97,7 +108,15 @@ describe('partida grabada', () => {
     const replay = createReplay(42, content);
     const move = { x: 1, y: 0 };
     const commands: SimulationCommand[] = [
-      { type: 'control', playerId: 0, move, aim: { x: 0, y: 0 }, jump: false, shoot: false },
+      {
+        type: 'control',
+        playerId: 0,
+        move,
+        aim: { x: 0, y: 0 },
+        jump: false,
+        shoot: false,
+        swap: null,
+      },
     ];
     recordStep(replay, commands, state);
     move.x = -1;

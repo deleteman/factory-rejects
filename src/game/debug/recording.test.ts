@@ -16,6 +16,7 @@ function runRight(tick: number): SimulationCommand[] {
       aim: { x: 0, y: 0 },
       jump: false,
       shoot: false,
+      swap: null,
     },
   ];
 }
@@ -56,10 +57,10 @@ it('cambiar un número empieza una grabación nueva, y la partida sigue donde es
 it('cambiar una build también empieza una grabación nueva, y se repite idéntica', () => {
   const { runner, advance, recording } = startGame();
   advance(30);
-  const build = { slots: ['double', 'bounce', null], weapon: ['nail'] };
-  recording.changeBuild(0, build);
+  const slots = ['double', 'bounce', null];
+  recording.changeLoadout(0, { slots, weapons: { pistol: null, smg: ['nail'], cannon: null } });
   expect(recording.steps).toBe(0);
   advance(20);
-  expect(replayFile(recording).start?.players[0]?.build).toEqual(build);
+  expect(replayFile(recording).start?.players[0]).toMatchObject({ slots, active: 'smg' });
   expect(playReplay(replayFile(recording))).toEqual({ state: runner.state, divergedAt: null });
 });

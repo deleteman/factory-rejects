@@ -48,7 +48,13 @@ function setup(changes: Partial<Room> = {}) {
   events.length = 0;
   /** Dispara hacia la derecha esa cantidad de veces, y espera a que lleguen los clavos. */
   const fire = (shots: number, aim = RIGHT) => {
-    const controls = { type: 'control', playerId: 0, move: STILL, jump: false } as const;
+    const controls = {
+      type: 'control',
+      playerId: 0,
+      move: STILL,
+      jump: false,
+      swap: null,
+    } as const;
     for (let shot = 0; shot < shots; shot++) {
       run([{ ...controls, aim, shoot: true }]);
       run([{ ...controls, aim, shoot: false }], 59);
@@ -81,6 +87,7 @@ describe('romper una cobertura', () => {
       aim: STILL,
       jump: false,
       shoot: false,
+      swap: null,
     } as const;
     run([walk], 60);
     expect(player.position.x).toBe(192);

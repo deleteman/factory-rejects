@@ -1,5 +1,5 @@
-import type { Build, PlannedProjectile } from '../chain/chain';
-import type { CorrosionContent } from '../content/schemas';
+import type { PlannedProjectile } from '../chain/chain';
+import type { ChassisName, CorrosionContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import { createRandom, type RandomState } from '../random/random';
 import type { PlayerId } from './commands';
@@ -14,6 +14,15 @@ export type PlayerMotion =
   | { type: 'falling'; ticks: number; from: number }
   | { type: 'landing'; ticks: number };
 
+export interface WeaponState {
+  /** En el orden en que se ejecutan. */
+  pieces: string[];
+  /** Cuántos tiros le quedan. */
+  shots: number;
+  /** Cuántos pasos faltan para que pueda volver a disparar. */
+  cooldown: number;
+}
+
 export interface PlayerState {
   id: PlayerId;
   /** Centro del cuerpo, en los pies. */
@@ -23,15 +32,18 @@ export interface PlayerState {
   motion: PlayerMotion;
   /** Hacia dónde mira, con largo 1. */
   facing: Vector;
-  /** Cuántos pasos faltan para poder volver a disparar. */
-  shotCooldown: number;
   /** En cero, está caído. */
   health: number;
   /** Cuántos pasos faltan para que lo puedan volver a lastimar. */
   safeTicks: number;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
-  build: Build;
+  /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
+  slots: (string | null)[];
+  /** Una por chasis. `null` es la que no tiene. */
+  weapons: Record<ChassisName, WeaponState | null>;
+  /** La que lleva en la mano. */
+  active: ChassisName;
 }
 
 export interface BulletState {

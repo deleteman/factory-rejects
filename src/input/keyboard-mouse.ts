@@ -1,9 +1,17 @@
 import { limitLength, type Vector } from '../core/math/vector';
+import type { WeaponSwap } from '../core/simulation/commands';
 import type { DeviceReading } from './device-reading';
 
 // Por lugar físico y no por letra: en un teclado francés, WASD sigue estando en el mismo sitio.
 const SHOOT_BUTTON = 0;
 const JUMP_KEY = 'Space';
+const SWAP_KEYS: Partial<Record<string, WeaponSwap>> = {
+  Digit1: 'pistol',
+  Digit2: 'smg',
+  Digit3: 'cannon',
+};
+// Un panel táctil manda decenas de avisos por gesto: sin esta espera, el arma daría vueltas sola.
+const WHEEL_WAIT_MS = 80;
 const MOVE_KEYS = { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD' } as const;
 
 function isBrowserKey(event: KeyboardEvent): boolean {
@@ -20,6 +28,8 @@ export class KeyboardMouse {
   #jumped = false;
   #shot = false;
   #shooting = false;
+  #swap: WeaponSwap | null = null;
+  #wheelAt = -Infinity;
   #mouse: Vector | undefined;
 
   constructor(page: Window, canvas: HTMLCanvasElement) {
@@ -54,6 +64,13 @@ export class KeyboardMouse {
       },
       { signal },
     );
+    canvas.addEventListener(
+      'wheel',
+      (event) => {
+        this.#onWheel(event);
+      },
+      { signal, passive: true },
+    );
     // En toda la página: el botón se puede soltar afuera del juego.
     page.addEventListener(
       'mouseup',
@@ -78,11 +95,14 @@ export class KeyboardMouse {
     this.#jumped = false;
     const shoot = this.#shot || this.#shooting;
     this.#shot = false;
+    const swap = this.#swap;
+    this.#swap = null;
     return {
       device: 'keyboard',
       pressed,
       jump,
       shoot,
+      swap,
       move: this.#move(),
       aim: { x: 0, y: 0 },
       pointer: this.#pointer(),
@@ -98,6 +118,15 @@ export class KeyboardMouse {
     this.#held.add(event.code);
     this.#pressed = true;
     if (event.code === JUMP_KEY) this.#jumped = true;
+    const swap = SWAP_KEYS[event.code];
+    if (swap && !event.repeat) this.#swap = swap;
+  }
+
+  #onWheel({ deltaY, ctrlKey, timeStamp }: WheelEvent): void {
+    // Con Ctrl, la rueda es el zoom del navegador.
+    if (deltaY === 0 || ctrlKey || timeStamp - this.#wheelAt < WHEEL_WAIT_MS) return;
+    this.#wheelAt = timeStamp;
+    this.#swap = deltaY > 0 ? 'next' : 'previous';
   }
 
   #move(): Vector {

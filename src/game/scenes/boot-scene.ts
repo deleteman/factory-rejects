@@ -8,7 +8,7 @@ import { IMPACT_SPRITES } from '../room/impacts-view';
 import { CHARACTER_SPRITES } from '../room/player-view';
 import { RAT_SPRITE } from '../room/rats-view';
 import { roomSprites } from '../room/room-view';
-import { WEAPON_SPRITE } from '../room/weapon-view';
+import { WEAPON_SPRITES } from '../room/weapon-view';
 import { SpriteLibrary } from '../sprites/sprite-library';
 
 /** Primera escena: carga los sprites y pasa a la sala. */
@@ -41,7 +41,7 @@ export class BootScene extends Phaser.Scene {
     await sprites.load([
       ...roomSprites(content.room),
       SHADOW_SPRITE,
-      WEAPON_SPRITE,
+      ...WEAPON_SPRITES,
       ...bulletSprites(content),
       ...IMPACT_SPRITES,
       BLAST_SPRITE,

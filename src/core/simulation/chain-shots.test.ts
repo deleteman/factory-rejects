@@ -7,7 +7,7 @@ import type { Vector } from '../math/vector';
 import { MAX_BULLETS } from './shooting';
 import { createSimulation } from './simulation-state';
 import { stepSimulation } from './step-simulation';
-import { ratAt, RIGHT, shooter, STILL } from './test-shooter';
+import { arm, ratAt, RIGHT, shooter, STILL } from './test-shooter';
 
 const UP = { x: 0, y: -1 };
 const { fan } = testContent.chain;
@@ -23,10 +23,14 @@ const inFront = pieceAt({ x: 200, y: 100, width: 30, height: 160 });
 const degreesOf = ({ x, y }: Vector) => (Math.atan2(y, x) * 180) / Math.PI;
 
 describe('el arma dispara su cadena', () => {
-  it('al sumarse, cada uno trae la build de los datos', () => {
+  it('al sumarse, cada uno trae lo que dicen los datos, con las armas cargadas', () => {
     const state = createSimulation(1);
     stepSimulation(state, [{ type: 'join', playerId: 0 }], testContent);
-    expect(state.players[0]?.build).toEqual(testContent.players.startingBuild);
+    expect(state.players[0]).toMatchObject({
+      slots: [null, null, null],
+      weapons: { pistol: { pieces: ['nail'], shots: 60 }, smg: null, cannon: null },
+      active: 'pistol',
+    });
   });
 
   it('sin ningún proyectil sale el clavo débil', () => {
@@ -41,12 +45,14 @@ describe('el arma dispara su cadena', () => {
     expect(state.bullets).toHaveLength(2);
   });
 
-  it('la build se conserva cuando la sala vuelve a empezar', () => {
-    const { player, state, step } = shooter({ slots: ['double', 'bounce', null] });
+  it('al volver a empezar la sala, cada uno tiene lo del principio', () => {
+    const { player, state, step, fire } = shooter({ slots: ['double', 'bounce', null] });
+    fire();
     player.health = 0;
     step(100);
     expect(state.players[0]?.health).toBe(100);
-    expect(state.players[0]?.build.slots).toEqual(['double', 'bounce', null]);
+    expect(state.players[0]?.slots).toEqual([null, null, null]);
+    expect(state.players[0]?.weapons.pistol?.shots).toBe(60);
   });
 });
 
@@ -317,7 +323,7 @@ describe('On Hit y On Kill', () => {
     const { state, player, step, fire } = shooter({ weapon: ['nail', 'onHit'] });
     state.rats.alive = [ratAt(0, 200)];
     fire();
-    player.build = { slots: [null, null, null], weapon: ['nail'] };
+    arm(player, { weapon: ['nail'] });
     step(7);
     expect(state.bullets).toHaveLength(1);
   });

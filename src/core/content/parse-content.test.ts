@@ -35,9 +35,16 @@ describe('contenido del juego', () => {
     expect(content.pieces.nail).toMatchObject({ damage: 10 });
   });
 
-  it('la Pistol tira 3 veces por segundo, y un clavo vuela entre 430 y 640', () => {
-    const content = parseContent(validFiles);
-    expect(content.chassis.pistol.shotsPerSecond).toBe(3);
+  it.each([
+    ['pistol', 60, 3, 1],
+    ['smg', 200, 10, 0.35],
+    ['cannon', 16, 0.8, 4],
+  ] as const)('%s: %d tiros, %d por segundo, daño × %d', (name, shots, shotsPerSecond, factor) => {
+    const chassis = parseContent(validFiles).chassis[name];
+    expect(chassis).toMatchObject({ shots, shotsPerSecond, damageFactor: factor });
+  });
+
+  it('un clavo vuela entre 430 y 640', () => {
     const { speed } = pieces.nail;
     expect(speed).toBeGreaterThanOrEqual(430);
     expect(speed).toBeLessThanOrEqual(640);
@@ -70,6 +77,9 @@ describe('la Rat', () => {
   });
 });
 
+const empty = [null, null, null];
+const weapons = { pistol: ['nail'], smg: null, cannon: null };
+
 describe('un dato inválido nombra el archivo y el campo', () => {
   it('un modificador que no cambia nada', () => {
     const files = { ...validFiles, 'piezas.json': { ...pieces, nada: { type: 'modifier' } } };
@@ -94,13 +104,22 @@ describe('un dato inválido nombra el archivo y el campo', () => {
   });
 
   it.each([
-    ['una pieza que no existe', { slots: [null, null, null], weapon: ['clavo'] }, 'weapon.0'],
-    ['una pieza inexistente en un slot', { slots: [null, 'x', null], weapon: [] }, 'slots.1'],
-    ['un slot de menos', { slots: [null, null], weapon: ['nail'] }, 'slots'],
+    [
+      'una pieza que no existe',
+      { slots: empty, weapons: { ...weapons, smg: ['clavo'] } },
+      'weapons.smg.0',
+    ],
+    ['una pieza inexistente en un slot', { slots: [null, 'x', null], weapons }, 'slots.1'],
+    ['un slot de menos', { slots: [null, null], weapons }, 'slots'],
     [
       'cuatro piezas en el arma',
-      { slots: [null, null, null], weapon: Array(4).fill('nail') },
-      'weapon',
+      { slots: empty, weapons: { ...weapons, cannon: Array(4).fill('nail') } },
+      'weapons.cannon',
+    ],
+    [
+      'ningún arma',
+      { slots: empty, weapons: { pistol: null, smg: null, cannon: null } },
+      'weapons',
     ],
   ])('en la build inicial, %s', (_name, startingBuild, field) => {
     const files = { ...validFiles, 'jugadores.json': { ...players, startingBuild } };
