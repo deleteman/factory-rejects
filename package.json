@@ -20,6 +20,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "bots": "node --import ./tools/bots/ts-imports.js tools/bots/run-bots.ts",
     "check": "run-p --print-label --continue-on-error typecheck:app typecheck:core lint format:check test:coverage build"
   },
   "dependencies": {

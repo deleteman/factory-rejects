@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 10, los bots y el ajuste de números, cuando el autor lo diga.
+**Próximo paso:** tarea 11, el cierre técnico, cuando el autor lo diga.
 
 ## Hecho
 
@@ -25,7 +25,7 @@
 - [x] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
 - [x] 8. **Director simple:** oleadas, y armas según la Streak.
 - [x] 9. **Drops de vida:** haz verde con una cruz, 6 segundos en el piso, y cura solo a quien la agarra.
-- [ ] 10. **Bots y ajuste de números**, con `npm run bots`.
+- [x] 10. **Bots y ajuste de números**, con `npm run bots`. Los números cumplen la meta sin tocarlos.
 - [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
@@ -98,6 +98,16 @@ A las cinco partidas grabadas se les sumó la vida con chance cero: sin el campo
 
 Mirado en Chrome sin ventana: la vida que suelta una Rat, cómo rebota, en el piso, sobre una plataforma, al lado de ácido y de un arma, cuando titila, al agarrarla y con cuatro jugadores. Sin mirar: la que cae sobre una caja, la que sueltan un Gunner y un Brick, y curarse parado en ácido.
 
+Los bots están en `tools/bots/`, y por qué son así, en `docs/decisiones/0009-bots.md`. `npm run bots` juega las 200 partidas de la meta en unos 2 minutos y medio. Se puede cambiar con `-- --runs 48 --players 4 --minutes 3 --seed 1`, y probar un número sin tocar los archivos con `--set waves.kinds.rat.count=4`, con los nombres del panel.
+
+**Con los números de ahora se cumple la meta, y no se cambió ninguno.** En 200 partidas de 5 minutos con un jugador, cae el 42%, corta la Streak 7,3 veces por minuto y pasa el 33% del tiempo en x3. Un bot más torpe cae el 68% y uno más hábil, el 23% (40 partidas cada uno).
+
+De las 84 que caen, 60 lo hacen en los dos primeros minutos, con pocas piezas: 35, 25, 7, 12 y 5 en cada minuto. Después la build crece más que las oleadas. Empezar con 4 Rats en lugar de 6 parece bajar las caídas (33% contra 52% en 48 partidas), pero con tan pocas no es seguro. Falta que el autor diga si el arranque le resulta duro.
+
+**Para que el autor decida: con más jugadores, a los bots les resulta demasiado fácil.** Con dos cayeron juntos en 1 de 16 partidas, y con cuatro no cayó ninguno de los 32 jugadores de 8 partidas. Duplicar los enemigos por cada jugador que se suma tampoco alcanzó. Los bots no se estorban como las personas, así que falta probarlo con gente. No se cambió nada: el 50% lo decidió el autor.
+
+Para que las partidas de los bots entren en pocos minutos, el núcleo dejó de repetir cuentas: el camino de los enemigos se arma solo hasta donde hace falta, y los obstáculos de la sala, una vez por sala. Las cinco partidas grabadas dan el mismo estado en todos los pasos. No se volvió a mirar en Chrome.
+
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 
 ### Decidido por el autor (29 dic 2026)
@@ -117,6 +127,14 @@ Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de 
 - Solo se aplasta a las Rats. El ácido sigue verde: la vida se distingue por el haz y la cruz.
 - **Meta de los bots:** 200 partidas de 5 minutos con un jugador. Cae antes del final entre el 30 y el 70%, corta la Streak al menos una vez por minuto y pasa menos del 40% del tiempo en x3.
 - La música espera a la fase 8.
+- **Trampas del escenario.** Además de los peligros del GDD, eligió tres: el botón al que se le dispara, la grúa con carga y una sierra gigante que se columpia en una parte de una sala. Se suman a los cinco peligros; las otras ideas quedan afuera.
+  - La baja es de quien activó la trampa, como con los barriles. Si va por ritmo fijo, no es de nadie.
+  - La que activa un jugador también lastima a sus compañeros.
+  - Las Rats no las esquivan, los Gunners sí, y el Brick las cruza y aguanta.
+  - Siempre avisan, afectan a los dos bandos, se pasan sin esperar y no lastiman desde fuera de la pantalla. Una principal por sala y una secundaria como mucho.
+  - Las salas se hacen más largas, no más grandes en todo: arena, pasillo de unos 1600 × 400 y anillo.
+  - Al cerrar la fase 4 se arma una sala de prueba con una cinta y una prensa.
+  - Los cambios ya están en el GDD y en el PLAN, con la aprobación del autor.
 
 ## Tareas de la fase 3 (cerrada)
 

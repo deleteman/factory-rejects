@@ -8,8 +8,19 @@ export interface Solid extends Rect {
   top: number;
 }
 
+// Se consulta muchas veces por paso. Una sala no se modifica: si se rompe una cobertura, es otra.
+const solidsByRoom = new WeakMap<Room, readonly Solid[]>();
+
 /** Todo lo que ocupa piso en la sala. */
-export function roomSolids({ platforms, walls, covers, decorations }: Room): Solid[] {
+export function roomSolids(room: Room): readonly Solid[] {
+  const known = solidsByRoom.get(room);
+  if (known) return known;
+  const solids = listSolids(room);
+  solidsByRoom.set(room, solids);
+  return solids;
+}
+
+function listSolids({ platforms, walls, covers, decorations }: Room): Solid[] {
   const pieces = [...walls, ...covers, ...decorations];
   return [
     ...platforms.areas.map((area) => ({ ...area, top: platforms.height })),

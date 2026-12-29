@@ -2,7 +2,13 @@ import { resolvePosition } from '../../collision/collision';
 import { roomObstacles, supportHeight, touchesStep } from '../../collision/room-solids';
 import type { GameContent } from '../../content/schemas';
 import { vectorLength, type Vector } from '../../math/vector';
-import { canWalkTo, CELL, ChaseField, distanceBetween } from '../../navigation/chase-field';
+import {
+  canWalkTo,
+  CELL,
+  ChaseField,
+  distanceBetween,
+  type PathPoint,
+} from '../../navigation/chase-field';
 import { secondsToTicks, TICKS_PER_SECOND } from '../../simulation-constants';
 import { advanceFlight } from '../flight';
 import { standing } from '../health';
@@ -48,7 +54,7 @@ export function advanceEnemies(state: SimulationState, content: GameContent): Si
       if (plan.type === 'fire')
         events.push({ type: 'enemyFired', enemy: enemy.id, kind: enemy.kind });
       if (plan.type === 'chase') {
-        chase(enemy, fieldFor(enemy), { players, content: own, speed });
+        chase(enemy, () => fieldFor(enemy), { players, content: own, speed });
       }
       if (plan.type === 'walk') relocate(enemy, plan.way, { content: own, speed });
     }
@@ -111,17 +117,29 @@ function nearestPosition(position: Vector, players: readonly PlayerState[]): Vec
 /** El punto más lejano del camino al que se llega derecho, o el escalón que hay que subir. */
 function waypoint(
   enemy: EnemyState,
-  field: ChaseField,
+  { players, field }: { players: readonly PlayerState[]; field: () => ChaseField },
   content: GameContent,
 ): { to: Vector; climb: boolean } | null {
   const { room } = content;
   const walker = { ...enemy, radius: contentOf(enemy, content).bodyRadius };
-  const path = field.pathFrom(enemy.position, enemy.height);
+  // Con un solo jugador, el camino termina en él: si llega derecho, no hace falta armar el mapa.
+  const only = players.length === 1 ? players[0] : undefined;
+  if (only && canWalkTo(room, walker, only.position)) return { to: only.position, climb: false };
+  const path = field().pathFrom(enemy.position, enemy.height);
   const goal = path.at(-1);
   if (goal && canWalkTo(room, walker, goal.position)) return { to: goal.position, climb: false };
+  return nextStop(enemy, path, (position) => canWalkTo(room, walker, position));
+}
+
+/** Hasta dónde llega derecho por ese camino, o el escalón con el que se topa. */
+function nextStop(
+  enemy: EnemyState,
+  path: readonly PathPoint[],
+  canReach: (position: Vector) => boolean,
+): { to: Vector; climb: boolean } | null {
   let target: Vector | null = null;
   for (const { position, level } of path) {
-    if (canWalkTo(room, walker, position)) {
+    if (canReach(position)) {
       target = position;
       continue;
     }
@@ -135,7 +153,7 @@ function waypoint(
 
 function chase(
   enemy: EnemyState,
-  field: ChaseField,
+  field: () => ChaseField,
   {
     players,
     content,
@@ -146,7 +164,10 @@ function chase(
   const enemyContent = contentOf(enemy, content);
   const { runSpeed, bodyRadius: radius } = enemyContent;
   const player = nearestPosition(enemy.position, players);
-  const { to, climb } = waypoint(enemy, field, content) ?? { to: player, climb: false };
+  const { to, climb } = waypoint(enemy, { players, field }, content) ?? {
+    to: player,
+    climb: false,
+  };
   const way = { x: to.x - enemy.position.x, y: to.y - enemy.position.y };
   const distance = vectorLength(way);
   if (distance === 0) return;
