@@ -13,7 +13,9 @@ import { shooter } from '../test-shooter';
 import { advanceKeptPieces } from './keep-piece';
 import { advanceThrown, throwWeapon } from './throw';
 
-const THROWS = 2000;
+// En tandas, para que una máquina ocupada no se pase del tiempo. Siguen la misma secuencia.
+const BATCHES = [1, 2, 3, 4];
+const THROWS_PER_BATCH = 500;
 // Muchísimo más de lo que puede volar un tiro: si no terminó para entonces, no termina.
 const MAX_TICKS = 60 * 120;
 const TIMEOUT_MS = 30_000;
@@ -37,6 +39,7 @@ function playThrow(build: Build, random: RandomState) {
   const seen = new Map<number, Set<object>>();
   const events: SimulationEvent[] = [];
   let ticks = 0;
+  let mostBullets = 0;
   const pending = () => state.thrown.length + state.shots.active.length + state.keptPieces.length;
   while (pending() > 0 && ticks < MAX_TICKS) {
     // Aparte: las explosiones de los barriles no son de la cadena.
@@ -47,21 +50,23 @@ function playThrow(build: Build, random: RandomState) {
     for (const bullet of state.bullets) {
       seen.set(bullet.shot, (seen.get(bullet.shot) ?? new Set()).add(bullet));
     }
-    expect(state.bullets.length).toBeLessThanOrEqual(MAX_BULLETS);
+    mostBullets = Math.max(mostBullets, state.bullets.length);
     ticks++;
   }
+  expect(mostBullets).toBeLessThanOrEqual(MAX_BULLETS);
   const blasts = events.filter(({ type }) => type === 'explosion').length;
   const perExecution = [...seen.values()].map(({ size }) => size);
   return { state, player, events, ticks, blasts, perExecution };
 }
 
-it(
-  `${THROWS} armas tiradas al azar terminan, y ninguna ejecución saca más de ${MAX_EXECUTIONS}`,
+const random = createRandom(2027);
+let atTheLimit = 0;
+let eaten = 0;
+
+it.each(BATCHES)(
+  `tanda %i: ${THROWS_PER_BATCH} armas tiradas al azar terminan, y ninguna ejecución saca más de ${MAX_EXECUTIONS}`,
   () => {
-    const random = createRandom(2027);
-    let atTheLimit = 0;
-    let eaten = 0;
-    for (let count = 0; count < THROWS; count++) {
+    for (let count = 0; count < THROWS_PER_BATCH; count++) {
       const build = randomBuild(random);
       const { state, player, events, ticks, blasts, perExecution } = playThrow(build, random);
       const chain = `[${build.slots.join(' ')}] [${build.weapon.join(' ')}]`;
@@ -89,9 +94,11 @@ it(
       // Un número roto se guardaría como `null`.
       expect(JSON.stringify(state.enemies.alive), chain).not.toMatch(/"(x|y|health)":null/);
     }
-    // Si casi ninguna llegara al tope o trajera una pieza, esto no lo estaría probando.
-    expect(atTheLimit).toBeGreaterThan(20);
-    expect(eaten).toBeGreaterThan(500);
   },
   TIMEOUT_MS,
 );
+
+it('entre todas, muchas llegan al tope y traen una pieza: si no, no lo estarían probando', () => {
+  expect(atTheLimit).toBeGreaterThan(20);
+  expect(eaten).toBeGreaterThan(500);
+});

@@ -35,6 +35,6 @@ Formato de cada entrada:
 
 ## Lo que se ve se mira en cada situación en la que aparece
 
-- **Pasó:** el autor no vio el daño de los barriles. El número salía, pero gris, chico y apagándose mientras el fuego todavía estaba en pantalla. Se habían mirado los números solo con tiros, y los del barril se dieron por buenos sin verlos (29 dic 2026).
+- **Pasó:** el autor no vio el daño de los barriles. El número salía, pero gris, chico y apagándose mientras el fuego todavía estaba en pantalla. Se habían mirado los números solo con tiros, y los del barril se dieron por buenos sin verlos (29 dic 2026). Después, la estela de las balas “no se ve prácticamente”: se la había aprobado en capturas quietas y ampliadas, donde un trazo de 5 px que dura un instante parece claro (29 dic 2026).
 - **Vale para:** todo número, cartel, ícono o efecto que sale por más de una causa.
-- **Comprobar:** hacer la lista de causas (tiro, explosión, barril, arma tirada, ácido) y mirar cada una en el juego, con lo que tenga encima o atrás en ese momento. Si algo dura menos que el efecto que lo acompaña, no se lee. Si una causa no se miró, decirlo.
+- **Comprobar:** hacer la lista de causas (tiro, explosión, barril, arma tirada, ácido) y mirar cada una en el juego, con lo que tenga encima o atrás en ese momento. Si algo dura menos que el efecto que lo acompaña, no se lee. Lo que se mueve rápido se mira a tamaño real, sin ampliar, y en cuadros seguidos: si hay que buscarlo, no se ve. Si una causa no se miró, decirlo.

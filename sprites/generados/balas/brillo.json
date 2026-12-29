@@ -1,0 +1,10 @@
+{
+ "ancho": 32,
+ "alto": 32,
+ "columnas": 1,
+ "filas": 1,
+ "ancla": [
+  16.0,
+  16.0
+ ]
+}

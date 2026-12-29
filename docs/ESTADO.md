@@ -38,6 +38,8 @@ Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus
 
 El Gunner se acerca hasta 170 px, avisa medio segundo con una bala que crece en la punta del arma, dispara y se corre de costado. Si está a menos de 100 px, también se va para atrás. Sus números están en `gun`, dentro de su tipo. Sus balas van en una lista propia del estado, `enemyBullets`: las frenan las coberturas, a las que dañan, y las paredes; atraviesan a los otros enemigos y se esquivan con un salto. En pantalla van por encima de todo. Falta que el autor juzgue la dificultad, el aviso, la estela y el sonido `disparo-enemigo`.
 
+El autor casi no veía la estela de los tiros. Ahora es el doble de larga, más gruesa y maciza, y cada tiro lleva atrás un brillo del color del jugador (`balas/brillo`). Falta que lo vuelva a juzgar.
+
 Cuántos entran de cada tipo está en `groups.sizes`: 4 Rats y 2 Gunners. Es provisorio, hasta el director de la tarea 8.
 
 Las cinco partidas grabadas se convirtieron por tercera vez, y todos sus pasos dan el mismo estado que antes. Ninguna tiene Gunners: los suman las de la tarea 11. Las que hayas guardado antes ya no sirven.

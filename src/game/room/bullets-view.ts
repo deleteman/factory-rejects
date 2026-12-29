@@ -10,6 +10,9 @@ import { trailLength, trailStart, type TrailStart } from './bullet-trail';
 const NAIL_SPRITE = 'balas/nail';
 /** Del color de quien tiró: el tiro dice qué pieza es, y la estela, de quién. */
 const TRAIL_SPRITE = 'balas/estela';
+const GLOW_SPRITE = 'balas/brillo';
+/** Cuántos píxeles asoma el brillo alrededor del tiro, sumando los dos lados. */
+const GLOW_MARGIN = 16;
 
 /** Cada proyectil se llama igual que su PNG. El clavo débil no tiene uno propio. */
 const spriteOf = (piece: string) => (piece === WEAK_NAIL ? NAIL_SPRITE : `balas/${piece}`);
@@ -17,7 +20,7 @@ const spriteOf = (piece: string) => (piece === WEAK_NAIL ? NAIL_SPRITE : `balas/
 /** Los que puede disparar alguien, para cargarlos antes de empezar. */
 export function bulletSprites({ pieces }: GameContent): string[] {
   const projectiles = Object.keys(pieces).filter((name) => pieces[name]?.type === 'projectile');
-  return [...new Set([TRAIL_SPRITE, ...[WEAK_NAIL, ...projectiles].map(spriteOf)])];
+  return [...new Set([TRAIL_SPRITE, GLOW_SPRITE, ...[WEAK_NAIL, ...projectiles].map(spriteOf)])];
 }
 
 // Recién disparado, queda tapado por el arma y por quien lo tiró.
@@ -30,6 +33,7 @@ export class BulletsView {
   readonly #sprites: SpriteLibrary;
   readonly #images: Phaser.GameObjects.Image[] = [];
   readonly #trails: Phaser.GameObjects.Image[] = [];
+  readonly #glows: Phaser.GameObjects.Image[] = [];
   readonly #starts = new WeakMap<BulletState, TrailStart>();
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
@@ -60,16 +64,24 @@ export class BulletsView {
         .setVisible(true);
       const start = trailStart(this.#starts.get(bullet), { position: { x, y }, velocity });
       this.#starts.set(bullet, start);
+      const color = this.#sprites.playerColor(shot?.playerId ?? 0);
       const trail = this.#imageAt(this.#trails, index, TRAIL_SPRITE);
       trail
         .setScale(trailLength(start, { x, y }, trail.width), sizeFactor)
         .setPosition(image.x, image.y)
         .setRotation(image.rotation)
-        .setTint(this.#sprites.playerColor(shot?.playerId ?? 0))
+        .setTint(color)
         .setDepth(image.depth - BEHIND_BULLET)
         .setVisible(true);
+      const glow = this.#imageAt(this.#glows, index, GLOW_SPRITE);
+      glow
+        .setScale((image.displayWidth + GLOW_MARGIN) / glow.width)
+        .setPosition(image.x, image.y)
+        .setTint(color)
+        .setDepth(trail.depth - BEHIND_BULLET)
+        .setVisible(true);
     }
-    for (const images of [this.#images, this.#trails]) {
+    for (const images of [this.#images, this.#trails, this.#glows]) {
       for (const image of images.slice(bullets.length)) image.setVisible(false);
     }
   }
