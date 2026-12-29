@@ -45,7 +45,7 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 | `drops/` vida | La cruz verde que cura, en 16 ángulos, en el mismo orden que las armas. La escribe `art/scripts/vida.py` |
 | `efectos/` blast, saw_spark | Explosión y chispas de la sierra |
 | `escenario/` barrel_red_small, barrel_red_large | 3 cuadros: entero, avisa (alternar con entero antes de explotar) y roto |
-| `escenario/` conveyor_belt_run, press_plate, press_arm | La cinta andando, con un cuadro por píxel, la placa que marca dónde cae la prensa, y su brazo, que el juego repite hasta el borde de arriba. Los escribe `art/scripts/peligros.py`. En Tiled la cinta se dibuja con `conveyor_belt` |
+| `escenario/` conveyor_belt_run, press_plate, press_head, press_arm | La cinta andando, con un cuadro por píxel, la placa que marca dónde cae la prensa, la prensa, y su brazo, que el juego repite hasta el borde de arriba. `press.png` es la primera versión, más clara, y el juego ya no la usa. Los escribe `art/scripts/peligros.py`. En Tiled la cinta se dibuja con `conveyor_belt` |
 | `escenario/lava_terrain` | Terreno para Tiled: 16 combinaciones de esquinas de 32 x 32, y 4 filas de animación. Usarlo como Terrain Set de tipo Corner |
 
 El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre encima de todo esto.

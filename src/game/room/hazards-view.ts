@@ -11,10 +11,10 @@ import { HAZARD_DEPTH, SHADOW_DEPTH } from './room-depth';
 
 const BELT = 'escenario/conveyor_belt_run';
 const PLATE = 'escenario/press_plate';
-const PRESS = 'escenario/press';
+const PRESS = 'escenario/press_head';
 const ARM = 'escenario/press_arm';
-/** En el PNG de la prensa, dónde empieza la cabeza. Arriba de eso ya es brazo. */
-const HEAD_TOP = 58;
+/** Cuánto entra el brazo en la tapa de la prensa. */
+const ARM_INSET = 8;
 /** Las púas de atrás se clavan más arriba que el borde de adelante de la placa. */
 const PRESS_FRONT = 6;
 const SHADOW_ALPHA = 0.4;
@@ -74,7 +74,7 @@ export class HazardsView {
     for (const images of this.#presses) {
       images.body.setY(Math.round(images.bottom - lift));
       for (const [index, piece] of images.arm.entries()) {
-        piece.setY(images.body.y - images.body.height - index * piece.height);
+        piece.setY(images.body.y - images.body.height + ARM_INSET - index * piece.height);
       }
       images.shadow.setAlpha(shadow * SHADOW_ALPHA);
       if (alert) images.plate.setTint(ALERT).setTintMode(Phaser.TintModes.FILL);
@@ -86,10 +86,10 @@ export class HazardsView {
   get covers(): Cover[] {
     return this.#presses.flatMap(({ body, arm }) => {
       const { x, y, width, height, depth } = body;
-      const head = y - height + HEAD_TOP;
+      const head = y - height;
       const across = arm[0]?.width ?? 0;
       return [
-        { x: x - width / 2, y: head, width, height: height - HEAD_TOP, depth },
+        { x: x - width / 2, y: head, width, height, depth },
         { x: x - across / 2, y: 0, width: across, height: head, depth },
       ];
     });

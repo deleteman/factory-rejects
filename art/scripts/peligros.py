@@ -33,11 +33,38 @@ for i in range(6):
                 if ((x-cx)/2.4)**2+((y-cy)/1.7)**2<=1: im.putpixel((x,y),HUECO+(255,))
 guardar('press_plate',im,ancho=W,alto=H,columnas=1,ancla=[2,2])
 
-# El brazo de la prensa: el mismo caño de press.png, repetido para arriba. Se puede encimar uno sobre otro sin que se note.
-prensa=Image.open(f'{OUT}/press.png').convert('RGBA'); X0,X1,VUELTA,VUELTAS=26,46,22,10
-brazo=Image.new('RGBA',(X1-X0,VUELTA*VUELTAS))
-for y in range(brazo.height):
-    # Se cuenta desde abajo, donde sigue el caño que ya trae la prensa.
-    fila=12+(y+VUELTA-brazo.height-12)%VUELTA
-    for x in range(X0,X1): brazo.putpixel((x-X0,y),prensa.getpixel((x,fila)))
-guardar('press_arm',brazo,ancho=brazo.width,alto=brazo.height,columnas=1,ancla=[brazo.width/2,brazo.height])
+# La prensa y su brazo, con la luz del piso y el contorno de tinta de las cajas: lo que tiene que resaltar es la placa, no ella.
+TAPA,FILO,FRENTE,BAJO,REMACHE=(86,85,102),(108,107,124),(66,65,80),(48,46,60),(34,31,44)
+OXIDO,GASTADO=(82,60,56),(150,112,62)
+def rect(im,x0,y0,x1,y1,c):
+    for y in range(y0,y1):
+        for x in range(x0,x1): im.putpixel((x,y),c+(255,))
+W,H=72,60; im=Image.new('RGBA',(W,H))
+rect(im,0,0,W,47,INK)
+rect(im,1,1,W-1,11,TAPA); rect(im,1,1,W-1,2,FILO)   # la tapa, vista desde arriba
+rect(im,1,11,W-1,38,FRENTE); rect(im,1,11,W-1,12,FILO); rect(im,1,33,W-1,38,BAJO)
+for x in (1,W-4): rect(im,x,12,x+3,38,BAJO)
+for x in (24,47): rect(im,x,13,x+1,38,BAJO)          # juntas de las chapas
+for x in (9,17,31,40,54,62):
+    for y in (17,29): rect(im,x,y,x+2,y+2,REMACHE); rect(im,x,y+2,x+2,y+3,TAPA)
+for x,y,largo in ((10,20,5),(32,32,4),(55,20,7),(63,32,3),(41,20,3)): rect(im,x,y,x+1,y+largo,OXIDO)
+rect(im,1,38,W-1,39,INK)
+for y in range(39,46):
+    for x in range(1,W-1): im.putpixel((x,y),(GASTADO if (x+y)//7%2 else NEGRO)+(255,))
+for x,y,l in ((13,41,4),(14,42,3),(37,44,5),(52,40,3),(53,41,4),(27,40,2)): rect(im,x,y,x+l,y+1,BAJO)   # pintura saltada
+for i in range(6):                                    # una pua por cada agujero de la placa
+    cx=round(12+i*9.6)
+    for y in range(47,H):
+        m=(H-1-y)//3
+        for x in range(cx-m-1,cx+m+2):
+            im.putpixel((x,y),(INK if abs(x-cx)>m or y==H-1 else FILO if x<cx else TAPA if x==cx else BAJO)+(255,))
+rect(im,24,3,48,9,INK); rect(im,25,4,47,8,BAJO)       # donde entra el brazo
+guardar('press_head',im,ancho=W,alto=H,columnas=1,ancla=[W/2,H])
+
+# El brazo se repite para arriba: un caño con un collar cada 22 px. Se puede encimar uno sobre otro sin que se note.
+W,VUELTA,VUELTAS=20,22,10; im=Image.new('RGBA',(W,VUELTA*VUELTAS))
+for n in range(VUELTAS):
+    y=n*VUELTA
+    rect(im,2,y,W-2,y+VUELTA,INK); rect(im,3,y,W-3,y+VUELTA,FRENTE); rect(im,4,y,7,y+VUELTA,TAPA); rect(im,13,y,W-3,y+VUELTA,BAJO)
+    rect(im,0,y+15,W,y+22,INK); rect(im,1,y+16,W-1,y+21,BAJO); rect(im,1,y+16,W-1,y+17,TAPA); rect(im,4,y+17,7,y+21,FRENTE)
+guardar('press_arm',im,ancho=W,alto=im.height,columnas=1,ancla=[W/2,im.height])

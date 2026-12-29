@@ -14,7 +14,7 @@ import type { Texts } from '../../ui/text/texts';
 import { loadTexts } from '../../ui/text/load-texts';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
-import { Shake, shakeWithin } from '../camera/shake';
+import { isInView, Shake, shakeWithin } from '../camera/shake';
 import { comfort } from '../effects/comfort';
 import { Effects } from '../effects/effects';
 import { isEffect, type EffectEvent } from '../effects/pick-effects';
@@ -56,6 +56,9 @@ type EnemyEvent = Exclude<Extract<SimulationEvent, { enemy: number }>, HeardEven
 function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is EnemyEvent {
   return 'enemy' in event;
 }
+
+/** Lo que sacude una prensa al pegar: chica, como un mordisco. */
+const PRESS_FORCE = 0.5;
 
 /** De estos, lo que se ve ya sale del estado. */
 const HEARD_ONLY = [
@@ -167,7 +170,10 @@ export class RoomScene extends Phaser.Scene {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
     const events = this.#runner.advance(elapsedMs);
-    for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
+    for (const event of events) {
+      if (event.type === 'pressFell') this.#feelPress(event.position);
+      if (!isOnlyHeard(event)) this.#onEvent(event);
+    }
     const { tick, players, enemies, enemyBullets, floorWeapons, thrown, keptPieces } =
       this.#runner.state;
     const content = { ...this.#runner.content, room: this.#runner.room };
@@ -232,6 +238,11 @@ export class RoomScene extends Phaser.Scene {
     this.#damage.clear();
     this.#puddles.clear();
     this.#hud.clear();
+  }
+
+  /** Cae cada pocos segundos: si no se ve, que no tiemble la pantalla sin motivo. */
+  #feelPress(position: Vector): void {
+    if (isInView(position, this.#scroll, this.cameras.main)) this.#shake.hit(PRESS_FORCE);
   }
 
   #onEvent(event: Exclude<SimulationEvent, HeardEvent>): void {

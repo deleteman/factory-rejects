@@ -38,3 +38,9 @@ Formato de cada entrada:
 - **Pasó:** el autor no vio el daño de los barriles. El número salía, pero gris, chico y apagándose mientras el fuego todavía estaba en pantalla. Se habían mirado los números solo con tiros, y los del barril se dieron por buenos sin verlos (29 dic 2026). Después, la estela de las balas “no se ve prácticamente”: se la había aprobado en capturas quietas y ampliadas, donde un trazo de 5 px que dura un instante parece claro (29 dic 2026).
 - **Vale para:** todo número, cartel, ícono o efecto que sale por más de una causa.
 - **Comprobar:** hacer la lista de causas (tiro, explosión, barril, arma tirada, ácido) y mirar cada una en el juego, con lo que tenga encima o atrás en ese momento. Si algo dura menos que el efecto que lo acompaña, no se lee. Lo que se mueve rápido se mira a tamaño real, sin ampliar, y en cuadros seguidos: si hay que buscarlo, no se ve. Si una causa no se miró, decirlo.
+
+## Lo que es del escenario usa los colores del escenario
+
+- **Pasó:** la prensa se puso con su PNG tal cual, y el autor dijo que “no está muy acorde al suelo y el entorno, resalta demasiado” (29 dic 2026). Tenía un borde blanco, grises claros y un amarillo vivo sobre un piso oscuro. El borde blanco se había anotado como duda para el autor en vez de resolverlo.
+- **Vale para:** todo peligro, mueble o pieza de sala, nuevo o traído de un pack.
+- **Comprobar:** comparar la luz y la saturación de sus colores con las del piso, las cajas y las plataformas de la misma captura. Lo que más resalta tienen que ser los personajes, las balas y los avisos. Si algo se ve fuera de lugar, arreglarlo antes de mostrarlo.
