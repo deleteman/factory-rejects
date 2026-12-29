@@ -23,7 +23,14 @@ export type SimulationEvent =
   /** Un tiro pegó contra algo. `size` es cuántas veces más grande que su pieza es. */
   | { type: 'bulletHit'; piece: string; position: Vector; height: number; size: number }
   /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */
-  | { type: 'explosion'; position: Vector; height: number; radius: number }
+  | {
+      type: 'explosion';
+      position: Vector;
+      height: number;
+      radius: number;
+      /** Si estalló en la punta del arma, de quién: sale pegada a su cuerpo, con cada disparo. */
+      muzzleOf?: PlayerId;
+    }
   /** `healed` es cuánto recuperó: menos que lo que cura, si le faltaba poco. */
   | { type: 'healthPicked'; playerId: PlayerId; healed: number }
   /** `weapon` es su número en el piso, donde ya no está. */

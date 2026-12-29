@@ -30,6 +30,10 @@ En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar 
 
 Los colores salen del PNG al cargarlo: solo cambian los cuatro tonos de `personajes/colores.json`, así que un retoque en `sprites/editados/` vale para los cuatro jugadores. El arma en la mano lleva el borde de su dueño. El tercero y el cuarto repiten a Jitters y Tantrum, con otro color. Falta que el autor lo juzgue, y que diga si el blanco se distingue del destello de un golpe.
 
+**Correcciones del autor (30 dic 2026).** El Blast que sale directo del arma lo tapaba a él mismo, y peor con Giant. Ahora es casi transparente, va en el piso, debajo de los personajes y los enemigos, no hace temblar la pantalla y se ve de a uno cada 0,2 s por jugador. Es solo lo que se ve: daño, alcance y ritmo no cambian. El que estalla donde pega un tiro, el de un arma tirada y el de un barril siguen igual. Falta que lo vuelva a juzgar.
+
+El blanco se confunde con las Rats y con el Brick. Falta que elija otro color para el cuarto jugador, que también cambia el GDD.
+
 ### Decidido por el autor (30 dic 2026)
 
 - **La corona entera pasa a la fase 6,** con los Fangs y el MVP. El PLAN y el GDD todavía la nombran en la 5 y en el prototipo: el cambio en el PLAN lo hace el autor.

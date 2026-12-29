@@ -68,7 +68,7 @@ interface Launch extends Pick<
   step: number;
   /** Con largo 1. */
   facing: Vector;
-  /** Dónde estallan las explosiones, si no es en `position`. */
+  /** Solo al disparar: la punta del arma, donde estallan las explosiones. Si no, es en `position`. */
   blastAt?: Vector;
 }
 
@@ -99,7 +99,11 @@ export function launch(
     const damage = planned.damage * planned.damageFactor;
     const radius = planned.radius * planned.sizeFactor;
     const explosion = { position, height: origin.height, damage, radius, push, knockback };
-    const { events, hits } = explode(state, { ...explosion, by: shot }, content);
+    const { events, hits } = explode(
+      state,
+      { ...explosion, by: shot, muzzleOf: blastAt && shot.playerId },
+      content,
+    );
     const next = release(state, { ...origin, shot, step, facing, hits }, content);
     launched.events.push(...events, ...next.events);
     launched.released.push(...next.bullets);

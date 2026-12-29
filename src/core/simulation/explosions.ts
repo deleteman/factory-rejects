@@ -4,6 +4,7 @@ import { clamp, type Vector } from '../math/vector';
 import type { GameContent } from '../content/schemas';
 import { distanceBetween } from '../navigation/chase-field';
 import { damageCover, isBroken } from './covers';
+import type { PlayerId } from './commands';
 import type { SimulationEvent } from './events';
 import { standing } from './health';
 import { pushAway } from './push';
@@ -25,6 +26,8 @@ interface Explosion {
   by: Attacker | null;
   /** La de un barril empuja a todos. Las demás, a todos menos a quien la causó. */
   barrel?: boolean;
+  /** Si estalla en la punta de un arma, de quién. */
+  muzzleOf?: PlayerId | undefined;
 }
 
 /** Un enemigo al que le pegó algo de la cadena. */
@@ -49,6 +52,16 @@ function distanceTo({ x, y }: Vector, area: Rect): number {
   return distanceBetween({ x, y }, nearest);
 }
 
+function explosionAt({
+  position,
+  height,
+  radius,
+  muzzleOf,
+}: Pick<Explosion, 'position' | 'height' | 'radius' | 'muzzleOf'>): SimulationEvent {
+  const explosion = { type: 'explosion', position: { ...position }, height, radius } as const;
+  return muzzleOf === undefined ? explosion : { ...explosion, muzzleOf };
+}
+
 /**
  * Daña a los enemigos y a las coberturas que alcanza, donde se los ve en la pantalla, y empuja a los
  * jugadores sin dañarlos. Nada le hace de escudo a otra cosa. Devuelve los enemigos del más cercano al
@@ -56,14 +69,12 @@ function distanceTo({ x, y }: Vector, area: Rect): number {
  */
 export function explode(
   state: SimulationState,
-  { position, height, damage, radius, push, knockback, by, barrel = false }: Explosion,
+  { position, height, damage, radius, push, knockback, by, barrel = false, muzzleOf }: Explosion,
   content: GameContent,
 ): { events: SimulationEvent[]; hits: EnemyHit[] } {
   const { players, room } = content;
   const owner = by?.playerId ?? null;
-  const events: SimulationEvent[] = [
-    { type: 'explosion', position: { ...position }, height, radius },
-  ];
+  const events: SimulationEvent[] = [explosionAt({ position, height, radius, muzzleOf })];
   const reached = state.enemies.alive
     .map((enemy) => {
       const area = enemyTarget(enemy, { height }, content);

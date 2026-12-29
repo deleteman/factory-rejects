@@ -16,6 +16,8 @@ interface Effect {
   glow?: boolean;
   /** Si va pegado a algo que se mueve, dónde está ahora. */
   follow?: () => Vector | null | undefined;
+  /** Si su profundidad cambia mientras se ve, cuál es ahora. */
+  depthNow?: (() => number | undefined) | undefined;
 }
 
 /** Pasa la tira de cuadros una vez y desaparece. */
@@ -41,6 +43,7 @@ export function playEffect(scene: Phaser.Scene, sprites: SpriteLibrary, effect: 
       sprites.apply(image, sprite, first + frame);
       const at = effect.follow?.();
       if (at) image.setPosition(Math.round(at.x), Math.round(at.y));
+      image.setDepth(effect.depthNow?.() ?? depth);
     },
     onComplete: () => {
       image.destroy();

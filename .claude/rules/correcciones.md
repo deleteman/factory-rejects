@@ -44,3 +44,9 @@ Formato de cada entrada:
 - **Pasó:** la prensa se puso con su PNG tal cual, y el autor dijo que “no está muy acorde al suelo y el entorno, resalta demasiado” (29 dic 2026). Tenía un borde blanco, grises claros y un amarillo vivo sobre un piso oscuro. El borde blanco se había anotado como duda para el autor en vez de resolverlo.
 - **Vale para:** todo peligro, mueble o pieza de sala, nuevo o traído de un pack.
 - **Comprobar:** comparar la luz y la saturación de sus colores con las del piso, las cajas y las plataformas de la misma captura. Lo que más resalta tienen que ser los personajes, las balas y los avisos. Si algo se ve fuera de lugar, arreglarlo antes de mostrarlo.
+
+## El personaje propio se encuentra siempre, también con la pantalla llena
+
+- **Pasó:** el autor perdió a su personaje en plena pelea: un Blast que sale directo del arma lo tapaba, y peor con Giant. Además, el jugador blanco se confunde con las Rats y con el Brick (30 dic 2026). Los colores se habían dado por buenos en capturas del principio de la partida, con la Pistol con Nail y pocos enemigos cerca.
+- **Vale para:** todo efecto que sale pegado a quien juega, y todo color de jugador, enemigo o efecto nuevo.
+- **Comprobar:** mirarlo con la peor build (SMG, Double, Giant y Blast), con los tres enemigos encima y en x3. Ningún efecto propio va por delante de quien lo hizo. El color de un jugador no se parece a los que más ocupan en ningún enemigo, contando huesos y escudo, aunque el GDD lo nombre: si choca, se avisa.
