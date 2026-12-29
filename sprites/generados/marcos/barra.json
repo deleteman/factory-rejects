@@ -1,0 +1,13 @@
+{
+ "ancho": 12,
+ "alto": 8,
+ "columnas": 1,
+ "ancla": [
+  6,
+  4
+ ],
+ "cuadros": {
+  "normal": 0
+ },
+ "borde": 3
+}

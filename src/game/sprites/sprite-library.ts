@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { z } from 'zod';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
+import { bitmapFont, fontSheetSchema } from '../../ui/text/bitmap-font';
 import type { DirectionName } from './direction';
 import { playerColor } from './player-colors';
 import { resolveSprites } from './resolve-sprites';
@@ -26,6 +27,8 @@ const sheetSchema = z.object({
   variantes: z.int().positive().optional(),
   /** Cómo se ve una pieza según lo que le pasa. */
   cuadros: z.record(z.string(), z.int().nonnegative()).optional(),
+  /** Las que trae una hoja de letras. El resto de sus datos los lee `bitmapFont`. */
+  letras: z.string().optional(),
   /** PNG de la capa de brazos, en la misma carpeta. */
   brazos: z.string().optional(),
 });
@@ -152,7 +155,9 @@ export class SpriteLibrary {
     if (url === undefined) throw new Error(`No existe el sprite ${name}.png`);
     const data = sheetData.get(`${name}.json`);
     const sheet = data === undefined ? undefined : sheetSchema.parse(data);
-    this.#setTexture(name, await loadImage(url), sheet);
+    const image = await loadImage(url);
+    this.#setTexture(name, image, sheet);
+    if (sheet?.letras !== undefined) this.#setFont(name, image, data);
   }
 
   async #reload({ path, url }: SpriteChange): Promise<void> {
@@ -180,15 +185,28 @@ export class SpriteLibrary {
     }
   }
 
+  /** Una hoja de letras también se registra como tipografía, con el mismo nombre. */
+  #setFont(name: string, image: HTMLImageElement, data: unknown): void {
+    const font = bitmapFont(name, fontSheetSchema.parse(data), image);
+    // Sin el cuadro, Phaser usaría el primero, que es una sola letra.
+    this.#game.cache.bitmapFont.add(name, { data: font, texture: name, frame: '__BASE' });
+    for (const object of this.#shownObjects()) {
+      if (object instanceof Phaser.GameObjects.BitmapText && object.font === name) {
+        object.setFont(name);
+      }
+    }
+  }
+
+  #shownObjects(): Phaser.GameObjects.GameObject[] {
+    return this.#game.scene.getScenes(false).flatMap((scene) => scene.children.list);
+  }
+
   #imagesShowing(name: string): Phaser.GameObjects.Image[] {
-    return this.#game.scene
-      .getScenes(false)
-      .flatMap((scene) => scene.children.list)
-      .filter(
-        (object): object is Phaser.GameObjects.Image =>
-          (object instanceof Phaser.GameObjects.Image ||
-            object instanceof Phaser.GameObjects.Sprite) &&
-          object.texture.key === name,
-      );
+    return this.#shownObjects().filter(
+      (object): object is Phaser.GameObjects.Image =>
+        (object instanceof Phaser.GameObjects.Image ||
+          object instanceof Phaser.GameObjects.Sprite) &&
+        object.texture.key === name,
+    );
   }
 }

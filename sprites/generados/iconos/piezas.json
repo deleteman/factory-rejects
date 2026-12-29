@@ -1,0 +1,22 @@
+{
+ "ancho": 18,
+ "alto": 18,
+ "columnas": 11,
+ "ancla": [
+  9,
+  9
+ ],
+ "cuadros": {
+  "nail": 0,
+  "saw": 1,
+  "acid": 2,
+  "lava": 3,
+  "blast": 4,
+  "bounce": 5,
+  "magnet": 6,
+  "giant": 7,
+  "double": 8,
+  "onHit": 9,
+  "onKill": 10
+ }
+}

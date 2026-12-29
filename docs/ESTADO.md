@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 5, letras, íconos y marcos en PNG. La fase termina en el Control A.
+**Próximo paso:** tarea 6, el panel de cada jugador. La fase termina en el Control A.
 
 ## Hecho
 
@@ -19,7 +19,7 @@
 - [x] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
 - [x] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
 - [x] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
-- [ ] 5. **Letras, íconos y marcos en PNG**, con un script nuevo.
+- [x] 5. **Letras, íconos y marcos en PNG**, con tres scripts nuevos.
 - [ ] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
 - [ ] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
 - [ ] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
@@ -48,7 +48,11 @@ La pistola básica toca el piso a los 1,5 s, a 24 px, del lado hacia donde se mi
 
 Se marca con el clic del stick derecho o Q: ninguna, primera, segunda, tercera y ninguna. Cada arma recuerda la suya, y una recién agarrada viene sin marcar. Al explotar, la pieza marcada vuelve en 0,5 s y entra en el primer slot fijo vacío. Si no hay, reemplaza al próximo, y la marca avanza. Llenar un vacío no la mueve. Vale igual si el arma se tira sola o si se la reemplaza.
 
-La pieza en camino se ve como una luz del color del jugador, provisoria hasta que tenga su ícono. Cuál está marcada, y en qué slot va a entrar, se ve por ahora solo en el panel de depuración.
+La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál está marcada, y en qué slot va a entrar, se ve por ahora solo en el panel de depuración.
+
+Las letras salen de Pixel Operator, CC0, en dos tamaños: `letras/chica`, de 8 px, y `letras/grande`, de 16 en negrita. Una prueba controla que estén todos los caracteres de los textos en español, en inglés y en el idioma de prueba. Al agregar un texto con un signo que falta, avisa. Hay un ícono por pieza, grande y chico, y uno por chasis. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Los marcos de panel, slot y barra están hechos, y se usan recién en la tarea 6. Falta que el autor juzgue los íconos.
+
+Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 
 El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Los íconos de las piezas sobre el arma y el cartel al agarrarla llegan en la tarea 7. Mientras tanto, las piezas se ven en el panel.
 

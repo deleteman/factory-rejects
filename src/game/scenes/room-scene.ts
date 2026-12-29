@@ -5,6 +5,8 @@ import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { isDown, standing } from '../../core/simulation/health';
+import { JoinPrompt } from '../../ui/join-prompt';
+import { loadTexts } from '../../ui/text/load-texts';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
 import { attachDebugPanel } from '../debug/debug-panel';
@@ -50,6 +52,7 @@ export class RoomScene extends Phaser.Scene {
   #keptPieces!: KeptPiecesView;
   #room!: RoomView;
   #impacts!: ImpactsView;
+  #joinPrompt!: JoinPrompt;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -87,6 +90,7 @@ export class RoomScene extends Phaser.Scene {
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#impacts = new ImpactsView(this, this.#sprites);
+    this.#joinPrompt = new JoinPrompt(this, loadTexts(navigator.languages));
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
@@ -120,6 +124,7 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
+    this.#joinPrompt.update(players.length);
     this.#follow(positions, elapsedMs);
   }
 

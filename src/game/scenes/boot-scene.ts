@@ -11,6 +11,8 @@ import { IMPACT_SPRITES } from '../room/impacts-view';
 import { CHARACTER_SPRITES } from '../room/player-view';
 import { RAT_SPRITE } from '../room/rats-view';
 import { roomSprites } from '../room/room-view';
+import { PIECE_ICONS } from '../../ui/icons';
+import { FONTS } from '../../ui/text/bitmap-font';
 import { SpriteLibrary } from '../sprites/sprite-library';
 
 /** Primera escena: carga los sprites y pasa a la sala. */
@@ -52,6 +54,8 @@ export class BootScene extends Phaser.Scene {
       RAT_SPRITE,
       ...BONE_SPRITES,
       ...CHARACTER_SPRITES,
+      PIECE_ICONS.large,
+      ...Object.values(FONTS),
     ]);
     this.scene.start('room', { sprites, content });
   }

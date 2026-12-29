@@ -51,6 +51,14 @@ El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre en
 
 `haces/` tiene la luz de lo que se agarra: `haz` es la columna, `anillo` la rodea, uno por cada pieza del arma, y `luz` es la mancha en el piso. Son blancos y con tramado: el juego los tiñe, los estira y los suma a lo que hay debajo. Los escribe `art/scripts/haces.py`.
 
+## Letras, íconos y marcos
+
+- **`letras/`:** `chica`, de 8 píxeles, y `grande`, de 16 y en negrita. Una celda por letra, en el orden que dice `letras` en su JSON; `avances` es lo que ocupa cada una en el renglón. Son blancas con borde oscuro: el juego las tiñe. Salen de Pixel Operator con `art/scripts/letras.py`.
+- **`iconos/`:** `piezas`, `piezas_chicas` y `armas`. Un cuadro por pieza o por chasis, con su nombre en `cuadros`. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Los escribe `art/scripts/iconos.py`.
+- **`marcos/`:** `panel`, `slot` (vacío, con pieza, marcada y próximo a reemplazar), `barra` y `barra_relleno`. En grises, para teñirlos. Con `borde`, el juego estira el medio y deja quietas las esquinas. Los escribe `art/scripts/marcos.py`.
+
+Los tres necesitan solo Pillow.
+
 ## Rehacer el arte
 
 Probado en Linux con Python 3.13:
@@ -66,11 +74,12 @@ Nunca escribe en `sprites/editados/`.
 ## Qué falta
 
 - Animaciones de salto, golpe y muerte.
-- Laser, Lightning y Black Hole, íconos de piezas y HUD.
+- Laser, Lightning y Black Hole, y los íconos de las piezas del taller y las raras.
 - Management, Crank y The Press como jefe. `press.png` es solo la prensa del escenario.
 
 ## Origen y licencias
 
 - **Personajes:** Quaternius, CC0.
 - **Rat, Gunner, Brick, escenario:** Kay Lousberg (KayKit), CC0.
-- **Armas y objetos sueltos:** hechos por estos scripts.
+- **Letras:** Pixel Operator, de Jayvee Enaguas, CC0. Bajada de [DaFont](https://www.dafont.com/pixel-operator.font).
+- **Armas, objetos sueltos, íconos y marcos:** hechos por estos scripts.
