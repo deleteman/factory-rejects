@@ -23,6 +23,7 @@ import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
 import { scatterBones } from '../room/bones-view';
 import { FloorWeaponsView } from '../room/floor-weapons-view';
+import { platformCovers } from '../room/covered-parts';
 import { HazardsView } from '../room/hazards-view';
 import { HealthDropsView } from '../room/health-drops-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
@@ -169,7 +170,11 @@ export class RoomScene extends Phaser.Scene {
     for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
     const { tick, players, enemies, enemyBullets, floorWeapons, thrown, keptPieces } =
       this.#runner.state;
-    const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
+    const content = { ...this.#runner.content, room: this.#runner.room };
+    // Antes que los personajes: lo que queda atrás de una prensa se ve como silueta.
+    this.#hazards.update(tick, content);
+    const platforms = platformCovers(content.room.platforms, content.players.bodyRadius);
+    const view = { tick, content, covers: [...platforms, ...this.#hazards.covers] };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
     const positions: Vector[] = [];
@@ -182,7 +187,6 @@ export class RoomScene extends Phaser.Scene {
       if (footfall) feet.push(footfall);
     }
     this.#room.update(tick / TICKS_PER_SECOND);
-    this.#hazards.update(tick, view.content);
     this.#sounds.play({ events, feet, most: view.content.throwing.executions });
     this.#enemies.update(enemies.alive, view, (enemy) => this.#runner.drawEnemy(enemy));
     this.#enemyBullets.update(enemyBullets, view, (bullet) => this.#runner.drawBullet(bullet));

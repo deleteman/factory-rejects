@@ -8,7 +8,7 @@ import { ENEMY_BULLET_DEPTH } from '../../ui/styles';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
-import { coveredParts } from './covered-parts';
+import { coveredParts, type Cover } from './covered-parts';
 import { ENEMY_BULLET_SPRITE } from './enemy-bullets-view';
 import { flash, isFlashing } from './flash';
 import { addShadow, placeShadow } from './ground-shadow';
@@ -39,6 +39,7 @@ const NO_TINT = 0xffffff;
 interface View {
   tick: number;
   content: GameContent;
+  covers: readonly Cover[];
 }
 
 /** El dibujo del arma de los que disparan: el mismo que el de los jugadores. */
@@ -89,10 +90,10 @@ class EnemyView {
   }
 
   update(enemy: EnemyState, position: DrawPosition, view: View & { sprites: SpriteLibrary }): void {
-    const { tick, content, sprites } = view;
+    const { tick, content, covers, sprites } = view;
     const { x, y, height } = position;
     const at = { x: Math.round(x), y: Math.round(y) };
-    const { room, players } = content;
+    const { players } = content;
     const enemyContent = contentOf(enemy, content);
     const inTheAir = enemy.motion.type === 'airborne' || enemy.motion.type === 'falling';
     const pose = this.#walk.pose(position, { tick, inTheAir });
@@ -110,7 +111,7 @@ class EnemyView {
       const { x: left, y: top } = image.getTopLeft();
       const { displayWidth: width, displayHeight } = image;
       const body = { x: left, y: top, width, height: displayHeight, depth: y };
-      hidden.show(image, coveredParts(body, room.platforms, players.bodyRadius));
+      hidden.show(image, coveredParts(body, covers));
     }
     const feet = { x: at.x, y: Math.round(at.y - height) };
     this.#shield?.update({ facing: enemy.facing, feet, depth: y, scale, tint });
@@ -118,7 +119,11 @@ class EnemyView {
     this.#weapon?.update(WEAPON, enemy.facing, hand, y);
     this.#weapon?.show(size === 1, 1);
     this.#showAim(enemy, enemyContent, hand);
-    placeShadow(this.#shadow, { ...enemy, radius: enemyContent.bodyRadius }, { room, at });
+    placeShadow(
+      this.#shadow,
+      { ...enemy, radius: enemyContent.bodyRadius },
+      { room: content.room, at },
+    );
   }
 
   /** Está por disparar: hay que poder verlo venir. */

@@ -9,7 +9,7 @@ import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { comfort } from '../effects/comfort';
 import { Footfalls } from '../sound/footfalls';
 import { biteStretch } from './bite-stretch';
-import { coveredParts } from './covered-parts';
+import { coveredParts, type Cover } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
 import { healTint, hurtLook, scaldTint, type HurtLook } from './hurt-look';
@@ -102,7 +102,7 @@ export class PlayerView {
   update(
     player: PlayerState,
     position: DrawPosition,
-    view: { tick: number; content: GameContent },
+    view: { tick: number; content: GameContent; covers: readonly Cover[] },
   ): ReturnType<Footfalls['update']> {
     const { x, y, height } = position;
     const direction = directionName(player.facing);
@@ -142,7 +142,7 @@ export class PlayerView {
     const marked = visible ? weapon?.pieces[weapon.marked ?? -1] : undefined;
     this.#marked.update(marked, { x: column, y: ground - height }, view.tick);
     this.#weapon.show(look.fallen === 0 && armed, look.alpha);
-    if (look.fallen === 0) this.#showCovered(y, view.content, armed);
+    if (look.fallen === 0) this.#showCovered(y, view.covers, armed);
     else this.#hideCovered();
     return this.#feet.update({ pose, inTheAir, isDown: isDown(player) });
   }
@@ -152,8 +152,8 @@ export class PlayerView {
     this.#hiddenWeapon.show(this.#weapon.image, []);
   }
 
-  /** Lo que tapa una plataforma se ve como silueta. */
-  #showCovered(depth: number, { room, players }: GameContent, armed: boolean): void {
+  /** Lo que tapa una plataforma o una prensa se ve como silueta. */
+  #showCovered(depth: number, covers: readonly Cover[], armed: boolean): void {
     if (!armed) this.#hiddenWeapon.show(this.#weapon.image, []);
     for (const { image, hidden } of [
       ...this.#layers,
@@ -161,7 +161,7 @@ export class PlayerView {
     ]) {
       const { x: left, y: top } = image.getTopLeft();
       const body = { x: left, y: top, width: image.displayWidth, height: image.displayHeight };
-      hidden.show(image, coveredParts({ ...body, depth }, room.platforms, players.bodyRadius));
+      hidden.show(image, coveredParts({ ...body, depth }, covers));
     }
   }
 }

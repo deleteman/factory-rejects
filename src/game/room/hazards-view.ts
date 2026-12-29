@@ -4,6 +4,7 @@ import type { GameContent } from '../../core/content/schemas';
 import { ticksSinceStrike } from '../../core/simulation/hazards/presses';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import type { Cover } from './covered-parts';
 import { PLATFORM_SHADOW } from './platform-tiles';
 import { pressLook } from './press-look';
 import { HAZARD_DEPTH, SHADOW_DEPTH } from './room-depth';
@@ -11,6 +12,9 @@ import { HAZARD_DEPTH, SHADOW_DEPTH } from './room-depth';
 const BELT = 'escenario/conveyor_belt_run';
 const PLATE = 'escenario/press_plate';
 const PRESS = 'escenario/press';
+const ARM = 'escenario/press_arm';
+/** En el PNG de la prensa, dónde empieza la cabeza. Arriba de eso ya es brazo. */
+const HEAD_TOP = 58;
 /** Las púas de atrás se clavan más arriba que el borde de adelante de la placa. */
 const PRESS_FRONT = 6;
 const SHADOW_ALPHA = 0.4;
@@ -18,13 +22,15 @@ const ALERT = 0xc8323c;
 
 /** Los sprites de los peligros que tiene esa sala. */
 export function hazardSprites({ hazards }: Room): string[] {
-  return hazards.flatMap(({ type }) => (type === 'belt' ? [BELT] : [PLATE, PRESS]));
+  return hazards.flatMap(({ type }) => (type === 'belt' ? [BELT] : [PLATE, PRESS, ARM]));
 }
 
 interface PressImages {
   body: Phaser.GameObjects.Image;
   shadow: Phaser.GameObjects.Image;
   plate: Phaser.GameObjects.Image;
+  /** Los pedazos del brazo, del más bajo al más alto. */
+  arm: Phaser.GameObjects.Image[];
   bottom: number;
 }
 
@@ -61,16 +67,32 @@ export class HazardsView {
     }
     if (this.#presses.length === 0) return;
     // El estado ya avanzó: el último paso que se jugó es el anterior.
-    const { lift, alpha, shadow, alert } = pressLook(
+    const { lift, shadow, alert } = pressLook(
       ticksSinceStrike(Math.max(0, tick - 1), content),
       press,
     );
     for (const images of this.#presses) {
-      images.body.setY(Math.round(images.bottom - lift)).setAlpha(alpha);
+      images.body.setY(Math.round(images.bottom - lift));
+      for (const [index, piece] of images.arm.entries()) {
+        piece.setY(images.body.y - images.body.height - index * piece.height);
+      }
       images.shadow.setAlpha(shadow * SHADOW_ALPHA);
       if (alert) images.plate.setTint(ALERT).setTintMode(Phaser.TintModes.FILL);
       else images.plate.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     }
+  }
+
+  /** Lo que tapan las prensas, donde están en este cuadro. */
+  get covers(): Cover[] {
+    return this.#presses.flatMap(({ body, arm }) => {
+      const { x, y, width, height, depth } = body;
+      const head = y - height + HEAD_TOP;
+      const across = arm[0]?.width ?? 0;
+      return [
+        { x: x - width / 2, y: head, width, height: height - HEAD_TOP, depth },
+        { x: x - across / 2, y: 0, width: across, height: head, depth },
+      ];
+    });
   }
 
   #addPress({ x, y, width, height }: RoomHazard['area']): PressImages {
@@ -83,7 +105,18 @@ export class HazardsView {
     const body = this.#add(PRESS, x + width / 2, bottom)
       .setOrigin(0.5, 1)
       .setDepth(y + height);
-    return { body, shadow, plate, bottom };
+    return { body, shadow, plate, arm: this.#addArm(body), bottom };
+  }
+
+  /** Los que hagan falta para llegar al borde de arriba de la sala con la prensa en el piso. */
+  #addArm(body: Phaser.GameObjects.Image): Phaser.GameObjects.Image[] {
+    const { x, y, height, depth } = body;
+    const first = this.#add(ARM, x, y - height).setDepth(depth);
+    const more = Math.ceil((y - height) / first.height) - 1;
+    const others = Array.from({ length: Math.max(0, more) }, () =>
+      this.#add(ARM, x, y).setDepth(depth),
+    );
+    return [first, ...others];
   }
 
   #add(sprite: string, x: number, y: number): Phaser.GameObjects.Image {

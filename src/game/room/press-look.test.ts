@@ -8,14 +8,22 @@ const WARNING = 48;
 const at = (since: number) => pressLook(since, press);
 
 it('en el paso en que lastima está justo en el piso', () => {
-  expect(at(0)).toEqual({ lift: 0, alpha: 1, shadow: 1, alert: false });
+  expect(at(0)).toEqual({ lift: 0, shadow: 1, alert: false });
 });
 
-it('antes del aviso no se ve, y con el aviso asoman ella y su sombra', () => {
-  expect(at(INTERVAL - WARNING - 1)).toMatchObject({ alpha: 0, shadow: 0 });
+it('después de subir espera colgada, y con el aviso empieza a bajar', () => {
+  const waiting = at(60);
+  expect(at(INTERVAL - WARNING - 1)).toEqual(waiting);
   const soon = at(INTERVAL - WARNING + 6);
-  expect(soon.alpha).toBeGreaterThan(0.3);
-  expect(soon.shadow).toBeGreaterThan(0);
+  expect(soon.lift).toBeLessThan(waiting.lift);
+  expect(soon.shadow).toBeGreaterThan(waiting.shadow);
+});
+
+it('nunca salta de un lugar a otro, salvo al caer', () => {
+  const lifts = Array.from({ length: INTERVAL - 5 }, (_, since) => at(since).lift);
+  for (const [since, lift] of lifts.entries()) {
+    expect(Math.abs(lift - (lifts[since - 1] ?? lift))).toBeLessThan(8);
+  }
 });
 
 it('la placa titila en rojo solo mientras avisa', () => {

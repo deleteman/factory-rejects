@@ -32,3 +32,12 @@ for i in range(6):
             for x in range(W):
                 if ((x-cx)/2.4)**2+((y-cy)/1.7)**2<=1: im.putpixel((x,y),HUECO+(255,))
 guardar('press_plate',im,ancho=W,alto=H,columnas=1,ancla=[2,2])
+
+# El brazo de la prensa: el mismo caño de press.png, repetido para arriba. Se puede encimar uno sobre otro sin que se note.
+prensa=Image.open(f'{OUT}/press.png').convert('RGBA'); X0,X1,VUELTA,VUELTAS=26,46,22,10
+brazo=Image.new('RGBA',(X1-X0,VUELTA*VUELTAS))
+for y in range(brazo.height):
+    # Se cuenta desde abajo, donde sigue el caño que ya trae la prensa.
+    fila=12+(y+VUELTA-brazo.height-12)%VUELTA
+    for x in range(X0,X1): brazo.putpixel((x-X0,y),prensa.getpixel((x,fila)))
+guardar('press_arm',brazo,ancho=brazo.width,alto=brazo.height,columnas=1,ancla=[brazo.width/2,brazo.height])
