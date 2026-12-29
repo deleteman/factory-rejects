@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 2, las armas en el piso. La fase termina en el Control A.
+**Próximo paso:** tarea 3, tirar y reemplazar. La fase termina en el Control A.
 
 ## Hecho
 
@@ -16,7 +16,7 @@
 **Meta:** jugar unos minutos contra Rats con el ciclo completo: agarrar, disparar, rotar, marcar, tirar y comer. Termina en el Control A.
 
 - [x] 1. **Tres armas con munición.** Se cambia con RB, la rueda o 1/2/3, y cada una recuerda sus tiros.
-- [ ] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
+- [x] 2. **Armas en el piso.** Caen rebotando y se agarran al pasar. Con haz de luz, 1 a 3 anillos, borde blanco y luz en el piso.
 - [ ] 3. **Tirar y reemplazar.** El arma vuela en arco y explota. Vacía, se tira sola. Sin armas, cae la pistola básica.
 - [ ] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
 - [ ] 5. **Letras, íconos y marcos en PNG**, con un script nuevo.
@@ -26,13 +26,19 @@
 - [ ] 9. **Sonidos provisorios** atados a eventos.
 - [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
 
-Provisorio, hasta la tarea 2: cada uno empieza con las tres armas, cargadas y con Nail (`startingBuild`). Una vacía no dispara, hasta que la tarea 3 la tire sola. Cambiar una pieza en el panel vuelve a cargar las tres armas de ese jugador, y el panel muestra cuántos tiros le quedan a la que usa.
+Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Una vacía no dispara y ocupa su lugar, hasta que la tarea 3 la tire sola. Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
 
 El daño del chasis multiplica todo lo que sale del disparo: los tiros, las explosiones, el ácido, el clavo débil y lo que ponen los slots fijos.
 
 La rueda cambia de a una arma por vez, con 0,08 s de espera, para que un panel táctil no las haga girar.
 
-Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
+El arma que suelta una Rat salta, rebota dos o tres veces y levanta su haz al tocar el piso. Recién ahí se puede agarrar, a menos de 20 px y a la misma altura: desde el piso no se agarra la que quedó sobre una plataforma. Si pasan dos, se la lleva el más cercano. La de un chasis que ya se tiene queda en el piso. La espera de 15 s corre por cada jugador en pie: con cuatro, cae una cada 3,75 s. Los números están en `content/armas-piso.json` y en el panel (`floorWeapons`). Falta que el autor lo juzgue.
+
+Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede tocar la misma dos veces, o Blast con Bounce o Magnet, que juntos no hacen nada distinto.
+
+El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Los íconos de las piezas sobre el arma y el cartel al agarrarla llegan en la tarea 7. Mientras tanto, las piezas se ven en el panel.
+
+Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final, y en ellas no cae ningún arma. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
 
 A pedido del autor, cada jugador tiene un óvalo en los pies, de su color, y una línea gruesa lo recorre mientras el arma no puede disparar. Se ve con la Pistol y el Cannon. Con la SMG no, porque espera 0,1 s y sería un parpadeo. El anillo de munición del GDD va en ese mismo óvalo, en la tarea 7: la línea fina se vacía con los tiros, y la gruesa sigue siendo la espera. Los personajes todavía se ven todos en celeste: sus colores son de la fase 5. Falta que el autor lo juzgue.
 

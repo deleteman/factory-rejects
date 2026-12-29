@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import type { Build } from '../chain/chain';
 import { MAX_EXECUTIONS } from '../chain/chain';
 import { testContent } from '../content/test-content';
-import { createRandom, nextRandom, type RandomState } from '../random/random';
+import { createRandom, nextRandom, pickRandom, type RandomState } from '../random/random';
 import { advanceFuses } from './barrels';
 import type { SimulationEvent } from './events';
 import { advanceCorrosion } from './rats/corrosion';
@@ -32,16 +32,10 @@ const room = {
   platforms: { height: 24, cells: [], areas: [{ x: 500, y: 220, width: 96, height: 72 }] },
 };
 
-function pick<Item>(random: RandomState, items: readonly Item[]): Item {
-  const item = items[Math.floor(nextRandom(random) * items.length)];
-  if (item === undefined) throw new Error('No hay de dónde elegir');
-  return item;
-}
-
 function randomBuild(random: RandomState): Build {
   const length = Math.floor(nextRandom(random) * (LONGEST + 1));
-  const pieces = pick(random, [names, broken]);
-  const chain = Array.from({ length }, () => pick(random, pieces));
+  const pieces = pickRandom(random, [names, broken]);
+  const chain = Array.from({ length }, () => pickRandom(random, pieces));
   return { slots: chain.slice(0, 3), weapon: chain.slice(3) };
 }
 
@@ -52,7 +46,7 @@ function playShot(build: Build, random: RandomState) {
   const angle = nextRandom(random) * 2 * Math.PI;
   player.facing = { x: Math.cos(angle), y: Math.sin(angle) };
   state.rats.alive = Array.from({ length: 12 }, (_rat, id) => ({
-    ...ratAt(id, 0, pick(random, [5, 20, 60, 1000])),
+    ...ratAt(id, 0, pickRandom(random, [5, 20, 60, 1000])),
     position: { x: 20 + nextRandom(random) * 600, y: 20 + nextRandom(random) * 320 },
   }));
   const seen = new Set<object>();

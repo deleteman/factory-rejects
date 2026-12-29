@@ -76,6 +76,18 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'enemies.groups.size', value: 0 },
     { path: 'enemies.groups.delay', value: 1.5 },
     { path: 'enemies.groups.spread', value: 24 },
+    { path: 'floorWeapons.interval', value: 15 },
+    { path: 'floorWeapons.pieceChances.one', value: 60 },
+    { path: 'floorWeapons.pieceChances.two', value: 30 },
+    { path: 'floorWeapons.pieceChances.three', value: 10 },
+    { path: 'floorWeapons.limit', value: 8 },
+    { path: 'floorWeapons.bodyRadius', value: 8 },
+    { path: 'floorWeapons.pickup.distance', value: 20 },
+    { path: 'floorWeapons.pickup.height', value: 20 },
+    { path: 'floorWeapons.fall.launch', value: 200 },
+    { path: 'floorWeapons.fall.gravity', value: 640 },
+    { path: 'floorWeapons.fall.bounciness', value: 0.45 },
+    { path: 'floorWeapons.fall.spread', value: 40 },
   ]);
 });
 

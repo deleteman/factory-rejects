@@ -67,6 +67,8 @@ export function restartWhenAllDown(
   state.covers = [];
   state.rats.alive = [];
   state.rats.emptyTicks = 0;
+  state.floorWeapons.lying = [];
+  state.floorWeapons.waitedTicks = 0;
   state.allDownTicks = 0;
   return [{ type: 'roomRestarted' }];
 }

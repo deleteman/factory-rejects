@@ -63,7 +63,7 @@ function pieceOf(pieces: GameContent['pieces'], name: string): PieceContent {
 }
 
 /** Si es algo que sale, y no algo que cambia o encadena lo que sale. */
-function isExecuted(piece: PieceContent): piece is ProjectilePiece | ExplosionPiece {
+export function isExecuted(piece: PieceContent): piece is ProjectilePiece | ExplosionPiece {
   return piece.type === 'projectile' || piece.type === 'explosion';
 }
 

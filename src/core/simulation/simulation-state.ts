@@ -157,6 +157,23 @@ export interface RatsState {
   emptyTicks: number;
 }
 
+/** Un arma que cayó y nadie agarró todavía. */
+export interface FloorWeaponState {
+  /** No se repite en toda la partida. */
+  id: number;
+  chassis: ChassisName;
+  /** En el orden en que se ejecutan. */
+  pieces: string[];
+  position: Vector;
+  height: number;
+  /** Hacia dónde se corre mientras rebota, en píxeles por segundo. */
+  velocity: Vector;
+  /** A cuánto sube, en píxeles por segundo. En cero, está quieta. */
+  rise: number;
+  /** Si ya tocó el piso alguna vez. Antes no se puede agarrar: así se la ve caer. */
+  landed: boolean;
+}
+
 /** La partida entera. Son datos simples, que se pueden copiar, comparar y guardar. */
 export interface SimulationState {
   tick: number;
@@ -173,6 +190,14 @@ export interface SimulationState {
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
   rats: RatsState;
+  floorWeapons: {
+    /** De la más vieja a la más nueva. */
+    lying: FloorWeaponState[];
+    /** El número de la próxima. */
+    nextId: number;
+    /** Lo que pasó desde la última, sumado entre todos los que están en pie. */
+    waitedTicks: number;
+  };
   /** Hace cuántos pasos que no queda nadie en pie. */
   allDownTicks: number;
 }
@@ -186,6 +211,7 @@ export function createSimulation(seed: number): SimulationState {
     shots: { active: [], nextId: 0 },
     covers: [],
     rats: { alive: [], nextId: 0, emptyTicks: 0 },
+    floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
     allDownTicks: 0,
   };
 }

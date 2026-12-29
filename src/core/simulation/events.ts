@@ -1,3 +1,4 @@
+import type { ChassisName } from '../content/schemas';
 import type { Vector } from '../math/vector';
 import type { PlayerId } from './commands';
 
@@ -17,6 +18,8 @@ export type SimulationEvent =
   | { type: 'bulletHit'; piece: string; position: Vector; height: number; size: number }
   /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */
   | { type: 'explosion'; position: Vector; height: number; radius: number }
+  /** `weapon` es su número en el piso, donde ya no está. */
+  | { type: 'weaponPicked'; playerId: PlayerId; weapon: number; chassis: ChassisName }
   | { type: 'ratHit'; rat: number }
   /** Ya no está en el estado: acá va lo que hace falta para mostrar sus huesos. */
   | { type: 'ratKilled'; rat: number; position: Vector; height: number; cause: 'shot' | 'crushed' };

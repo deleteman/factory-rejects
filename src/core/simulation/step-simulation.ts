@@ -16,6 +16,7 @@ import { crushRats } from './rats/rat-damage';
 import { advanceGroups } from './rats/rat-groups';
 import { advanceRats } from './rats/rat-movement';
 import { advanceBullets, shoot } from './shooting';
+import { advanceFloorWeapons, dropWeapons, pickUpWeapons } from './weapons/floor-weapons';
 import { coolWeapons, swapWeapon } from './weapons/weapons';
 import type { PlayerState, SimulationState } from './simulation-state';
 
@@ -75,6 +76,9 @@ export function stepSimulation(
     );
   }
   for (const player of state.players) events.push(...advancePlayer(state, player, current));
+  advanceFloorWeapons(state, current);
+  events.push(...pickUpWeapons(state, content));
+  dropWeapons(state, events, content);
   advanceRats(state, current);
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...ratsBite(state, current));

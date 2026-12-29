@@ -7,6 +7,7 @@ import type { SimulationEvent } from '../../core/simulation/events';
 import {
   createSimulation,
   type BulletState,
+  type FloorWeaponState,
   type PlayerState,
   type RatState,
   type SimulationState,
@@ -27,7 +28,7 @@ export interface DrawPosition extends Vector {
   moving: boolean;
 }
 
-type Body = PlayerState | RatState;
+type Body = PlayerState | RatState | FloorWeaponState;
 
 interface RunnerOptions {
   seed: number;
@@ -67,11 +68,12 @@ export class SimulationRunner {
 
   /**
    * Cambia la sala sin cortar la partida. Las coberturas vuelven enteras, porque pueden ser
-   * otras, y las Rats se van, porque donde estaban puede haber una pared.
+   * otras, y las Rats y las armas del piso se van, porque donde estaban puede haber una pared.
    */
   changeRoom(room: Room): void {
     this.content = { ...this.content, room };
     this.state.covers = [];
+    this.state.floorWeapons.lying = [];
     this.removeRats();
   }
 
@@ -123,6 +125,10 @@ export class SimulationRunner {
     return this.#drawBody(rat);
   }
 
+  drawFloorWeapon(weapon: FloorWeaponState): DrawPosition {
+    return this.#drawBody(weapon);
+  }
+
   #drawBody(body: Body): DrawPosition {
     const current = { ...body.position, height: body.height };
     const previous = this.#previousPositions.get(body) ?? current;
@@ -156,7 +162,8 @@ export class SimulationRunner {
   }
 
   #step(): SimulationEvent[] {
-    for (const body of [...this.state.players, ...this.state.rats.alive]) {
+    const { players, rats, floorWeapons } = this.state;
+    for (const body of [...players, ...rats.alive, ...floorWeapons.lying]) {
       this.#previousPositions.set(body, { ...body.position, height: body.height });
     }
     for (const bullet of this.state.bullets) {

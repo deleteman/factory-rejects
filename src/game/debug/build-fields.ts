@@ -23,6 +23,8 @@ export class BuildFields {
   readonly root = element('div');
   readonly #onChange: OnChange;
   readonly #fields = new Map<PlayerId, PlayerFields>();
+  /** Las que lleva cada uno: una sin piezas dispara el clavo débil, y no es lo mismo que no tenerla. */
+  readonly #owned = new Map<PlayerId, PlayerState['weapons']>();
 
   constructor(onChange: OnChange) {
     this.#onChange = onChange;
@@ -31,6 +33,7 @@ export class BuildFields {
   update(players: readonly PlayerState[], { pieces }: GameContent): void {
     for (const player of players) {
       const fields = this.#fields.get(player.id) ?? this.#add(player.id, Object.keys(pieces));
+      this.#owned.set(player.id, player.weapons);
       show(fields.slots, player.slots);
       for (const chassis of CHASSIS_NAMES) {
         show(fields.weapons[chassis], player.weapons[chassis]?.pieces ?? []);
@@ -40,8 +43,10 @@ export class BuildFields {
 
   #add(id: PlayerId, pieces: readonly string[]): PlayerFields {
     const change = () => {
-      const inWeapon = (chassis: ChassisName) =>
-        fields.weapons[chassis].map(pieceIn).filter((piece) => piece !== null);
+      const inWeapon = (chassis: ChassisName) => {
+        const chosen = fields.weapons[chassis].map(pieceIn).filter((piece) => piece !== null);
+        return chosen.length > 0 || this.#owned.get(id)?.[chassis] ? chosen : null;
+      };
       this.#onChange(id, {
         slots: fields.slots.map(pieceIn),
         weapons: { pistol: inWeapon('pistol'), smg: inWeapon('smg'), cannon: inWeapon('cannon') },

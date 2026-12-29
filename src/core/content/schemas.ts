@@ -155,6 +155,39 @@ const groupsSchema = z.strictObject({
   spread: pixels,
 });
 
+/** Las armas que caen y se agarran. */
+const floorWeaponsSchema = z.strictObject({
+  /** Provisorio, hasta el director de la fase 4: cada cuánto le toca un arma a cada jugador. */
+  interval: seconds,
+  /** De cada tantas armas, cuántas traen una, dos o tres piezas. */
+  pieceChances: z
+    .strictObject({
+      one: z.number().nonnegative(),
+      two: z.number().nonnegative(),
+      three: z.number().nonnegative(),
+    })
+    .refine(
+      ({ one, two, three }) => one + two + three > 0,
+      'alguna cantidad tiene que poder salir',
+    ),
+  /** Cuántas hay a la vez, como mucho. */
+  limit: z.int().positive(),
+  /** Lo que ocupa en el piso. */
+  bodyRadius: pixels,
+  /** Qué tan cerca hay que pasar, por el piso y en altura. */
+  pickup: z.strictObject({ distance: pixels, height: pixels }),
+  /** Las velocidades van en píxeles por segundo, y `gravity`, en píxeles por segundo cada segundo. */
+  fall: z.strictObject({
+    /** Con cuánta velocidad salta para arriba. */
+    launch: pixelsPerSecond,
+    gravity: z.number().positive(),
+    /** Qué parte de la velocidad conserva en cada rebote. */
+    bounciness: z.number().nonnegative().max(0.9),
+    /** Hasta cuánta velocidad lleva hacia los costados. */
+    spread: z.number().nonnegative(),
+  }),
+});
+
 /** Qué archivo de `content/` llena cada parte del contenido, y con qué esquema se valida. */
 export const contentFiles = {
   players: { file: 'jugadores.json', schema: playersSchema },
@@ -169,6 +202,7 @@ export const contentFiles = {
     file: 'enemigos.json',
     schema: z.strictObject({ rat: ratSchema, groups: groupsSchema }),
   },
+  floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
   room: { file: 'salas/sala-1.tmj', schema: roomSchema },
 } as const;
 
@@ -180,6 +214,7 @@ export const contentSchema = z
     chain: contentFiles.chain.schema,
     covers: contentFiles.covers.schema,
     enemies: contentFiles.enemies.schema,
+    floorWeapons: contentFiles.floorWeapons.schema,
     room: contentFiles.room.schema,
   })
   .superRefine(({ players, pieces }, context) => {

@@ -164,6 +164,22 @@ const stateSchema = z.strictObject({
     nextId: z.int().nonnegative(),
     emptyTicks: ticksSchema,
   }),
+  floorWeapons: z.strictObject({
+    lying: z.array(
+      z.strictObject({
+        id: z.int().nonnegative(),
+        chassis: z.literal(CHASSIS_NAMES),
+        pieces: weaponPiecesSchema,
+        position: vectorSchema,
+        height: z.number(),
+        velocity: vectorSchema,
+        rise: z.number(),
+        landed: z.boolean(),
+      }),
+    ),
+    nextId: z.int().nonnegative(),
+    waitedTicks: ticksSchema,
+  }),
   allDownTicks: ticksSchema,
 });
 

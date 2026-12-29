@@ -12,6 +12,7 @@ import { SimulationRunner } from '../loop/simulation-runner';
 import { BulletsView } from '../room/bullets-view';
 import { scatterBones } from '../room/bones-view';
 import { showExplosion } from '../room/explosions-view';
+import { FloorWeaponsView } from '../room/floor-weapons-view';
 import { ImpactsView } from '../room/impacts-view';
 import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
@@ -27,6 +28,12 @@ function isEffect(event: SimulationEvent): event is EffectEvent {
   return event.type === 'bulletHit' || event.type === 'explosion';
 }
 
+type CoverEvent = Extract<SimulationEvent, { cover: number }>;
+
+function isCoverChange(event: SimulationEvent): event is CoverEvent {
+  return 'cover' in event;
+}
+
 export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
   #content!: GameContent;
@@ -34,6 +41,7 @@ export class RoomScene extends Phaser.Scene {
   #camera!: GroupCamera;
   #bullets!: BulletsView;
   #rats!: RatsView;
+  #floorWeapons!: FloorWeaponsView;
   #room!: RoomView;
   #impacts!: ImpactsView;
   readonly #players = new Map<PlayerId, PlayerView>();
@@ -68,6 +76,7 @@ export class RoomScene extends Phaser.Scene {
     });
     this.#bullets = new BulletsView(this, this.#sprites);
     this.#rats = new RatsView(this, this.#sprites);
+    this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#impacts = new ImpactsView(this, this.#sprites);
     this.#showRoom(content.room);
@@ -82,7 +91,7 @@ export class RoomScene extends Phaser.Scene {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
     for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
-    const { tick, players, rats } = this.#runner.state;
+    const { tick, players, rats, floorWeapons } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
@@ -94,6 +103,10 @@ export class RoomScene extends Phaser.Scene {
       this.#players.get(player.id)?.update(player, position, view);
     }
     this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
+    this.#floorWeapons.update(floorWeapons.lying, view, {
+      weapon: (weapon) => this.#runner.drawFloorWeapon(weapon),
+      player: (id) => this.#runner.drawPosition(id),
+    });
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
@@ -119,6 +132,10 @@ export class RoomScene extends Phaser.Scene {
       this.#showEffect(event);
       return;
     }
+    if (isCoverChange(event)) {
+      this.#changeCover(event);
+      return;
+    }
     switch (event.type) {
       case 'playerJoined':
         this.#players.set(event.playerId, new PlayerView(this, this.#sprites, event.playerId));
@@ -130,14 +147,8 @@ export class RoomScene extends Phaser.Scene {
       case 'roomRestarted':
         this.#showRoom(this.#runner.content.room);
         break;
-      case 'coverHit':
-        this.#room.hitCover(event.cover);
-        break;
-      case 'coverLit':
-        this.#room.lightCover(event.cover);
-        break;
-      case 'coverBroken':
-        this.#room.breakCover(event.cover);
+      case 'weaponPicked':
+        this.#floorWeapons.pick(event.weapon, event.playerId, this.#runner.state.tick);
         break;
       case 'ratHit':
         this.#rats.hit(event.rat);
@@ -146,6 +157,12 @@ export class RoomScene extends Phaser.Scene {
         scatterBones(this, event);
         break;
     }
+  }
+
+  #changeCover({ type, cover }: CoverEvent): void {
+    if (type === 'coverHit') this.#room.hitCover(cover);
+    else if (type === 'coverLit') this.#room.lightCover(cover);
+    else this.#room.breakCover(cover);
   }
 
   #showEffect(event: EffectEvent): void {

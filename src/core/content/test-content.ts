@@ -50,6 +50,14 @@ export const testContent: GameContent = {
     // Sin Rats: cada prueba que las necesita las pone.
     groups: { size: 0, delay: 1.5, spread: 24 },
   },
+  floorWeapons: {
+    interval: 15,
+    pieceChances: { one: 60, two: 30, three: 10 },
+    limit: 8,
+    bodyRadius: 8,
+    pickup: { distance: 20, height: 20 },
+    fall: { launch: 200, gravity: 640, bounciness: 0.45, spread: 40 },
+  },
   room: {
     width: 640,
     height: 360,

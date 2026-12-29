@@ -12,7 +12,7 @@ import type { PlayerState, WeaponState } from '../simulation-state';
 type Armed = Pick<PlayerState, 'slots' | 'weapons' | 'active'>;
 
 /** Un arma recién agarrada: cargada y lista para tirar. */
-function loadedWeapon(
+export function loadedWeapon(
   pieces: readonly string[],
   chassis: ChassisName,
   content: Pick<GameContent, 'chassis'>,

@@ -4,6 +4,7 @@ import chassis from '../../../content/chasis.json';
 import covers from '../../../content/coberturas.json';
 import enemies from '../../../content/enemigos.json';
 import pieces from '../../../content/piezas.json';
+import floorWeapons from '../../../content/armas-piso.json';
 import chain from '../../../content/cadena.json';
 import { parseContent } from './parse-content';
 import { testContent } from './test-content';
@@ -17,6 +18,7 @@ const validFiles = {
   'cadena.json': chain,
   'coberturas.json': covers,
   'enemigos.json': enemies,
+  'armas-piso.json': floorWeapons,
   'salas/sala-1.tmj': room,
 };
 
@@ -48,6 +50,20 @@ describe('contenido del juego', () => {
     const { speed } = pieces.nail;
     expect(speed).toBeGreaterThanOrEqual(430);
     expect(speed).toBeLessThanOrEqual(640);
+  });
+});
+
+it('cae un arma cada 15 segundos por jugador, con 1, 2 o 3 piezas: 60, 30 y 10%', () => {
+  const { interval, pieceChances, limit } = parseContent(validFiles).floorWeapons;
+  expect(interval).toBe(15);
+  expect(pieceChances).toEqual({ one: 60, two: 30, three: 10 });
+  expect(limit).toBe(8);
+});
+
+it('se empieza solo con la Pistol con Nail y los slots vacíos', () => {
+  expect(parseContent(validFiles).players.startingBuild).toEqual({
+    slots: [null, null, null],
+    weapons: { pistol: ['nail'], smg: null, cannon: null },
   });
 });
 

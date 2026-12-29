@@ -7,7 +7,7 @@
   "restartDelay": 1.5,
   "startingBuild": {
     "slots": [null, null, null],
-    "weapons": { "pistol": ["nail"], "smg": ["nail"], "cannon": ["nail"] }
+    "weapons": { "pistol": ["nail"], "smg": null, "cannon": null }
   },
   "jump": {
     "airSpeed": 190,

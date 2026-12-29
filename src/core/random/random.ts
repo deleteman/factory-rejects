@@ -7,6 +7,13 @@ export function createRandom(seed: number): RandomState {
   return { value: seed >>> 0 };
 }
 
+/** Uno cualquiera, todos con la misma chance. */
+export function pickRandom<Item>(random: RandomState, items: readonly Item[]): Item {
+  const item = items[Math.floor(nextRandom(random) * items.length)];
+  if (item === undefined) throw new Error('No hay de dónde elegir');
+  return item;
+}
+
 /** Próximo número entre 0 y 1, sin incluir el 1. Algoritmo mulberry32: solo usa enteros de 32 bits. */
 export function nextRandom(random: RandomState): number {
   random.value = (random.value + 0x6d2b79f5) >>> 0;

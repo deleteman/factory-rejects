@@ -64,3 +64,16 @@ it('cambiar una build también empieza una grabación nueva, y se repite idénti
   expect(replayFile(recording).start?.players[0]).toMatchObject({ slots, active: 'smg' });
   expect(playReplay(replayFile(recording))).toEqual({ state: runner.state, divergedAt: null });
 });
+
+it('una partida guardada con un arma en pleno rebote también se repite idéntica', () => {
+  const { runner, advance, recording } = startGame();
+  advance(1);
+  runner.state.floorWeapons.lying.push({
+    ...{ id: 0, chassis: 'smg', pieces: ['saw'], position: { x: 160, y: 180 }, height: 0 },
+    ...{ velocity: { x: 20, y: -10 }, rise: 200, landed: false },
+  });
+  advance(5);
+  recording.restart();
+  advance(120);
+  expect(playReplay(replayFile(recording))).toEqual({ state: runner.state, divergedAt: null });
+});
