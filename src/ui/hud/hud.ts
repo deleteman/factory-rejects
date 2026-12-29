@@ -38,12 +38,12 @@ export class Hud {
 
   /** `scroll` es la esquina de la sala que se ve en este cuadro. */
   update(
-    { tick, players, rats }: SimulationState,
+    { tick, players, enemies }: SimulationState,
     content: GameContent,
     { scroll, elapsedMs }: { scroll: Vector; elapsedMs: number },
   ): void {
     this.#joinPrompt.update(players.length);
-    const feet = [...standing(players), ...rats.alive].map(({ position, height }) => ({
+    const feet = [...standing(players), ...enemies.alive].map(({ position, height }) => ({
       x: position.x - scroll.x,
       y: position.y - height - scroll.y,
     }));

@@ -1,5 +1,5 @@
-import type { RatContent } from '../../core/content/schemas';
-import type { RatMotion } from '../../core/simulation/simulation-state';
+import type { EnemyContent } from '../../core/content/schemas';
+import type { EnemyMotion } from '../../core/simulation/simulation-state';
 import { secondsToTicks } from '../../core/simulation-constants';
 import type { Stretch } from './jump-stretch';
 
@@ -8,8 +8,8 @@ const CROUCH = 0.35;
 const CROUCH_TICKS = secondsToTicks(0.12);
 const AIR_STRETCH = 0.2;
 
-/** Cuánto se estira una Rat: chata mientras avisa el brinco y alta al saltar. */
-export function ratStretch(motion: RatMotion, { hop }: RatContent): Stretch {
+/** Cuánto se estira un enemigo: chato mientras avisa el brinco y alto al saltar. */
+export function enemyStretch(motion: EnemyMotion, { hop }: EnemyContent): Stretch {
   let amount = 0;
   if (motion.type === 'warning') amount = -CROUCH * Math.min(1, motion.ticks / CROUCH_TICKS);
   else if (motion.type === 'airborne') {

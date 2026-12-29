@@ -23,7 +23,7 @@ import { scatterBones } from '../room/bones-view';
 import { FloorWeaponsView } from '../room/floor-weapons-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PlayerView } from '../room/player-view';
-import { RatsView } from '../room/rats-view';
+import { EnemiesView } from '../room/enemies-view';
 import { roomSprites, RoomView } from '../room/room-view';
 import { ThrownWeaponsView } from '../room/thrown-weapons-view';
 import type { SoundName } from '../sound/pick-sounds';
@@ -58,7 +58,7 @@ export class RoomScene extends Phaser.Scene {
   #runner!: SimulationRunner;
   #camera!: GroupCamera;
   #bullets!: BulletsView;
-  #rats!: RatsView;
+  #enemies!: EnemiesView;
   #floorWeapons!: FloorWeaponsView;
   #thrown!: ThrownWeaponsView;
   #keptPieces!: KeptPiecesView;
@@ -104,7 +104,7 @@ export class RoomScene extends Phaser.Scene {
       },
     });
     this.#bullets = new BulletsView(this, this.#sprites);
-    this.#rats = new RatsView(this, this.#sprites);
+    this.#enemies = new EnemiesView(this, this.#sprites);
     this.#floorWeapons = new FloorWeaponsView(this, this.#sprites);
     this.#thrown = new ThrownWeaponsView(this, this.#sprites);
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
@@ -126,7 +126,7 @@ export class RoomScene extends Phaser.Scene {
     const elapsedMs = this.game.loop.rawDelta;
     const events = this.#runner.advance(elapsedMs);
     for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
-    const { tick, players, rats, floorWeapons, thrown, keptPieces } = this.#runner.state;
+    const { tick, players, enemies, floorWeapons, thrown, keptPieces } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
@@ -141,7 +141,7 @@ export class RoomScene extends Phaser.Scene {
     }
     this.#room.update(tick / TICKS_PER_SECOND);
     this.#sounds.play({ events, feet, most: view.content.throwing.executions });
-    this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
+    this.#enemies.update(enemies.alive, view, (enemy) => this.#runner.drawEnemy(enemy));
     this.#floorWeapons.update(floorWeapons.lying, view, {
       weapon: (weapon) => this.#runner.drawWeapon(weapon),
       player: (id) => this.#runner.drawPosition(id),
@@ -202,10 +202,10 @@ export class RoomScene extends Phaser.Scene {
           tick: this.#runner.state.tick,
         });
         break;
-      case 'ratHit':
-        this.#rats.hit(event.rat);
+      case 'enemyHit':
+        this.#enemies.hit(event.enemy);
         break;
-      case 'ratKilled':
+      case 'enemyKilled':
         scatterBones(this, event);
         break;
     }

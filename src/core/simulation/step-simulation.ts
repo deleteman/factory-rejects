@@ -3,7 +3,7 @@ import type { PlayerId, SimulationCommand } from './commands';
 import { advanceFuses } from './barrels';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
-import { createPlayer, isDown, ratsBite, restartWhenAllDown } from './health';
+import { createPlayer, isDown, touchPlayers, restartWhenAllDown } from './health';
 import {
   advanceKnockback,
   advanceMotion,
@@ -11,10 +11,10 @@ import {
   movePlayer,
   startJump,
 } from './player-movement';
-import { advanceCorrosion } from './rats/corrosion';
-import { crushRats } from './rats/rat-damage';
-import { advanceGroups } from './rats/rat-groups';
-import { advanceRats } from './rats/rat-movement';
+import { advanceCorrosion } from './enemies/corrosion';
+import { crushEnemies } from './enemies/enemy-damage';
+import { advanceGroups } from './enemies/enemy-groups';
+import { advanceEnemies } from './enemies/enemy-movement';
 import { advanceBullets, shoot } from './shooting';
 import {
   advanceFloorWeapons,
@@ -67,7 +67,7 @@ function advancePlayer(
   advanceMotion(player, current);
   coolWeapons(player);
   if (player.safeTicks > 0) player.safeTicks--;
-  return player.height < height && !isDown(player) ? crushRats(state, player, current) : [];
+  return player.height < height && !isDown(player) ? crushEnemies(state, player, current) : [];
 }
 
 /** Avanza la partida un paso: modifica `state` y devuelve lo que pasó. */
@@ -98,9 +98,9 @@ export function stepSimulation(
   dropBasicPistols(state, current);
   events.push(...pickUpWeapons(state, content));
   dropWeapons(state, events, content);
-  advanceRats(state, current);
+  advanceEnemies(state, current);
   // Después de aplastar: a quien les cae encima no lo lastiman.
-  events.push(...ratsBite(state, current));
+  events.push(...touchPlayers(state, current));
   advanceGroups(state, current);
   events.push(...restartWhenAllDown(state, content));
   state.tick++;

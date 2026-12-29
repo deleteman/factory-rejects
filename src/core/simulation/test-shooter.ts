@@ -5,7 +5,7 @@ import type { Vector } from '../math/vector';
 import type { SimulationCommand } from './commands';
 import type { SimulationEvent } from './events';
 import { createWeapons } from './weapons/weapons';
-import { createSimulation, type PlayerState, type RatState } from './simulation-state';
+import { createSimulation, type PlayerState, type EnemyState } from './simulation-state';
 import { stepSimulation } from './step-simulation';
 
 export const STILL = { x: 0, y: 0 };
@@ -60,7 +60,7 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
 }
 
 /** Una Rat parada a la altura del jugador de `shooter`. */
-export const ratAt = (id: number, x: number, health = 20): RatState => ({
-  ...{ id, position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
+export const ratAt = (id: number, x: number, health = 20): EnemyState => ({
+  ...{ id, kind: 'rat', position: { x, y: 180 }, height: 0, motion: { type: 'grounded' } },
   ...{ facing: RIGHT, health, push: STILL, corrosion: null },
 });

@@ -44,8 +44,9 @@ const motionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('landing'), ticks: ticksSchema }),
 ]);
 
-const ratSchema = z.strictObject({
+const enemySchema = z.strictObject({
   id: z.int().nonnegative(),
+  kind: z.string(),
   position: vectorSchema,
   height: z.number(),
   motion: z.discriminatedUnion('type', [
@@ -180,8 +181,8 @@ const stateSchema = z.strictObject({
       fuse: ticksSchema.nullable(),
     }),
   ),
-  rats: z.strictObject({
-    alive: z.array(ratSchema),
+  enemies: z.strictObject({
+    alive: z.array(enemySchema),
     nextId: z.int().nonnegative(),
     emptyTicks: ticksSchema,
   }),

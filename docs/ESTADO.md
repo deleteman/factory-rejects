@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 1, de Rats a enemigos.
+**Próximo paso:** tarea 2, críticos y números de daño.
 
 ## Hecho
 
@@ -16,7 +16,7 @@
 
 **Meta:** aguantar oleadas de Rats, Gunners y Bricks, con charcos en el piso, vida para recuperar y una Streak que sube y se corta. Se trabaja en la rama `fase-4`.
 
-- [ ] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
+- [x] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
 - [ ] 2. **Críticos y números de daño.** Cada chasis con su chance, y el estallido del crítico.
 - [ ] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
 - [ ] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
@@ -27,6 +27,8 @@
 - [ ] 9. **Drops de vida.**
 - [ ] 10. **Bots y ajuste de números**, con `npm run bots`.
 - [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
+
+Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera, estallido del crítico y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

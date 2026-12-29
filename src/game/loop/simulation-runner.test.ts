@@ -236,7 +236,7 @@ it('al cambiar la sala se van las Rats: donde estaban puede haber una pared', ()
   const withRats = { ...content, enemies: { ...content.enemies, groups } };
   const runner = new SimulationRunner({ seed: 1, content: withRats, readCommands: runRight });
   for (let step = 0; step < 100; step++) runner.advance(1000 / 60);
-  expect(runner.state.rats.alive).toHaveLength(3);
+  expect(runner.state.enemies.alive).toHaveLength(3);
   runner.changeRoom(content.room);
-  expect(runner.state.rats).toMatchObject({ alive: [], emptyTicks: 0 });
+  expect(runner.state.enemies).toMatchObject({ alive: [], emptyTicks: 0 });
 });

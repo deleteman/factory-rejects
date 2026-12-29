@@ -1,7 +1,7 @@
 import type { Build } from '../chain/chain';
 import { testContent } from '../content/test-content';
 import { nextRandom, pickRandom, type RandomState } from '../random/random';
-import type { RatState } from './simulation-state';
+import type { EnemyState } from './simulation-state';
 import { ratAt } from './test-shooter';
 
 /** Más que las 6 que entran hoy en una build: el taller va a sumar otro slot. */
@@ -31,7 +31,7 @@ export function randomBuild(random: RandomState): Build {
 }
 
 /** Quietas y repartidas por la sala, con vidas muy distintas. */
-export function randomRats(random: RandomState): RatState[] {
+export function randomRats(random: RandomState): EnemyState[] {
   return Array.from({ length: 12 }, (_rat, id) => ({
     ...ratAt(id, 0, pickRandom(random, [5, 20, 60, 1000])),
     position: { x: 20 + nextRandom(random) * 600, y: 20 + nextRandom(random) * 320 },

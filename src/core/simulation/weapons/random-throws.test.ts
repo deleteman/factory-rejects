@@ -6,7 +6,7 @@ import { createRandom, nextRandom, pickRandom, type RandomState } from '../../ra
 import { advanceFuses } from '../barrels';
 import { standingRoom } from '../covers';
 import type { SimulationEvent } from '../events';
-import { advanceCorrosion } from '../rats/corrosion';
+import { advanceCorrosion } from '../enemies/corrosion';
 import { advanceBullets, MAX_BULLETS } from '../shooting';
 import { crowdedRoom, randomBuild, randomRats } from '../test-random';
 import { shooter } from '../test-shooter';
@@ -26,7 +26,7 @@ function playThrow(build: Build, random: RandomState) {
   player.facing = { x: Math.cos(angle), y: Math.sin(angle) };
   player.position = { x: 40 + nextRandom(random) * 560, y: 80 + nextRandom(random) * 200 };
   player.slots = [0, 1, 2].map((slot) => build.slots[slot] ?? null);
-  state.rats.alive = randomRats(random);
+  state.enemies.alive = randomRats(random);
   const chassis = pickRandom(random, CHASSIS_NAMES);
   const shots = Math.floor(nextRandom(random) * (content.chassis[chassis].shots + 1));
   const marked = build.weapon.length > 0 ? 0 : null;
@@ -87,7 +87,7 @@ it(
       if (marked !== undefined) expect(player.slots, chain).toContain(marked);
       eaten += bites.length;
       // Un número roto se guardaría como `null`.
-      expect(JSON.stringify(state.rats.alive), chain).not.toMatch(/"(x|y|health)":null/);
+      expect(JSON.stringify(state.enemies.alive), chain).not.toMatch(/"(x|y|health)":null/);
     }
     // Si casi ninguna llegara al tope o trajera una pieza, esto no lo estaría probando.
     expect(atTheLimit).toBeGreaterThan(20);

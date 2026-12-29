@@ -5,16 +5,17 @@ import type { Vector } from '../math/vector';
 import { distanceBetween } from '../navigation/chase-field';
 import type { PlayerId, SimulationCommand } from './commands';
 import type { SimulationEvent } from './events';
-import { createSimulation, type RatState } from './simulation-state';
+import { createSimulation, type EnemyState } from './simulation-state';
 import { stepSimulation } from './step-simulation';
 
 const STILL = { x: 0, y: 0 };
 const RIGHT = { x: 1, y: 0 };
 const CENTER = { x: 300, y: 180 };
 
-function ratAt(position: Vector, id = 0): RatState {
+function ratAt(position: Vector, id = 0): EnemyState {
   return {
     id,
+    kind: 'rat',
     position: { ...position },
     height: 0,
     motion: { type: 'grounded' },
@@ -45,7 +46,7 @@ function fight({
     return found;
   };
   player().position = { ...CENTER };
-  state.rats.alive = rats.map(ratAt);
+  state.enemies.alive = rats.map(ratAt);
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;
   const step = (ticks = 1, controls: Controls = {}): SimulationEvent[] => {
     const idle = {
@@ -85,7 +86,7 @@ describe('un golpe', () => {
     const hits: number[] = [];
     for (let tick = 0; tick < 31; tick++) {
       // Siempre encima, aunque el golpe la aleje.
-      state.rats.alive = [ratAt(state.players[0]?.position ?? CENTER)];
+      state.enemies.alive = [ratAt(state.players[0]?.position ?? CENTER)];
       if (step().length > 0) hits.push(tick);
     }
     expect(hits).toEqual([0, 30]);
@@ -114,7 +115,7 @@ describe('un golpe', () => {
     const around = [BESIDE, { x: 286, y: 180 }, { x: 300, y: 194 }, { x: 300, y: 166 }];
     const { state, player, step } = fight({ rats: around });
     step(12);
-    for (const { position } of state.rats.alive) {
+    for (const { position } of state.enemies.alive) {
       expect(distanceBetween(position, player().position)).toBeGreaterThan(20);
     }
   });
@@ -122,8 +123,8 @@ describe('un golpe', () => {
   it('en pleno salto no lo tocan, y al caer las aplasta sin recibir daño', () => {
     const { state, player, step } = fight();
     step(8, { jump: true });
-    state.rats.alive = [ratAt(CENTER)];
-    expect(step(19)).toMatchObject([{ type: 'ratKilled', cause: 'crushed' }]);
+    state.enemies.alive = [ratAt(CENTER)];
+    expect(step(19)).toMatchObject([{ type: 'enemyKilled', cause: 'crushed' }]);
     expect(player().health).toBe(100);
   });
 });
@@ -168,7 +169,7 @@ describe('si caen todos', () => {
     player(1).health = 0;
     expect(step(89)).toEqual([]);
     expect(step()).toEqual([{ type: 'roomRestarted' }]);
-    expect(state).toMatchObject({ covers: [], bullets: [], rats: { alive: [] } });
+    expect(state).toMatchObject({ covers: [], bullets: [], enemies: { alive: [] } });
     expect(state.players.map(({ health }) => health)).toEqual([100, 100]);
     expect(state.players.map(({ position }) => position)).toEqual(
       testContent.room.playerSpawns.slice(0, 2),
@@ -179,6 +180,6 @@ describe('si caen todos', () => {
     const { state, player, step } = fight({ rats: [{ x: 400, y: 180 }] });
     player().health = 0;
     step(60);
-    expect(state.rats.alive[0]?.position).toEqual({ x: 400, y: 180 });
+    expect(state.enemies.alive[0]?.position).toEqual({ x: 400, y: 180 });
   });
 });

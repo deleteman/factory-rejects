@@ -60,7 +60,7 @@ function game({ players = 1, room = {} }: { players?: number; room?: Partial<Roo
       ...{ damage: 1000, bitesLeft: 1, nextBite: 1 },
       source: { ...source, facing: RIGHT },
     };
-    state.rats.alive = [{ ...ratAt(0, 0), position: { ...position }, height, corrosion }];
+    state.enemies.alive = [{ ...ratAt(0, 0), position: { ...position }, height, corrosion }];
     return step();
   };
   return { state, player, content, step, kill };
@@ -102,7 +102,7 @@ describe('cuándo cae un arma', () => {
     const { state, player, step } = game();
     state.floorWeapons.waitedTicks = INTERVAL;
     Object.assign(player, { height: 20, motion: { type: 'falling', ticks: 0, from: 20 } });
-    state.rats.alive = [ratAt(0, 100)];
+    state.enemies.alive = [ratAt(0, 100)];
     expect(step(20)).toContainEqual(expect.objectContaining({ cause: 'crushed' }));
     expect(state.floorWeapons.nextId).toBe(1);
   });
@@ -135,7 +135,7 @@ describe('qué arma cae', () => {
       state.floorWeapons = { lying: [], nextId: 0, waitedTicks: INTERVAL };
       dropWeapons(
         state,
-        [{ type: 'ratKilled', rat: 0, position: FAR, height: 0, cause: 'shot' }],
+        [{ type: 'enemyKilled', enemy: 0, kind: 'rat', position: FAR, height: 0, cause: 'shot' }],
         content,
       );
       const [weapon] = state.floorWeapons.lying;
@@ -232,7 +232,7 @@ describe('la caída', () => {
       const position = positions[count % 2] ?? FAR;
       dropWeapons(
         state,
-        [{ type: 'ratKilled', rat: 0, position, height: 0, cause: 'shot' }],
+        [{ type: 'enemyKilled', enemy: 0, kind: 'rat', position, height: 0, cause: 'shot' }],
         content,
       );
       step(40);

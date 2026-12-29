@@ -86,7 +86,7 @@ describe('la vida', () => {
     const content = parseContent(validFiles);
     expect(content.players.health).toBe(100);
     expect(content.players.hit.protection).toBe(0.5);
-    expect(content.enemies.rat.damage).toBe(10);
+    expect(content.enemies.kinds.rat?.touch).toEqual({ damage: 10 });
   });
 
   it('la sala vuelve a empezar en menos de 2 segundos', () => {
@@ -96,14 +96,14 @@ describe('la vida', () => {
 
 describe('la Rat', () => {
   it('aguanta 20, o sea 2 clavos, y corre a 120 píxeles por segundo', () => {
-    const { rat } = parseContent(validFiles).enemies;
+    const { rat } = parseContent(validFiles).enemies.kinds;
     expect(rat).toMatchObject({ health: 20, runSpeed: 120 });
   });
 
   it('avisa medio segundo antes del brinco, que alcanza para subir a una plataforma', () => {
-    const { hop } = parseContent(validFiles).enemies.rat;
-    expect(hop.warning).toBe(0.5);
-    expect(hop.height).toBeGreaterThan(24);
+    const hop = parseContent(validFiles).enemies.kinds.rat?.hop;
+    expect(hop?.warning).toBe(0.5);
+    expect(hop?.height).toBeGreaterThan(24);
   });
 });
 
@@ -165,6 +165,13 @@ describe('un dato inválido nombra el archivo y el campo', () => {
       });
     expect(parse).toThrow('runSpeed');
     expect(parse).toThrow('width');
+  });
+
+  it('un grupo de un enemigo que no existe', () => {
+    const groups = { ...enemies.groups, kind: 'dragon' };
+    expect(() => parseContent({ ...validFiles, 'enemigos.json': { ...enemies, groups } })).toThrow(
+      'content/enemigos.json → groups.kind: no existe el enemigo dragon',
+    );
   });
 
   it('un archivo que falta', () => {

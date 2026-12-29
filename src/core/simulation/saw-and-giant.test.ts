@@ -14,7 +14,7 @@ const wall = {
 /** Dispara una vez con esas Rats enfrente, y deja pasar esos pasos. */
 function shootAt(build: Partial<Build>, rats: ReturnType<typeof ratAt>[], ticks = 30) {
   const game = shooter(build);
-  game.state.rats.alive = rats;
+  game.state.enemies.alive = rats;
   game.events.length = 0;
   game.fire();
   game.step(ticks);
@@ -33,8 +33,8 @@ describe('Saw', () => {
       ratAt(1, 230),
       ratAt(2, 260),
     ]);
-    expect(events).toEqual([0, 1, 2].map((rat) => ({ type: 'ratHit', rat })));
-    expect(state.rats.alive.map(({ health }) => health)).toEqual([10, 10, 10]);
+    expect(events).toEqual([0, 1, 2].map((enemy) => ({ type: 'enemyHit', enemy })));
+    expect(state.enemies.alive.map(({ health }) => health)).toEqual([10, 10, 10]);
     expect(state.bullets).toHaveLength(1);
   });
 
@@ -46,7 +46,7 @@ describe('Saw', () => {
 
   it('también sigue después de matar', () => {
     const { state, events } = shootAt({ weapon: ['saw'] }, [ratAt(0, 200, 10), ratAt(1, 240, 10)]);
-    expect(events).toMatchObject([{ type: 'ratKilled' }, { type: 'ratKilled' }]);
+    expect(events).toMatchObject([{ type: 'enemyKilled' }, { type: 'enemyKilled' }]);
     expect(state.bullets).toHaveLength(1);
   });
 
@@ -62,19 +62,19 @@ describe('Saw', () => {
       { slots: ['bounce', null, null], weapon: ['saw'] },
       { walls: [wall] },
     );
-    state.rats.alive = [ratAt(0, 330, 1000)];
+    state.enemies.alive = [ratAt(0, 330, 1000)];
     events.length = 0;
     fire();
     step(70);
     expect(state.bullets[0]?.velocity.x).toBeLessThan(0);
-    const hit = { type: 'ratHit', rat: 0 };
+    const hit = { type: 'enemyHit', enemy: 0 };
     expect(events).toEqual([hit, hit]);
   });
 
   it('On Hit no vuelve a actuar cuando le pega de nuevo a la vuelta', () => {
     const build = { slots: ['bounce', null, null], weapon: ['saw', 'onHit', 'nail'] };
     const { state, events, fire, step } = shooter(build, { walls: [wall] });
-    state.rats.alive = [ratAt(0, 330, 1000)];
+    state.enemies.alive = [ratAt(0, 330, 1000)];
     events.length = 0;
     fire();
     step(70);
@@ -117,7 +117,7 @@ describe('Giant', () => {
 
   it('corre un poco a la Rat hacia donde iba el tiro', () => {
     const pushed = (slots: Build['slots']) =>
-      shootAt({ slots }, [ratAt(0, 200, 1000)], 14).state.rats.alive[0]?.position.x ?? 0;
+      shootAt({ slots }, [ratAt(0, 200, 1000)], 14).state.enemies.alive[0]?.position.x ?? 0;
     const walking = pushed([null, null, null]);
     expect(pushed(['giant', null, null])).toBeGreaterThan(walking + 12);
   });
@@ -128,40 +128,40 @@ describe('Giant', () => {
       ratAt(1, 240, 1000),
     ]);
     expect(events).toHaveLength(2);
-    expect(state.rats.alive.map(({ health }) => health)).toEqual([985, 985]);
+    expect(state.enemies.alive.map(({ health }) => health)).toEqual([985, 985]);
     expect(state.bullets).toHaveLength(1);
   });
 
   it('un Blast gigante alcanza más lejos, pega más y corre a las Rats hacia afuera', () => {
     const { state, events } = shootAt({ weapon: ['giant', 'blast'] }, [ratAt(0, 185, 1000)], 0);
-    expect(events).toMatchObject([{ type: 'explosion', radius: 70 }, { type: 'ratHit' }]);
-    expect(state.rats.alive[0]).toMatchObject({ health: 1000 - 22.5 });
-    expect(state.rats.alive[0]?.position.x).toBeGreaterThan(185);
+    expect(events).toMatchObject([{ type: 'explosion', radius: 70 }, { type: 'enemyHit' }]);
+    expect(state.enemies.alive[0]).toMatchObject({ health: 1000 - 22.5 });
+    expect(state.enemies.alive[0]?.position.x).toBeGreaterThan(185);
     expect(shootAt({ weapon: ['blast'] }, [ratAt(0, 185, 1000)], 0).events).toHaveLength(1);
   });
 
   it('una explosión sin Giant no las corre', () => {
     const { state } = shooter({});
-    state.rats.alive = [ratAt(0, 200, 1000)];
+    state.enemies.alive = [ratAt(0, 200, 1000)];
     const numbers = { height: 0, damage: 1, radius: 40, push: 32, knockback: 0, playerId: null };
     explode(state, { position: { x: 190, y: 180 }, ...numbers }, testContent);
-    expect(vectorLength(state.rats.alive[0]?.push ?? RIGHT)).toBe(0);
+    expect(vectorLength(state.enemies.alive[0]?.push ?? RIGHT)).toBe(0);
   });
 });
 
 describe('el tamaño de un tiro', () => {
   it('no cuenta para la Rat que quedó atrás de quien dispara', () => {
     const { state, events } = shootAt({ slots: ['giant', null, null] }, [ratAt(0, 86)], 0);
-    expect(events.filter(({ type }) => type === 'ratHit')).toEqual([]);
+    expect(events.filter(({ type }) => type === 'enemyHit')).toEqual([]);
     expect(state.bullets).toHaveLength(1);
   });
 
   it('pero sí para la que está pegada adelante', () => {
     const game = shooter({ slots: ['giant', null, null] });
-    game.state.rats.alive = [ratAt(0, 86)];
+    game.state.enemies.alive = [ratAt(0, 86)];
     game.events.length = 0;
     game.fire(LEFT);
-    expect(game.events).toContainEqual({ type: 'ratHit', rat: 0 });
+    expect(game.events).toContainEqual({ type: 'enemyHit', enemy: 0 });
   });
 });
 
@@ -171,7 +171,7 @@ describe('los golpes de los tiros', () => {
       { slots: ['giant', null, null], weapon: ['saw'] },
       { walls: [wall] },
     );
-    state.rats.alive = [ratAt(0, 200, 1000)];
+    state.enemies.alive = [ratAt(0, 200, 1000)];
     fire();
     step(60);
     expect(impacts).toMatchObject([

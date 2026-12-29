@@ -137,10 +137,10 @@ it('cada arma lleva su propio tiempo entre tiros, también guardada', () => {
 describe('el daño por tiro', () => {
   const lost = (chassis: ChassisName, pieces: string[], ticks = 20) => {
     const { state, step } = armed({ [chassis]: pieces });
-    state.rats.alive = [ratAt(0, 160, 1000)];
+    state.enemies.alive = [ratAt(0, 160, 1000)];
     step({ shoot: true });
     step({}, ticks);
-    return 1000 - (state.rats.alive[0]?.health ?? 0);
+    return 1000 - (state.enemies.alive[0]?.health ?? 0);
   };
 
   it.each([

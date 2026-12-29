@@ -5,26 +5,27 @@ import type { Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import { nextRandom } from '../../random/random';
 import { secondsToTicks } from '../../simulation-constants';
+import { contentOf } from './enemy-kind';
 import { standing } from '../health';
 import type { SimulationState } from '../simulation-state';
 
-/** Cuando no queda ninguna Rat, espera un momento y trae otro grupo. */
+/** Cuando no queda ningún enemigo, espera un momento y trae otro grupo. */
 export function advanceGroups(state: SimulationState, content: GameContent): void {
-  const { rats } = state;
+  const { enemies } = state;
   const players = standing(state.players);
   const { size, delay } = content.enemies.groups;
-  if (rats.alive.length > 0 || players.length === 0 || size === 0) {
-    rats.emptyTicks = 0;
+  if (enemies.alive.length > 0 || players.length === 0 || size === 0) {
+    enemies.emptyTicks = 0;
     return;
   }
-  rats.emptyTicks++;
-  if (rats.emptyTicks < secondsToTicks(delay)) return;
-  rats.emptyTicks = 0;
+  enemies.emptyTicks++;
+  if (enemies.emptyTicks < secondsToTicks(delay)) return;
+  enemies.emptyTicks = 0;
   const spawn = farthestSpawn(state, content.room.enemySpawns);
-  for (let count = 0; count < size; count++) addRat(state, spawn, content);
+  for (let count = 0; count < size; count++) addEnemy(state, spawn, content);
 }
 
-/** El que está más lejos de todos: así nadie las ve salir encima. */
+/** El que está más lejos de todos: así nadie los ve salir encima. */
 function farthestSpawn({ players }: SimulationState, spawns: readonly Vector[]): Vector {
   let farthest = { x: 0, y: 0 };
   let distance = -1;
@@ -37,17 +38,20 @@ function farthestSpawn({ players }: SimulationState, spawns: readonly Vector[]):
   return farthest;
 }
 
-function addRat({ rats, random }: SimulationState, spawn: Vector, content: GameContent): void {
-  const { rat, groups } = content.enemies;
+function addEnemy({ enemies, random }: SimulationState, spawn: Vector, content: GameContent): void {
+  const { groups } = content.enemies;
+  const { kind } = groups;
+  const { bodyRadius, health } = contentOf({ kind }, content);
   const offset = () => (nextRandom(random) * 2 - 1) * groups.spread;
   const wanted = { x: spawn.x + offset(), y: spawn.y + offset() };
-  rats.alive.push({
-    id: rats.nextId++,
-    position: resolvePosition(spawn, wanted, rat.bodyRadius, roomObstacles(content.room, 0)),
+  enemies.alive.push({
+    id: enemies.nextId++,
+    kind,
+    position: resolvePosition(spawn, wanted, bodyRadius, roomObstacles(content.room, 0)),
     height: 0,
     motion: { type: 'grounded' },
     facing: { x: 0, y: 1 },
-    health: rat.health,
+    health,
     push: { x: 0, y: 0 },
     corrosion: null,
   });

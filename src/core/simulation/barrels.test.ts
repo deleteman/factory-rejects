@@ -71,9 +71,9 @@ describe('un barril rojo', () => {
     const far = pieceAt({ x: 330, y: 170, width: 20, height: 20 });
     const { state, events, light, step } = withBarrels(barrelAt(250), near, far);
     light();
-    state.rats.alive = [ratAt(0, 290, 100), ratAt(1, 400, 100)];
+    state.enemies.alive = [ratAt(0, 290, 100), ratAt(1, 400, 100)];
     step(FUSE);
-    expect(state.rats.alive.map(({ health }) => health)).toEqual([60, 100]);
+    expect(state.enemies.alive.map(({ health }) => health)).toEqual([60, 100]);
     expect(events).toContainEqual({ type: 'coverBroken', cover: 1 });
     expect(state.covers.some(({ index }) => index === 2)).toBe(false);
   });

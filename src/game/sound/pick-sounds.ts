@@ -33,13 +33,13 @@ const SOUND_OF: Readonly<
   explosion: 'explosion',
   coverLit: 'mecha',
   coverBroken: 'cobertura-rota',
-  ratKilled: 'muere-rat',
+  enemyKilled: 'muere-rat',
   playerJoined: 'sumarse',
   playerHit: 'jugador-golpeado',
   playerDown: 'jugador-caido',
   // El tiro que las daña ya suena como golpe.
   coverHit: null,
-  ratHit: null,
+  enemyHit: null,
   // Llega un paso después de la última caída, que ya suena.
   roomRestarted: null,
 };

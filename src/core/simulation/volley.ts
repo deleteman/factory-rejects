@@ -10,7 +10,7 @@ import { rotate, type Vector } from '../math/vector';
 import { nextRandom } from '../random/random';
 import type { PlayerId } from './commands';
 import type { SimulationEvent } from './events';
-import { explode, type RatHit } from './explosions';
+import { explode, type EnemyHit } from './explosions';
 import type { BulletState, HitSource, ShotState, SimulationState } from './simulation-state';
 
 type FlyingPlan = Extract<PlannedProjectile, { type: 'projectile' }>;
@@ -35,10 +35,10 @@ export function openShot(
   return shot;
 }
 
-/** Olvida los disparos a los que no les queda ningún tiro volando, ni ácido en ninguna Rat. */
-export function closeShots({ shots, bullets, rats }: SimulationState): void {
+/** Olvida los disparos a los que no les queda ningún tiro volando, ni ácido en ningún enemigo. */
+export function closeShots({ shots, bullets, enemies }: SimulationState): void {
   const pending = new Set(bullets.map(({ shot }) => shot));
-  for (const { corrosion } of rats.alive) if (corrosion) pending.add(corrosion.source.shot);
+  for (const { corrosion } of enemies.alive) if (corrosion) pending.add(corrosion.source.shot);
   shots.active = shots.active.filter(({ id }) => pending.has(id));
 }
 
@@ -128,17 +128,17 @@ export function launch(
  */
 function release(
   state: SimulationState,
-  { step, facing, hits, shot, ...origin }: Launch & { hits: readonly RatHit[] },
+  { step, facing, hits, shot, ...origin }: Launch & { hits: readonly EnemyHit[] },
   content: GameContent,
 ): { bullets: BulletState[]; events: SimulationEvent[] } {
   const bullets: BulletState[] = [];
   const events: SimulationEvent[] = [];
   for (const on of shot.plan[step]?.triggers ?? []) {
     const matching = hits.filter(({ first, killed }) => (on === 'hit' ? first : killed));
-    for (const { rat, position } of matching) {
+    for (const { enemy, position } of matching) {
       const side = nextRandom(state.random) < 0.5 ? -1 : 1;
       const turned = rotate(facing, side * content.chain.hitTurn);
-      const next = { ...origin, shot, step: step + 1, facing: turned, position, leaving: rat };
+      const next = { ...origin, shot, step: step + 1, facing: turned, position, leaving: enemy };
       const launched = launch(state, next, content);
       bullets.push(...launched.bullets, ...launched.released);
       events.push(...launched.events);
@@ -151,7 +151,7 @@ function release(
 export function releaseFrom(
   state: SimulationState,
   { shot: id, ...source }: HitSource,
-  hit: RatHit,
+  hit: EnemyHit,
   content: GameContent,
 ): { bullets: BulletState[]; events: SimulationEvent[] } {
   const shot = state.shots.active.find((candidate) => candidate.id === id);

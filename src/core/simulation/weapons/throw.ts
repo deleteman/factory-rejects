@@ -6,11 +6,12 @@ import { rotate, type Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import { secondsToTicks } from '../../simulation-constants';
 import { firstHit } from '../bullet-targets';
+import { contentOf } from '../enemies/enemy-kind';
 import type { SimulationEvent } from '../events';
 import { addBullets } from '../shooting';
 import type {
   PlayerState,
-  RatState,
+  EnemyState,
   SimulationState,
   ThrownWeaponState,
   WeaponState,
@@ -83,12 +84,13 @@ export function advanceThrown(state: SimulationState, content: GameContent): Sim
   return events;
 }
 
-/** Avanza un paso. Si llegó, o tocó una pared o una Rat, devuelve a qué altura explota. */
+/** Avanza un paso. Si llegó, o tocó una pared o un enemigo, devuelve a qué altura explota. */
 function flyOneStep(
-  { rats }: SimulationState,
+  { enemies }: SimulationState,
   weapon: ThrownWeaponState,
-  { throwing, room, players, enemies }: GameContent,
+  content: GameContent,
 ): number | null {
+  const { throwing, room, players } = content;
   const { distance, duration, arc, radius } = throwing;
   const { position: from, facing } = weapon;
   const total = secondsToTicks(duration);
@@ -103,18 +105,27 @@ function flyOneStep(
   const progress = weapon.ticks / total;
   weapon.height =
     weapon.from + (weapon.to - weapon.from) * progress + 4 * arc * progress * (1 - progress);
-  const touched = nearestRat(rats.alive, weapon.position, radius + enemies.rat.bodyRadius);
+  const touched = touchedEnemy(
+    enemies.alive,
+    weapon.position,
+    (enemy) => radius + contentOf(enemy, content).bodyRadius,
+  );
   if (touched) return touched.height;
   return wall || progress >= 1 ? topAt(room, weapon.position, radius) : null;
 }
 
-function nearestRat(rats: readonly RatState[], position: Vector, reach: number): RatState | null {
-  let nearest: RatState | null = null;
-  let distance = reach;
-  for (const rat of rats) {
-    const away = distanceBetween(rat.position, position);
-    if (away >= distance) continue;
-    nearest = rat;
+/** El más cercano de los que alcanza. */
+function touchedEnemy(
+  enemies: readonly EnemyState[],
+  position: Vector,
+  reachOf: (enemy: EnemyState) => number,
+): EnemyState | null {
+  let nearest: EnemyState | null = null;
+  let distance = Infinity;
+  for (const enemy of enemies) {
+    const away = distanceBetween(enemy.position, position);
+    if (away >= distance || away >= reachOf(enemy)) continue;
+    nearest = enemy;
     distance = away;
   }
   return nearest;

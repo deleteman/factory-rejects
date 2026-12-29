@@ -1,11 +1,14 @@
 {
-  "rat": {
-    "health": 20,
-    "damage": 10,
-    "runSpeed": 120,
-    "bodyRadius": 8,
-    "body": { "width": 20, "height": 26 },
-    "hop": { "warning": 0.5, "duration": 0.4, "height": 30 }
+  "kinds": {
+    "rat": {
+      "health": 20,
+      "bodyRadius": 8,
+      "body": { "width": 20, "height": 26 },
+      "runSpeed": 120,
+      "hop": { "warning": 0.5, "duration": 0.4, "height": 30 },
+      "touch": { "damage": 10 },
+      "crushable": true
+    }
   },
-  "groups": { "size": 6, "delay": 1.5, "spread": 24 }
+  "groups": { "kind": "rat", "size": 6, "delay": 1.5, "spread": 24 }
 }

@@ -10,10 +10,10 @@ const REPEATED = { bounces: 0, homingRange: 0 };
 function fireOnce(slots: string[], weapon: string[]) {
   const game = shooter({ slots, weapon });
   const { state, events, step, fire } = game;
-  state.rats.alive = [ratAt(0, 220, 1000)];
+  state.enemies.alive = [ratAt(0, 220, 1000)];
   events.length = 0;
   fire();
-  const isHit = () => events.some(({ type }) => type === 'ratHit');
+  const isHit = () => events.some(({ type }) => type === 'enemyHit');
   const hitRat = () => {
     for (let tick = 0; tick < 30 && !isHit(); tick++) step();
     // Los dos del abanico pueden pegar con un paso de diferencia.

@@ -79,7 +79,7 @@ describe('partida grabada', () => {
     const [player] = state.players;
     if (!player) throw new Error('El jugador no se sumó');
     arm(player, { slots: ['double', 'magnet', 'onKill'], weapon: ['acid', 'blast'] });
-    const isCorroded = () => state.rats.alive.some(({ corrosion }) => corrosion);
+    const isCorroded = () => state.enemies.alive.some(({ corrosion }) => corrosion);
     for (let tick = 0; tick < 600 && !(isCorroded() && state.bullets.length > 0); tick++) {
       stepSimulation(state, commands, fight);
     }

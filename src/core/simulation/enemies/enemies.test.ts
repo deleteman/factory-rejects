@@ -6,7 +6,7 @@ import type { Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import type { PlayerId, SimulationCommand } from '../commands';
 import type { SimulationEvent } from '../events';
-import { createSimulation, type RatState } from '../simulation-state';
+import { createSimulation, type EnemyState } from '../simulation-state';
 import { stepSimulation } from '../step-simulation';
 import { withoutShooting } from '../test-shooter';
 
@@ -50,8 +50,9 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
     // Acá no importa si lastiman: eso está en health.test.ts.
     player.safeTicks = 1_000_000;
   });
-  state.rats.alive = rats.map((position, id) => ({
+  state.enemies.alive = rats.map((position, id) => ({
     id,
+    kind: 'rat',
     position: { ...position },
     height: 0,
     motion: { type: 'grounded' },
@@ -60,7 +61,7 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
     push: STILL,
     corrosion: null,
   }));
-  state.rats.nextId = rats.length;
+  state.enemies.nextId = rats.length;
   type Controls = Partial<Extract<SimulationCommand, { type: 'control' }>>;
   const step = (ticks = 1, controls: Controls = {}): SimulationEvent[] => {
     const idle = {
@@ -83,8 +84,8 @@ function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize
     if (!found) throw new Error('Falta un jugador');
     return found;
   };
-  const rat = (index = 0): RatState => {
-    const found = state.rats.alive[index];
+  const rat = (index = 0): EnemyState => {
+    const found = state.enemies.alive[index];
     if (!found) throw new Error('Falta una Rat');
     return found;
   };
@@ -146,7 +147,7 @@ describe('perseguir', () => {
     const rats = Array.from({ length: 6 }, (_rat, index) => ({ x: 100 + index, y: 180 }));
     const { state, step } = fight({ rats });
     step(300);
-    const { alive } = state.rats;
+    const { alive } = state.enemies;
     for (const [index, first] of alive.entries()) {
       for (const second of alive.slice(index + 1)) {
         expect(distanceBetween(first.position, second.position)).toBeGreaterThan(10);
@@ -228,15 +229,15 @@ describe('los clavos', () => {
     const { state, step } = fight({ players: [{ x: 100, y: 180 }], rats: [{ x: 400, y: 180 }] });
     const events = step(60, shoot);
     expect(events).toMatchObject([
-      { type: 'ratHit', rat: 0 },
-      { type: 'ratKilled', rat: 0, cause: 'shot', height: 0 },
+      { type: 'enemyHit', enemy: 0 },
+      { type: 'enemyKilled', enemy: 0, cause: 'shot', height: 0 },
     ]);
-    expect(state.rats.alive).toEqual([]);
+    expect(state.enemies.alive).toEqual([]);
   });
 
   it('le pega a la que ya está encima', () => {
     const { step } = fight({ players: [{ x: 100, y: 180 }], rats: [{ x: 106, y: 180 }] });
-    expect(step(1, shoot)).toEqual([{ type: 'ratHit', rat: 0 }]);
+    expect(step(1, shoot)).toEqual([{ type: 'enemyHit', enemy: 0 }]);
   });
 
   it('una caja en el medio la cubre', () => {
@@ -262,7 +263,7 @@ describe('los clavos', () => {
       room: platformAround(100),
     });
     player().height = PLATFORM;
-    expect(step(20, shoot)).toContainEqual({ type: 'ratHit', rat: 0 });
+    expect(step(20, shoot)).toContainEqual({ type: 'enemyHit', enemy: 0 });
   });
 
   it.each([
@@ -277,7 +278,7 @@ describe('los clavos', () => {
     rat().height = PLATFORM;
     step(jumpTicks, { aim: RIGHT, jump: true });
     const events = step(1, shoot).concat(step(18, { aim: RIGHT }));
-    expect(events.filter(({ type }) => type === 'ratHit')).toHaveLength(hits);
+    expect(events.filter(({ type }) => type === 'enemyHit')).toHaveLength(hits);
   });
 
   it('pasa de largo si en la pantalla no se cruzan', () => {
@@ -297,10 +298,10 @@ describe('aplastar', () => {
     });
     const events = step(27, { jump: true });
     expect(events).toMatchObject([
-      { type: 'ratKilled', rat: 0, cause: 'crushed' },
-      { type: 'ratKilled', rat: 1, cause: 'crushed' },
+      { type: 'enemyKilled', enemy: 0, cause: 'crushed' },
+      { type: 'enemyKilled', enemy: 1, cause: 'crushed' },
     ]);
-    expect(state.rats.alive.map(({ id }) => id)).toEqual([2]);
+    expect(state.enemies.alive.map(({ id }) => id)).toEqual([2]);
   });
 
   it('subiendo no: recién al caer', () => {
@@ -317,7 +318,7 @@ describe('aplastar', () => {
     });
     player().height = PLATFORM;
     const events = step(40, { move: RIGHT });
-    expect(events).toMatchObject([{ type: 'ratKilled', cause: 'crushed' }]);
+    expect(events).toMatchObject([{ type: 'enemyKilled', cause: 'crushed' }]);
   });
 
   it('aterrizar en una plataforma no alcanza a la que está abajo, contra el borde', () => {
@@ -336,9 +337,9 @@ describe('los grupos', () => {
   it('llega un grupo 1,5 segundos después de que hay alguien', () => {
     const { state, step } = fight({ groupSize: 6 });
     step(88);
-    expect(state.rats.alive).toEqual([]);
+    expect(state.enemies.alive).toEqual([]);
     step();
-    expect(state.rats.alive).toHaveLength(6);
+    expect(state.enemies.alive).toHaveLength(6);
   });
 
   it('sale del punto más lejano, y cada una en un lugar distinto', () => {
@@ -348,7 +349,7 @@ describe('los grupos', () => {
     ];
     const { state, step } = fight({ groupSize: 6, room: { enemySpawns } });
     step(89);
-    const { alive } = state.rats;
+    const { alive } = state.enemies;
     for (const { position } of alive) {
       expect(Math.abs(position.x - 60)).toBeLessThanOrEqual(24);
       expect(Math.abs(position.y - 300)).toBeLessThanOrEqual(24);
@@ -359,16 +360,16 @@ describe('los grupos', () => {
   it('al morir todas viene otro, con números nuevos', () => {
     const { state, step } = fight({ groupSize: 2 });
     step(89);
-    state.rats.alive = [];
+    state.enemies.alive = [];
     step(89);
-    expect(state.rats.alive).toEqual([]);
+    expect(state.enemies.alive).toEqual([]);
     step();
-    expect(state.rats.alive.map(({ id }) => id)).toEqual([2, 3]);
+    expect(state.enemies.alive.map(({ id }) => id)).toEqual([2, 3]);
   });
 
   it('en cero no viene nadie', () => {
     const { state, step } = fight({ groupSize: 0 });
     step(200);
-    expect(state.rats.alive).toEqual([]);
+    expect(state.enemies.alive).toEqual([]);
   });
 });

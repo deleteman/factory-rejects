@@ -41,7 +41,7 @@ describe('qué suena', () => {
   });
 
   it('el golpe a una Rat no suena dos veces: ya suena el del tiro', () => {
-    expect(heard([{ type: 'ratHit', rat: 1 }]).size).toBe(0);
+    expect(heard([{ type: 'enemyHit', enemy: 1 }]).size).toBe(0);
   });
 });
 

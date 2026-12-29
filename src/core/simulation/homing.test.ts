@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest';
 import type { Build } from '../chain/chain';
 import type { Room } from '../content/room-schema';
 import { vectorLength, type Vector } from '../math/vector';
-import type { RatState } from './simulation-state';
+import type { EnemyState } from './simulation-state';
 import { ratAt, RIGHT, shooter } from './test-shooter';
 
 const magnet = { slots: ['magnet', null, null] };
-const ratIn = (position: Vector, health = 1000): RatState => ({
+const ratIn = (position: Vector, health = 1000): EnemyState => ({
   ...ratAt(0, 0, health),
   position,
 });
 const degreesOf = ({ x, y }: Vector) => (Math.atan2(y, x) * 180) / Math.PI;
 
 /** Dispara una vez a la derecha desde (100, 180), con esas Rats. */
-function shootAt(build: Partial<Build>, rats: RatState[], room: Partial<Room> = {}) {
+function shootAt(build: Partial<Build>, rats: EnemyState[], room: Partial<Room> = {}) {
   const game = shooter(build, room);
-  game.state.rats.alive = rats;
+  game.state.enemies.alive = rats;
   game.events.length = 0;
   game.fire();
   const angle = () => degreesOf(game.state.bullets[0]?.velocity ?? RIGHT);
@@ -30,7 +30,7 @@ describe('Magnet', () => {
     expect(plain.events).toEqual([]);
     const homing = shootAt(magnet, [rat()]);
     homing.step(30);
-    expect(homing.events).toEqual([{ type: 'ratHit', rat: 0 }]);
+    expect(homing.events).toEqual([{ type: 'enemyHit', enemy: 0 }]);
   });
 
   it('dobla de a poco: 270° por segundo, sin cambiar la velocidad', () => {
@@ -80,7 +80,7 @@ describe('Magnet', () => {
     const rats = [ratIn({ x: 200, y: 180 }), { ...ratIn({ x: 280, y: 215 }), id: 1 }];
     const { events, step } = shootAt({ ...magnet, weapon: ['saw'] }, rats);
     step(40);
-    expect(events.map((event) => 'rat' in event && event.rat)).toEqual([0, 1]);
+    expect(events.map((event) => 'enemy' in event && event.enemy)).toEqual([0, 1]);
   });
 
   it('un tiro siempre se termina, aunque nunca alcance a nadie', () => {

@@ -1,12 +1,13 @@
 import type Phaser from 'phaser';
 import { roomObstacles } from '../../core/collision/room-solids';
+import { contentOf } from '../../core/simulation/enemies/enemy-kind';
 import type { SimulationRunner } from '../loop/simulation-runner';
 
 const ABOVE_EVERYTHING = 1_000_000;
 const BODY_COLOR = 0x00ff88;
 const ROOM_COLOR = 0xff3366;
 
-/** Dibuja lo que choca: el cuerpo de cada jugador y cada Rat, las piezas y los límites de la sala. */
+/** Dibuja lo que choca: el cuerpo de cada jugador y cada enemigo, las piezas y los límites de la sala. */
 export class CollisionView {
   visible = false;
   readonly #graphics: Phaser.GameObjects.Graphics;
@@ -27,10 +28,9 @@ export class CollisionView {
       this.#graphics.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
     }
     this.#graphics.lineStyle(1, BODY_COLOR);
-    const { bodyRadius } = content.enemies.rat;
-    for (const rat of this.#runner.state.rats.alive) {
-      const { x, y } = this.#runner.drawRat(rat);
-      this.#graphics.strokeCircle(x, y, bodyRadius);
+    for (const enemy of this.#runner.state.enemies.alive) {
+      const { x, y } = this.#runner.drawEnemy(enemy);
+      this.#graphics.strokeCircle(x, y, contentOf(enemy, content).bodyRadius);
     }
     for (const { id } of this.#runner.state.players) {
       const position = this.#runner.drawPosition(id);

@@ -133,21 +133,25 @@ const coversSchema = z.strictObject({
   explosive: z.strictObject({ ...explosionNumbers, fuse: seconds }),
 });
 
-const ratSchema = z.strictObject({
+/** Un tipo de enemigo: sus números, y qué comportamientos combina. El que falta, no lo tiene. */
+const enemySchema = z.strictObject({
   health: z.number().positive(),
-  /** Lo que saca al tocar a un jugador. */
-  damage: z.number().positive(),
-  runSpeed: pixelsPerSecond,
   /** Lo que ocupa en el piso. */
   bodyRadius: pixels,
-  /** Lo que se ve de ella, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
+  /** Lo que se ve de él, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
   body: z.strictObject({ width: pixels, height: pixels }),
+  runSpeed: pixelsPerSecond,
   /** El brinco para subirse a algo, con su aviso. */
   hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
+  /** Lastima al que toca. */
+  touch: z.strictObject({ damage: z.number().positive() }).optional(),
+  /** Muere si le caen encima. */
+  crushable: z.literal(true).optional(),
 });
 
 /** Provisorio, hasta que la fase 4 traiga las oleadas: al morir todas, llega otro grupo. */
 const groupsSchema = z.strictObject({
+  kind: z.string(),
   /** En cero, no viene nadie. */
   size: z.int().nonnegative(),
   delay: seconds,
@@ -226,7 +230,7 @@ export const contentFiles = {
   covers: { file: 'coberturas.json', schema: coversSchema },
   enemies: {
     file: 'enemigos.json',
-    schema: z.strictObject({ rat: ratSchema, groups: groupsSchema }),
+    schema: z.strictObject({ kinds: z.record(z.string(), enemySchema), groups: groupsSchema }),
   },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
   throwing: { file: 'tirar.json', schema: throwSchema },
@@ -245,7 +249,12 @@ export const contentSchema = z
     throwing: contentFiles.throwing.schema,
     room: contentFiles.room.schema,
   })
-  .superRefine(({ players, pieces, floorWeapons }, context) => {
+  .superRefine(({ players, pieces, enemies, floorWeapons }, context) => {
+    const { kind } = enemies.groups;
+    if (!Object.hasOwn(enemies.kinds, kind)) {
+      const path = ['enemies', 'groups', 'kind'];
+      context.addIssue({ code: 'custom', path, message: `no existe el enemigo ${kind}` });
+    }
     const { slots, weapons } = players.startingBuild;
     const lists = [
       { part: ['players', 'startingBuild', 'slots'], names: slots },
@@ -272,4 +281,4 @@ export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
 export type CorrosionContent = z.infer<typeof corrosionSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;
-export type RatContent = GameContent['enemies']['rat'];
+export type EnemyContent = GameContent['enemies']['kinds'][string];

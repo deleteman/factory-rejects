@@ -5,7 +5,7 @@ import { testContent } from '../content/test-content';
 import { createRandom, nextRandom, type RandomState } from '../random/random';
 import { advanceFuses } from './barrels';
 import type { SimulationEvent } from './events';
-import { advanceCorrosion } from './rats/corrosion';
+import { advanceCorrosion } from './enemies/corrosion';
 import { advanceBullets, MAX_BULLETS, shoot } from './shooting';
 import { crowdedRoom, randomBuild, randomRats } from './test-random';
 import { shooter } from './test-shooter';
@@ -21,7 +21,7 @@ function playShot(build: Build, random: RandomState) {
   const { state, player } = shooter(build, crowdedRoom);
   const angle = nextRandom(random) * 2 * Math.PI;
   player.facing = { x: Math.cos(angle), y: Math.sin(angle) };
-  state.rats.alive = randomRats(random);
+  state.enemies.alive = randomRats(random);
   const seen = new Set<object>();
   let explosions = 0;
   let hits = 0;
@@ -57,7 +57,7 @@ it(
       expect(fired, chain).toBeGreaterThan(0);
       expect(executed, chain).toBeLessThanOrEqual(MAX_EXECUTIONS);
       // Un número roto se guardaría como `null`.
-      expect(JSON.stringify(state.rats.alive), chain).not.toMatch(/"(x|y|health)":null/);
+      expect(JSON.stringify(state.enemies.alive), chain).not.toMatch(/"(x|y|health)":null/);
       if (executed === MAX_EXECUTIONS) atTheLimit++;
     }
     // Si casi ninguna llegara al tope, esto no lo estaría probando.

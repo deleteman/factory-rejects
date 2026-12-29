@@ -3,11 +3,11 @@ import type { BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import { vectorLength, type Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
-import { firstHit, firstRat, grow, isInside, targetsNow } from './bullet-targets';
+import { firstHit, firstEnemy, grow, isInside, targetsNow } from './bullet-targets';
 import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
 import { steer } from './homing';
-import { corrode, damageRat, ratTarget } from './rats/rat-damage';
+import { corrode, damageEnemy, enemyTarget } from './enemies/enemy-damage';
 import { activeWeapon, buildOf, cooldownTicks } from './weapons/weapons';
 import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
 import { closeShots, launch, openShot, planWith, releaseFrom } from './volley';
@@ -124,10 +124,10 @@ function sourceOf(bullet: BulletState): HitSource {
   return { shot, step, height, overCovers, overPlatforms, facing: directionOf(bullet) };
 }
 
-/** Si ya terminó de atravesar a la Rat de la que salió, le puede volver a pegar. */
-function finishLeaving({ rats }: SimulationState, bullet: BulletState, content: GameContent) {
-  const rat = rats.alive.find(({ id }) => id === bullet.leaving);
-  const area = rat && grow(ratTarget(rat, bullet, content), bullet.radius);
+/** Si ya terminó de atravesar al enemigo del que salió, le puede volver a pegar. */
+function finishLeaving({ enemies }: SimulationState, bullet: BulletState, content: GameContent) {
+  const enemy = enemies.alive.find(({ id }) => id === bullet.leaving);
+  const area = enemy && grow(enemyTarget(enemy, bullet, content), bullet.radius);
   if (!area || !isInside(bullet.position, area)) bullet.leaving = null;
 }
 
@@ -141,31 +141,31 @@ function moveBullet(
   const events: SimulationEvent[] = [];
   const released: BulletState[] = [];
   let left = distance;
-  // Cada vuelta gasta un rebote o atraviesa a otra Rat, así que siempre termina.
+  // Cada vuelta gasta un rebote o atraviesa a otro enemigo, así que siempre termina.
   for (;;) {
     const from = bullet.position;
     const to = { x: from.x + left.x, y: from.y + left.y };
     const hit = firstHit(targetsNow(state, content, bullet), (area) => entryInto(from, to, area));
-    const ratHit = firstRat(state, bullet, to, content);
-    if (ratHit && (!hit || ratHit.at < hit.at)) {
-      const { rat } = ratHit.target;
-      bullet.position = { x: from.x + left.x * ratHit.at, y: from.y + left.y * ratHit.at };
+    const enemyHit = firstEnemy(state, bullet, to, content);
+    if (enemyHit && (!hit || enemyHit.at < hit.at)) {
+      const { enemy } = enemyHit.target;
+      bullet.position = { x: from.x + left.x * enemyHit.at, y: from.y + left.y * enemyHit.at };
       const source = sourceOf(bullet);
       const { x, y } = source.facing;
       const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
-      const event = damageRat(state, rat, { damage, push });
+      const event = damageEnemy(state, enemy, { damage, push });
       events.push(event, ...impactOf(state, bullet));
-      const killed = event.type === 'ratKilled';
-      if (bullet.corrosion) corrode(rat, bullet.corrosion, source);
+      const killed = event.type === 'enemyKilled';
+      if (bullet.corrosion) corrode(enemy, bullet.corrosion, source);
       const first = !bullet.hasHit;
       bullet.hasHit = true;
-      const ratWasHit = { rat: rat.id, killed, first, position: bullet.position };
-      const next = releaseFrom(state, source, ratWasHit, content);
+      const enemyWasHit = { enemy: enemy.id, killed, first, position: bullet.position };
+      const next = releaseFrom(state, source, enemyWasHit, content);
       events.push(...next.events);
       released.push(...next.bullets);
       if (!bullet.pierces) return { flying: false, events, released };
-      bullet.hits.push(rat.id);
-      left = { x: left.x * (1 - ratHit.at), y: left.y * (1 - ratHit.at) };
+      bullet.hits.push(enemy.id);
+      left = { x: left.x * (1 - enemyHit.at), y: left.y * (1 - enemyHit.at) };
       continue;
     }
     if (!hit) {
@@ -181,7 +181,7 @@ function moveBullet(
     events.push(...impactOf(state, bullet));
     if (bullet.bounces === 0) return { flying: false, events, released };
     bullet.bounces--;
-    // De vuelta, les puede pegar otra vez a las que ya atravesó.
+    // De vuelta, les puede pegar otra vez a los que ya atravesó.
     bullet.hits = [];
     const turn = bounceOff(from, to, area);
     const { velocity } = bullet;

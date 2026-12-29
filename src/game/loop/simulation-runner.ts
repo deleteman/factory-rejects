@@ -9,7 +9,7 @@ import {
   type BulletState,
   type FloorWeaponState,
   type PlayerState,
-  type RatState,
+  type EnemyState,
   type SimulationState,
   type ThrownWeaponState,
 } from '../../core/simulation/simulation-state';
@@ -29,7 +29,7 @@ export interface DrawPosition extends Vector {
   moving: boolean;
 }
 
-type Body = PlayerState | RatState | FloorWeaponState | ThrownWeaponState;
+type Body = PlayerState | EnemyState | FloorWeaponState | ThrownWeaponState;
 
 interface RunnerOptions {
   seed: number;
@@ -69,7 +69,7 @@ export class SimulationRunner {
 
   /**
    * Cambia la sala sin cortar la partida. Las coberturas vuelven enteras, porque pueden ser
-   * otras, y las Rats y las armas del piso se van, porque donde estaban puede haber una pared.
+   * otras, y los enemigos y las armas del piso se van, porque donde estaban puede haber una pared.
    */
   changeRoom(room: Room): void {
     this.content = { ...this.content, room };
@@ -77,7 +77,7 @@ export class SimulationRunner {
     this.state.floorWeapons.lying = [];
     this.state.thrown = [];
     this.state.keptPieces = [];
-    this.removeRats();
+    this.removeEnemies();
   }
 
   /** Lo que lleva un jugador, con las armas cargadas. Los tiros que ya salieron no cambian. */
@@ -89,10 +89,10 @@ export class SimulationRunner {
     if (player.weapons[active]) player.active = active;
   }
 
-  /** Saca las que hay. Si el contenido lo permite, después llega otro grupo. */
-  removeRats(): void {
-    this.state.rats.alive = [];
-    this.state.rats.emptyTicks = 0;
+  /** Saca los que hay. Si el contenido lo permite, después llega otro grupo. */
+  removeEnemies(): void {
+    this.state.enemies.alive = [];
+    this.state.enemies.emptyTicks = 0;
   }
 
   /** Avanza lo que haya pasado desde el último cuadro y devuelve los eventos de esos pasos. */
@@ -124,8 +124,8 @@ export class SimulationRunner {
     return player && this.#drawBody(player);
   }
 
-  drawRat(rat: RatState): DrawPosition {
-    return this.#drawBody(rat);
+  drawEnemy(enemy: EnemyState): DrawPosition {
+    return this.#drawBody(enemy);
   }
 
   drawWeapon(weapon: FloorWeaponState | ThrownWeaponState): DrawPosition {
@@ -165,8 +165,8 @@ export class SimulationRunner {
   }
 
   #step(): SimulationEvent[] {
-    const { players, rats, floorWeapons, thrown } = this.state;
-    for (const body of [...players, ...rats.alive, ...floorWeapons.lying, ...thrown]) {
+    const { players, enemies, floorWeapons, thrown } = this.state;
+    for (const body of [...players, ...enemies.alive, ...floorWeapons.lying, ...thrown]) {
       this.#previousPositions.set(body, { ...body.position, height: body.height });
     }
     for (const bullet of this.state.bullets) {

@@ -11,13 +11,13 @@ import type { FloorWeaponState, PlayerState, SimulationState } from '../simulati
 import { throwWeapon } from './throw';
 import { activeWeapon, readyWeapon } from './weapons';
 
-type RatKilled = Extract<SimulationEvent, { type: 'ratKilled' }>;
+type EnemyKilled = Extract<SimulationEvent, { type: 'enemyKilled' }>;
 
 /** Un rebote más lento que esto, en píxeles por segundo, no se nota: se queda quieta. */
 const RESTING_SPEED = 30;
 
 /**
- * Provisorio, hasta que la fase 4 traiga el director: pasada la espera, la próxima Rat que muere suelta
+ * Provisorio, hasta que la fase 4 traiga el director: pasada la espera, el próximo enemigo que muere suelta
  * un arma. Cada jugador en pie hace correr la espera, así a cada uno le toca lo mismo.
  */
 export function dropWeapons(
@@ -29,7 +29,7 @@ export function dropWeapons(
   const { interval } = content.floorWeapons;
   floorWeapons.waitedTicks += standing(state.players).length;
   if (floorWeapons.waitedTicks < secondsToTicks(interval)) return;
-  const killed = events.find((event): event is RatKilled => event.type === 'ratKilled');
+  const killed = events.find((event): event is EnemyKilled => event.type === 'enemyKilled');
   if (!killed) return;
   floorWeapons.waitedTicks = 0;
   addFloorWeapon(state, createFloorWeapon(state, killed, content), content);
@@ -48,7 +48,7 @@ function addFloorWeapon(
 
 function createFloorWeapon(
   { random }: SimulationState,
-  { position, height }: RatKilled,
+  { position, height }: EnemyKilled,
   content: GameContent,
 ): Omit<FloorWeaponState, 'id'> {
   const { launch, spread } = content.floorWeapons.fall;

@@ -75,11 +75,11 @@ export interface BulletState {
   corrosion: CorrosionContent | null;
   /** Si sigue de largo después de pegarle a un enemigo. */
   pierces: boolean;
-  /** Las Rats que atravesó desde el último rebote: no les vuelve a pegar hasta el próximo. */
+  /** Los enemigos que atravesó desde el último rebote: no les vuelve a pegar hasta el próximo. */
   hits: number[];
-  /** Si ya le pegó a alguna: On Hit actúa solo la primera vez. */
+  /** Si ya le pegó a alguno: On Hit actúa solo la primera vez. */
   hasHit: boolean;
-  /** A cuántos píxeles busca Rats para doblar hacia ellas. En cero, no busca. */
+  /** A cuántos píxeles busca enemigos para doblar hacia ellos. En cero, no busca. */
   homingRange: number;
   /** Cuántos grados por segundo puede doblar. */
   homingTurn: number;
@@ -88,11 +88,11 @@ export interface BulletState {
   /** De qué disparo es, y qué paso de su plan. */
   shot: number;
   step: number;
-  /** La Rat de la que salió, hasta que termina de atravesarla: mientras tanto no le pega. */
+  /** El enemigo del que salió, hasta que termina de atravesarlo: mientras tanto no le pega. */
   leaving: number | null;
 }
 
-/** Una ejecución de la cadena que todavía tiene tiros volando, o ácido en alguna Rat. */
+/** Una ejecución de la cadena que todavía tiene tiros volando, o ácido en algún enemigo. */
 export interface ShotState {
   /** No se repite en toda la partida. */
   id: number;
@@ -114,7 +114,7 @@ export interface CoverState {
 }
 
 /** `warning` es el aviso antes del brinco: se agacha y no camina. */
-export type RatMotion =
+export type EnemyMotion =
   | { type: 'grounded' }
   | { type: 'warning'; ticks: number }
   | { type: 'airborne'; ticks: number; from: number }
@@ -129,7 +129,7 @@ export interface HitSource extends Pick<
   facing: Vector;
 }
 
-/** El ácido de una Rat: pierde `damage` cada segundo. */
+/** El ácido de un enemigo: pierde `damage` cada segundo. */
 export interface CorrosionState {
   damage: number;
   bitesLeft: number;
@@ -139,27 +139,29 @@ export interface CorrosionState {
   source: HitSource;
 }
 
-export interface RatState {
+export interface EnemyState {
   /** No se repite en toda la partida. */
   id: number;
+  /** Su tipo, con el nombre que lleva en el contenido. */
+  kind: string;
   /** Centro del cuerpo, en los pies. */
   position: Vector;
   height: number;
-  motion: RatMotion;
+  motion: EnemyMotion;
   /** Hacia dónde mira, con largo 1. */
   facing: Vector;
   health: number;
-  /** Lo que le falta recorrer de un empujón. Mientras tanto no persigue. */
+  /** Lo que le falta recorrer de un empujón. Mientras tanto no camina. */
   push: Vector;
   corrosion: CorrosionState | null;
 }
 
-export interface RatsState {
-  /** Las vivas, de la más vieja a la más nueva. */
-  alive: RatState[];
-  /** El número de la próxima. */
+export interface EnemiesState {
+  /** Los vivos, del más viejo al más nuevo. */
+  alive: EnemyState[];
+  /** El número del próximo. */
   nextId: number;
-  /** Hace cuántos pasos que no queda ninguna. */
+  /** Hace cuántos pasos que no queda ninguno. */
   emptyTicks: number;
 }
 
@@ -230,7 +232,7 @@ export interface SimulationState {
   };
   /** Solo las dañadas: las demás están enteras. */
   covers: CoverState[];
-  rats: RatsState;
+  enemies: EnemiesState;
   floorWeapons: {
     /** De la más vieja a la más nueva. */
     lying: FloorWeaponState[];
@@ -255,7 +257,7 @@ export function createSimulation(seed: number): SimulationState {
     bullets: [],
     shots: { active: [], nextId: 0 },
     covers: [],
-    rats: { alive: [], nextId: 0, emptyTicks: 0 },
+    enemies: { alive: [], nextId: 0, emptyTicks: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },
     thrown: [],
     keptPieces: [],

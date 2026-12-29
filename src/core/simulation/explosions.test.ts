@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { testContent } from '../content/test-content';
+import { contentOf } from './enemies/enemy-kind';
 import { ratAt, RIGHT, shooter } from './test-shooter';
 import { createPlayer } from './health';
 
@@ -8,7 +9,7 @@ const HAND = testContent.players.handHeight;
 /** De la mano del jugador a la punta del arma. */
 const BLAST_X = 100 + MUZZLE;
 const REACH = 40;
-const BODY = testContent.enemies.rat.body;
+const BODY = contentOf({ kind: 'rat' }, testContent).body;
 
 /** Los números de Blast en las pruebas: 15 de daño, 40 de radio y 32 de empujón. */
 function blaster(...weapon: string[]) {
@@ -30,18 +31,18 @@ describe('Blast', () => {
   it('daña a todas las que alcanza, y no a las demás', () => {
     const { state, fire } = blaster('blast');
     const edge = BLAST_X + REACH + BODY.width / 2;
-    state.rats.alive = [ratAt(0, 150), ratAt(1, edge - 1), ratAt(2, edge + 1)];
+    state.enemies.alive = [ratAt(0, 150), ratAt(1, edge - 1), ratAt(2, edge + 1)];
     fire();
-    expect(state.rats.alive.map(({ health }) => health)).toEqual([5, 5, 20]);
+    expect(state.enemies.alive.map(({ health }) => health)).toEqual([5, 5, 20]);
   });
 
   it('después de un clavo con On Hit, estalla donde pegó y también daña a esa', () => {
     const { state, events, step, fire } = blaster('nail', 'onHit', 'blast');
-    state.rats.alive = [ratAt(0, 250, 100)];
+    state.enemies.alive = [ratAt(0, 250, 100)];
     fire();
     step(15);
-    expect(events.map(({ type }) => type)).toEqual(['ratHit', 'explosion', 'ratHit']);
-    expect(state.rats.alive[0]?.health).toBe(100 - 10 - 15);
+    expect(events.map(({ type }) => type)).toEqual(['enemyHit', 'explosion', 'enemyHit']);
+    expect(state.enemies.alive[0]?.health).toBe(100 - 10 - 15);
   });
 
   it('con Double y Bounce, cada clavo explota por su lado', () => {
@@ -49,13 +50,13 @@ describe('Blast', () => {
       slots: ['double', 'bounce', null],
       weapon: ['nail', 'onHit', 'blast'],
     });
-    state.rats.alive = [ratAt(0, 200, 100)];
+    state.enemies.alive = [ratAt(0, 200, 100)];
     events.length = 0;
     fire();
     expect(state.bullets.map(({ bounces }) => bounces)).toEqual([3, 3]);
     step(15);
     expect(events.filter(({ type }) => type === 'explosion')).toHaveLength(2);
-    expect(state.rats.alive[0]?.health).toBe(100 - 2 * (10 + 15));
+    expect(state.enemies.alive[0]?.health).toBe(100 - 2 * (10 + 15));
   });
 
   it('no abre el abanico: el clavo que sale con ella va derecho', () => {
@@ -118,7 +119,7 @@ describe('las explosiones y los jugadores', () => {
 describe('disparadores en una explosión', () => {
   it('On Hit actúa una sola vez, desde la más cercana', () => {
     const { state, fire } = blaster('blast', 'onHit', 'nail');
-    state.rats.alive = [ratAt(0, 160), ratAt(1, 140), ratAt(2, 150)];
+    state.enemies.alive = [ratAt(0, 160), ratAt(1, 140), ratAt(2, 150)];
     fire();
     expect(state.bullets).toHaveLength(1);
     // El centro de lo que se ve de ella, a la altura de la mano.
@@ -128,7 +129,7 @@ describe('disparadores en una explosión', () => {
 
   it('On Kill actúa con cada baja', () => {
     const { state, fire } = blaster('blast', 'onKill', 'nail');
-    state.rats.alive = [ratAt(0, 160, 10), ratAt(1, 140, 10), ratAt(2, 150, 100)];
+    state.enemies.alive = [ratAt(0, 160, 10), ratAt(1, 140, 10), ratAt(2, 150, 100)];
     fire();
     expect(state.bullets.map(({ leaving }) => leaving)).toEqual([1, 0]);
   });
@@ -143,7 +144,7 @@ describe('disparadores en una explosión', () => {
   it('una reacción en cadena respeta el tope de 64', () => {
     const doubles = ['double', 'double', 'double', 'double', 'double'];
     const { state, events, fire } = blaster(...doubles, 'blast', 'onHit', ...doubles, 'blast');
-    state.rats.alive = [ratAt(0, 140, 100_000)];
+    state.enemies.alive = [ratAt(0, 140, 100_000)];
     fire();
     expect(events.filter(({ type }) => type === 'explosion')).toHaveLength(64);
   });
@@ -159,7 +160,7 @@ it('un clavo con Bounce antes de On Hit rebota en la pared, y explota al pegarle
   step(8);
   expect(state.bullets).toMatchObject([{ velocity: { x: -600, y: 0 }, bounces: 2 }]);
   expect(events).toEqual([]);
-  state.rats.alive = [ratAt(0, 140, 100)];
+  state.enemies.alive = [ratAt(0, 140, 100)];
   step(10);
-  expect(events.slice(0, 3).map(({ type }) => type)).toEqual(['ratHit', 'explosion', 'ratHit']);
+  expect(events.slice(0, 3).map(({ type }) => type)).toEqual(['enemyHit', 'explosion', 'enemyHit']);
 });

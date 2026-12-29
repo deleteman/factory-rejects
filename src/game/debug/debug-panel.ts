@@ -138,11 +138,11 @@ class DebugPanel {
         this.#collisions.visible = collisions.checked;
       },
     });
-    const rats = element('input', {
+    const enemies = element('input', {
       type: 'checkbox',
       checked: this.#groupSize > 0,
       onchange: () => {
-        this.#toggleRats(rats.checked);
+        this.#toggleEnemies(enemies.checked);
       },
     });
     return element(
@@ -154,7 +154,7 @@ class DebugPanel {
       this.#pauseButton,
       this.#stepButton,
       element('label', {}, 'Ver colisiones', collisions),
-      element('label', {}, 'Rats', rats),
+      element('label', {}, 'Enemigos', enemies),
       optionField('Sacudida', comfort, 'shake'),
       optionField('Destellos', comfort, 'flash'),
       optionField('Luz de la sala', ambience, 'light'),
@@ -200,15 +200,15 @@ class DebugPanel {
   }
 
   /** Al apagarlas se van también las que ya están. */
-  #toggleRats(on: boolean): void {
+  #toggleEnemies(on: boolean): void {
     const path = 'enemies.groups.size';
     if (!on) {
       this.#groupSize = this.#runner.content.enemies.groups.size;
-      this.#runner.removeRats();
+      this.#runner.removeEnemies();
     }
     const content = withNumber(this.#runner.content, path, on ? this.#groupSize : 0);
     this.#recording.changeContent(content);
-    this.#message.textContent = `${on ? 'Vuelven' : 'Se fueron'} las Rats. Empezó otra grabación.`;
+    this.#message.textContent = `${on ? 'Vuelven' : 'Se fueron'} los enemigos. Empezó otra grabación.`;
   }
 
   #listen(): void {

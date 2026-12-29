@@ -35,6 +35,13 @@ export type SimulationEvent =
     }
   /** La pieza marcada llegó a los slots fijos. `lost` es la que estaba ahí, si había una. */
   | { type: 'pieceEaten'; playerId: PlayerId; piece: string; slot: number; lost: string | null }
-  | { type: 'ratHit'; rat: number }
+  | { type: 'enemyHit'; enemy: number }
   /** Ya no está en el estado: acá va lo que hace falta para mostrar sus huesos. */
-  | { type: 'ratKilled'; rat: number; position: Vector; height: number; cause: 'shot' | 'crushed' };
+  | {
+      type: 'enemyKilled';
+      enemy: number;
+      kind: string;
+      position: Vector;
+      height: number;
+      cause: 'shot' | 'crushed';
+    };

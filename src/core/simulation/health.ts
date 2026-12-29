@@ -1,10 +1,12 @@
 import type { GameContent } from '../content/schemas';
+import type { Vector } from '../math/vector';
 import { distanceBetween } from '../navigation/chase-field';
 import { secondsToTicks } from '../simulation-constants';
+import { contentOf } from './enemies/enemy-kind';
 import type { SimulationEvent } from './events';
 import { pushAway } from './push';
 import { createWeapons } from './weapons/weapons';
-import type { PlayerState, RatState, SimulationState } from './simulation-state';
+import type { PlayerState, SimulationState } from './simulation-state';
 
 export function isDown({ health }: PlayerState): boolean {
   return health <= 0;
@@ -15,34 +17,34 @@ export function standing(players: readonly PlayerState[]): PlayerState[] {
   return players.filter((player) => !isDown(player));
 }
 
-/** Las Rats que tocan a un jugador lo lastiman. Las que le pasan por debajo en un salto, no. */
-export function ratsBite(state: SimulationState, content: GameContent): SimulationEvent[] {
-  const { rat: ratContent } = content.enemies;
-  const reach = content.players.bodyRadius + ratContent.bodyRadius;
+/** Los enemigos que lastiman al tocar. Los que le pasan por debajo en un salto, no. */
+export function touchPlayers(state: SimulationState, content: GameContent): SimulationEvent[] {
   return standing(state.players).flatMap((player) => {
     if (player.safeTicks > 0) return [];
-    const biter = state.rats.alive.find(
-      (rat) =>
-        Math.abs(rat.height - player.height) < ratContent.body.height / 2 &&
-        distanceBetween(rat.position, player.position) < reach,
-    );
-    return biter ? [hurt(state, { player, biter }, content)] : [];
+    for (const enemy of state.enemies.alive) {
+      const { touch, body, bodyRadius } = contentOf(enemy, content);
+      if (!touch || Math.abs(enemy.height - player.height) >= body.height / 2) continue;
+      const reach = content.players.bodyRadius + bodyRadius;
+      if (distanceBetween(enemy.position, player.position) >= reach) continue;
+      return [hurt(state, { player, from: enemy.position, damage: touch.damage }, content)];
+    }
+    return [];
   });
 }
 
-/** El golpe empuja a los dos lados: al jugador, y a todas las que lo rodean, para que pueda salir. */
+/** El golpe empuja a los dos lados: al jugador, y a todos los que lo rodean, para que pueda salir. */
 function hurt(
-  { rats }: SimulationState,
-  { player, biter }: { player: PlayerState; biter: RatState },
-  { players, enemies }: GameContent,
+  { enemies }: SimulationState,
+  { player, from, damage }: { player: PlayerState; from: Vector; damage: number },
+  { players }: GameContent,
 ): SimulationEvent {
   const { protection, push, clearRadius, clearPush } = players.hit;
-  player.health = Math.max(0, player.health - enemies.rat.damage);
+  player.health = Math.max(0, player.health - damage);
   player.safeTicks = secondsToTicks(protection);
-  player.push = pushAway(biter.position, player.position, push);
-  for (const rat of rats.alive) {
-    if (distanceBetween(rat.position, player.position) >= clearRadius) continue;
-    rat.push = pushAway(player.position, rat.position, clearPush);
+  player.push = pushAway(from, player.position, push);
+  for (const enemy of enemies.alive) {
+    if (distanceBetween(enemy.position, player.position) >= clearRadius) continue;
+    enemy.push = pushAway(player.position, enemy.position, clearPush);
   }
   return { type: isDown(player) ? 'playerDown' : 'playerHit', playerId: player.id };
 }
@@ -65,8 +67,8 @@ export function restartWhenAllDown(
   state.bullets = [];
   state.shots.active = [];
   state.covers = [];
-  state.rats.alive = [];
-  state.rats.emptyTicks = 0;
+  state.enemies.alive = [];
+  state.enemies.emptyTicks = 0;
   state.floorWeapons.lying = [];
   state.floorWeapons.waitedTicks = 0;
   state.thrown = [];

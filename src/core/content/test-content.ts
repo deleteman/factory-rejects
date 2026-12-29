@@ -39,16 +39,19 @@ export const testContent: GameContent = {
   chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5, radius: 3 } },
   covers: { health: 40, explosive: { damage: 40, radius: 64, push: 48, fuse: 0.1 } },
   enemies: {
-    rat: {
-      health: 20,
-      damage: 10,
-      runSpeed: 120,
-      bodyRadius: 8,
-      body: { width: 20, height: 26 },
-      hop: { warning: 0.5, duration: 0.4, height: 30 },
+    kinds: {
+      rat: {
+        health: 20,
+        bodyRadius: 8,
+        body: { width: 20, height: 26 },
+        runSpeed: 120,
+        hop: { warning: 0.5, duration: 0.4, height: 30 },
+        touch: { damage: 10 },
+        crushable: true,
+      },
     },
     // Sin Rats: cada prueba que las necesita las pone.
-    groups: { size: 0, delay: 1.5, spread: 24 },
+    groups: { kind: 'rat', size: 0, delay: 1.5, spread: 24 },
   },
   floorWeapons: {
     interval: 15,
