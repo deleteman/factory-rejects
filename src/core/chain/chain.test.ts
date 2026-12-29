@@ -116,14 +116,48 @@ describe('Bounce y Magnet con Blast, que no vuela', () => {
     ]);
   });
 
-  it('no cruzan un disparador', () => {
+  it('si de su lado del disparador vuela algo, no lo cruzan', () => {
+    expect(plan([], ['lava', 'onHit', 'bounce', 'nail'])).toEqual(['1 lava +0 (hit)', '1 nail +3']);
     expect(plan([], ['lava', 'bounce', 'blast', 'onHit', 'nail'])).toEqual([
       '1 lava +3',
       '1 blast +0 (hit)',
       '1 nail +0',
     ]);
-    expect(plan([], ['lava', 'onHit', 'bounce', 'blast'])).toEqual([
-      '1 lava +0 (hit)',
+  });
+
+  it.each([[['lava', 'onHit', 'bounce', 'blast']], [['lava', 'onHit', 'blast', 'bounce']]])(
+    'si no, lo cruzan hacia el anterior que vuela: %s',
+    (weapon) => {
+      expect(plan([], weapon)).toEqual(['1 lava +3 (hit)', '1 blast +0']);
+    },
+  );
+
+  it('el anterior va primero, aunque después del disparador también vuele algo', () => {
+    expect(plan([], ['lava', 'onHit', 'blast', 'bounce', 'onKill', 'nail'])).toEqual([
+      '1 lava +3 (hit)',
+      '1 blast +0 (kill)',
+      '1 nail +0',
+    ]);
+  });
+
+  it('sin ninguno antes que vuele, lo cruzan hacia el siguiente', () => {
+    expect(plan([], ['blast', 'bounce', 'onHit', 'nail'])).toEqual([
+      '1 blast +0 (hit)',
+      '1 nail +3',
+    ]);
+  });
+
+  it('con dos disparadores en el tiro, rebota el tiro', () => {
+    expect(plan(['onHit', null, null], ['lava', 'bounce', 'onKill', 'blast'])).toEqual([
+      '1 lava +3 (hit) (kill)',
+      '1 blast +0',
+    ]);
+  });
+
+  it('si lo que se repite es un Blast, van al anterior que vuela', () => {
+    expect(plan([], ['lava', 'blast', 'onHit', 'bounce'])).toEqual([
+      '1 lava +3',
+      '1 blast +0 (hit)',
       '1 blast +0',
     ]);
   });

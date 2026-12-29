@@ -186,7 +186,7 @@ Algunos chasis traen un defecto, visible en su silueta: dispara también para at
 
 Tres reglas definen cómo se combinan:
 
-- **Modificadores y multiplicadores** se guardan hasta el próximo proyectil de la cadena y se aplican a ese. Si no queda ninguno después, se aplican al anterior. Si antes de ese proyectil hay un disparador, se aplican al anterior, si lo hay. **Bounce y Magnet** solo se aplican a proyectiles que vuelan, así que saltean a Blast: van al próximo que vuele y, si no hay, al anterior, sin cruzar un disparador que ya tenga un proyectil antes.
+- **Modificadores y multiplicadores** se guardan hasta el próximo proyectil de la cadena y se aplican a ese. Si no queda ninguno después, se aplican al anterior. Si antes de ese proyectil hay un disparador, se aplican al anterior, si lo hay. **Bounce y Magnet** solo se aplican a proyectiles que vuelan, así que saltean a Blast. Buscan primero uno que vuele de su lado del disparador. Si no hay, cruzan: van al anterior que vuele y, si no hay, al siguiente. Solo se pierden si en toda la cadena no vuela nada.
 - **Los disparadores se enganchan a un proyectil:** al anterior o, si no hay ninguno antes, al siguiente. Así funcionan también desde un slot fijo.
 - **Si después del disparador no queda ningún proyectil**, repite una vez el que tiene enganchado, solo con los modificadores que vengan después del disparador.
 

@@ -105,6 +105,11 @@ function changesFor({ type }: ProjectilePiece | ExplosionPiece, changes: Changes
   return type === 'projectile' ? changes : withoutFlight(changes);
 }
 
+/** Los que siguen esperando después de que sale: lo del vuelo, si no vuela. */
+function leftBy({ type }: ProjectilePiece | ExplosionPiece, changes: Changes): Changes {
+  return type === 'projectile' ? UNCHANGED : flightOnly(changes);
+}
+
 /** Qué se ejecuta en un disparo: primero los slots fijos y después las piezas del arma. */
 export function planChain(
   { slots, weapon }: Build,
@@ -120,21 +125,25 @@ export function planChain(
   // Lo que espera al próximo proyectil.
   let waiting = UNCHANGED;
   let triggers: Trigger[] = [];
-  /** Desde qué paso se busca al anterior que vuela: no se cruza un disparador. */
-  let sinceTrigger = 0;
-  /** Lo que esperaba es para el último, porque no llegó otro. Lo del vuelo, para el último que vuela. */
-  const giveToLast = (last: PlannedProjectile) => {
-    Object.assign(last, combine(last, withoutFlight(waiting)));
-    const flying = planned.slice(sinceTrigger).findLast(({ type }) => type === 'projectile');
-    if (flying) Object.assign(flying, combine(flying, flightOnly(waiting)));
+  /** Lo que quedó es para el último que vuela, aunque haya que cruzar un disparador. Si no hay, espera. */
+  const giveToLastFlying = () => {
+    const flying = planned.findLast(({ type }) => type === 'projectile');
+    if (!flying) return;
+    Object.assign(flying, combine(flying, waiting));
     waiting = UNCHANGED;
+  };
+  /** Lo que esperaba es para el último, porque no llegó otro. */
+  const giveToLast = (last: PlannedProjectile) => {
+    Object.assign(last, combine(last, changesFor(last, waiting)));
+    waiting = leftBy(last, waiting);
+    giveToLastFlying();
   };
   for (const { name, piece } of pieceList) {
     const last = planned.at(-1);
     if (isExecuted(piece)) {
       // Una explosión no vuela: lo del vuelo sigue esperando a otro.
       planned.push({ ...piece, piece: name, ...changesFor(piece, waiting), triggers });
-      waiting = piece.type === 'projectile' ? UNCHANGED : flightOnly(waiting);
+      waiting = leftBy(piece, waiting);
       triggers = [];
     } else if (piece.type !== 'trigger') {
       waiting = combine(waiting, changesOf(piece));
@@ -142,13 +151,14 @@ export function planChain(
       // Lo de antes del disparador es del tiro, y lo de después es de lo que sale.
       if (last.triggers.length === 0) giveToLast(last);
       last.triggers.push(piece.on);
-      sinceTrigger = planned.length;
     } else triggers.push(piece.on);
   }
   const last = planned.at(-1);
   if (last?.triggers.length) {
     // Un disparador sin otro proyectil para ejecutar repite el suyo, con lo que vino después.
     planned.push({ ...last, ...changesFor(last, waiting), triggers: [] });
+    waiting = leftBy(last, waiting);
+    giveToLastFlying();
   } else if (last) giveToLast(last);
   return planned;
 }

@@ -116,7 +116,7 @@ El GDD ya lo dice así.
 
 **Un modificador no cruza un disparador** (29 dic 2026): lo de antes es del tiro, y lo de después es de lo que sale. `nail`, `bounce`, `onHit`, `blast` saca un clavo que rebota. Si antes no hay ningún proyectil, sí lo cruza, como en `double`, `bounce`, `onHit`, `nail`. El GDD ya lo dice así.
 
-**Bounce y Magnet saltean a Blast** (29 dic 2026), porque no vuela: van al próximo proyectil que vuele y, si no hay, al anterior, sin cruzar un disparador. `lava`, `bounce`, `blast` saca una lava que rebota. El GDD ya lo dice así. Falta que el autor lo pruebe en el juego.
+**Bounce y Magnet saltean a Blast** (29 dic 2026), porque no vuela: van al próximo proyectil que vuele y, si no hay, al anterior. Prefieren uno de su lado del disparador, pero lo cruzan antes que perderse: `lava`, `bounce`, `blast` y `lava`, `onHit`, `bounce`, `blast` sacan una lava que rebota. Un disparador sin nada antes se sigue enganchando al proyectil siguiente (confirmado por el autor). El GDD ya lo dice así. Falta que el autor lo pruebe en el juego.
 
 Blast estalla en la punta del arma o, con un disparador, donde pegó el tiro. Daña a todas las Rats y coberturas que toca su círculo, sin que nada haga de escudo, y corre 32 px a los compañeros (`pieces.blast.push`). A las Rats no las corre. On Hit actúa una vez, con la más cercana, y On Kill con cada baja. Dos Blast en el mismo lugar dañan dos veces, pero se ven como una sola. Bounce no le hace nada, así que lo saltea. Falta que el autor lo juzgue.
 
