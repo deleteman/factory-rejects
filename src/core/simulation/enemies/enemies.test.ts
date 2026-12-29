@@ -27,15 +27,12 @@ interface Setup {
   players?: Vector[];
   rats?: Vector[];
   room?: Partial<Room>;
-  groupSize?: number;
 }
 
 /** Jugadores y Rats en esos lugares, en una sala de 640 × 360. */
-function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {}, groupSize = 0 }: Setup) {
-  const { enemies } = testContent;
+function fight({ players = [{ x: 400, y: 180 }], rats = [], room = {} }: Setup) {
   const content = {
     ...testContent,
-    enemies: { ...enemies, groups: { ...enemies.groups, sizes: { rat: groupSize } } },
     room: { ...testContent.room, ...room },
   };
   const state = createSimulation(1);
@@ -332,46 +329,5 @@ describe('aplastar', () => {
     });
     player().height = PLATFORM;
     expect(step(27, { jump: true })).toEqual([]);
-  });
-});
-
-describe('los grupos', () => {
-  it('llega un grupo 1,5 segundos después de que hay alguien', () => {
-    const { state, step } = fight({ groupSize: 6 });
-    step(88);
-    expect(state.enemies.alive).toEqual([]);
-    step();
-    expect(state.enemies.alive).toHaveLength(6);
-  });
-
-  it('sale del punto más lejano, y cada una en un lugar distinto', () => {
-    const enemySpawns = [
-      { x: 500, y: 180 },
-      { x: 60, y: 300 },
-    ];
-    const { state, step } = fight({ groupSize: 6, room: { enemySpawns } });
-    step(89);
-    const { alive } = state.enemies;
-    for (const { position } of alive) {
-      expect(Math.abs(position.x - 60)).toBeLessThanOrEqual(24);
-      expect(Math.abs(position.y - 300)).toBeLessThanOrEqual(24);
-    }
-    expect(new Set(alive.map(({ position }) => position.x)).size).toBe(6);
-  });
-
-  it('al morir todas viene otro, con números nuevos', () => {
-    const { state, step } = fight({ groupSize: 2 });
-    step(89);
-    state.enemies.alive = [];
-    step(89);
-    expect(state.enemies.alive).toEqual([]);
-    step();
-    expect(state.enemies.alive.map(({ id }) => id)).toEqual([2, 3]);
-  });
-
-  it('en cero no viene nadie', () => {
-    const { state, step } = fight({ groupSize: 0 });
-    step(200);
-    expect(state.enemies.alive).toEqual([]);
   });
 });

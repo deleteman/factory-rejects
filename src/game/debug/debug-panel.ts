@@ -80,7 +80,7 @@ function optionField<Field extends string>(
   return element('label', {}, label, input);
 }
 
-type GroupSizes = GameContent['enemies']['groups']['sizes'];
+type WaveKinds = GameContent['waves']['kinds'];
 
 /** Panel para probar la partida. Solo existe en desarrollo, y se va solo al cerrar la escena. */
 class DebugPanel {
@@ -104,14 +104,14 @@ class DebugPanel {
   readonly #builds: BuildFields;
   readonly #root: HTMLElement;
   readonly #showRoom: ShowRoom;
-  /** Cuántos venían de cada tipo antes de apagarlos. */
-  #groupSizes: GroupSizes;
+  /** Los que venían antes de apagarlos. */
+  #waveKinds: WaveKinds;
   #saveTimeout: number | undefined;
 
   constructor(scene: Phaser.Scene, runner: SimulationRunner, showRoom: ShowRoom) {
     this.#runner = runner;
     this.#showRoom = showRoom;
-    this.#groupSizes = runner.content.enemies.groups.sizes;
+    this.#waveKinds = runner.content.waves.kinds;
     this.#recording = new Recording(runner);
     this.#collisions = new CollisionView(scene, runner);
     this.#builds = new BuildFields((id, loadout) => {
@@ -129,7 +129,11 @@ class DebugPanel {
     this.#pauseButton.textContent = `${paused ? 'Seguir' : 'Pausar'} (${PAUSE_KEY})`;
     this.#stepButton.disabled = !paused;
     const lives = state.players.map((player) => describePlayer(player, this.#runner.content));
-    this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, ...lives].join('\n');
+    const { wave, alive } = state.enemies;
+    const fight = `Oleada ${wave} · quedan ${alive.length}`;
+    this.#status.textContent = [`Paso ${state.tick} · grabados ${seconds} s`, fight, ...lives].join(
+      '\n',
+    );
     this.#builds.update(state.players, this.#runner.content);
     this.#collisions.update();
   }
@@ -151,7 +155,7 @@ class DebugPanel {
     });
     const enemies = element('input', {
       type: 'checkbox',
-      checked: Object.values(this.#groupSizes).some((size) => size > 0),
+      checked: Object.values(this.#waveKinds).some(({ most }) => most > 0),
       onchange: () => {
         this.#toggleEnemies(enemies.checked);
       },
@@ -213,15 +217,16 @@ class DebugPanel {
   /** Al apagarlas se van también las que ya están. */
   #toggleEnemies(on: boolean): void {
     const { content } = this.#runner;
-    const { groups } = content.enemies;
+    const { waves } = content;
     if (!on) {
-      this.#groupSizes = groups.sizes;
+      this.#waveKinds = waves.kinds;
       this.#runner.removeEnemies();
     }
-    const none = Object.fromEntries(Object.keys(groups.sizes).map((kind) => [kind, 0]));
-    const sizes = on ? this.#groupSizes : none;
-    const enemies = { ...content.enemies, groups: { ...groups, sizes } };
-    this.#recording.changeContent({ ...content, enemies });
+    const none = Object.fromEntries(
+      Object.entries(waves.kinds).map(([kind, numbers]) => [kind, { ...numbers, most: 0 }]),
+    );
+    const kinds = on ? this.#waveKinds : none;
+    this.#recording.changeContent({ ...content, waves: { ...waves, kinds } });
     this.#message.textContent = `${on ? 'Vuelven' : 'Se fueron'} los enemigos. Empezó otra grabación.`;
   }
 

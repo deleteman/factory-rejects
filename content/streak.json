@@ -1,8 +1,8 @@
 {
   "sharedWindow": 2,
   "levels": {
-    "x1": { "from": 1, "time": 2.5, "cutTo": 0 },
-    "x2": { "from": 6, "time": 2, "cutTo": 0 },
-    "x3": { "from": 14, "time": 1.5, "cutTo": 6 }
+    "x1": { "from": 1, "time": 2.5, "cutTo": 0, "pieces": { "one": 70, "two": 25, "three": 5 } },
+    "x2": { "from": 6, "time": 2, "cutTo": 0, "pieces": { "one": 35, "two": 50, "three": 15 } },
+    "x3": { "from": 14, "time": 1.5, "cutTo": 6, "pieces": { "one": 15, "two": 45, "three": 40 } }
   }
 }

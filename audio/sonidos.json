@@ -69,6 +69,13 @@
     "pack": "rubberduck-rpg",
     "original": "spell_fire_07.ogg"
   },
+  "oleada": {
+    "volumen": 0.3,
+    "espera": 1,
+    "variacion": 0,
+    "pack": "subspaceaudio-512",
+    "original": "sfx_alarm_loop3.wav"
+  },
   "charco": {
     "volumen": 0.35,
     "espera": 0.1,

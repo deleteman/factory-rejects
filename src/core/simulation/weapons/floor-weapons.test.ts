@@ -8,7 +8,7 @@ import type { SimulationEvent } from '../events';
 import { createSimulation, type FloorWeaponState } from '../simulation-state';
 import { stepSimulation } from '../step-simulation';
 import { ratAt, RIGHT, STILL } from '../test-shooter';
-import { dropWeapons } from './floor-weapons';
+import { dropWeapons } from './drop-weapons';
 
 const FAR = { x: 500, y: 60 };
 const INTERVAL = 15 * 60;
@@ -162,9 +162,9 @@ describe('qué arma cae', () => {
     }
   });
 
-  it('trae 1, 2 o 3 piezas: 60, 30 y 10%', () => {
+  it('sin Streak trae 1, 2 o 3 piezas: 70, 25 y 5%', () => {
     const shares = [1, 2, 3].map((count) => share(({ pieces }) => pieces.length === count));
-    [0.6, 0.3, 0.1].forEach((expected, index) => {
+    [0.7, 0.25, 0.05].forEach((expected, index) => {
       expect(Math.abs((shares[index] ?? 0) - expected)).toBeLessThan(0.03);
     });
     expect(shares.reduce((sum, value) => sum + value, 0)).toBeCloseTo(1);
@@ -173,7 +173,7 @@ describe('qué arma cae', () => {
   it('la cantidad de piezas no depende del chasis', () => {
     for (const name of CHASSIS_NAMES) {
       const single = share(({ chassis, pieces }) => chassis === name && pieces.length === 1);
-      expect(Math.abs(single - 0.2)).toBeLessThan(0.03);
+      expect(Math.abs(single - 0.7 / 3)).toBeLessThan(0.03);
     }
   });
 

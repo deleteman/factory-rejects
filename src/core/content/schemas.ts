@@ -176,6 +176,8 @@ const enemySchema = z.strictObject({
   blastPush: z.number().nonnegative(),
   /** El tamaño del charco que deja. */
   puddle: z.enum(PUDDLE_SIZES),
+  /** De 0 a 1, cuántas veces suelta un arma al morir, además de las que caen cada tanto. */
+  weaponDrop: z.number().min(0).max(1),
   /** El brinco para subirse a algo, con su aviso. */
   hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
   /** Lastima al que toca. */
@@ -221,14 +223,39 @@ const enemySchema = z.strictObject({
   crushable: z.literal(true).optional(),
 });
 
-/** Provisorio, hasta que la fase 4 traiga las oleadas: al morir todas, llega otro grupo. */
-const groupsSchema = z.strictObject({
-  /** Cuántos de cada tipo. Con todos en cero, no viene nadie. */
-  sizes: z.record(z.string(), z.int().nonnegative()),
-  delay: seconds,
-  /** A cuánto del punto de aparición pueden salir, para cada lado. */
-  spread: pixels,
+/** Cuántos vienen de un tipo. Suben de a poco y no terminan nunca. */
+const waveKindSchema = z.strictObject({
+  /** Desde qué oleada vienen. La primera es la 1. */
+  from: z.int().positive(),
+  /** Cuántos vienen en esa. */
+  count: z.number().nonnegative(),
+  /** Cuántos más en cada una de las siguientes. Con 0.5, uno más cada dos oleadas. */
+  growth: z.number().nonnegative(),
+  /** Hasta cuántos, con un jugador. En cero, no vienen. */
+  most: z.int().nonnegative(),
 });
+
+const wavesSchema = z.strictObject({
+  /** La próxima entra cuando quedan estos enemigos, o menos. */
+  enterWith: z.int().nonnegative(),
+  delay: seconds,
+  /** Entre cuántos puntos de aparición se reparte. Usa los más lejanos a los jugadores. */
+  points: z.int().positive(),
+  /** A cuánto del punto pueden salir, para cada lado. */
+  spread: pixels,
+  /** Qué parte más de enemigos trae cada jugador después del primero. */
+  perPlayer: z.number().nonnegative(),
+  kinds: z.record(z.string(), waveKindSchema),
+});
+
+/** De cada tantas armas, cuántas traen una, dos o tres piezas. */
+const pieceChancesSchema = z
+  .strictObject({
+    one: z.number().nonnegative(),
+    two: z.number().nonnegative(),
+    three: z.number().nonnegative(),
+  })
+  .refine(({ one, two, three }) => one + two + three > 0, 'alguna cantidad tiene que poder salir');
 
 /** Del más bajo al más alto. */
 export const STREAK_LEVELS = ['x1', 'x2', 'x3'] as const;
@@ -242,6 +269,8 @@ const streakLevelSchema = z
     time: seconds,
     /** Con cuántas queda si se corta. */
     cutTo: z.int().nonnegative(),
+    /** Las piezas que traen las armas que sueltan sus enemigos. */
+    pieces: pieceChancesSchema,
   })
   .refine(({ from, cutTo }) => cutTo < from, 'cutTo tiene que ser menor que from');
 
@@ -258,19 +287,8 @@ const streakSchema = z.strictObject({
 
 /** Las armas que caen y se agarran. */
 const floorWeaponsSchema = z.strictObject({
-  /** Provisorio, hasta el director de la fase 4: cada cuánto le toca un arma a cada jugador. */
+  /** Cada cuánto cae una por cada jugador en pie, como mucho. */
   interval: seconds,
-  /** De cada tantas armas, cuántas traen una, dos o tres piezas. */
-  pieceChances: z
-    .strictObject({
-      one: z.number().nonnegative(),
-      two: z.number().nonnegative(),
-      three: z.number().nonnegative(),
-    })
-    .refine(
-      ({ one, two, three }) => one + two + three > 0,
-      'alguna cantidad tiene que poder salir',
-    ),
   /** Cuántas hay a la vez, como mucho. */
   limit: z.int().positive(),
   /** Lo que ocupa en el piso. */
@@ -327,8 +345,9 @@ export const contentFiles = {
   covers: { file: 'coberturas.json', schema: coversSchema },
   enemies: {
     file: 'enemigos.json',
-    schema: z.strictObject({ kinds: z.record(z.string(), enemySchema), groups: groupsSchema }),
+    schema: z.strictObject({ kinds: z.record(z.string(), enemySchema) }),
   },
+  waves: { file: 'oleadas.json', schema: wavesSchema },
   puddles: { file: 'charcos.json', schema: puddlesSchema },
   streak: { file: 'streak.json', schema: streakSchema },
   floorWeapons: { file: 'armas-piso.json', schema: floorWeaponsSchema },
@@ -344,22 +363,23 @@ export const contentSchema = z
     chain: contentFiles.chain.schema,
     covers: contentFiles.covers.schema,
     enemies: contentFiles.enemies.schema,
+    waves: contentFiles.waves.schema,
     puddles: contentFiles.puddles.schema,
     streak: contentFiles.streak.schema,
     floorWeapons: contentFiles.floorWeapons.schema,
     throwing: contentFiles.throwing.schema,
     room: contentFiles.room.schema,
   })
-  .superRefine(({ players, pieces, enemies, puddles, floorWeapons }, context) => {
+  .superRefine(({ players, pieces, enemies, waves, puddles, floorWeapons }, context) => {
     for (const [name, piece] of Object.entries(pieces)) {
       const puddle = piece.type === 'projectile' ? piece.puddle : undefined;
       if (puddle === undefined || Object.hasOwn(puddles.kinds, puddle)) continue;
       const path = ['pieces', name, 'puddle'];
       context.addIssue({ code: 'custom', path, message: `no existe el charco ${puddle}` });
     }
-    for (const kind of Object.keys(enemies.groups.sizes)) {
+    for (const kind of Object.keys(waves.kinds)) {
       if (Object.hasOwn(enemies.kinds, kind)) continue;
-      const path = ['enemies', 'groups', 'sizes', kind];
+      const path = ['waves', 'kinds', kind];
       context.addIssue({ code: 'custom', path, message: `no existe el enemigo ${kind}` });
     }
     const { slots, weapons } = players.startingBuild;
@@ -388,6 +408,7 @@ export type ProjectilePiece = Extract<PieceContent, { type: 'projectile' }>;
 export type ExplosionPiece = Extract<PieceContent, { type: 'explosion' }>;
 export type CorrosionContent = z.infer<typeof corrosionSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;
+export type PieceChances = z.infer<typeof pieceChancesSchema>;
 export type EnemyContent = GameContent['enemies']['kinds'][string];
 export type PuddleContent = GameContent['puddles']['kinds'][string];
 export type PuddleSize = EnemyContent['puddle'];

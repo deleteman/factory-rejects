@@ -206,8 +206,10 @@ export interface EnemiesState {
   alive: EnemyState[];
   /** El número del próximo. */
   nextId: number;
-  /** Hace cuántos pasos que no queda ninguno. */
-  emptyTicks: number;
+  /** La última que entró. En cero, todavía no vino ninguna. */
+  wave: number;
+  /** Hace cuántos pasos que quedan tan pocos que puede entrar la próxima. */
+  waitedTicks: number;
 }
 
 /** Lo que dejó en el piso un enemigo que murió por ácido o por lava. */
@@ -306,7 +308,7 @@ export interface SimulationState {
     lying: FloorWeaponState[];
     /** El número de la próxima. */
     nextId: number;
-    /** Lo que pasó desde la última, sumado entre todos los que están en pie. */
+    /** Lo que se juntó para la próxima que cae seguro, sumado entre todos los que están en pie. */
     waitedTicks: number;
   };
   /** En el orden en que se tiraron. */
@@ -325,7 +327,7 @@ export function createSimulation(seed: number): SimulationState {
     bullets: [],
     shots: { active: [], nextId: 0 },
     covers: [],
-    enemies: { alive: [], nextId: 0, emptyTicks: 0 },
+    enemies: { alive: [], nextId: 0, wave: 0, waitedTicks: 0 },
     enemyBullets: [],
     puddles: { active: [], nextId: 0 },
     floorWeapons: { lying: [], nextId: 0, waitedTicks: 0 },

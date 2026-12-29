@@ -41,6 +41,8 @@ export type SimulationEvent =
   /** Un escudo frenó un golpe: no le sacó nada. */
   | { type: 'shieldHit'; enemy: number }
   | { type: 'puddleLeft'; kind: string; position: Vector; height: number }
+  /** La primera es la 1. */
+  | { type: 'waveEntered'; wave: number }
   | { type: 'enemyFired'; enemy: number; kind: string }
   /** Cuánto le sacó un golpe a un enemigo. Llega antes que `enemyHit` o `enemyKilled`. */
   | {

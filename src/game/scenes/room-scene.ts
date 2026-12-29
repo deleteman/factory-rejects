@@ -57,11 +57,13 @@ function isAboutEnemy(event: Exclude<SimulationEvent, HeardEvent>): event is Ene
 /** De estos, lo que se ve ya sale del estado. */
 type HeardEvent = Extract<
   SimulationEvent,
-  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' }
+  { type: 'weaponFired' | 'weaponThrown' | 'enemyFired' | 'puddleLeft' | 'waveEntered' }
 >;
 
 function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
-  return ['weaponFired', 'weaponThrown', 'enemyFired', 'puddleLeft'].includes(event.type);
+  return ['weaponFired', 'weaponThrown', 'enemyFired', 'puddleLeft', 'waveEntered'].includes(
+    event.type,
+  );
 }
 
 type HurtEvent = Extract<SimulationEvent, { type: 'playerHit' | 'playerDown' | 'playerScalded' }>;

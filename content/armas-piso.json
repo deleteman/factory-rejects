@@ -1,6 +1,5 @@
 {
   "interval": 15,
-  "pieceChances": { "one": 60, "two": 30, "three": 10 },
   "limit": 8,
   "bodyRadius": 8,
   "pickup": { "distance": 20, "height": 20 },

@@ -232,11 +232,11 @@ it('un contenido nuevo vale desde el paso siguiente, sin reiniciar', () => {
 });
 
 it('al cambiar la sala se van las Rats: donde estaban puede haber una pared', () => {
-  const groups = { ...content.enemies.groups, sizes: { rat: 3 } };
-  const withRats = { ...content, enemies: { ...content.enemies, groups } };
+  const kinds = { rat: { from: 1, count: 3, growth: 0, most: 3 } };
+  const withRats = { ...content, waves: { ...content.waves, kinds } };
   const runner = new SimulationRunner({ seed: 1, content: withRats, readCommands: runRight });
   for (let step = 0; step < 100; step++) runner.advance(1000 / 60);
   expect(runner.state.enemies.alive).toHaveLength(3);
   runner.changeRoom(content.room);
-  expect(runner.state.enemies).toMatchObject({ alive: [], emptyTicks: 0 });
+  expect(runner.state.enemies).toMatchObject({ alive: [], wave: 0, waitedTicks: 0 });
 });

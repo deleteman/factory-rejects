@@ -197,7 +197,8 @@ const stateSchema = z.strictObject({
   enemies: z.strictObject({
     alive: z.array(enemySchema),
     nextId: z.int().nonnegative(),
-    emptyTicks: ticksSchema,
+    wave: z.int().nonnegative(),
+    waitedTicks: ticksSchema,
   }),
   enemyBullets: z.array(
     z.strictObject({

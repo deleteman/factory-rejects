@@ -7,6 +7,7 @@ import puddles from '../../../content/charcos.json';
 import streak from '../../../content/streak.json';
 import pieces from '../../../content/piezas.json';
 import floorWeapons from '../../../content/armas-piso.json';
+import waves from '../../../content/oleadas.json';
 import throwing from '../../../content/tirar.json';
 import chain from '../../../content/cadena.json';
 import { parseContent } from './parse-content';
@@ -21,6 +22,7 @@ const validFiles = {
   'cadena.json': chain,
   'coberturas.json': covers,
   'enemigos.json': enemies,
+  'oleadas.json': waves,
   'charcos.json': puddles,
   'streak.json': streak,
   'armas-piso.json': floorWeapons,
@@ -75,11 +77,22 @@ describe('contenido del juego', () => {
   });
 });
 
-it('cae un arma cada 15 segundos por jugador, con 1, 2 o 3 piezas: 60, 30 y 10%', () => {
-  const { interval, pieceChances, limit } = parseContent(validFiles).floorWeapons;
-  expect(interval).toBe(15);
-  expect(pieceChances).toEqual({ one: 60, two: 30, three: 10 });
-  expect(limit).toBe(8);
+it('cae un arma cada 15 segundos por jugador, y trae más piezas cuanto más alta es la Streak', () => {
+  const { floorWeapons: weapons, streak: streaks, enemies: foes } = parseContent(validFiles);
+  expect(weapons).toMatchObject({ interval: 15, limit: 8 });
+  expect(streaks.levels.x1.pieces).toEqual({ one: 70, two: 25, three: 5 });
+  expect(streaks.levels.x2.pieces).toEqual({ one: 35, two: 50, three: 15 });
+  expect(streaks.levels.x3.pieces).toEqual({ one: 15, two: 45, three: 40 });
+  const drops = Object.entries(foes.kinds).map(([kind, { weaponDrop }]) => [kind, weaponDrop]);
+  expect(drops).toEqual([
+    ['rat', 0.02],
+    ['gunner', 0.1],
+    ['brick', 0.4],
+  ]);
+});
+
+it('la próxima oleada entra con 2 enemigos o menos, y cada jugador más trae la mitad más', () => {
+  expect(parseContent(validFiles).waves).toMatchObject({ enterWith: 2, perPlayer: 0.5 });
 });
 
 it('tirar suelta el 60% en hasta 8 ejecuciones, y la pistola básica trae Nail y 15 tiros', () => {
@@ -138,7 +151,7 @@ describe('los charcos', () => {
 
 describe('la Streak', () => {
   it('sube con 1, 6 y 14 bajas, y da 2,5, 2 y 1,5 segundos. Cortada, x3 queda con 6', () => {
-    expect(parseContent(validFiles).streak).toEqual({
+    expect(parseContent(validFiles).streak).toMatchObject({
       sharedWindow: 2,
       levels: {
         x1: { from: 1, time: 2.5, cutTo: 0 },
@@ -243,10 +256,10 @@ describe('un dato inválido nombra el archivo y el campo', () => {
     );
   });
 
-  it('un grupo de un enemigo que no existe', () => {
-    const groups = { ...enemies.groups, sizes: { dragon: 1 } };
-    expect(() => parseContent({ ...validFiles, 'enemigos.json': { ...enemies, groups } })).toThrow(
-      'content/enemigos.json → groups.sizes.dragon: no existe el enemigo dragon',
+  it('una oleada de un enemigo que no existe', () => {
+    const kinds = { dragon: { from: 1, count: 1, growth: 0, most: 1 } };
+    expect(() => parseContent({ ...validFiles, 'oleadas.json': { ...waves, kinds } })).toThrow(
+      'content/oleadas.json → kinds.dragon: no existe el enemigo dragon',
     );
   });
 

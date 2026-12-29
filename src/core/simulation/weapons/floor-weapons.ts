@@ -1,9 +1,7 @@
-import { isExecuted } from '../../chain/chain';
 import { resolvePosition } from '../../collision/collision';
 import { roomObstacles, supportHeight } from '../../collision/room-solids';
 import { CHASSIS_NAMES, type GameContent } from '../../content/schemas';
 import { distanceBetween } from '../../navigation/chase-field';
-import { nextRandom, pickRandom, type RandomState } from '../../random/random';
 import { secondsToTicks, TICKS_PER_SECOND } from '../../simulation-constants';
 import type { SimulationEvent } from '../events';
 import { standing } from '../health';
@@ -11,32 +9,11 @@ import type { FloorWeaponState, PlayerState, SimulationState } from '../simulati
 import { throwWeapon } from './throw';
 import { activeWeapon, readyWeapon } from './weapons';
 
-type EnemyKilled = Extract<SimulationEvent, { type: 'enemyKilled' }>;
-
 /** Un rebote más lento que esto, en píxeles por segundo, no se nota: se queda quieta. */
 const RESTING_SPEED = 30;
 
-/**
- * Provisorio, hasta que la fase 4 traiga el director: pasada la espera, el próximo enemigo que muere suelta
- * un arma. Cada jugador en pie hace correr la espera, así a cada uno le toca lo mismo.
- */
-export function dropWeapons(
-  state: SimulationState,
-  events: readonly SimulationEvent[],
-  content: GameContent,
-): void {
-  const { floorWeapons } = state;
-  const { interval } = content.floorWeapons;
-  floorWeapons.waitedTicks += standing(state.players).length;
-  if (floorWeapons.waitedTicks < secondsToTicks(interval)) return;
-  const killed = events.find((event): event is EnemyKilled => event.type === 'enemyKilled');
-  if (!killed) return;
-  floorWeapons.waitedTicks = 0;
-  addFloorWeapon(state, createFloorWeapon(state, killed, content), content);
-}
-
 /** Si no entra, se va la más vieja. */
-function addFloorWeapon(
+export function addFloorWeapon(
   { floorWeapons }: SimulationState,
   weapon: Omit<FloorWeaponState, 'id'>,
   content: GameContent,
@@ -44,53 +21,6 @@ function addFloorWeapon(
   const { lying, nextId } = floorWeapons;
   floorWeapons.nextId++;
   floorWeapons.lying = [...lying, { id: nextId, ...weapon }].slice(-content.floorWeapons.limit);
-}
-
-function createFloorWeapon(
-  { random }: SimulationState,
-  { position, height }: EnemyKilled,
-  content: GameContent,
-): Omit<FloorWeaponState, 'id'> {
-  const { launch, spread } = content.floorWeapons.fall;
-  const sideways = () => (nextRandom(random) * 2 - 1) * spread;
-  const chassis = pickRandom(random, CHASSIS_NAMES);
-  return {
-    chassis,
-    pieces: randomPieces(random, content),
-    shots: content.chassis[chassis].shots,
-    position: { ...position },
-    height,
-    velocity: { x: sideways(), y: sideways() },
-    rise: launch,
-    landed: false,
-    basicOf: null,
-  };
-}
-
-/** Piezas cualquiera, en cualquier orden. Si no salió ningún proyectil, una se cambia por uno. */
-function randomPieces(
-  random: RandomState,
-  { pieces, floorWeapons }: Pick<GameContent, 'pieces' | 'floorWeapons'>,
-): string[] {
-  const names = Object.keys(pieces);
-  const executed = Object.entries(pieces).flatMap(([name, piece]) =>
-    isExecuted(piece) ? [name] : [],
-  );
-  const chosen = Array.from({ length: pieceCount(random, floorWeapons) }, () =>
-    pickRandom(random, names),
-  );
-  if (chosen.some((name) => executed.includes(name))) return chosen;
-  chosen[Math.floor(nextRandom(random) * chosen.length)] = pickRandom(random, executed);
-  return chosen;
-}
-
-function pieceCount(
-  random: RandomState,
-  { pieceChances: { one, two, three } }: GameContent['floorWeapons'],
-): number {
-  const roll = nextRandom(random) * (one + two + three);
-  if (roll < one) return 1;
-  return roll < one + two ? 2 : 3;
 }
 
 /** Caen rebotando. Una quieta vuelve a caer si se rompe la caja que la sostenía. */

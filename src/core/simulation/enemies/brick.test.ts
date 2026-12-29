@@ -19,6 +19,7 @@ const brickKind: GameContent['enemies']['kinds'][string] = {
   runSpeed: 55,
   blastPush: 10,
   puddle: 'large',
+  weaponDrop: 0,
   hop: { warning: 0.5, duration: 0.4, height: 30 },
   touch: { damage: 20 },
   shield: { arc: 120, turn: 90 },

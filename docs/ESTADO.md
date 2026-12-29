@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 8, el director simple, cuando el autor lo diga.
+**Próximo paso:** tarea 9, los drops de vida, cuando el autor lo diga.
 
 ## Hecho
 
@@ -23,7 +23,7 @@
 - [x] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
 - [x] 6. **Streak en el núcleo**, con bajas compartidas.
 - [x] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
-- [ ] 8. **Director simple:** oleadas, y armas según la Streak. Revisar que el Brick no trabe la llegada a x3: el autor no llegó porque tarda mucho en morir, y espera que lo arreglen las oleadas más grandes.
+- [x] 8. **Director simple:** oleadas, y armas según la Streak.
 - [ ] 9. **Drops de vida.**
 - [ ] 10. **Bots y ajuste de números**, con `npm run bots`.
 - [ ] 11. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
@@ -39,8 +39,6 @@ Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus
 El Gunner se acerca hasta 170 px, avisa medio segundo con una bala que crece en la punta del arma, dispara y se corre de costado. Si está a menos de 100 px, también se va para atrás. Sus números están en `gun`, dentro de su tipo. Sus balas van en una lista propia del estado, `enemyBullets`: las frenan las coberturas, a las que dañan, y las paredes; atraviesan a los otros enemigos y se esquivan con un salto. En pantalla van por encima de todo. Falta que el autor juzgue la dificultad, el aviso, la estela y el sonido `disparo-enemigo`.
 
 El autor casi no veía la estela de los tiros. Ahora es el doble de larga, más gruesa y maciza, y cada tiro lleva atrás un brillo del color del jugador (`balas/brillo`). Falta que lo vuelva a juzgar.
-
-Cuántos entran de cada tipo está en `groups.sizes`: 4 Rats, 2 Gunners y 1 Brick. Es provisorio, hasta el director de la tarea 8.
 
 El Brick combina `touch`, `shield` y `smashesCovers`. Su escudo cubre 120° (`shield.arc`) y gira 90° por segundo (`shield.turn`): el GDD pide que se lo pueda rodear y no decía a qué velocidad gira. Medido en una sala vacía, corriendo alrededor se le gana la espalda en 0,7 s a 50 px y en 3,4 s a 80; a 120 px, nunca. Falta que el autor lo juzgue.
 
@@ -76,9 +74,21 @@ La Streak no cambia nada de lo demás: sin sus campos, las cinco partidas grabad
 
 En pantalla, la Streak va al lado del panel de cada uno, del lado del medio: el número, el arma que sueltan sus enemigos, con uno, dos o tres lugares llenos, y la barra. Sin ninguna baja, no está. De cada baja salta una calavera por jugador que la ganó: gira 0,3 s, vuela y llega en menos de un segundo. El número sube cuando llega, no antes. Las que salen a menos de 10 pasos y 120 px se juntan en una, que vale por todas. Van por debajo de las balas enemigas. Está en `src/ui/hud/` (`streaks.ts`, `skull-flights.ts`, `streak-look.ts`).
 
-La barra y el número titilan en rojo en el último 40% del tiempo, salvo que esté frenado, y quedan en rojo un momento al cortarse. Los colores son marfil en x1, ámbar en x2 y violeta en x3. El cartel (“¡Streak x2!”) va un renglón más arriba que los otros. Lo que no estaba escrito: la primera baja no lleva cartel ni sonido, y perder una de x1 tampoco suena, porque pasaría con cada baja suelta. Los sonidos son `streak-sube` y `streak-se-corta`. El arma del panel todavía no es verdad: lo que cae depende de la Streak desde la tarea 8.
+La barra y el número titilan en rojo en el último 40% del tiempo, salvo que esté frenado, y quedan en rojo un momento al cortarse. Los colores son marfil en x1, ámbar en x2 y violeta en x3. El cartel (“¡Streak x2!”) va un renglón más arriba que los otros. Lo que no estaba escrito: la primera baja no lleva cartel ni sonido, y perder una de x1 tampoco suena, porque pasaría con cada baja suelta. Los sonidos son `streak-sube` y `streak-se-corta`.
 
 Mirado en Chrome sin ventana, a tamaño real y en cuadros seguidos: una calavera, varias que se juntan, bajas seguidas al pasar a x3, los dos cortes, el jugador que cae, el que queda atrás del panel, y bajas compartidas entre cuatro. Con 24 bajas por segundo y cuatro jugadores, 60 cuadros por segundo, sin ninguno largo. Sin mirar: una baja arriba de una plataforma, el cartel junto con otro y mandos reales. Falta que el autor juzgue todo esto, y que escuche los dos sonidos.
+
+Las oleadas están en `content/oleadas.json` y en el panel (`waves`). De cada tipo dice desde qué oleada viene, cuántos, cuántos más en cada una (`growth`) y el tope con un jugador (`most`). La primera trae 6 Rats; los Gunners entran en la segunda y el Brick en la tercera. La próxima entra medio segundo después de que quedan 2 enemigos o menos, repartida entre los dos puntos más lejanos. Si caen todos, vuelve la primera. El panel muestra el número de oleada, y al entrar suena `oleada`, que falta que el autor escuche.
+
+Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador en pie, y además las que suelta cada tipo (`weaponDrop`, en `enemigos.json`). Cuántas piezas traen depende de la Streak más alta entre los que se llevaron la baja (`pieces`, en `streak.json`). Ahora también sueltan armas los que mueren en un charco. Lo que la segura esperó de más vale para la próxima, y si nadie mata a nadie se juntan dos como mucho. La chance de más piezas raras en x3 espera a que existan.
+
+**El Brick trababa la llegada a x3**, como dijo el autor. Medido con un bot provisorio, que no está en el repo: con los grupos de antes no llegó nunca a x3 y el 70% del tiempo quedaban solo Bricks. Con las oleadas llega en unos 20 segundos, pasa cerca del 8% del tiempo en x3 y quedan solo Bricks el 8%. El tope de Bricks es 2, para que solos no frenen la próxima. No se le tocó la vida. Un bot no juega como una persona: los números finos son de la tarea 10.
+
+**Para decidir:** con más jugadores vienen más Bricks (5 con cuatro) y el límite sigue en 2 enemigos, así que vuelven a trabar: con cuatro bots quedaron solo Bricks el 37% del tiempo, y el 15% si la próxima entra con 5. La propuesta es que ese límite crezca igual que la oleada.
+
+Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms: revisarlo en la tarea 11. Sin mirar: el arma que suelta un Brick.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

@@ -92,11 +92,12 @@ export class SimulationRunner {
     if (player.weapons[active]) player.active = active;
   }
 
-  /** Saca los que hay. Si el contenido lo permite, después llega otro grupo. */
+  /** Saca los que hay. Si el contenido lo permite, después vuelve la primera oleada. */
   removeEnemies(): void {
     this.state.enemies.alive = [];
     this.state.enemyBullets = [];
-    this.state.enemies.emptyTicks = 0;
+    this.state.enemies.wave = 0;
+    this.state.enemies.waitedTicks = 0;
   }
 
   /** Avanza lo que haya pasado desde el último cuadro y devuelve los eventos de esos pasos. */

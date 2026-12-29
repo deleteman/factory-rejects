@@ -48,14 +48,15 @@ export const testContent: GameContent = {
         runSpeed: 120,
         blastPush: 24,
         puddle: 'small',
+        weaponDrop: 0,
         hop: { warning: 0.5, duration: 0.4, height: 30 },
         touch: { damage: 10 },
         crushable: true,
       },
     },
-    // Sin Rats: cada prueba que las necesita las pone.
-    groups: { sizes: { rat: 0 }, delay: 1.5, spread: 24 },
   },
+  // Nadie: cada prueba que los necesita los pone.
+  waves: { enterWith: 2, delay: 1.5, points: 1, spread: 24, perPlayer: 0.5, kinds: {} },
   puddles: {
     interval: 0.1,
     limit: 8,
@@ -72,14 +73,13 @@ export const testContent: GameContent = {
   streak: {
     sharedWindow: 2,
     levels: {
-      x1: { from: 1, time: 2.5, cutTo: 0 },
-      x2: { from: 6, time: 2, cutTo: 0 },
-      x3: { from: 14, time: 1.5, cutTo: 6 },
+      x1: { from: 1, time: 2.5, cutTo: 0, pieces: { one: 70, two: 25, three: 5 } },
+      x2: { from: 6, time: 2, cutTo: 0, pieces: { one: 35, two: 50, three: 15 } },
+      x3: { from: 14, time: 1.5, cutTo: 6, pieces: { one: 15, two: 45, three: 40 } },
     },
   },
   floorWeapons: {
     interval: 15,
-    pieceChances: { one: 60, two: 30, three: 10 },
     limit: 8,
     bodyRadius: 8,
     pickup: { distance: 20, height: 20 },

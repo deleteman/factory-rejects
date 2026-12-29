@@ -15,19 +15,19 @@ import { advanceCorrosion } from './enemies/corrosion';
 import { crushEnemies } from './enemies/enemy-damage';
 import { advanceStreaks } from '../streak/streak';
 import { advanceEnemyBullets } from './enemies/enemy-bullets';
-import { advanceGroups } from './enemies/enemy-groups';
 import { advanceEnemies } from './enemies/enemy-movement';
 import { smashCovers } from './enemies/smash-covers';
+import { advanceWaves } from './enemies/waves';
 import { advancePuddles } from './puddles/advance-puddles';
 import { speedLeft } from './puddles/under-feet';
 import { advanceBullets, shoot } from './shooting';
 import {
   advanceFloorWeapons,
   dropBasicPistols,
-  dropWeapons,
   pickUpWeapons,
   replaceWeapon,
 } from './weapons/floor-weapons';
+import { dropWeapons } from './weapons/drop-weapons';
 import { advanceKeptPieces, markNext } from './weapons/keep-piece';
 import { advanceThrown, isSpent, throwActive } from './weapons/throw';
 import { coolWeapons, swapWeapon } from './weapons/weapons';
@@ -102,7 +102,6 @@ export function stepSimulation(
   advanceFloorWeapons(state, current);
   dropBasicPistols(state, current);
   events.push(...pickUpWeapons(state, content));
-  dropWeapons(state, events, content);
   events.push(...advanceEnemies(state, current));
   events.push(...smashCovers(state, content));
   events.push(...advanceEnemyBullets(state, content));
@@ -110,7 +109,9 @@ export function stepSimulation(
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));
   events.push(...advanceStreaks(state, events, content));
-  advanceGroups(state, current);
+  // Con la Streak al día: de ella depende lo que cae.
+  dropWeapons(state, events, content);
+  events.push(...advanceWaves(state, current));
   events.push(...restartWhenAllDown(state, content));
   state.tick++;
   return events;

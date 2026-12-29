@@ -21,6 +21,7 @@ const gunner: EnemyContent = {
   runSpeed: 90,
   blastPush: 24,
   puddle: 'medium',
+  weaponDrop: 0,
   hop: { warning: 0.5, duration: 0.4, height: 30 },
   gun: {
     interval: 2,

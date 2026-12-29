@@ -62,10 +62,10 @@ describe('partida grabada', () => {
   it('puede empezar en plena pelea, con tiros volando, ácido y un barril encendido', () => {
     const footprint = { x: 500, y: 100, width: 30, height: 30 };
     const barrel = { sprite: 'barril', x: 515, y: 130, footprint, explosive: true as const };
-    const { enemies, room } = content;
+    const { waves, room } = content;
     const fight = {
       ...content,
-      enemies: { ...enemies, groups: { ...enemies.groups, sizes: { rat: 6 } } },
+      waves: { ...waves, kinds: { rat: { from: 1, count: 6, growth: 0, most: 6 } } },
       room: { ...room, covers: [barrel] },
     };
     const state = createSimulation(42);
