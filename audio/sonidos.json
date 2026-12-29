@@ -53,7 +53,7 @@
     "espera": 0.08,
     "variacion": 100,
     "pack": "rubberduck-wood-metal",
-    "original": "wood_breaking_01.ogg"
+    "original": "wood_slam_04.ogg + wood_slam_02.ogg + wood_falling_03.ogg"
   },
   "muere-rat": {
     "volumen": 0.55,

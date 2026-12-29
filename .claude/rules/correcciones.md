@@ -26,3 +26,9 @@ Formato de cada entrada:
 - **Pasó:** dos veces una build hizo algo distinto de lo que se lee, por aplicar la regla del GDD al pie de la letra: `onHit`, `double`, `bounce` duplicaba el tiro de entrada, y con `nail`, `bounce`, `onHit`, `blast` el clavo no rebotaba (29 dic 2026).
 - **Vale para:** toda pieza nueva y toda regla sobre qué modifica a qué.
 - **Comprobar:** armar la pieza antes y después de un proyectil y de un disparador, y leer cada build como la leería quien juega. Lo de antes del disparador es del tiro, y lo de después es de lo que sale. Si una pieza se pierde sin hacer nada, o la regla del GDD sorprende, avisarlo antes de dar la tarea por terminada.
+
+## Un sonido no se elige por el nombre del archivo
+
+- **Pasó:** la rotura de coberturas, que son de madera, usaba `wood_breaking_01` y el autor dijo que parecía cerámica. Se había elegido por el nombre, la duración y el volumen (29 dic 2026).
+- **Vale para:** todo sonido nuevo o reemplazado, y cualquier recurso que no se pueda oír o ver directamente.
+- **Comprobar:** de qué material es lo que suena en el juego, y el espectro del archivo contra el de los otros candidatos. La madera tiene la energía abajo de 1000 Hz; con más de la mitad arriba de 2500 Hz suena a cerámica o a vidrio. Decir siempre que falta que el autor lo escuche.
