@@ -7,6 +7,7 @@ import { nextRandom } from '../../random/random';
 import { TICKS_PER_SECOND } from '../../simulation-constants';
 import type { SimulationEvent } from '../events';
 import { contentOf } from './enemy-kind';
+import { isShielded } from './shield';
 import type {
   BulletState,
   HitSource,
@@ -44,8 +45,8 @@ function killEnemy({ enemies }: SimulationState, enemy: EnemyState, cause: 'shot
   } as const;
 }
 
-/** De quién es un golpe, y qué chance tiene de ser crítico. */
-export type Attacker = Pick<ShotState, 'playerId' | 'critChance'>;
+/** De quién es un golpe, qué chance tiene de ser crítico y si pasa los escudos. */
+export type Attacker = Pick<ShotState, 'playerId' | 'critChance' | 'ignoresShields'>;
 
 interface Blow {
   damage: number;
@@ -53,6 +54,8 @@ interface Blow {
   push: Vector | null;
   /** `null` si no es de nadie: nunca es crítico. */
   by: Attacker | null;
+  /** Del enemigo hacia donde vino. `null` si no viene de ningún lado, como el ácido. */
+  from: Vector | null;
 }
 
 /** Sin chance no se sortea nada. */
@@ -60,16 +63,20 @@ function isCritical({ random }: SimulationState, by: Attacker | null): boolean {
   return by !== null && by.critChance > 0 && nextRandom(random) < by.critChance;
 }
 
+/** `blocked` dice si lo frenó su escudo: ahí solo actúa el empujón. */
 export function damageEnemy(
   state: SimulationState,
   enemy: EnemyState,
-  { damage: base, push, by }: Blow,
-  { chain }: GameContent,
-): { killed: boolean; events: SimulationEvent[] } {
-  const critical = isCritical(state, by);
-  const damage = critical ? base * chain.critFactor : base;
-  enemy.health -= damage;
+  { damage: base, push, by, from }: Blow,
+  content: GameContent,
+): { killed: boolean; blocked: boolean; events: SimulationEvent[] } {
   if (push) enemy.push = push;
+  if (from && !by?.ignoresShields && isShielded(enemy, from, content)) {
+    return { killed: false, blocked: true, events: [{ type: 'shieldHit', enemy: enemy.id }] };
+  }
+  const critical = isCritical(state, by);
+  const damage = critical ? base * content.chain.critFactor : base;
+  enemy.health -= damage;
   const killed = enemy.health <= 0;
   const { id, kind, position, height } = enemy;
   const dealt: SimulationEvent = {
@@ -79,7 +86,7 @@ export function damageEnemy(
   const result = killed
     ? killEnemy(state, enemy, 'shot')
     : ({ type: 'enemyHit', enemy: id } as const);
-  return { killed, events: [dealt, result] };
+  return { killed, blocked: false, events: [dealt, result] };
 }
 
 /**

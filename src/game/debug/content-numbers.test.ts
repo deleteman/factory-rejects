@@ -73,6 +73,7 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'enemies.kinds.rat.body.width', value: 20 },
     { path: 'enemies.kinds.rat.body.height', value: 26 },
     { path: 'enemies.kinds.rat.runSpeed', value: 120 },
+    { path: 'enemies.kinds.rat.blastPush', value: 24 },
     { path: 'enemies.kinds.rat.hop.warning', value: 0.5 },
     { path: 'enemies.kinds.rat.hop.duration', value: 0.4 },
     { path: 'enemies.kinds.rat.hop.height', value: 30 },

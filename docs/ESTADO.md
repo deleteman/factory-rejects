@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 4, Brick, cuando el autor lo diga.
+**Próximo paso:** tarea 5, charcos, cuando el autor lo diga.
 
 ## Hecho
 
@@ -19,7 +19,7 @@
 - [x] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
 - [x] 2. **Críticos y números de daño.** Cada chasis con su chance. El crítico empuja a los otros números.
 - [x] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
-- [ ] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
+- [x] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
 - [ ] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
 - [ ] 6. **Streak en el núcleo**, con bajas compartidas.
 - [ ] 7. **Streak en pantalla:** número, barra, cartel de nivel y calaveras que vuelan.
@@ -40,9 +40,21 @@ El Gunner se acerca hasta 170 px, avisa medio segundo con una bala que crece en 
 
 El autor casi no veía la estela de los tiros. Ahora es el doble de larga, más gruesa y maciza, y cada tiro lleva atrás un brillo del color del jugador (`balas/brillo`). Falta que lo vuelva a juzgar.
 
-Cuántos entran de cada tipo está en `groups.sizes`: 4 Rats y 2 Gunners. Es provisorio, hasta el director de la tarea 8.
+Cuántos entran de cada tipo está en `groups.sizes`: 4 Rats, 2 Gunners y 1 Brick. Es provisorio, hasta el director de la tarea 8.
 
-Las cinco partidas grabadas se convirtieron por tercera vez, y todos sus pasos dan el mismo estado que antes. Ninguna tiene Gunners: los suman las de la tarea 11. Las que hayas guardado antes ya no sirven.
+El Brick combina `touch`, `shield` y `smashesCovers`. Su escudo cubre 120° (`shield.arc`) y gira 90° por segundo (`shield.turn`): el GDD pide que se lo pueda rodear y no decía a qué velocidad gira. Medido en una sala vacía, corriendo alrededor se le gana la espalda en 0,7 s a 50 px y en 3,4 s a 80; a 120 px, nunca. Falta que el autor lo juzgue.
+
+El escudo frena el tiro entero: tampoco pasan el ácido ni Saw. Bounce rebota en él, y On Hit se activa igual. Contra él no se sortean críticos. Lo que sale de un arma tirada lo ignora. Se ve con un destello y chispas, y suena `escudo`, que falta que el autor escuche.
+
+El Brick no rodea las coberturas ni se sube: las rompe apenas las toca, y a un barril rojo lo enciende. Si explota adelante suyo, no lo lastima.
+
+Cuánto corre una explosión a cada tipo es `blastPush`: 24, 24 y 10. También empujan los barriles. Giant le suma sus 12 px.
+
+**Error encontrado con el Brick, que ya estaba.** Pegado a la esquina de una plataforma, un enemigo creía que podía ir derecho y quedaba trabado para siempre. Está corregido en `chase-field.ts`, con su prueba. Llega a toda la sala, plataformas incluidas.
+
+Ese arreglo cambia por dónde caminan las Rats, así que las cinco partidas grabadas se volvieron a calcular en Chrome, y Node da lo mismo en todos los pasos. Antes del arreglo, el formato nuevo daba el mismo estado que el viejo en todos. `chrome-tirar-y-comer` se grabó de nuevo, con cuatro jugadores manejados por reglas simples: con los controles viejos ya no se tiraban la SMG ni el Cannon. Ninguna tiene Gunners, Bricks ni críticos: los suman las de la tarea 11. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana: el escudo en ocho direcciones, los tiros y Blast de frente, el arma tirada y los tres tipos juntos. Con 20 Rats, 6 Gunners y 6 Bricks, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: Bounce contra el escudo, cómo rompe las coberturas y el Brick subiendo a una plataforma; están cubiertos por pruebas del núcleo.
 
 Mirado en Chrome sin ventana: el Gunner, su aviso y sus balas, y los números de daño de tiros, Blast, ácido al pegar y armas tiradas. Con 20 Rats, 6 Gunners y una SMG con Double, Nail y Bounce sin parar, 60 cuadros por segundo, sin ninguno largo. Sin mirar en pantalla: el salto por encima de una bala, el tiro a quien está en una plataforma y el número del ácido por segundo; los dos primeros están cubiertos por pruebas del núcleo.
 

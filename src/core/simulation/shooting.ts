@@ -1,15 +1,22 @@
-import { bounceOff, entryInto } from '../collision/collision';
+import { bounceOff, entryInto, isInside } from '../collision/collision';
 import type { BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import { vectorLength, type Vector } from '../math/vector';
 import { TICKS_PER_SECOND } from '../simulation-constants';
-import { firstHit, firstEnemy, grow, isInside, targetsNow } from './bullet-targets';
+import { firstHit, firstEnemy, grow, targetsNow } from './bullet-targets';
 import { damageCover } from './covers';
 import type { SimulationEvent } from './events';
 import { steer } from './homing';
 import { corrode, damageEnemy, enemyTarget } from './enemies/enemy-damage';
+import { bounceOffShield } from './enemies/shield';
 import { activeWeapon, buildOf, cooldownTicks } from './weapons/weapons';
-import type { BulletState, HitSource, PlayerState, SimulationState } from './simulation-state';
+import type {
+  BulletState,
+  EnemyState,
+  HitSource,
+  PlayerState,
+  SimulationState,
+} from './simulation-state';
 import { closeShots, launch, openShot, planWith, releaseFrom } from './volley';
 
 /**
@@ -43,7 +50,7 @@ export function shoot(
   weapon.cooldown = cooldownTicks(player.active, content);
   const { position, height, facing } = player;
   const plan = planWith(buildOf(player), damageFactor, content);
-  const shot = openShot(state, { playerId: player.id, critChance }, plan);
+  const shot = openShot(state, { playerId: player.id, critChance, ignoresShields: false }, plan);
   const muzzle = { x: facing.x * muzzleDistance, y: facing.y * muzzleDistance };
   const origin = { position, height, facing, leaving: null, ...reachOf(player) };
   const blastAt = reachablePoint(state, { ...origin, distance: muzzle }, content);
@@ -132,13 +139,44 @@ function finishLeaving({ enemies }: SimulationState, bullet: BulletState, conten
   if (!area || !isInside(bullet.position, area)) bullet.leaving = null;
 }
 
+/** Le pega a ese enemigo, y ejecuta lo que sale al pegar. Un escudo no deja pasar el ácido. */
+function hitEnemy(
+  state: SimulationState,
+  { bullet, enemy }: { bullet: BulletState; enemy: EnemyState },
+  content: GameContent,
+): { blocked: boolean; events: SimulationEvent[]; released: BulletState[] } {
+  const { damage, knockback, corrosion } = bullet;
+  const source = sourceOf(bullet);
+  const { x, y } = source.facing;
+  const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
+  const by = state.shots.active.find(({ id }) => id === bullet.shot) ?? null;
+  const blow = { damage, push, by, from: { x: -x, y: -y } };
+  const { killed, blocked, events } = damageEnemy(state, enemy, blow, content);
+  events.push(...impactOf(state, bullet));
+  if (corrosion && !blocked) corrode(enemy, corrosion, source);
+  const first = !bullet.hasHit;
+  bullet.hasHit = true;
+  const enemyWasHit = { enemy: enemy.id, killed, first, position: bullet.position };
+  const next = releaseFrom(state, source, enemyWasHit, content);
+  return { blocked, events: [...events, ...next.events], released: next.bullets };
+}
+
+/** Gasta un rebote contra ese escudo. Devuelve lo que le faltaba recorrer, para el otro lado. */
+function leaveShield(bullet: BulletState, enemy: EnemyState, left: Vector): Vector {
+  bullet.bounces--;
+  bullet.hits = [];
+  // De costado puede salir rozando el cuerpo: que no le pegue por adentro del escudo.
+  bullet.leaving = enemy.id;
+  bullet.velocity = bounceOffShield(bullet.velocity, enemy);
+  return bounceOffShield(left, enemy);
+}
+
 /** Recorre esa distancia. Si rebota, lo que le faltaba lo hace para el otro lado. */
 function moveBullet(
   state: SimulationState,
   { bullet, distance }: { bullet: BulletState; distance: Vector },
   content: GameContent,
 ): { flying: boolean; events: SimulationEvent[]; released: BulletState[] } {
-  const { damage, knockback } = bullet;
   const events: SimulationEvent[] = [];
   const released: BulletState[] = [];
   let left = distance;
@@ -151,22 +189,14 @@ function moveBullet(
     if (enemyHit && (!hit || enemyHit.at < hit.at)) {
       const { enemy } = enemyHit.target;
       bullet.position = { x: from.x + left.x * enemyHit.at, y: from.y + left.y * enemyHit.at };
-      const source = sourceOf(bullet);
-      const { x, y } = source.facing;
-      const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
-      const by = state.shots.active.find(({ id }) => id === bullet.shot) ?? null;
-      const { killed, events: hurt } = damageEnemy(state, enemy, { damage, push, by }, content);
-      events.push(...hurt, ...impactOf(state, bullet));
-      if (bullet.corrosion) corrode(enemy, bullet.corrosion, source);
-      const first = !bullet.hasHit;
-      bullet.hasHit = true;
-      const enemyWasHit = { enemy: enemy.id, killed, first, position: bullet.position };
-      const next = releaseFrom(state, source, enemyWasHit, content);
-      events.push(...next.events);
-      released.push(...next.bullets);
-      if (!bullet.pierces) return { flying: false, events, released };
-      bullet.hits.push(enemy.id);
+      const struck = hitEnemy(state, { bullet, enemy }, content);
+      events.push(...struck.events);
+      released.push(...struck.released);
       left = { x: left.x * (1 - enemyHit.at), y: left.y * (1 - enemyHit.at) };
+      const goesOn = struck.blocked ? bullet.bounces > 0 : bullet.pierces;
+      if (!goesOn) return { flying: false, events, released };
+      if (struck.blocked) left = leaveShield(bullet, enemy, left);
+      else bullet.hits.push(enemy.id);
       continue;
     }
     if (!hit) {
@@ -176,7 +206,7 @@ function moveBullet(
     }
     const { target, area, at } = hit;
     if (target.cover !== undefined) {
-      events.push(damageCover(state, { cover: target.cover, damage }, content));
+      events.push(damageCover(state, { cover: target.cover, damage: bullet.damage }, content));
     }
     bullet.position = { x: from.x + left.x * at, y: from.y + left.y * at };
     events.push(...impactOf(state, bullet));

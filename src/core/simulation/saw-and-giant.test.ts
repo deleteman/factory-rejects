@@ -3,7 +3,7 @@ import type { Build } from '../chain/chain';
 import { testContent } from '../content/test-content';
 import { vectorLength } from '../math/vector';
 import { explode } from './explosions';
-import { ratAt, RIGHT, shooter } from './test-shooter';
+import { ratAt, shooter, STILL } from './test-shooter';
 
 const LEFT = { x: -1, y: 0 };
 const wall = {
@@ -140,12 +140,17 @@ describe('Giant', () => {
     expect(shootAt({ weapon: ['blast'] }, [ratAt(0, 185, 1000)], 0).events).toHaveLength(1);
   });
 
-  it('una explosión sin Giant no las corre', () => {
-    const { state } = shooter({});
-    state.enemies.alive = [ratAt(0, 200, 1000)];
-    const numbers = { height: 0, damage: 1, radius: 40, push: 32, knockback: 0, by: null };
-    explode(state, { position: { x: 190, y: 180 }, ...numbers }, testContent);
-    expect(vectorLength(state.enemies.alive[0]?.push ?? RIGHT)).toBe(0);
+  it('una explosión sin Giant las corre 24 px, y con Giant, 12 más', () => {
+    for (const [knockback, distance] of [
+      [0, 24],
+      [12, 36],
+    ] as const) {
+      const { state } = shooter({});
+      state.enemies.alive = [ratAt(0, 200, 1000)];
+      const numbers = { height: 0, damage: 1, radius: 40, push: 32, knockback, by: null };
+      explode(state, { position: { x: 190, y: 180 }, ...numbers }, testContent);
+      expect(vectorLength(state.enemies.alive[0]?.push ?? STILL)).toBeCloseTo(distance);
+    }
   });
 });
 

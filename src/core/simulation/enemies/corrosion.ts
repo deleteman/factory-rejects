@@ -18,8 +18,13 @@ export function advanceCorrosion(state: SimulationState, content: GameContent): 
     if (corrosion.bitesLeft === 0) enemy.corrosion = null;
     const { damage, source } = corrosion;
     const shot = state.shots.active.find(({ id }) => id === source.shot);
-    const by = shot ? { playerId: shot.playerId, critChance: 0 } : null;
-    const { killed, events: hurt } = damageEnemy(state, enemy, { damage, push: null, by }, content);
+    const by = shot ? { playerId: shot.playerId, critChance: 0, ignoresShields: true } : null;
+    const { killed, events: hurt } = damageEnemy(
+      state,
+      enemy,
+      { damage, push: null, by, from: null },
+      content,
+    );
     events.push(...hurt);
     if (!killed) continue;
     const position = middleOf(enemyTarget(enemy, source, content));

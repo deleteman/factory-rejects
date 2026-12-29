@@ -30,12 +30,23 @@ export function rotate({ x, y }: Vector, degrees: number): Vector {
 }
 
 /** Positivo si el segundo queda hacia el lado en el que gira `rotate`. */
-function cross(one: Vector, other: Vector): number {
+export function cross(one: Vector, other: Vector): number {
   return one.x * other.y - one.y * other.x;
 }
 
 export function dot(one: Vector, other: Vector): number {
   return one.x * other.x + one.y * other.y;
+}
+
+/** `rotate` es exacto en giros cortos: uno largo se hace de a pedazos. */
+const SMALL_TURN = 15;
+
+/** Como `rotate`, para giros de cualquier largo. */
+export function rotateFar(vector: Vector, degrees: number): Vector {
+  const parts = Math.ceil(Math.abs(degrees) / SMALL_TURN);
+  let turned = vector;
+  for (let part = 0; part < parts; part++) turned = rotate(turned, degrees / parts);
+  return turned;
 }
 
 /** Gira un vector hacia `way`, hasta esos grados y sin pasarse. El largo no cambia. */

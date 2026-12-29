@@ -145,6 +145,8 @@ const enemySchema = z.strictObject({
   /** Lo que se ve de él, de los pies para arriba. Ahí le pegan los tiros y las pisadas. */
   body: z.strictObject({ width: pixels, height: pixels }),
   runSpeed: pixelsPerSecond,
+  /** Cuánto lo corre una explosión. */
+  blastPush: z.number().nonnegative(),
   /** El brinco para subirse a algo, con su aviso. */
   hop: z.strictObject({ warning: seconds, duration: seconds, height: pixels }),
   /** Lastima al que toca. */
@@ -173,6 +175,17 @@ const enemySchema = z.strictObject({
     )
     .refine(({ range }) => range.min < range.max, 'range.min tiene que ser menor que range.max')
     .optional(),
+  /** Frena el daño de los tiros y las explosiones que le llegan de adelante, pero no el empujón. */
+  shield: z
+    .strictObject({
+      /** Cuántos grados cubre, repartidos a los dos lados de donde mira. */
+      arc: z.number().positive().max(360),
+      /** Cuántos grados por segundo gira, para que se lo pueda rodear. */
+      turn: z.number().positive(),
+    })
+    .optional(),
+  /** Avanza sobre las coberturas y rompe las que toca. */
+  smashesCovers: z.literal(true).optional(),
   /** Muere si le caen encima. */
   crushable: z.literal(true).optional(),
 });

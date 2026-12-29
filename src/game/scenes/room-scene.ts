@@ -234,6 +234,7 @@ export class RoomScene extends Phaser.Scene {
   #changeEnemy(event: EnemyEvent): void {
     if (event.type === 'damageDealt') this.#damage.add(event);
     else if (event.type === 'enemyHit') this.#enemies.hit(event.enemy);
+    else if (event.type === 'shieldHit') this.#enemies.block(event.enemy, this.#runner.state.tick);
     else scatterBones(this, event);
   }
 

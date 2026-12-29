@@ -15,7 +15,7 @@ interface Effect {
   /** Se suma a lo que hay debajo, como la luz. */
   glow?: boolean;
   /** Si va pegado a algo que se mueve, dónde está ahora. */
-  follow?: () => Vector | undefined;
+  follow?: () => Vector | null | undefined;
 }
 
 /** Pasa la tira de cuadros una vez y desaparece. */

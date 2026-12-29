@@ -26,11 +26,11 @@ export function planWith(build: Build, factor: number, content: GameContent): Pl
 /** Empieza un disparo. Lo que salga al pegar o al matar cuenta para el mismo tope. */
 export function openShot(
   { shots }: SimulationState,
-  { playerId, critChance }: Attacker,
+  { playerId, critChance, ignoresShields }: Attacker,
   plan: PlannedProjectile[],
 ): ShotState {
   const shot = {
-    ...{ id: shots.nextId, playerId, critChance, plan },
+    ...{ id: shots.nextId, playerId, critChance, ignoresShields, plan },
     executionsLeft: MAX_EXECUTIONS,
   };
   shots.nextId++;

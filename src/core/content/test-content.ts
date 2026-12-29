@@ -45,6 +45,7 @@ export const testContent: GameContent = {
         bodyRadius: 8,
         body: { width: 20, height: 26 },
         runSpeed: 120,
+        blastPush: 24,
         hop: { warning: 0.5, duration: 0.4, height: 30 },
         touch: { damage: 10 },
         crushable: true,

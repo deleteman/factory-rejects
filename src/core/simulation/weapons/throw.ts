@@ -2,7 +2,7 @@ import { entryInto } from '../../collision/collision';
 import { bulletTargets, supportHeight } from '../../collision/room-solids';
 import type { Room } from '../../content/room-schema';
 import type { ChassisName, GameContent } from '../../content/schemas';
-import { rotate, type Vector } from '../../math/vector';
+import { rotateFar, type Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
 import { secondsToTicks } from '../../simulation-constants';
 import { firstHit } from '../bullet-targets';
@@ -19,9 +19,6 @@ import type {
 import { launch, openShot, planWith } from '../volley';
 import { releaseMarked } from './keep-piece';
 import { activeWeapon, dropActive } from './weapons';
-
-/** `rotate` es exacto en giros cortos: uno largo se hace de a pedazos. */
-const SMALL_TURN = 15;
 
 /** Tira la que tiene en la mano, y pasa a la próxima. */
 export function throwActive(
@@ -152,7 +149,7 @@ function explodeWeapon(
   const reach = { overCovers: height > 0, overPlatforms: height > 0 };
   let { facing } = weapon;
   for (let execution = 0; execution < executions; execution++) {
-    const shot = openShot(state, { playerId, critChance }, plan);
+    const shot = openShot(state, { playerId, critChance, ignoresShields: true }, plan);
     const origin = { position, height, facing, leaving: null, ...reach };
     const {
       bullets,
@@ -161,14 +158,7 @@ function explodeWeapon(
     } = launch(state, { shot, step: 0, ...origin }, content);
     addBullets(state, [...bullets, ...released]);
     events.push(...happened);
-    facing = turn(facing, 360 / executions);
+    facing = rotateFar(facing, 360 / executions);
   }
   return events;
-}
-
-function turn(facing: Vector, degrees: number): Vector {
-  const parts = Math.ceil(degrees / SMALL_TURN);
-  let turned = facing;
-  for (let part = 0; part < parts; part++) turned = rotate(turned, degrees / parts);
-  return turned;
 }

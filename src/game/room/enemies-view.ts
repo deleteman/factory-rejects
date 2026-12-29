@@ -13,6 +13,7 @@ import { ENEMY_BULLET_SPRITE } from './enemy-bullets-view';
 import { flash, isFlashing } from './flash';
 import { addShadow, placeShadow } from './ground-shadow';
 import { enemyStretch } from './enemy-stretch';
+import { SHIELD_SPRITES, ShieldView } from './shield-view';
 import { Silhouette } from './silhouette';
 import { WalkCycle } from './walk-cycle';
 import { WeaponView } from './weapon-view';
@@ -22,7 +23,8 @@ const spriteOf = (kind: string) => `enemigos/${kind}`;
 
 /** Los de todos los tipos, para cargarlos antes de empezar. */
 export function enemySprites({ enemies }: GameContent): string[] {
-  return Object.keys(enemies.kinds).map(spriteOf);
+  const hasShields = Object.values(enemies.kinds).some(({ shield }) => shield);
+  return [...Object.keys(enemies.kinds).map(spriteOf), ...(hasShields ? SHIELD_SPRITES : [])];
 }
 
 const PIXELS_PER_RUN_FRAME = 9;
@@ -55,16 +57,20 @@ class EnemyView {
   readonly #layers: readonly Layer[];
   readonly #weapon: WeaponView | null;
   readonly #aim: Phaser.GameObjects.Image | null;
+  readonly #shield: ShieldView | null;
   readonly #shadow: Phaser.GameObjects.Image;
   readonly #walk = new WalkCycle(PIXELS_PER_RUN_FRAME);
   readonly #bornAt: number;
+  #blockedAt = -1;
 
   constructor(
     scene: Phaser.Scene,
     sprites: SpriteLibrary,
-    { kind, tick, armed }: { kind: string; tick: number; armed: boolean },
+    { kind, tick, content }: { kind: string; tick: number; content: EnemyContent },
   ) {
+    const armed = content.gun !== undefined;
     this.#shadow = addShadow(scene);
+    this.#shield = content.shield ? new ShieldView(scene, sprites) : null;
     const addLayer = (name: string): Layer => {
       const image = scene.add.image(0, 0, name);
       sprites.apply(image, name);
@@ -92,18 +98,22 @@ class EnemyView {
     const pose = this.#walk.pose(position, { tick, inTheAir });
     const stretch = enemyStretch(enemy.motion, enemyContent);
     const size = Math.min(1, (tick - this.#bornAt + 1) / APPEAR_TICKS);
+    const scale = { x: stretch.x * size, y: stretch.y * size };
+    const tint = enemy.corrosion ? CORRODED_COLOR : NO_TINT;
     for (const { name, image, hidden } of this.#layers) {
       image
         .setFrame(sprites.frame(name, directionName(enemy.facing), pose))
         .setPosition(at.x, Math.round(at.y - height))
         .setDepth(y)
-        .setScale(stretch.x * size, stretch.y * size);
-      if (!isFlashing(image)) image.setTint(enemy.corrosion ? CORRODED_COLOR : NO_TINT);
+        .setScale(scale.x, scale.y);
+      if (!isFlashing(image)) image.setTint(tint);
       const { x: left, y: top } = image.getTopLeft();
       const { displayWidth: width, displayHeight } = image;
       const body = { x: left, y: top, width, height: displayHeight, depth: y };
       hidden.show(image, coveredParts(body, room.platforms, players.bodyRadius));
     }
+    const feet = { x: at.x, y: Math.round(at.y - height) };
+    this.#shield?.update({ facing: enemy.facing, feet, depth: y, scale, tint });
     const hand = { x: at.x, y: Math.round(at.y - height) - players.handHeight };
     this.#weapon?.update(WEAPON, enemy.facing, hand, y);
     this.#weapon?.show(size === 1, 1);
@@ -127,12 +137,20 @@ class EnemyView {
     for (const { image } of this.#layers) flash(image);
   }
 
+  /** Varios golpes en un mismo paso se ven como uno. */
+  block(tick: number): void {
+    if (this.#blockedAt === tick) return;
+    this.#blockedAt = tick;
+    this.#shield?.block();
+  }
+
   destroy(): void {
     for (const { image, hidden } of this.#layers) {
       image.destroy();
       hidden.destroy();
     }
     this.#shadow.destroy();
+    this.#shield?.destroy();
     this.#weapon?.destroy();
     this.#aim?.destroy();
   }
@@ -172,12 +190,17 @@ export class EnemiesView {
     this.#views.get(id)?.flash();
   }
 
+  /** Su escudo frenó un golpe. */
+  block(id: number, tick: number): void {
+    this.#views.get(id)?.block(tick);
+  }
+
   #viewOf(enemy: EnemyState, { tick, content }: View): EnemyView {
     const { id, kind } = enemy;
     const existing = this.#views.get(id);
     if (existing) return existing;
     const created = new EnemyView(this.#scene, this.#sprites, {
-      ...{ kind, tick, armed: contentOf(enemy, content).gun !== undefined },
+      ...{ kind, tick, content: contentOf(enemy, content) },
     });
     this.#views.set(id, created);
     return created;

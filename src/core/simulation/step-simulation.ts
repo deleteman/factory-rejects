@@ -16,6 +16,7 @@ import { crushEnemies } from './enemies/enemy-damage';
 import { advanceEnemyBullets } from './enemies/enemy-bullets';
 import { advanceGroups } from './enemies/enemy-groups';
 import { advanceEnemies } from './enemies/enemy-movement';
+import { smashCovers } from './enemies/smash-covers';
 import { advanceBullets, shoot } from './shooting';
 import {
   advanceFloorWeapons,
@@ -100,6 +101,7 @@ export function stepSimulation(
   events.push(...pickUpWeapons(state, content));
   dropWeapons(state, events, content);
   events.push(...advanceEnemies(state, current));
+  events.push(...smashCovers(state, content));
   events.push(...advanceEnemyBullets(state, content));
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));

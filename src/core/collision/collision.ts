@@ -90,6 +90,10 @@ export function resolvePosition(
   return { ...from };
 }
 
+export function isInside({ x, y }: Vector, area: Rect): boolean {
+  return x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.height;
+}
+
 /**
  * En qué parte del camino, de 0 a 1, algo sin tamaño entra en un rectángulo al ir de `from` a `to`.
  * `null` si no entra. Salir de adentro no cuenta, pero arrancar apoyado en el borde e ir hacia adentro

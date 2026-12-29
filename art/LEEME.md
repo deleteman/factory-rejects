@@ -36,6 +36,7 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 | `balas/` nail, saw, acid, lava, enemy | Apuntan a la derecha; el código las gira. `saw` se anima sola y no hace falta girarla |
 | `balas/estela` | La cola de los tiros propios. Blanca: el juego la tiñe con el color de quien tiró. La escribe `art/scripts/estela.py` |
 | `balas/brillo` | El brillo alrededor de los tiros propios. Blanco: se tiñe igual que la estela. Lo escribe el mismo script |
+| `enemigos/escudo` y `enemigos/escudo-atras` | El escudo del Brick, con 32 ángulos. En dos hojas, para que el cuerpo quede en el medio: lo que pasa por adelante y lo que pasa por atrás. Lo escribe `art/scripts/escudo.py` |
 | `charcos/` acid y lava, en small, medium y large | Tamaño según el enemigo: Rat, Gunner, Brick. Animaciones: `aparecer`, `quieto` (en bucle) y `apagarse`, que ya incluye el parpadeo |
 | `efectos/` acid_splash, lava_splash | 4 filas = 4 variantes, elegir una al azar |
 | `efectos/` acid_stain, lava_stain | Mancha sin daño que queda en el piso, 4 variantes. Es opcional |

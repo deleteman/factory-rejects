@@ -1,4 +1,4 @@
-import { entryInto, type Rect } from '../collision/collision';
+import { entryInto, isInside, type Rect } from '../collision/collision';
 import { bulletTargets, type BulletReach } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
 import type { Vector } from '../math/vector';
@@ -40,10 +40,6 @@ export function firstHit<Target extends { areas: readonly Rect[] }>(
     }
   }
   return first;
-}
-
-export function isInside({ x, y }: Vector, area: Rect): boolean {
-  return x > area.x && x < area.x + area.width && y > area.y && y < area.y + area.height;
 }
 
 export function grow({ x, y, width, height }: Rect, by: number): Rect {

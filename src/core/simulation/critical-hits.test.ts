@@ -93,7 +93,8 @@ describe('el golpe crítico', () => {
     const state = createSimulation(1);
     const enemy = ratAt(0, 0, 1e9);
     state.enemies.alive = [enemy];
-    const blow = { damage: 1, push: null, by: { playerId: 0, critChance: 0.1 } } as const;
+    const by = { playerId: 0, critChance: 0.1, ignoresShields: false } as const;
+    const blow = { damage: 1, push: null, by, from: null };
     const hits = 20_000;
     for (let hit = 0; hit < hits; hit++) damageEnemy(state, enemy, blow, testContent);
     // Cada crítico saca uno de más.

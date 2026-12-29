@@ -41,6 +41,13 @@
     "pack": "rubberduck-wood-metal",
     "original": "wood_slam_01.ogg + wood_cracking_04.ogg"
   },
+  "escudo": {
+    "volumen": 0.45,
+    "espera": 0.07,
+    "variacion": 120,
+    "pack": "rubberduck-wood-metal",
+    "original": "metal_hit_01.ogg"
+  },
   "explosion": {
     "volumen": 0.45,
     "espera": 0.08,

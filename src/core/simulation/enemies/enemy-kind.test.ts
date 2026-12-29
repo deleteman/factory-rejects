@@ -7,9 +7,9 @@ import { ratAt } from '../test-shooter';
 import { contentOf } from './enemy-kind';
 
 const rat = contentOf({ kind: 'rat' }, testContent);
-const { health, bodyRadius, body, runSpeed, hop } = rat;
+const { health, bodyRadius, body, runSpeed, blastPush, hop } = rat;
 /** Sin ningún comportamiento optativo: ni lastima al tocar, ni se lo aplasta. */
-const plain = { health, bodyRadius, body, runSpeed, hop };
+const plain = { health, bodyRadius, body, runSpeed, blastPush, hop };
 
 /** Un jugador en (300, 180) y un enemigo de cada uno de esos tipos. */
 function meet(kinds: Record<string, EnemyContent>, places: Record<string, number>) {
@@ -47,7 +47,7 @@ it('caerle encima mata solo al que se puede aplastar', () => {
 });
 
 it('cada uno corre a su velocidad y ocupa lo suyo', () => {
-  const slow = { ...rat, runSpeed: 60, bodyRadius: 16 };
+  const slow = { ...rat, runSpeed: 60, blastPush: 24, bodyRadius: 16 };
   const { state, step } = meet({ rat, slow }, { rat: 100, slow: 500 });
   step(60);
   expect(state.enemies.alive[0]?.position.x).toBeCloseTo(220, 6);

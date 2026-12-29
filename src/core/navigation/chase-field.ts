@@ -1,7 +1,7 @@
-import { entryInto, overlaps, type Rect } from '../collision/collision';
+import { entryInto, isInside, overlaps, type Rect } from '../collision/collision';
 import { roomSolids } from '../collision/room-solids';
 import type { Room } from '../content/room-schema';
-import { vectorLength, type Vector } from '../math/vector';
+import { clamp, cross, dot, vectorLength, type Vector } from '../math/vector';
 
 /** Lado de cada casilla, en píxeles: menos que lo que mide un cuerpo. */
 export const CELL = 16;
@@ -182,6 +182,23 @@ export function distanceBetween(a: Vector, b: Vector): number {
   return vectorLength({ x: a.x - b.x, y: a.y - b.y });
 }
 
+/**
+ * Un cuerpo redondo pegado a una esquina ya está adentro del rectángulo agrandado, que ahí es
+ * cuadrado. Desde ese lugar pasa si se aleja de la esquina, o si la esquiva por lo que mide.
+ */
+function clearsCorner(
+  { position, to }: { position: Vector; to: Vector },
+  solid: Rect,
+  margin: number,
+): boolean {
+  const way = { x: to.x - position.x, y: to.y - position.y };
+  const corner = {
+    x: clamp(position.x, solid.x, solid.x + solid.width) - position.x,
+    y: clamp(position.y, solid.y, solid.y + solid.height) - position.y,
+  };
+  return dot(way, corner) <= 0 || Math.abs(cross(way, corner)) >= margin * vectorLength(way);
+}
+
 /** Si puede ir derecho hasta ahí, sin subirse a nada. */
 export function canWalkTo(room: Room, { position, height, radius }: Walker, to: Vector): boolean {
   const margin = radius - GRAZE;
@@ -193,6 +210,7 @@ export function canWalkTo(room: Room, { position, height, radius }: Walker, to: 
       width: solid.width + 2 * margin,
       height: solid.height + 2 * margin,
     };
+    if (isInside(position, wide)) return clearsCorner({ position, to }, solid, margin);
     return entryInto(position, to, wide) === null;
   });
 }

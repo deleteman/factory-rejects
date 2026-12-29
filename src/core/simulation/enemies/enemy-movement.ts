@@ -9,6 +9,7 @@ import { standing } from '../health';
 import type { SimulationEvent } from '../events';
 import { planShot } from './enemy-gun';
 import { contentOf } from './enemy-kind';
+import { faceTowards } from './shield';
 import { advancePush } from '../push';
 import type { PlayerState, EnemyState, SimulationState } from '../simulation-state';
 
@@ -22,33 +23,43 @@ const OVERLAP = 4;
 export function advanceEnemies(state: SimulationState, content: GameContent): SimulationEvent[] {
   const events: SimulationEvent[] = [];
   const { alive } = state.enemies;
+  const contentFor = contentByEnemy(content);
   if (alive.length === 0) return events;
   const players = standing(state.players);
   // Uno por tipo: cada cuerpo pasa por lugares distintos.
   const fields = new Map<string, ChaseField>();
   const fieldFor = ({ kind }: EnemyState): ChaseField => {
-    const field = fields.get(kind) ?? chaseField(players, { kind }, content);
+    const field = fields.get(kind) ?? chaseField(players, { kind }, contentFor({ kind }));
     fields.set(kind, field);
     return field;
   };
   for (const enemy of alive) {
+    const own = contentFor(enemy);
     const { step, left } = advancePush(enemy.push);
     enemy.push = left;
     if (step.x !== 0 || step.y !== 0) {
       const target = { x: enemy.position.x + step.x, y: enemy.position.y + step.y };
-      moveTo(enemy, target, { room: content.room, radius: contentOf(enemy, content).bodyRadius });
+      moveTo(enemy, target, { room: own.room, radius: contentOf(enemy, content).bodyRadius });
       // Sin nadie en pie se quedan donde están.
     } else if (players.length > 0) {
       const plan = planShot(state, { enemy, players }, content);
       if (plan.type === 'fire')
         events.push({ type: 'enemyFired', enemy: enemy.id, kind: enemy.kind });
-      if (plan.type === 'chase') chase(enemy, fieldFor(enemy), { players, content });
-      if (plan.type === 'walk') relocate(enemy, plan.way, content);
+      if (plan.type === 'chase') chase(enemy, fieldFor(enemy), { players, content: own });
+      if (plan.type === 'walk') relocate(enemy, plan.way, own);
     }
-    advanceMotion(enemy, content);
+    advanceMotion(enemy, own);
   }
-  separate(alive, content);
+  separate(alive, contentFor);
   return events;
+}
+
+type ContentFor = (enemy: Pick<EnemyState, 'kind'>) => GameContent;
+
+/** Para el que rompe las coberturas, es como si no estuvieran: ni las rodea ni se sube. */
+function contentByEnemy(content: GameContent): ContentFor {
+  const open = { ...content, room: { ...content.room, covers: [] } };
+  return (enemy) => (contentOf(enemy, content).smashesCovers ? open : content);
 }
 
 /** Camina hacia ese lado sin dejar de mirar al jugador. Si algo lo frena, prueba para el otro. */
@@ -120,21 +131,23 @@ function chase(
   { players, content }: { players: readonly PlayerState[]; content: GameContent },
 ): void {
   const { room } = content;
-  const { runSpeed, bodyRadius: radius } = contentOf(enemy, content);
+  const enemyContent = contentOf(enemy, content);
+  const { runSpeed, bodyRadius: radius } = enemyContent;
   const player = nearestPosition(enemy.position, players);
   const { to, climb } = waypoint(enemy, field, content) ?? { to: player, climb: false };
   const way = { x: to.x - enemy.position.x, y: to.y - enemy.position.y };
   const distance = vectorLength(way);
   if (distance === 0) return;
-  enemy.facing = { x: way.x / distance, y: way.y / distance };
+  const direction = { x: way.x / distance, y: way.y / distance };
+  faceTowards(enemy, direction, enemyContent);
   if (enemy.motion.type === 'warning') return;
   // Ya lo alcanzó: encimarse más lo taparía.
   const reach = radius + content.players.bodyRadius - OVERLAP;
   const gap = distanceBetween(enemy.position, player) - reach;
   const step = Math.min(runSpeed / TICKS_PER_SECOND, Math.max(0, gap));
   const target = {
-    x: enemy.position.x + enemy.facing.x * step,
-    y: enemy.position.y + enemy.facing.y * step,
+    x: enemy.position.x + direction.x * step,
+    y: enemy.position.y + direction.y * step,
   };
   if (climb && enemy.motion.type === 'grounded') {
     if (touchesStep(room, target, { radius, height: enemy.height })) {
@@ -178,11 +191,11 @@ function advanceMotion(enemy: EnemyState, content: GameContent): void {
 }
 
 /** Los que se enciman se empujan. Uno arriba de una caja no molesta a los de abajo. */
-function separate(enemies: readonly EnemyState[], content: GameContent): void {
+function separate(enemies: readonly EnemyState[], contentFor: ContentFor): void {
   for (const [index, first] of enemies.entries()) {
-    const own = contentOf(first, content);
+    const own = contentOf(first, contentFor(first));
     for (const second of enemies.slice(index + 1)) {
-      const other = contentOf(second, content);
+      const other = contentOf(second, contentFor(second));
       // El más bajo de los dos es el que puede quedar entero debajo del otro.
       const shortest = Math.min(own.body.height, other.body.height);
       if (Math.abs(first.height - second.height) >= shortest / 2) continue;
@@ -205,7 +218,7 @@ function separate(enemies: readonly EnemyState[], content: GameContent): void {
         moveTo(
           pushed,
           { x: x + away.x * side, y: y + away.y * side },
-          { room: content.room, radius },
+          { room: contentFor(pushed).room, radius },
         );
       }
     }

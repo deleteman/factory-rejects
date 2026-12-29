@@ -99,6 +99,8 @@ export interface ShotState {
   playerId: PlayerId;
   /** La de su chasis, para cada golpe a un enemigo. */
   critChance: number;
+  /** Si es de un arma tirada: los escudos no la frenan. */
+  ignoresShields: boolean;
   /** Lo que se dispara, y lo que sale después al pegar o al matar. */
   plan: PlannedProjectile[];
   /** Cuántos proyectiles más puede sacar, entre todos sus tiros. */

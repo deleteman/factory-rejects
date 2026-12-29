@@ -8,6 +8,7 @@ import type { SimulationEvent } from './events';
 import { standing } from './health';
 import { pushAway } from './push';
 import { damageEnemy, enemyTarget, type Attacker } from './enemies/enemy-damage';
+import { contentOf } from './enemies/enemy-kind';
 import type { SimulationState } from './simulation-state';
 
 interface Explosion {
@@ -18,7 +19,7 @@ interface Explosion {
   radius: number;
   /** Cuánto corre a los jugadores que alcanza. */
   push: number;
-  /** Cuánto corre a los enemigos que alcanza. */
+  /** Cuánto más corre a los enemigos que alcanza, además de lo que se corre cada tipo. */
   knockback: number;
   /** Al que la causó no lo empuja. `null` si es de un barril: empuja a todos. */
   by: Attacker | null;
@@ -68,8 +69,15 @@ export function explode(
     .filter(({ distance }) => distance < radius)
     .sort((one, other) => one.distance - other.distance);
   const hits = reached.map(({ enemy, position: middle }, index) => {
-    const away = knockback > 0 ? pushAway(position, middle, knockback) : null;
-    const { killed, events: hurt } = damageEnemy(state, enemy, { damage, push: away, by }, content);
+    const pushed = contentOf(enemy, content).blastPush + knockback;
+    const away = pushed > 0 ? pushAway(position, middle, pushed) : null;
+    // De qué lado estalló se mide en el piso, como hacia dónde mira.
+    const from = {
+      x: position.x - enemy.position.x,
+      y: position.y - height - (enemy.position.y - enemy.height),
+    };
+    const blow = { damage, push: away, by, from };
+    const { killed, events: hurt } = damageEnemy(state, enemy, blow, content);
     events.push(...hurt);
     return { enemy: enemy.id, killed, first: index === 0, position: middle };
   });

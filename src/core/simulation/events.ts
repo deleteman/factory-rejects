@@ -36,6 +36,8 @@ export type SimulationEvent =
   /** La pieza marcada llegó a los slots fijos. `lost` es la que estaba ahí, si había una. */
   | { type: 'pieceEaten'; playerId: PlayerId; piece: string; slot: number; lost: string | null }
   | { type: 'enemyHit'; enemy: number }
+  /** Un escudo frenó un golpe: no le sacó nada. */
+  | { type: 'shieldHit'; enemy: number }
   | { type: 'enemyFired'; enemy: number; kind: string }
   /** Cuánto le sacó un golpe a un enemigo. Llega antes que `enemyHit` o `enemyKilled`. */
   | {
