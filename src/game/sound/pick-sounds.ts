@@ -1,0 +1,85 @@
+import type { SimulationEvent } from '../../core/simulation/events';
+
+export const SOUND_NAMES = [
+  'disparo-pistol',
+  'disparo-smg',
+  'disparo-cannon',
+  'golpe',
+  'explosion',
+  'explosion-arma',
+  'mecha',
+  'cobertura-rota',
+  'muere-rat',
+  'jugador-golpeado',
+  'jugador-caido',
+  'sumarse',
+  'agarrar',
+  'tirar',
+  'comer',
+] as const;
+export type SoundName = (typeof SOUND_NAMES)[number];
+
+/** Un tipo de evento nuevo no compila hasta decidir acá cómo suena, o que no suena. */
+const SOUND_OF: Readonly<
+  Record<Exclude<SimulationEvent['type'], 'weaponFired'>, SoundName | null>
+> = {
+  weaponThrown: 'tirar',
+  weaponPicked: 'agarrar',
+  weaponExploded: 'explosion-arma',
+  pieceEaten: 'comer',
+  bulletHit: 'golpe',
+  explosion: 'explosion',
+  coverLit: 'mecha',
+  coverBroken: 'cobertura-rota',
+  ratKilled: 'muere-rat',
+  playerJoined: 'sumarse',
+  playerHit: 'jugador-golpeado',
+  playerDown: 'jugador-caido',
+  // El tiro que las daña ya suena como golpe.
+  coverHit: null,
+  ratHit: null,
+  // Llega un paso después de la última caída, que ya suena.
+  roomRestarted: null,
+};
+
+export function soundOf(event: SimulationEvent): SoundName | null {
+  return event.type === 'weaponFired' ? `disparo-${event.chassis}` : SOUND_OF[event.type];
+}
+
+/** La tirada más débil se oye a la mitad que la de un arma llena. */
+const WEAKEST_THROW = 0.5;
+
+/** De 0 a 1. `most` es cuántas veces ejecuta su cadena un arma llena al explotar. */
+function loudnessOf(event: SimulationEvent, most: number): number {
+  if (event.type !== 'weaponExploded') return 1;
+  return WEAKEST_THROW + (1 - WEAKEST_THROW) * Math.min(1, event.executions / most);
+}
+
+/**
+ * Qué suena en este cuadro, y qué tan fuerte. Lo mismo varias veces suena una sola, la más fuerte:
+ * encimado no se distingue, y satura.
+ */
+export function pickSounds(
+  events: readonly SimulationEvent[],
+  most: number,
+): Map<SoundName, number> {
+  const picked = new Map<SoundName, number>();
+  for (const event of events) {
+    const name = soundOf(event);
+    if (name) picked.set(name, Math.max(picked.get(name) ?? 0, loudnessOf(event, most)));
+  }
+  return picked;
+}
+
+/** No deja repetir un sonido antes de su espera: cuatro SMG a la vez serían un solo zumbido. */
+export class SoundGaps {
+  readonly #lastPlayed = new Map<SoundName, number>();
+
+  /** Si puede sonar ahora. Si puede, cuenta como que sonó. */
+  take(name: SoundName, { nowMs, gapMs }: { nowMs: number; gapMs: number }): boolean {
+    const last = this.#lastPlayed.get(name);
+    if (last !== undefined && nowMs - last < gapMs) return false;
+    this.#lastPlayed.set(name, nowMs);
+    return true;
+  }
+}

@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { CHASSIS_NAMES } from '../../core/content/schemas';
+import type { SimulationEvent } from '../../core/simulation/events';
+import { pickSounds, SOUND_NAMES, SoundGaps, soundOf } from './pick-sounds';
+
+const HERE = { position: { x: 0, y: 0 }, height: 0 };
+const blast = (executions: number): SimulationEvent => ({
+  ...{ type: 'weaponExploded', playerId: 0, chassis: 'smg', executions },
+  ...HERE,
+});
+const hit: SimulationEvent = { type: 'bulletHit', piece: 'nail', size: 1, ...HERE };
+
+describe('qué suena', () => {
+  it('cada arma dispara con su sonido', () => {
+    const sounds = CHASSIS_NAMES.map((chassis) =>
+      soundOf({ type: 'weaponFired', playerId: 0, chassis }),
+    );
+    expect(sounds).toEqual(CHASSIS_NAMES.map((chassis) => `disparo-${chassis}`));
+    expect(SOUND_NAMES).toEqual(expect.arrayContaining(sounds));
+  });
+
+  it('lo mismo varias veces en un cuadro suena una sola', () => {
+    expect([...pickSounds([hit, hit, hit], 8)]).toEqual([['golpe', 1]]);
+  });
+
+  it('dos cosas distintas suenan las dos', () => {
+    const fired: SimulationEvent = { type: 'weaponFired', playerId: 0, chassis: 'pistol' };
+    expect([...pickSounds([fired, hit], 8).keys()]).toEqual(['disparo-pistol', 'golpe']);
+  });
+
+  it('un arma llena explota más fuerte que una vacía, y de varias manda la más fuerte', () => {
+    const full = pickSounds([blast(8)], 8).get('explosion-arma');
+    const empty = pickSounds([blast(1)], 8).get('explosion-arma') ?? 0;
+    expect(full).toBe(1);
+    expect(empty).toBeGreaterThan(0.5);
+    expect(empty).toBeLessThan(0.6);
+    expect(pickSounds([blast(1), blast(8), blast(2)], 8).get('explosion-arma')).toBe(1);
+  });
+
+  it('el golpe a una Rat no suena dos veces: ya suena el del tiro', () => {
+    expect(pickSounds([{ type: 'ratHit', rat: 1 }], 8).size).toBe(0);
+  });
+});
+
+describe('espera entre repeticiones', () => {
+  it('no repite antes de tiempo, y no frena a los demás', () => {
+    const gaps = new SoundGaps();
+    expect(gaps.take('golpe', { nowMs: 0, gapMs: 50 })).toBe(true);
+    expect(gaps.take('golpe', { nowMs: 49, gapMs: 50 })).toBe(false);
+    expect(gaps.take('explosion', { nowMs: 49, gapMs: 50 })).toBe(true);
+    expect(gaps.take('golpe', { nowMs: 50, gapMs: 50 })).toBe(true);
+  });
+});

@@ -166,8 +166,9 @@ export function replaceWeapon(
   }
   const old = chosen && player.weapons[chosen.chassis];
   if (!chosen || !old) return [];
-  throwWeapon(state, { player, chassis: chosen.chassis, weapon: old }, content);
-  return [take(state, player, chosen)];
+  const { chassis } = chosen;
+  const thrown = throwWeapon(state, { player, chassis, weapon: old }, content);
+  return [thrown, take(state, player, chosen)];
 }
 
 /** A quien se queda sin ninguna arma le cae al lado una pistola básica. */

@@ -296,7 +296,10 @@ describe('reemplazar', () => {
     if (player.weapons.pistol) player.weapons.pistol.shots = 30;
     state.floorWeapons.lying = [lying()];
     const events = step({ replace: true });
-    expect(events).toEqual([{ type: 'weaponPicked', playerId: 0, weapon: 5, chassis: 'pistol' }]);
+    expect(events).toEqual([
+      { type: 'weaponThrown', playerId: 0, chassis: 'pistol' },
+      { type: 'weaponPicked', playerId: 0, weapon: 5, chassis: 'pistol' },
+    ]);
     expect(player).toMatchObject({
       active: 'pistol',
       weapons: { pistol: { pieces: ['saw'], shots: 60, cooldown: 0 } },

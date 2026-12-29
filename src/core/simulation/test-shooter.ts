@@ -11,9 +11,9 @@ import { stepSimulation } from './step-simulation';
 export const STILL = { x: 0, y: 0 };
 export const RIGHT = { x: 1, y: 0 };
 
-/** Los avisos de cada golpe de un tiro van aparte: casi ninguna prueba los mira. */
-export const withoutImpacts = (events: readonly SimulationEvent[]) =>
-  events.filter(({ type }) => type !== 'bulletHit');
+/** Los avisos de cada disparo y de cada golpe van aparte: casi ninguna prueba los mira. */
+export const withoutShooting = (events: readonly SimulationEvent[]) =>
+  events.filter(({ type }) => type !== 'bulletHit' && type !== 'weaponFired');
 
 /** Le da una Pistol cargada con esas piezas. Puede llevar más de las que entran en el juego. */
 export function arm(player: PlayerState, build: Partial<Build>): void {
@@ -49,7 +49,7 @@ export function shooter(build: Partial<Build>, room: Partial<Room> = {}) {
     };
     for (let tick = 0; tick < ticks; tick++) {
       const happened = stepSimulation(state, [command], content);
-      events.push(...withoutImpacts(happened));
+      events.push(...withoutShooting(happened));
       impacts.push(...happened.filter(({ type }) => type === 'bulletHit'));
     }
   };

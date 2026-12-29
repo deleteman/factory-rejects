@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 9, los sonidos provisorios. La fase termina en el Control A.
+**Próximo paso:** tarea 10, el cierre técnico. La fase termina en el Control A.
 
 ## Hecho
 
@@ -23,7 +23,7 @@
 - [x] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
 - [x] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
 - [x] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
-- [ ] 9. **Sonidos provisorios** atados a eventos.
+- [x] 9. **Sonidos provisorios** atados a eventos: 15, con volumen en el panel.
 - [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
 
 Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
@@ -59,6 +59,8 @@ Al comer, el monstruo se estira y se aplasta, unos colmillos se cierran sobre é
 La pantalla se sacude con las tiradas, el mordisco y las explosiones. Los golpes no se suman: manda el más fuerte. No mueve la mira. La sacudida y los destellos se regulan en el panel de depuración, y en cero no hay nada de eso, tampoco el blanco al recibir un golpe. Al recargar vuelven al máximo: el menú y el guardado son de otras fases.
 
 En cada cuadro empiezan hasta 12 efectos, primero el mordisco y las tiradas. Las recetas están en `src/game/effects/`. Falta que el autor juzgue todo esto.
+
+Los sonidos están en `audio/`, todos CC0 y con su licencia. `audio/LEEME.md` explica cómo cambiar uno, y `audio/sonidos.json` tiene el volumen de cada uno y cuánto espera para repetirse. En un mismo cuadro, cada sonido suena una sola vez. Para esto el núcleo avisa cuándo sale un disparo y cuándo una tirada. Las prioridades son de la fase 7. El navegador no deja sonar nada hasta el primer clic o la primera tecla, y un botón del mando no cuenta: si todos juegan con mando, hay que hacer un clic antes. Falta que el autor juzgue los sonidos y la mezcla.
 
 Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 

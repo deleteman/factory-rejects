@@ -11,7 +11,7 @@ import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
 import { createSimulation } from './simulation-state';
 import { stepSimulation } from './step-simulation';
-import { withoutImpacts } from './test-shooter';
+import { withoutShooting } from './test-shooter';
 
 const pieces = contentFiles.pieces.schema.parse(piecesFile);
 const RIGHT = { x: 1, y: 0 };
@@ -33,7 +33,7 @@ function setup(changes: Partial<Room> = {}) {
   const events: SimulationEvent[] = [];
   const run = (commands: SimulationCommand[], ticks = 1) => {
     for (let tick = 0; tick < ticks; tick++) {
-      events.push(...withoutImpacts(stepSimulation(state, commands, content)));
+      events.push(...withoutShooting(stepSimulation(state, commands, content)));
     }
   };
   const join = (playerId: PlayerId, x: number, height = 0) => {

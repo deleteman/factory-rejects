@@ -27,11 +27,12 @@ export function throwActive(
   state: SimulationState,
   player: PlayerState,
   content: GameContent,
-): void {
+): SimulationEvent[] {
   const weapon = activeWeapon(player);
-  if (!weapon) return;
-  throwWeapon(state, { player, chassis: player.active, weapon }, content);
+  if (!weapon) return [];
+  const thrown = throwWeapon(state, { player, chassis: player.active, weapon }, content);
   dropActive(player);
+  return [thrown];
 }
 
 /** Si apretar disparar la tira: ya gastó el último tiro, y pasó el tiempo de ese tiro. */
@@ -45,7 +46,7 @@ export function throwWeapon(
   state: SimulationState,
   { player, chassis, weapon }: { player: PlayerState; chassis: ChassisName; weapon: WeaponState },
   { throwing, players, room }: GameContent,
-): void {
+): SimulationEvent {
   const { position, facing } = player;
   const landing = {
     x: position.x + facing.x * throwing.distance,
@@ -58,6 +59,7 @@ export function throwWeapon(
     marked: weapon.marked,
     ...{ ticks: 0, from, to: topAt(room, landing, throwing.radius) },
   });
+  return { type: 'weaponThrown', playerId: player.id, chassis };
 }
 
 /** Lo más alto que se puede pisar en ese punto. */

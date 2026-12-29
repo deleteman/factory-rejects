@@ -43,7 +43,9 @@ function control(
   if (command.mark) markNext(player);
   const events = command.replace ? replaceWeapon(state, player, current) : [];
   // Seguir apretando disparar con el cargador vacío también la tira.
-  if (command.throw || (command.shoot && isSpent(player))) throwActive(state, player, current);
+  if (command.throw || (command.shoot && isSpent(player))) {
+    events.push(...throwActive(state, player, current));
+  }
   if (command.shoot) events.push(...shoot(state, player, content));
   return events;
 }

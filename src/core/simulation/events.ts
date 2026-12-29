@@ -14,6 +14,10 @@ export type SimulationEvent =
   /** Un barril rojo que está por explotar. */
   | { type: 'coverLit'; cover: number }
   | { type: 'coverBroken'; cover: number }
+  /** Un disparo, sin importar cuántos tiros soltó su cadena. */
+  | { type: 'weaponFired'; playerId: PlayerId; chassis: ChassisName }
+  /** Un arma salió volando: a propósito, por vacía o porque la reemplazaron. */
+  | { type: 'weaponThrown'; playerId: PlayerId; chassis: ChassisName }
   /** Un tiro pegó contra algo. `size` es cuántas veces más grande que su pieza es. */
   | { type: 'bulletHit'; piece: string; position: Vector; height: number; size: number }
   /** Contada como un tiro: se ve a la altura de la mano de quien disparó. */

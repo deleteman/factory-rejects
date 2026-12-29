@@ -25,9 +25,16 @@ import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
 import { ThrownWeaponsView } from '../room/thrown-weapons-view';
+import type { SoundPlayer } from '../sound/sound-player';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 const SEED = 1;
+
+export interface RoomSceneData {
+  sprites: SpriteLibrary;
+  sounds: SoundPlayer;
+  content: GameContent;
+}
 
 type CoverEvent = Extract<SimulationEvent, { cover: number }>;
 
@@ -35,8 +42,16 @@ function isCoverChange(event: SimulationEvent): event is CoverEvent {
   return 'cover' in event;
 }
 
+/** De estos, lo que se ve ya sale del estado. */
+type HeardEvent = Extract<SimulationEvent, { type: 'weaponFired' | 'weaponThrown' }>;
+
+function isOnlyHeard(event: SimulationEvent): event is HeardEvent {
+  return event.type === 'weaponFired' || event.type === 'weaponThrown';
+}
+
 export class RoomScene extends Phaser.Scene {
   #sprites!: SpriteLibrary;
+  #sounds!: SoundPlayer;
   #content!: GameContent;
   #runner!: SimulationRunner;
   #camera!: GroupCamera;
@@ -59,8 +74,9 @@ export class RoomScene extends Phaser.Scene {
     super('room');
   }
 
-  init({ sprites, content }: { sprites: SpriteLibrary; content: GameContent }): void {
+  init({ sprites, sounds, content }: RoomSceneData): void {
     this.#sprites = sprites;
+    this.#sounds = sounds;
     this.#content = content;
     this.#camera = new GroupCamera();
     this.#shake = new Shake();
@@ -106,7 +122,9 @@ export class RoomScene extends Phaser.Scene {
   override update(): void {
     // El tiempo real del cuadro: el que Phaser pasa por parámetro viene suavizado.
     const elapsedMs = this.game.loop.rawDelta;
-    for (const event of this.#runner.advance(elapsedMs)) this.#onEvent(event);
+    const events = this.#runner.advance(elapsedMs);
+    for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
+    this.#sounds.play(events, this.#runner.content.throwing.executions);
     const { tick, players, rats, floorWeapons, thrown, keptPieces } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
@@ -152,7 +170,7 @@ export class RoomScene extends Phaser.Scene {
     this.#effects.clear();
   }
 
-  #onEvent(event: SimulationEvent): void {
+  #onEvent(event: Exclude<SimulationEvent, HeardEvent>): void {
     if (isEffect(event)) {
       this.#effects.add(event);
       if (event.type === 'pieceEaten') this.#eat(event);

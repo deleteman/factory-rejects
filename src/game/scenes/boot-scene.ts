@@ -11,7 +11,9 @@ import { CHARACTER_SPRITES } from '../room/player-view';
 import { RAT_SPRITE } from '../room/rats-view';
 import { roomSprites } from '../room/room-view';
 import { HUD_SPRITES } from '../../ui/hud/hud';
+import { loadSounds } from '../sound/load-sounds';
 import { SpriteLibrary } from '../sprites/sprite-library';
+import type { RoomSceneData } from './room-scene';
 
 /** Primera escena: carga los sprites y pasa a la sala. */
 export class BootScene extends Phaser.Scene {
@@ -40,6 +42,7 @@ export class BootScene extends Phaser.Scene {
 
   async #start(sprites: SpriteLibrary): Promise<void> {
     const content = loadContent();
+    const loading = loadSounds(this.game);
     await sprites.load([
       ...roomSprites(content.room),
       SHADOW_SPRITE,
@@ -53,6 +56,7 @@ export class BootScene extends Phaser.Scene {
       ...CHARACTER_SPRITES,
       ...HUD_SPRITES,
     ]);
-    this.scene.start('room', { sprites, content });
+    const data: RoomSceneData = { sprites, sounds: await loading, content };
+    this.scene.start('room', data);
   }
 }

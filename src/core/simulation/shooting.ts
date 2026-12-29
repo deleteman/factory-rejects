@@ -54,7 +54,7 @@ export function shoot(
   // Pegado a una caja, la punta del arma queda del otro lado: el clavo le pega antes de salir.
   events.push(...moveAll(state, { bullets, distance: muzzleDistance }, content));
   addBullets(state, released);
-  return events;
+  return [{ type: 'weaponFired', playerId: player.id, chassis: player.active }, ...events];
 }
 
 /** El final de ese camino, o donde algo de la sala lo corta. */
