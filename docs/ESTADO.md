@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 7, las señales en la pelea. La fase termina en el Control A.
+**Próximo paso:** tarea 8, el golpe de tirar. La fase termina en el Control A.
 
 ## Hecho
 
@@ -21,7 +21,7 @@
 - [x] 4. **Marcar y comer.** La pieza vuelve en medio segundo y entra en los slots fijos.
 - [x] 5. **Letras, íconos y marcos en PNG**, con tres scripts nuevos.
 - [x] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
-- [ ] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
+- [x] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
 - [ ] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
 - [ ] 9. **Sonidos provisorios** atados a eventos.
 - [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
@@ -48,7 +48,7 @@ La pistola básica toca el piso a los 1,5 s, a 24 px, del lado hacia donde se mi
 
 Se marca con el clic del stick derecho o Q: ninguna, primera, segunda, tercera y ninguna. Cada arma recuerda la suya, y una recién agarrada viene sin marcar. Al explotar, la pieza marcada vuelve en 0,5 s y entra en el primer slot fijo vacío. Si no hay, reemplaza al próximo, y la marca avanza. Llenar un vacío no la mueve. Vale igual si el arma se tira sola o si se la reemplaza.
 
-La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál está marcada, y en qué slot va a entrar, se ve en el panel del jugador.
+La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál está marcada, y en qué slot va a entrar, se ve en el panel del jugador. Además, la marcada va chiquita sobre su cabeza, con borde blanco.
 
 Las letras salen de Pixel Operator, CC0, en dos tamaños: `letras/chica`, de 8 px, y `letras/grande`, de 16 en negrita. Una prueba controla que estén todos los caracteres de los textos en español, en inglés y en el idioma de prueba. Al agregar un texto con un signo que falta, avisa. Hay un ícono por pieza, grande y chico, y uno por chasis. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Falta que el autor juzgue los íconos.
 
@@ -56,11 +56,11 @@ Cada jugador tiene su panel en una esquina, con su color. A la izquierda, la vid
 
 Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 
-El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Los íconos de las piezas sobre el arma y el cartel al agarrarla llegan en la tarea 7. Mientras tanto, las piezas se ven en el panel.
+El haz, los anillos y la luz del piso son PNG de `art/scripts/haces.py`, en `sprites/generados/haces/`. Encima del último anillo van los íconos chicos de las piezas, en el orden en que se ejecutan. Al agarrarla, un cartel con el color del jugador dice cuál es, un poco más de un segundo. Si alguien agarra dos a la vez, se ve solo el de la última. Falta que el autor lo juzgue.
 
 Las cuatro partidas grabadas se adaptaron al formato nuevo, con los mismos controles, y se volvieron a calcular en Chrome. Su Pistol trae 1000 tiros, para que sigan probando lo mismo hasta el final, y en ellas no cae ningún arma. Las que hayas guardado antes ya no sirven. Falta una con las tres armas: va en la tarea 10.
 
-A pedido del autor, cada jugador tiene un óvalo en los pies, de su color, y una línea gruesa lo recorre mientras el arma no puede disparar. Se ve con la Pistol y el Cannon. Con la SMG no, porque espera 0,1 s y sería un parpadeo. El anillo de munición del GDD va en ese mismo óvalo, en la tarea 7: la línea fina se vacía con los tiros, y la gruesa sigue siendo la espera. Los personajes todavía se ven todos en celeste: sus colores son de la fase 5. Falta que el autor lo juzgue.
+A pedido del autor, cada jugador tiene un óvalo en los pies, de su color, y una línea gruesa lo recorre mientras el arma no puede disparar. Se ve con la Pistol y el Cannon. Con la SMG no, porque espera 0,1 s y sería un parpadeo. En ese mismo óvalo, la línea fina es la munición: se vacía con los tiros, y titila en rojo desde un quinto del cargador. Los personajes todavía se ven todos en celeste: sus colores son de la fase 5. Falta que el autor lo juzgue.
 
 ### Decidido por el autor (29 dic 2026)
 

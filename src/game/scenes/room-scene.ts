@@ -6,6 +6,7 @@ import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
 import { isDown, standing } from '../../core/simulation/health';
 import { Hud } from '../../ui/hud/hud';
+import { PickupSigns } from '../../ui/pickup-signs';
 import { loadTexts } from '../../ui/text/load-texts';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
@@ -53,6 +54,7 @@ export class RoomScene extends Phaser.Scene {
   #room!: RoomView;
   #impacts!: ImpactsView;
   #hud!: Hud;
+  #pickupSigns!: PickupSigns;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -90,10 +92,9 @@ export class RoomScene extends Phaser.Scene {
     this.#keptPieces = new KeptPiecesView(this, this.#sprites);
     this.#room = new RoomView(this, this.#sprites);
     this.#impacts = new ImpactsView(this, this.#sprites);
-    this.#hud = new Hud(this, {
-      sprites: this.#sprites,
-      texts: loadTexts(navigator.languages),
-    });
+    const kit = { sprites: this.#sprites, texts: loadTexts(navigator.languages) };
+    this.#hud = new Hud(this, kit);
+    this.#pickupSigns = new PickupSigns(this, kit);
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
@@ -128,6 +129,10 @@ export class RoomScene extends Phaser.Scene {
       this.#runner.drawBullet(bullet),
     );
     const scroll = this.#follow(positions, elapsedMs);
+    const { width, height } = this.cameras.main;
+    this.#pickupSigns.update(tick, { ...scroll, width, height }, (id) =>
+      this.#runner.drawPosition(id),
+    );
     this.#hud.update(this.#runner.state, view.content, { scroll, elapsedMs });
   }
 
@@ -169,6 +174,7 @@ export class RoomScene extends Phaser.Scene {
         break;
       case 'weaponPicked':
         this.#floorWeapons.pick(event.weapon, event.playerId, this.#runner.state.tick);
+        this.#pickupSigns.show(event.playerId, event.chassis, this.#runner.state.tick);
         break;
       case 'pieceEaten':
         // El mordisco llega con la tarea 8. Hasta entonces, la pieza se ve en el panel.

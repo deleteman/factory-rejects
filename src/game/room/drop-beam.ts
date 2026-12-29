@@ -47,6 +47,16 @@ export class DropBeam {
     this.#rings = Array.from({ length: rings }, () => add(RING_SPRITE));
   }
 
+  /** Lo que mide desde el piso hasta su anillo más alto. */
+  get top(): number {
+    return FIRST_RING + RING_GAP * (this.#rings.length - 1);
+  }
+
+  /** Si terminó de levantarse. */
+  static isUp(age: number): boolean {
+    return age >= RISE_TICKS;
+  }
+
   update({ x, y, depth, floorDepth, age }: BeamPlace): void {
     const rise = Math.min(1, age / RISE_TICKS);
     const visible = rise > 0;

@@ -10,6 +10,7 @@ import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
 import { hurtLook, type HurtLook } from './hurt-look';
 import { jumpStretch } from './jump-stretch';
+import { MarkedPiece } from './marked-piece';
 import { Silhouette } from './silhouette';
 import { WalkCycle } from './walk-cycle';
 import { WeaponView } from './weapon-view';
@@ -39,6 +40,7 @@ export class PlayerView {
   readonly #layers: readonly Layer[];
   readonly #weapon: WeaponView;
   readonly #hiddenWeapon: Silhouette;
+  readonly #marked: MarkedPiece;
   readonly #walk = new WalkCycle(PIXELS_PER_RUN_FRAME);
 
   #hitAt = -Infinity;
@@ -47,6 +49,7 @@ export class PlayerView {
     this.#sprites = sprites;
     this.#shadow = addShadow(scene);
     this.#ring = new FeetRing(scene, sprites, id);
+    this.#marked = new MarkedPiece(scene, sprites);
     const character = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
     const addLayer = (name: string): Layer => {
       const image = scene.add.image(0, 0, name);
@@ -84,7 +87,7 @@ export class PlayerView {
     placeShadow(this.#shadow, { ...player, radius: players.bodyRadius }, { room, at });
     const look = hurtLook(player, view.tick - this.#hitAt);
     const visible = look.fallen === 0;
-    this.#ring.update(player, this.#shadow, { content: view.content, visible });
+    this.#ring.update(player, this.#shadow, { ...view, visible });
     for (const { name, image } of this.#layers) {
       image.setFrame(this.#sprites.frame(name, direction, pose));
       // El que está más abajo en la pantalla está más cerca, y tapa a los demás.
@@ -101,7 +104,10 @@ export class PlayerView {
     }
     const hand = { x: column, y: Math.round(ground - height) - view.content.players.handHeight };
     this.#weapon.update(player.active, player.facing, hand, y);
-    const armed = activeWeapon(player) !== null;
+    const weapon = activeWeapon(player);
+    const armed = weapon !== null;
+    const marked = visible ? weapon?.pieces[weapon.marked ?? -1] : undefined;
+    this.#marked.update(marked, { x: column, y: ground - height }, view.tick);
     this.#weapon.show(look.fallen === 0 && armed, look.alpha);
     if (look.fallen === 0) this.#showCovered(y, view.content, armed);
     else this.#hideCovered();

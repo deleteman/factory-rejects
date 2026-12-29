@@ -25,5 +25,7 @@ def hoja(nombre,cuadros,columnas):
     json.dump(dict(ancho=W,alto=H,columnas=columnas,ancla=[W//2,H//2]),open(f'{OUT}/{nombre}.json','w'),indent=1)
 
 hoja('anillo',[anillo(.55,(226,220,232,200),110)],1)
+# La municion que queda: la misma linea fina, de un pedacito a la vuelta entera.
+hoja('anillo_municion',[anillo(.55,(255,255,255,255),200,(i+1)/32) for i in range(32)],8)
 # 32 cuadros: el primero es un pedacito y el ultimo, la vuelta entera.
 hoja('anillo_recarga',[anillo(1.3,(255,255,255,255),255,(i+1)/32) for i in range(32)],8)
