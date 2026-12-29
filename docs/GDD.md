@@ -121,6 +121,7 @@ El salto reemplaza al dash, así que no suma botones. Es corto, rápido y va hac
 
 - Hay solo dos niveles: piso y plataforma. Más niveles no se leen bien en 3/4.
 - Desde arriba, tus tiros pasan por encima de las coberturas. A cambio quedás más expuesto.
+- El borde de una plataforma frena los tiros hechos desde el piso. Los hechos en un salto pasan por encima.
 - La puntería ajusta la altura sola: apuntás en 2D y el tiro sube o baja hasta el blanco.
 - La sombra marca siempre dónde vas a caer. Lo que queda tapado detrás de una plataforma se ve como silueta.
 
@@ -192,11 +193,11 @@ Tres reglas definen cómo se combinan:
 | Pieza | Tipo | Efecto |
 | --- | --- | --- |
 | Nail | Proyectil | Rápido y recto |
-| Saw | Proyectil | Lenta, atraviesa enemigos |
+| Saw | Proyectil | Lenta, atraviesa enemigos. Le pega una vez a cada uno, y otra después de cada rebote |
 | Acid | Proyectil | Corroe: el enemigo sigue perdiendo vida unos segundos. Si muere, deja un charco |
 | Lava | Proyectil | Lenta y pesada, pega fuerte. Si mata, deja un charco |
 | Blast | Proyectil | Estalla en el lugar |
-| Bounce | Modificador | Lo siguiente rebota en paredes |
+| Bounce | Modificador | Lo siguiente rebota en paredes, coberturas y bordes de plataforma |
 | Magnet | Modificador | Lo siguiente persigue enemigos |
 | Giant | Modificador | Lo siguiente es más grande y pega más |
 | Double | Multiplicador | Lo siguiente sale dos veces |
