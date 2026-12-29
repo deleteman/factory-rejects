@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { ambience, surfaceTint, type Surface } from '../ambience/ambience';
 import type { Room, RoomPiece } from '../../core/content/room-schema';
 import {
   PLATFORM_SHADOW,
@@ -9,11 +10,13 @@ import {
 import { blinkCover, collapseCover, leaveRemains, type PieceImages } from './cover-view';
 import { flash } from './flash';
 import { addOutline } from './outline';
-import { FLOOR_DEPTH, pieceDepth, raisedDepth, SHADOW_DEPTH } from './room-depth';
+import { TORCH, TORCH_SPRITES, TorchLight } from './torch-light';
+import { FLOOR_DEPTH, JOINT_DEPTH, pieceDepth, raisedDepth, SHADOW_DEPTH } from './room-depth';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
 // La luz viene de arriba a la izquierda.
 const PLATFORM_SHADOW_OFFSET = { x: 10, y: 8 };
+const FLOOR_JOINT = 'escenario/floor_joint';
 const ROUND_SHADOW = 'efectos/sombra_redonda';
 const PIECE_SHADOW_OFFSET = { x: 5, y: 3 };
 
@@ -26,6 +29,8 @@ export function roomSprites(room: Room): string[] {
       ...room.floor.sprites,
       ...PLATFORM_SPRITES,
       ROUND_SHADOW,
+      FLOOR_JOINT,
+      ...TORCH_SPRITES,
       ...piecesOf(room).map(({ sprite }) => sprite),
     ]),
   ];
@@ -38,6 +43,10 @@ export class RoomView {
   #images: Phaser.GameObjects.Image[] = [];
   /** En el mismo orden que las coberturas de la sala. */
   #covers: PieceImages[] = [];
+  #surfaces: { image: Phaser.GameObjects.Image; surface: Surface }[] = [];
+  #torches: TorchLight[] = [];
+  /** Con cuánta luz está pintada. */
+  #light = ambience.light;
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
     this.#scene = scene;
@@ -49,16 +58,38 @@ export class RoomView {
     this.#scene.tweens.killTweensOf(this.#images);
     for (const { blink } of this.#covers) blink?.remove();
     for (const image of this.#images) image.destroy();
+    for (const torch of this.#torches) torch.destroy();
     this.#images = [];
+    this.#surfaces = [];
+    this.#torches = [];
     this.#addFloor(room);
     this.#addPlatforms(platformTiles(room), bodyRadius);
-    for (const piece of [...room.walls, ...room.decorations]) this.#addPiece(piece, bodyRadius);
-    this.#covers = room.covers.map((piece) => this.#addPiece(piece, bodyRadius));
+    for (const piece of room.walls) this.#tint(this.#addPiece(piece, bodyRadius).body, 'walls');
+    for (const piece of room.decorations) {
+      this.#tint(this.#addPiece(piece, bodyRadius).body, 'objects');
+      if (piece.sprite === TORCH) {
+        this.#torches.push(new TorchLight(this.#scene, this.#sprites, piece));
+      }
+    }
+    this.#covers = room.covers.map((piece) => {
+      const cover = this.#addPiece(piece, bodyRadius);
+      // Un barril rojo es una advertencia: conserva su color.
+      if (!piece.explosive) this.#tint(cover.body, 'objects');
+      return cover;
+    });
+  }
+
+  /** Mueve las llamas, y repinta la sala si cambió la luz. */
+  update(seconds: number): void {
+    for (const torch of this.#torches) torch.update(seconds);
+    if (this.#light === ambience.light) return;
+    this.#light = ambience.light;
+    for (const { image, surface } of this.#surfaces) image.setTint(surfaceTint(ambience, surface));
   }
 
   hitCover(index: number): void {
     const cover = this.#covers[index];
-    if (cover) flash(cover.body);
+    if (cover) flash(cover.body, this.#tintOf(cover.body));
   }
 
   breakCover(index: number): void {
@@ -103,7 +134,8 @@ export class RoomView {
         .setDepth(SHADOW_DEPTH);
     }
     for (const { sprite, x, y, area } of tiles) {
-      this.#add(sprite, x, y).setOrigin(0, 1).setDepth(raisedDepth(area, bodyRadius));
+      const image = this.#add(sprite, x, y).setOrigin(0, 1);
+      this.#tint(image.setDepth(raisedDepth(area, bodyRadius)), 'platforms');
     }
   }
 
@@ -114,8 +146,19 @@ export class RoomView {
       const x = (index % floor.columns) * floor.cellWidth;
       // Como en Tiled, una baldosa más alta que la celda sobresale hacia arriba.
       const y = (Math.floor(index / floor.columns) + 1) * floor.cellHeight;
-      this.#add(sprite, x, y).setOrigin(0, 1).setDepth(FLOOR_DEPTH);
+      this.#tint(this.#add(sprite, x, y).setOrigin(0, 1).setDepth(FLOOR_DEPTH), 'floor');
+      this.#tint(this.#add(FLOOR_JOINT, x, y).setOrigin(0, 1).setDepth(JOINT_DEPTH), 'floor');
     });
+  }
+
+  #tint(image: Phaser.GameObjects.Image, surface: Surface): void {
+    image.setTint(surfaceTint(ambience, surface));
+    this.#surfaces.push({ image, surface });
+  }
+
+  #tintOf(image: Phaser.GameObjects.Image): number | undefined {
+    const found = this.#surfaces.find((other) => other.image === image);
+    return found && surfaceTint(ambience, found.surface);
   }
 
   #add(sprite: string, x: number, y: number): Phaser.GameObjects.Image {

@@ -12,6 +12,7 @@
 - **Las plataformas se pintan en la capa `altura`**, con las losas de `plataformas.tsj`. Lo pintado es la parte de arriba, tal como se ve. El piso que ocupa está una fila más abajo, y el frente, el contorno y la sombra los pone el juego.
 - **La propiedad `altura` de una cobertura** dice a cuántos píxeles queda quien se le sube. En cero, no se puede.
 - **La propiedad `redonda` de una pieza** le da sombra ovalada. No cambia cómo choca.
+- **La propiedad `cuelga` de un decorado** dice a cuántos píxeles del piso está su borde de abajo, como una antorcha en la pared. Se pone en Tiled donde se tiene que ver.
 - **Un cuerpo está arriba mientras lo pise con un borde**, y no solo con el centro. Si no, podría caer en un hueco donde no entra y quedar trabado.
 - **La sala es parte del contenido**, así que una partida grabada lleva la suya. Mover una caja no rompe las grabaciones.
 

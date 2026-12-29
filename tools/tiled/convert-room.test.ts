@@ -46,6 +46,15 @@ const tilesets = {
         ...{ id: 6, type: 'Decorado', image: '../red_bone.png', imagewidth: 16, imageheight: 6 },
         properties: [{ name: 'explosiva', type: 'bool', value: true }],
       },
+      {
+        ...{ id: 7, type: 'Decorado', image: '../torch.png', imagewidth: 14, imageheight: 21 },
+        properties: [{ name: 'cuelga', type: 'int', value: 14 }],
+      },
+      {
+        ...{ id: 8, type: 'Cobertura', image: '../lamp.png', imagewidth: 26, imageheight: 34 },
+        ...shape(24),
+        properties: [{ name: 'cuelga', type: 'int', value: 14 }],
+      },
     ],
   },
 };
@@ -141,6 +150,18 @@ it('un decorado no puede ser explosivo', () => {
   const objects = [{ ...box, gid: 16, width: 16, height: 6 }];
   const extra = [{ name: 'decorado', type: 'objectgroup', objects }];
   expect(() => convertRoom(mapWith({ extra }), tilesets)).toThrow('solo una cobertura');
+});
+
+it('una antorcha cuelga de la pared: se ve en su lugar, y apoya en el piso de abajo', () => {
+  const objects = [{ ...box, gid: 17, x: 20, y: 10, width: 14, height: 21 }];
+  const extra = [{ name: 'decorado', type: 'objectgroup', objects }];
+  const { decorations } = convertRoom(mapWith({ extra }), tilesets);
+  expect(decorations).toEqual([{ sprite: 'escenario/torch', x: 20, y: 24, base: 14 }]);
+});
+
+it('una cobertura no puede colgar', () => {
+  const covers = [{ ...box, gid: 18 }];
+  expect(() => convertRoom(mapWith({ covers }), tilesets)).toThrow('tiene que ser un decorado');
 });
 
 describe('plataformas', () => {

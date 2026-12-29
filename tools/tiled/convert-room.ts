@@ -33,6 +33,8 @@ interface Tile {
   shapes: TiledShape[];
   /** A qué altura queda quien se le sube. En cero, no se puede. */
   top: unknown;
+  /** A qué altura del piso cuelga su borde de abajo, como una antorcha en la pared. */
+  hang: unknown;
   round: boolean;
   explosive: boolean;
 }
@@ -43,11 +45,16 @@ function spriteName(image: string): string {
   return name;
 }
 
-function isMarked(
-  { properties }: { properties: { name: string; value: unknown }[] },
-  name: string,
-) {
-  return properties.some((property) => property.name === name && property.value === true);
+interface WithProperties {
+  properties: { name: string; value: unknown }[];
+}
+
+function valueOf({ properties }: WithProperties, wanted: string): unknown {
+  return properties.find(({ name }) => name === wanted)?.value;
+}
+
+function isMarked(tile: WithProperties, name: string): boolean {
+  return valueOf(tile, name) === true;
 }
 
 /** Convierte un mapa de Tiled. Junta los errores para poder arreglarlos de una vez. */
@@ -71,7 +78,8 @@ class RoomConverter {
           shapes: tile.objectgroup?.objects ?? [],
           round: isMarked(tile, 'redonda'),
           explosive: isMarked(tile, 'explosiva'),
-          top: tile.properties.find(({ name }) => name === 'altura')?.value ?? 0,
+          top: valueOf(tile, 'altura') ?? 0,
+          hang: valueOf(tile, 'cuelga') ?? 0,
         });
       }
     }
@@ -187,7 +195,8 @@ class RoomConverter {
         }
         return [piece];
       }
-      if (!this.#isRaised(piece)) return [piece];
+      // Lo que cuelga ya trae su altura.
+      if (piece.base !== undefined || !this.#isRaised(piece)) return [piece];
       const { height } = this.#platforms;
       return [{ ...piece, y: piece.y + height, base: height }];
     });
@@ -237,7 +246,16 @@ function pieceProblem(object: TiledObject, tile: Tile | undefined, type: string)
   if (object.width !== tile.width || object.height !== tile.height) return 'cambió de tamaño';
   if (!tile.anchoredAtBottom) return 'sus piezas no están alineadas abajo';
   if (tile.explosive && type !== 'Cobertura') return 'solo una cobertura puede ser explosiva';
-  return shapeProblem(tile);
+  return hangingProblem(tile) ?? shapeProblem(tile);
+}
+
+function hangingProblem({ sprite, type, hang, shapes }: Tile): string | null {
+  if (hang === 0) return null;
+  if (typeof hang !== 'number' || hang < 0) {
+    return `la propiedad cuelga de ${sprite} tiene que ser un número, o cero si no cuelga`;
+  }
+  if (type === 'Decorado' && shapes.length === 0) return null;
+  return `la pieza ${sprite} cuelga: tiene que ser un decorado sin forma de colisión`;
 }
 
 /** El piso que ocupa la pieza se dibuja una vez, en el editor de colisiones de su archivo. */
@@ -259,8 +277,10 @@ function shapeProblem({ sprite, type, shapes, top }: Tile): string | null {
 
 function pieceAt(
   { x, y }: TiledObject,
-  { sprite, width, height, shapes, top, round, explosive }: Tile,
+  { sprite, width, height, shapes, top, hang, round, explosive }: Tile,
 ): RoomPiece {
+  // Se ve donde está en Tiled, pero se ordena con lo que está al pie de la pared.
+  if (typeof hang === 'number' && hang > 0) return { sprite, x, y: y + hang, base: hang };
   const [shape] = shapes;
   if (!shape) return { sprite, x, y };
   const footprint = {

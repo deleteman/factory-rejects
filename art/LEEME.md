@@ -25,7 +25,7 @@ Las hojas de `personajes/` salen con los colores de p1. Para los otros jugadores
 
 ## Escenario
 
-`sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. El contorno oscuro lo agrega el juego: no hace falta dibujarlo. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego. Los que empiezan con `platform_` arman las plataformas y los escribe `art/scripts/plataformas.py`, junto con las sombras de `efectos/`: las losas `top` se pintan en Tiled, y el juego agrega el frente, el contorno negro y la sombra.
+`sprites/generados/escenario/` tiene un PNG por pieza, sin borde ni tinte. El contorno oscuro lo agrega el juego: no hace falta dibujarlo. Los que empiezan con `hw_` vienen del pack de Halloween. El tono de cada bioma se aplica en el juego. Los que empiezan con `platform_` arman las plataformas y los escribe `art/scripts/plataformas.py`, junto con las sombras de `efectos/`: las losas `top` se pintan en Tiled, y el juego agrega el frente, el contorno negro y la sombra. `floor_joint` son las juntas, en grises: el juego las pone encima de cada baldosa y las tiñe como el piso. Las escribe `art/scripts/ambiente.py`, junto con `efectos/llama`, la llama de las antorchas.
 
 ## Balas, charcos y efectos
 
@@ -50,7 +50,7 @@ El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre en
 
 ## Haces de luz
 
-`haces/` tiene la luz de lo que se agarra: `haz` es la columna, `anillo` la rodea, uno por cada pieza del arma, y `luz` es la mancha en el piso. Son blancos y con tramado: el juego los tiñe, los estira y los suma a lo que hay debajo. Los escribe `art/scripts/haces.py`.
+`haces/` tiene la luz de lo que se agarra: `haz` es la columna, `anillo` la rodea, uno por cada pieza del arma, y `luz` es la mancha en el piso. `antorcha` es la luz redonda de las antorchas. Son blancos y con tramado: el juego los tiñe, los estira y los suma a lo que hay debajo. Los escribe `art/scripts/haces.py`.
 
 ## Letras, íconos y marcos
 

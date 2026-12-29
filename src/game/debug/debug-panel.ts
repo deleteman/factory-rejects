@@ -5,6 +5,7 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import { slotToFill } from '../../core/simulation/weapons/keep-piece';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SimulationRunner } from '../loop/simulation-runner';
+import { ambience } from '../ambience/ambience';
 import { comfort } from '../effects/comfort';
 import { soundOptions } from '../sound/sound-options';
 import { BuildFields } from './build-fields';
@@ -59,10 +60,10 @@ function describePlayer(player: PlayerState): string {
 /** De 0 a 1. No es parte de la partida: no empieza otra grabación. */
 function optionField<Field extends string>(
   label: string,
-  options: Record<Field, number>,
+  options: Pick<Record<Field, number>, Field>,
   field: Field,
 ): HTMLElement {
-  const input = element('input', { type: 'range', min: '0', max: '1', step: '0.1' });
+  const input = element('input', { type: 'range', min: '0', max: '1', step: '0.05' });
   input.value = String(options[field]);
   input.oninput = () => {
     options[field] = input.valueAsNumber;
@@ -156,6 +157,7 @@ class DebugPanel {
       element('label', {}, 'Rats', rats),
       optionField('Sacudida', comfort, 'shake'),
       optionField('Destellos', comfort, 'flash'),
+      optionField('Luz de la sala', ambience, 'light'),
       optionField('Volumen', soundOptions, 'volume'),
       this.#builds.root,
       ...contentNumbers(this.#runner.content).map(({ path }) => this.#numberField(path)),

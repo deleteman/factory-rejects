@@ -4,6 +4,7 @@ import type { GameContent } from '../../core/content/schemas';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
+import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import { isDown, standing } from '../../core/simulation/health';
 import { Hud } from '../../ui/hud/hud';
 import { FloatingSigns } from '../../ui/floating-signs';
@@ -138,6 +139,7 @@ export class RoomScene extends Phaser.Scene {
       const footfall = this.#players.get(player.id)?.update(player, position, view);
       if (footfall) feet.push(footfall);
     }
+    this.#room.update(tick / TICKS_PER_SECOND);
     this.#sounds.play({ events, feet, most: view.content.throwing.executions });
     this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
     this.#floorWeapons.update(floorWeapons.lying, view, {

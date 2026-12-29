@@ -3,6 +3,8 @@ import type { RoomPiece } from '../../core/content/room-schema';
 
 // Los personajes y las piezas se ordenan por su altura en la pantalla, que nunca es negativa.
 export const FLOOR_DEPTH = -1;
+/** Las juntas de las baldosas. */
+export const JOINT_DEPTH = -0.99;
 export const STAIN_DEPTH = -0.95;
 /** De las piezas. Encima del piso, y debajo de la sombra de los personajes. */
 export const SHADOW_DEPTH = -0.9;

@@ -36,3 +36,9 @@ def anillo(x,y):
     d=abs(r-1)*r/max(1e-6,math.hypot(dx/a**2,dy/b**2))
     return 0 if d>.95 else (1 if dy>-1 else .5)
 guarda('anillo',W3,H3,[W3//2,H3//2],anillo,255,2)
+
+# La luz de una antorcha: redonda y ancha, para que llegue de la pared al piso.
+W4,H4=152,128
+def antorcha(x,y):
+    r=math.hypot((x-W4/2)/(W4/2),(y-H4/2)/(H4/2)); return 0 if r>=1 else (1-r)**1.6
+guarda('antorcha',W4,H4,[W4//2,H4//2],antorcha,150,6)

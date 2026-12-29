@@ -12,3 +12,5 @@ sprites/
 content/salas/
 # Partidas grabadas: una sola línea, las escribe el juego.
 tests/replays/*.json
+# Material de consulta del autor.
+refs/

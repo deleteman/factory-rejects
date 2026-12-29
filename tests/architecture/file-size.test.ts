@@ -3,8 +3,8 @@ import { join, sep } from 'node:path';
 import { expect, it } from 'vitest';
 
 const MAX_LINES = 1000;
-const IGNORED_DIRECTORIES = new Set(['node_modules', 'dist', 'coverage', '.git']);
-// Los .ts y .js los controla ESLint. Los packs son de terceros y los mapas los escribe Tiled.
+const IGNORED_DIRECTORIES = new Set(['node_modules', 'dist', 'coverage', '.git', 'refs']);
+// En refs/ va material de consulta, que no es del juego. Los .ts y .js los controla ESLint. Los packs son de terceros y los mapas los escribe Tiled.
 const CHECKED_EXTENSIONS = /\.(md|json|py|css|html)$/;
 const EXTERNAL_FILES = /^(package-lock\.json|art\/packs\/.*|content\/salas\/.*)$/;
 

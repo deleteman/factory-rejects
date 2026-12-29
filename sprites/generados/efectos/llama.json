@@ -1,0 +1,10 @@
+{
+ "ancho": 9,
+ "alto": 13,
+ "columnas": 4,
+ "ancla": [
+  4,
+  12
+ ],
+ "cuadrosPorSegundo": 9
+}
