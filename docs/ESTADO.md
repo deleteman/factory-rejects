@@ -23,7 +23,7 @@
 - [x] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
 - [x] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
 - [x] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
-- [x] 9. **Sonidos provisorios** atados a eventos: 15, con volumen en el panel.
+- [x] 9. **Sonidos provisorios** atados a eventos: 17, con volumen en el panel. Con pasos y caída del salto, a pedido del autor.
 - [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
 
 Cada uno empieza solo con la Pistol con Nail (`startingBuild`). Cambiar una pieza en el panel vuelve a cargar las armas de ese jugador, y ponerle piezas a un chasis que no tiene se lo da. El panel muestra cuántos tiros le quedan a la que usa.
@@ -60,7 +60,7 @@ La pantalla se sacude con las tiradas, el mordisco y las explosiones. Los golpes
 
 En cada cuadro empiezan hasta 12 efectos, primero el mordisco y las tiradas. Las recetas están en `src/game/effects/`. Falta que el autor juzgue todo esto.
 
-Los sonidos están en `audio/`, todos CC0 y con su licencia. `audio/LEEME.md` explica cómo cambiar uno, y `audio/sonidos.json` tiene el volumen de cada uno y cuánto espera para repetirse. En un mismo cuadro, cada sonido suena una sola vez. Para esto el núcleo avisa cuándo sale un disparo y cuándo una tirada. Las prioridades son de la fase 7. El navegador no deja sonar nada hasta el primer clic o la primera tecla, y un botón del mando no cuenta: si todos juegan con mando, hay que hacer un clic antes. Falta que el autor juzgue los sonidos y la mezcla.
+Los sonidos están en `audio/`, todos CC0 y con su licencia. `audio/LEEME.md` explica cómo cambiar uno, y `audio/sonidos.json` tiene el volumen de cada uno y cuánto espera para repetirse. En un mismo cuadro, cada sonido suena una sola vez. Para esto el núcleo avisa cuándo sale un disparo y cuándo una tirada. Los pasos salen del dibujo y no del núcleo: cada personaje suena cuando apoya, y entre todos hay como mucho 11 por segundo. Las Rats no hacen pasos. Las prioridades son de la fase 7. El navegador no deja sonar nada hasta el primer clic o la primera tecla, y un botón del mando no cuenta: si todos juegan con mando, hay que hacer un clic antes. Falta que el autor juzgue los sonidos y la mezcla.
 
 Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 

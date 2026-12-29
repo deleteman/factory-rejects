@@ -4,8 +4,10 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import { isDown } from '../../core/simulation/health';
 import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { comfort } from '../effects/comfort';
+import { Footfalls } from '../sound/footfalls';
 import { biteStretch } from './bite-stretch';
 import { coveredParts } from './covered-parts';
 import { FeetRing } from './feet-ring';
@@ -18,9 +20,13 @@ import { WalkCycle } from './walk-cycle';
 import { WeaponView } from './weapon-view';
 
 // El prototipo tiene dos personajes. Elegir con quién se juega llega en la fase 10.
-const CHARACTERS = ['personajes/jitters', 'personajes/tantrum'] as const;
+// `stride` sale de mirar su dibujo: uno corre a los saltitos y el otro tiene dos piernas.
+const CHARACTERS = [
+  { sprite: 'personajes/jitters', stride: { every: 8, at: 4 } },
+  { sprite: 'personajes/tantrum', stride: { every: 4, at: 2 } },
+] as const;
 
-export const CHARACTER_SPRITES: readonly string[] = CHARACTERS;
+export const CHARACTER_SPRITES: readonly string[] = CHARACTERS.map(({ sprite }) => sprite);
 
 const PIXELS_PER_RUN_FRAME = 13;
 const FLASH_COLOR = 0xffffff;
@@ -44,6 +50,7 @@ export class PlayerView {
   readonly #hiddenWeapon: Silhouette;
   readonly #marked: MarkedPiece;
   readonly #walk = new WalkCycle(PIXELS_PER_RUN_FRAME);
+  readonly #feet: Footfalls;
 
   #hitAt = -Infinity;
   #bittenAt = -Infinity;
@@ -53,7 +60,8 @@ export class PlayerView {
     this.#shadow = addShadow(scene);
     this.#ring = new FeetRing(scene, sprites, id);
     this.#marked = new MarkedPiece(scene, sprites);
-    const character = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
+    const { sprite: character, stride } = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
+    this.#feet = new Footfalls(stride);
     const addLayer = (name: string): Layer => {
       const image = scene.add.image(0, 0, name);
       sprites.apply(image, name);
@@ -77,11 +85,12 @@ export class PlayerView {
     this.#bittenAt = tick;
   }
 
+  /** Devuelve cómo suenan sus pies en este cuadro, si suenan. */
   update(
     player: PlayerState,
     position: DrawPosition,
     view: { tick: number; content: GameContent },
-  ): void {
+  ): ReturnType<Footfalls['update']> {
     const { x, y, height } = position;
     const direction = directionName(player.facing);
     const { type } = player.motion;
@@ -121,6 +130,7 @@ export class PlayerView {
     this.#weapon.show(look.fallen === 0 && armed, look.alpha);
     if (look.fallen === 0) this.#showCovered(y, view.content, armed);
     else this.#hideCovered();
+    return this.#feet.update({ pose, inTheAir, isDown: isDown(player) });
   }
 
   #hideCovered(): void {

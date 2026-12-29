@@ -103,5 +103,19 @@
     "variacion": 60,
     "pack": "rubberduck-creature",
     "original": "eat_02.ogg"
+  },
+  "paso": {
+    "volumen": 0.14,
+    "espera": 0.09,
+    "variacion": 250,
+    "pack": "rubberduck-breaking",
+    "original": "bfh1_hit_08.ogg"
+  },
+  "caida": {
+    "volumen": 0.4,
+    "espera": 0.08,
+    "variacion": 120,
+    "pack": "rubberduck-breaking",
+    "original": "bfh1_hit_06.ogg"
   }
 }

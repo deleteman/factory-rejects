@@ -16,6 +16,8 @@ export const SOUND_NAMES = [
   'agarrar',
   'tirar',
   'comer',
+  'paso',
+  'caida',
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
@@ -49,7 +51,16 @@ export function soundOf(event: SimulationEvent): SoundName | null {
 /** La tirada más débil se oye a la mitad que la de un arma llena. */
 const WEAKEST_THROW = 0.5;
 
-/** De 0 a 1. `most` es cuántas veces ejecuta su cadena un arma llena al explotar. */
+/** Lo que puede sonar en un cuadro. */
+export interface Heard {
+  events: readonly SimulationEvent[];
+  /** Los pies de los jugadores: no son eventos, salen de lo que se ve. */
+  feet: readonly SoundName[];
+  /** Cuántas veces ejecuta su cadena un arma llena al explotar. */
+  most: number;
+}
+
+/** De 0 a 1. */
 function loudnessOf(event: SimulationEvent, most: number): number {
   if (event.type !== 'weaponExploded') return 1;
   return WEAKEST_THROW + (1 - WEAKEST_THROW) * Math.min(1, event.executions / most);
@@ -59,11 +70,8 @@ function loudnessOf(event: SimulationEvent, most: number): number {
  * Qué suena en este cuadro, y qué tan fuerte. Lo mismo varias veces suena una sola, la más fuerte:
  * encimado no se distingue, y satura.
  */
-export function pickSounds(
-  events: readonly SimulationEvent[],
-  most: number,
-): Map<SoundName, number> {
-  const picked = new Map<SoundName, number>();
+export function pickSounds({ events, feet, most }: Heard): Map<SoundName, number> {
+  const picked = new Map<SoundName, number>(feet.map((name) => [name, 1]));
   for (const event of events) {
     const name = soundOf(event);
     if (name) picked.set(name, Math.max(picked.get(name) ?? 0, loudnessOf(event, most)));

@@ -25,6 +25,7 @@ import { PlayerView } from '../room/player-view';
 import { RatsView } from '../room/rats-view';
 import { roomSprites, RoomView } from '../room/room-view';
 import { ThrownWeaponsView } from '../room/thrown-weapons-view';
+import type { SoundName } from '../sound/pick-sounds';
 import type { SoundPlayer } from '../sound/sound-player';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 
@@ -124,18 +125,20 @@ export class RoomScene extends Phaser.Scene {
     const elapsedMs = this.game.loop.rawDelta;
     const events = this.#runner.advance(elapsedMs);
     for (const event of events) if (!isOnlyHeard(event)) this.#onEvent(event);
-    this.#sounds.play(events, this.#runner.content.throwing.executions);
     const { tick, players, rats, floorWeapons, thrown, keptPieces } = this.#runner.state;
     const view = { tick, content: { ...this.#runner.content, room: this.#runner.room } };
     // Sigue a los que pelean. Si cayeron todos, los sigue encuadrando.
     const someoneStands = standing(players).length > 0;
     const positions: Vector[] = [];
+    const feet: SoundName[] = [];
     for (const player of players) {
       const position = this.#runner.drawPosition(player.id);
       if (!position) continue;
       if (!someoneStands || !isDown(player)) positions.push(position);
-      this.#players.get(player.id)?.update(player, position, view);
+      const footfall = this.#players.get(player.id)?.update(player, position, view);
+      if (footfall) feet.push(footfall);
     }
+    this.#sounds.play({ events, feet, most: view.content.throwing.executions });
     this.#rats.update(rats.alive, view, (rat) => this.#runner.drawRat(rat));
     this.#floorWeapons.update(floorWeapons.lying, view, {
       weapon: (weapon) => this.#runner.drawWeapon(weapon),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHASSIS_NAMES } from '../../core/content/schemas';
 import type { SimulationEvent } from '../../core/simulation/events';
-import { pickSounds, SOUND_NAMES, SoundGaps, soundOf } from './pick-sounds';
+import { pickSounds, SOUND_NAMES, SoundGaps, soundOf, type SoundName } from './pick-sounds';
 
 const HERE = { position: { x: 0, y: 0 }, height: 0 };
 const blast = (executions: number): SimulationEvent => ({
@@ -9,6 +9,9 @@ const blast = (executions: number): SimulationEvent => ({
   ...HERE,
 });
 const hit: SimulationEvent = { type: 'bulletHit', piece: 'nail', size: 1, ...HERE };
+
+const heard = (events: SimulationEvent[], feet: SoundName[] = []) =>
+  pickSounds({ events, feet, most: 8 });
 
 describe('qué suena', () => {
   it('cada arma dispara con su sonido', () => {
@@ -20,26 +23,30 @@ describe('qué suena', () => {
   });
 
   it('lo mismo varias veces en un cuadro suena una sola', () => {
-    expect([...pickSounds([hit, hit, hit], 8)]).toEqual([['golpe', 1]]);
+    expect([...heard([hit, hit, hit])]).toEqual([['golpe', 1]]);
   });
 
   it('dos cosas distintas suenan las dos', () => {
     const fired: SimulationEvent = { type: 'weaponFired', playerId: 0, chassis: 'pistol' };
-    expect([...pickSounds([fired, hit], 8).keys()]).toEqual(['disparo-pistol', 'golpe']);
+    expect([...heard([fired, hit]).keys()]).toEqual(['disparo-pistol', 'golpe']);
   });
 
   it('un arma llena explota más fuerte que una vacía, y de varias manda la más fuerte', () => {
-    const full = pickSounds([blast(8)], 8).get('explosion-arma');
-    const empty = pickSounds([blast(1)], 8).get('explosion-arma') ?? 0;
+    const full = heard([blast(8)]).get('explosion-arma');
+    const empty = heard([blast(1)]).get('explosion-arma') ?? 0;
     expect(full).toBe(1);
     expect(empty).toBeGreaterThan(0.5);
     expect(empty).toBeLessThan(0.6);
-    expect(pickSounds([blast(1), blast(8), blast(2)], 8).get('explosion-arma')).toBe(1);
+    expect(heard([blast(1), blast(8), blast(2)]).get('explosion-arma')).toBe(1);
   });
 
   it('el golpe a una Rat no suena dos veces: ya suena el del tiro', () => {
-    expect(pickSounds([{ type: 'ratHit', rat: 1 }], 8).size).toBe(0);
+    expect(heard([{ type: 'ratHit', rat: 1 }]).size).toBe(0);
   });
+});
+
+it('los pies de varios en un mismo cuadro suenan una sola vez, junto con lo demás', () => {
+  expect([...heard([hit], ['paso', 'paso', 'caida']).keys()]).toEqual(['paso', 'caida', 'golpe']);
 });
 
 describe('espera entre repeticiones', () => {

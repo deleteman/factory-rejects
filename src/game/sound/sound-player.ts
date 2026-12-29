@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { SimulationEvent } from '../../core/simulation/events';
-import { pickSounds, SoundGaps, type SoundName } from './pick-sounds';
+import { pickSounds, SoundGaps, type Heard, type SoundName } from './pick-sounds';
 import { soundOptions } from './sound-options';
 import { soundSheet } from './sound-sheet';
 
@@ -22,8 +22,8 @@ export class SoundPlayer {
     this.#manager = manager;
   }
 
-  /** Una vez por cuadro. `most` es cuántas veces ejecuta su cadena un arma llena al explotar. */
-  play(events: readonly SimulationEvent[], most: number): void {
+  /** Una vez por cuadro. */
+  play({ events, ...rest }: Heard): void {
     const manager = this.#manager;
     if (!manager) return;
     const nowMs = performance.now();
@@ -35,7 +35,7 @@ export class SoundPlayer {
     }
     const missed = nowMs - this.#missed.atMs < UNLOCK_MS ? this.#missed.events : [];
     this.#missed = NOTHING_MISSED;
-    for (const [name, loudness] of pickSounds([...missed, ...events], most)) {
+    for (const [name, loudness] of pickSounds({ events: [...missed, ...events], ...rest })) {
       this.#playOne(manager, { name, loudness, nowMs });
     }
   }
