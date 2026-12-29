@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 12, el cierre técnico, cuando el autor lo diga.
+**Próximo paso:** que el autor pruebe la fase entera, y cerrarla con `/cerrar-fase`. Las doce tareas están hechas.
 
 ## Hecho
 
@@ -27,7 +27,7 @@
 - [x] 9. **Drops de vida:** haz verde con una cruz, 6 segundos en el piso, y cura solo a quien la agarra.
 - [x] 10. **Bots y ajuste de números**, con `npm run bots`. Los números cumplen la meta sin tocarlos.
 - [x] 11. **Sala de prueba con una cinta y una prensa**, para saber qué base común piden los peligros. Paso agregado por el autor.
-- [ ] 12. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
+- [x] 12. **Cierre técnico:** partidas grabadas nuevas, azar con escudos y charcos, y rendimiento.
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
@@ -89,7 +89,7 @@ Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador 
 
 Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
-Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms: revisarlo en la tarea 12. Sin mirar: el arma que suelta un Brick.
+Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms. En la tarea 12 ya no aparecieron. Sin mirar: el arma que suelta un Brick.
 
 La vida está en `content/vida.json` y en el panel (`healthDrops`), y cuánto la suelta cada tipo, en `healthDrop` de `enemigos.json`. Cae igual que las armas, con el mismo código (`drops/falling.ts`) y los números de `fall`. Los 6 segundos cuentan desde que toca el piso, y en el último segundo y medio la cruz titila. La agarra el más cercano. **El GDD no lo dice, y quedó así:** con la vida llena no se agarra, y sigue ahí para otro. Falta que el autor lo decida.
 
@@ -118,6 +118,12 @@ Lo que no estaba escrito, para que el autor lo juzgue: la prensa también le peg
 Los peligros no guardan nada en el estado: las cinco partidas grabadas dan lo mismo en todos los pasos. A las cinco se les sumó el contenido nuevo; las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana: la cinta con un jugador, un Brick, un arma y una vida; la prensa sobre dos Rats y un Brick, sobre uno y sobre cuatro jugadores; el Gunner que la rodea, y el cambio de sala. En 15 minutos de bots en esa sala, ningún enemigo quedó trabado. Sin mirar: el salto sobre la cinta, un caído arriba de ella y mandos reales. Falta que el autor escuche `prensa`.
+
+**Cierre técnico.** Hay dos partidas grabadas nuevas, jugadas por bots en Chrome con los números de ahora, y Node da lo mismo en todos los pasos. `chrome-tres-enemigos`, 70 segundos con cuatro jugadores, llega a la oleada 12: críticos y bajas de los tres enemigos, escudos, los dos charcos, vida y toda la Streak. `chrome-cinta-y-prensa`, 45 segundos con dos jugadores: la prensa les pega a enemigos y a un jugador, y la sala vuelve a empezar. Una prueba controla que no les falte nada de eso.
+
+Las cadenas y las armas tiradas al azar ahora también pegan contra Bricks. `random-fights.test.ts` suma 48 peleas enteras con cuatro jugadores que hacen cualquier cosa, los tres enemigos, charcos, una cinta y una prensa. En cada paso controla los topes, que nadie salga de la sala y que cada enemigo pierda justo la vida que se avisó. No encontró errores. Con dos fallas puestas a propósito, las detecta.
+
+**Rendimiento** con cuatro jugadores que no mueren, desde la oleada 15 y con hasta 58 enemigos, en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo, sin ninguno largo de 1500 en cada caso. De los 16,7 ms de cada cuadro, el código usa unos 4 con las armas que caen, en las dos salas; 5 a 6 con ácido o lava, 8 charcos y explosiones; y 7 en lo peor, sierras que rebotan con las 256 balas al tope, con un pico de 17. Falta medirlo con cuatro mandos reales y a pantalla completa.
 
 Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 

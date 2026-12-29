@@ -1,4 +1,6 @@
+import enemigos from '../../../content/enemigos.json';
 import type { Build } from '../chain/chain';
+import { contentSchema, type GameContent } from '../content/schemas';
 import { testContent } from '../content/test-content';
 import { nextRandom, pickRandom, type RandomState } from '../random/random';
 import type { EnemyState } from './simulation-state';
@@ -23,6 +25,13 @@ export const crowdedRoom = {
   platforms: { height: 24, cells: [], areas: [{ x: 500, y: 220, width: 96, height: 72 }] },
 };
 
+/** El contenido de las pruebas, con esa sala y los enemigos del juego. */
+export const crowdedContent: GameContent = {
+  ...testContent,
+  enemies: contentSchema.shape.enemies.parse(enemigos),
+  room: { ...testContent.room, ...crowdedRoom },
+};
+
 export function randomBuild(random: RandomState): Build {
   const length = Math.floor(nextRandom(random) * (LONGEST + 1));
   const pieces = pickRandom(random, [names, broken]);
@@ -30,10 +39,15 @@ export function randomBuild(random: RandomState): Build {
   return { slots: chain.slice(0, 3), weapon: chain.slice(3) };
 }
 
-/** Quietas y repartidas por la sala, con vidas muy distintas. */
-export function randomRats(random: RandomState): EnemyState[] {
-  return Array.from({ length: 12 }, (_rat, id) => ({
-    ...ratAt(id, 0, pickRandom(random, [5, 20, 60, 1000])),
-    position: { x: 20 + nextRandom(random) * 600, y: 20 + nextRandom(random) * 320 },
-  }));
+/** Quietos y repartidos por la sala, con vidas muy distintas. Un tercio son Bricks, que miran para cualquier lado. */
+export function randomEnemies(random: RandomState): EnemyState[] {
+  return Array.from({ length: 12 }, (_enemy, id) => {
+    const angle = nextRandom(random) * 2 * Math.PI;
+    return {
+      ...ratAt(id, 0, pickRandom(random, [5, 20, 60, 1000])),
+      kind: pickRandom(random, ['rat', 'rat', 'brick']),
+      facing: { x: Math.cos(angle), y: Math.sin(angle) },
+      position: { x: 20 + nextRandom(random) * 600, y: 20 + nextRandom(random) * 320 },
+    };
+  });
 }

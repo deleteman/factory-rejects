@@ -8,7 +8,7 @@ import { standingRoom } from '../covers';
 import type { SimulationEvent } from '../events';
 import { advanceCorrosion } from '../enemies/corrosion';
 import { advanceBullets, MAX_BULLETS } from '../shooting';
-import { crowdedRoom, randomBuild, randomRats } from '../test-random';
+import { crowdedContent, crowdedRoom, randomBuild, randomEnemies } from '../test-random';
 import { shooter } from '../test-shooter';
 import { advanceKeptPieces } from './keep-piece';
 import { advanceThrown, throwWeapon } from './throw';
@@ -20,15 +20,15 @@ const THROWS_PER_BATCH = 500;
 const MAX_TICKS = 60 * 120;
 const TIMEOUT_MS = 30_000;
 
-/** Un arma tirada, desde que sale de la mano hasta que no queda nada volando, con las Rats quietas. */
+/** Un arma tirada, desde que sale de la mano hasta que no queda nada volando, con los enemigos quietos. */
 function playThrow(build: Build, random: RandomState) {
-  const content = { ...testContent, room: { ...testContent.room, ...crowdedRoom } };
+  const content = crowdedContent;
   const { state, player } = shooter({}, crowdedRoom);
   const angle = nextRandom(random) * 2 * Math.PI;
   player.facing = { x: Math.cos(angle), y: Math.sin(angle) };
   player.position = { x: 40 + nextRandom(random) * 560, y: 80 + nextRandom(random) * 200 };
   player.slots = [0, 1, 2].map((slot) => build.slots[slot] ?? null);
-  state.enemies.alive = randomRats(random);
+  state.enemies.alive = randomEnemies(random);
   const chassis = pickRandom(random, CHASSIS_NAMES);
   const shots = Math.floor(nextRandom(random) * (content.chassis[chassis].shots + 1));
   const marked = build.weapon.length > 0 ? 0 : null;
