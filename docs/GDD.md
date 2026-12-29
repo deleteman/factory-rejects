@@ -354,7 +354,7 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 
 - **Salas de 30 a 60 segundos.** Las puertas se abren en el instante en que cae el último enemigo.
 - **Elegir camino corriendo.** Cada sala tiene 2 puertas con un ícono de lo que hay detrás: más armas, vida o una sala difícil con mejor loot. Se elige cruzando. En grupo, el primero que cruza decide, y los demás tienen 3 segundos para agarrar lo que quede antes de aparecer a su lado. Los Fangs sueltos vuelan solos al jugador más cercano.
-- **Vida.** Se recupera con drops que sueltan los enemigos y se levantan al pasar por encima. Desaparecen a los 6 segundos, así que curarse es avanzar y no esconderse. En grupo, cura al que lo agarra.
+- **Vida.** Se recupera con drops que sueltan los enemigos y se levantan al pasar por encima. Desaparecen a los 6 segundos, así que curarse es avanzar y no esconderse. Cada uno recupera 20. En grupo, cura al que lo agarra. Con la vida llena no se agarra, y queda para otro.
 - **Armas suficientes.** Cae por lo menos un arma cada 15 segundos por jugador, porque cada una aguanta unos 20 de fuego continuo.
 - **Aprender jugando.** En la primera run, cada sala de la etapa 1 presenta una sola cosa: tirar, marcar una pieza y saltar.
 
@@ -377,6 +377,8 @@ Son números de partida, para ajustar jugando.
 | --- | --- | --- | --- |
 | Jugador | 100 | Según su arma | 165 |
 | Rat | 20 | 10 al tocar | 120 |
+| Gunner | 30 | 10 por bala | 90 |
+| Brick | 160 | 20 al tocar | 55 |
 | Cobertura | 40 |  |  |
 
 - **Un clavo hace 10 de daño:** una Rat cae con 2 y una cobertura se rompe con 4.
@@ -499,13 +501,16 @@ Las etapas son las cinco pruebas que pasa un monstruo antes de salir a la venta,
 
 Cada peligro daña a los dos bandos, así el escenario es una herramienta más y no solo un obstáculo.
 
+- **Cinta:** lleva a 60 píxeles por segundo.
+- **Prensa:** cae cada 3 segundos y avisa 0,8 segundos antes. Saca 30 a los jugadores y los empuja afuera, y 100 a los enemigos. También le pega al que salta.
+
 **Trampas.** Se suman al peligro de algunos biomas:
 
 - **Grúa con carga, en The Scrapheap.** Al pegarle al gancho cae la carga, que aplasta lo que hay abajo y queda como cobertura.
 - **Botón, en The Shredder.** Al pegarle, baja una prensa.
 - **Sierra gigante, en The Shredder.** Se columpia por una franja marcada en el piso, a ritmo fijo.
 
-Toda trampa avisa antes, se pasa sin esperar y no lastima desde fuera de la pantalla. Hay una principal por sala y una secundaria como mucho. La baja es de quien la activó; si va a ritmo fijo, no es de nadie. Las Rats no las esquivan, los Gunners sí, y el Brick las cruza y aguanta.
+Toda trampa avisa antes, se pasa sin esperar y no lastima desde fuera de la pantalla. Hay una principal por sala y una secundaria como mucho. La baja es de quien la activó; si va a ritmo fijo, no es de nadie, salvo que alguien le haya pegado a ese enemigo en los últimos 2 segundos. Las Rats no las esquivan, los Gunners sí, y el Brick las cruza y aguanta.
 
 ### Por qué las reglas son así
 

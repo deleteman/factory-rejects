@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** que el autor pruebe la fase entera, y cerrarla con `/cerrar-fase`. Las doce tareas están hechas.
+**Fase actual:** 5. De a dos, sin empezar. La fase 4 está cerrada.
+**Próximo paso:** planificar la fase 5 con `/planificar-fase 5`.
 
 ## Hecho
 
@@ -11,8 +11,9 @@
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 - **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+- **Fase 4. Presión**, cerrada el 30 dic 2026 con la aprobación del autor. Con dos o más jugadores es mucho más fácil, según los bots: mirarlo al planificar la fase 5. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 
-## Tareas de la fase 4 (en curso)
+## Tareas de la fase 4 (cerrada)
 
 **Meta:** aguantar oleadas de Rats, Gunners y Bricks, con charcos en el piso, vida para recuperar y una Streak que sube y se corta. Se trabaja en la rama `fase-4`.
 
@@ -91,7 +92,7 @@ Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas 
 
 Mirado en Chrome sin ventana: las primeras cuatro oleadas con un jugador, y la 15 con cuatro. Con 55 enemigos, 60 cuadros por segundo de media, pero 4 cuadros largos de 900, el peor de 33 ms. En la tarea 12 ya no aparecieron. Sin mirar: el arma que suelta un Brick.
 
-La vida está en `content/vida.json` y en el panel (`healthDrops`), y cuánto la suelta cada tipo, en `healthDrop` de `enemigos.json`. Cae igual que las armas, con el mismo código (`drops/falling.ts`) y los números de `fall`. Los 6 segundos cuentan desde que toca el piso, y en el último segundo y medio la cruz titila. La agarra el más cercano. **El GDD no lo dice, y quedó así:** con la vida llena no se agarra, y sigue ahí para otro. Falta que el autor lo decida.
+La vida está en `content/vida.json` y en el panel (`healthDrops`), y cuánto la suelta cada tipo, en `healthDrop` de `enemigos.json`. Cae igual que las armas, con el mismo código (`drops/falling.ts`) y los números de `fall`. Los 6 segundos cuentan desde que toca el piso, y en el último segundo y medio la cruz titila. La agarra el más cercano. Con la vida llena no se agarra, y sigue ahí para otro: el autor lo aprobó y está en el GDD.
 
 Al curarse, el jugador titila en verde y sale el número de lo que recuperó. La cruz gira, y pasa rápido de canto para que casi siempre se vea que es una cruz. Falta que el autor juzgue eso, si se distingue del ácido, y el sonido `curarse`.
 
@@ -113,7 +114,7 @@ La sala de prueba es `content/salas/sala-peligros.tmj`. Se elige en el panel, en
 
 La cinta lleva 60 px por segundo hacia la derecha, y termina justo en la prensa. Mueve a jugadores, enemigos, armas y vida, pero no a los charcos. La prensa cae cada 3 s. A pedido del autor, está siempre a la vista, colgada de un brazo que llega hasta el borde de arriba de la sala. En los últimos 0,8 s la placa del piso titila en rojo y la prensa baja. Quien queda atrás se ve como silueta, igual que con las plataformas. Al pegar, la pantalla tiembla hasta 3 px, solo si la prensa está a la vista. La prensa y el brazo tienen PNG propios, con los colores de la sala, porque el original resaltaba demasiado. Saca 30 a los jugadores y los empuja afuera, y 100 a los enemigos.
 
-Lo que no estaba escrito, para que el autor lo juzgue: la prensa también le pega al que salta; el medio segundo sin daño después de un golpe también protege de ella; si alguien le pegó al enemigo en los últimos 2 segundos, la baja es suya, como con los barriles; y a las armas y la vida no les hace nada.
+Lo que no estaba escrito: la prensa también le pega al que salta; el medio segundo sin daño después de un golpe también protege de ella; si alguien le pegó al enemigo en los últimos 2 segundos, la baja es suya, como con los barriles; y a las armas y la vida no les hace nada. El autor aprobó que le pegue al que salta y de quién es la baja: están en el GDD.
 
 Los peligros no guardan nada en el estado: las cinco partidas grabadas dan lo mismo en todos los pasos. A las cinco se les sumó el contenido nuevo; las que hayas guardado antes ya no sirven.
 
