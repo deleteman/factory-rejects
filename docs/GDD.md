@@ -44,14 +44,14 @@ El arma es un sprite aparte que gira alrededor del personaje, así cada chasis s
 
 ## Loop y controles
 
-Cada arma aguanta unos 20 segundos de fuego continuo. Con las 3 cargadas tenés cerca de un minuto, y rotando entre ellas duran bastante más.
+Cada arma aguanta entre 16 y 20 segundos de fuego continuo. Con las 3 cargadas tenés cerca de un minuto, y rotando entre ellas duran bastante más.
 
 1. **Agarrar.** Si no tenés ese chasis, alcanza con pasar por encima. Si ya lo tenés, un botón lo reemplaza. El arma vuela hasta tus manos y un cartel dice cuál es, para que todos vean quién la agarró.
 2. **Disparar y rotar.** Cambiás entre tus 3 armas al instante, sin animación de espera.
 3. **Elegir.** Si una pieza del arma te tienta, la marcás. Por defecto no hay ninguna marcada.
 4. **Tirar.** El arma explota donde cae. Si marcaste una pieza, vuelve volando desde la explosión en medio segundo, tu monstruo la muerde con un “¡Ñam!” y queda en tus slots fijos. Si no marcaste nada, tu build queda igual. Seguís con la próxima arma cargada.
 
-Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pasás a la siguiente. Si te quedás sin ninguna arma, te cae una pistola básica al lado.
+Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pasás a la siguiente. Si te quedás sin ninguna arma, te cae una pistola básica al lado, con Nail y 15 tiros.
 
 | Acción | Gamepad | Teclado y mouse |
 | --- | --- | --- |
@@ -144,7 +144,8 @@ Ejemplo: con **Double** y **Bounce** en los slots fijos, un arma con **Nail → 
 - Hay un lugar para la Pistol, uno para la SMG y uno para el Cannon. Nunca llevás dos del mismo chasis.
 - **Las 3 comparten los mismos slots fijos.** Cambiar una pieza fija cambia las 3 armas a la vez.
 - Reemplazar un arma tira la vieja hacia donde apuntás, con las reglas de cualquier tirada.
-- Cada arma recuerda su munición y su pieza marcada aunque no la estés usando.
+- Cada arma recuerda su munición y su pieza marcada aunque no la estés usando. También lleva su propia espera entre tiros.
+- La que agarrás pasa a la mano solo si no tenías ninguna o si reemplaza a la que estabas usando.
 
 ### Slots fijos
 
@@ -156,15 +157,17 @@ Ejemplo: con **Double** y **Bounce** en los slots fijos, un arma con **Nail → 
 
 ### Slots del arma
 
-- Cada arma trae de 1 a 3 piezas.
+- Cada arma trae de 1 a 3 piezas, y al menos una es un proyectil.
+- En el piso hay hasta 8 armas. Si cae otra, desaparece la más vieja.
 - Al agarrarla **no hay ninguna marcada**. Tirarla así no toca tu build.
 - Un botón recorre las opciones: ninguna, primera, segunda, tercera y vuelta a ninguna. Hay **una sola marcada a la vez**.
 - La pieza marcada se conserva al tirar. Las demás se pierden con la explosión.
 
 ### Tirar
 
+- El arma vuela 144 px en 0,35 segundos, por encima de las coberturas. Si antes toca a un enemigo o una pared, explota ahí.
 - La explosión suelta de golpe el 60% del daño que le quedaba al arma. Vale igual para los 3 chasis.
-- Ese daño se reparte en hasta 8 ejecuciones de la cadena: llena son 8, a la mitad son 4.
+- Ese daño se reparte en hasta 8 ejecuciones de la cadena: llena son 8, a la mitad son 4. Salen repartidas en círculo, y cada una tiene su propio tope de 64.
 - Un arma vacía ejecuta la cadena una vez, para que tirar nunca se sienta inútil.
 - La decisión es una sola: exprimir el cargador o gastarlo todo ahora.
 

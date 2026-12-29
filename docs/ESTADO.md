@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 3. Tirar y comer.
-**Próximo paso:** cerrar la fase con `/cerrar-fase` y decidir el Control A.
+**Fase actual:** 4. Presión, sin empezar. El autor aprobó el Control A el 29 dic 2026.
+**Próximo paso:** planificarla con `/planificar-fase 4`. La música entra en la fase 8; se le propuso al autor un loop provisorio al empezar la 4, y no lo decidió.
 
 ## Hecho
 
@@ -10,8 +10,9 @@
 - **Fase 0. Cimientos**, cerrada el 27 dic 2026. El autor la probó con un mando real.
 - **Fase 1. Moverse y pelear**, cerrada el 28 dic 2026 con la aprobación del autor. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
+- **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 
-## Tareas de la fase 3
+## Tareas de la fase 3 (cerrada)
 
 **Meta:** jugar unos minutos contra Rats con el ciclo completo: agarrar, disparar, rotar, marcar, tirar y comer. Termina en el Control A.
 
