@@ -79,7 +79,7 @@ Usá el que resuelva un problema que ya existe, no por las dudas (regla 8).
 
 ## Cómo se trabaja
 
-1. **Cada fase empieza con un plan** (`/planificar-fase`) y termina con un cierre (`/cerrar-fase`). Los controles A, B y C son paradas: no se empieza la fase siguiente sin la decisión del autor.
+1. **Cada fase empieza con un plan** (`/planificar-fase`) y termina con un cierre (`/cerrar-fase`). Al cerrarla, se hace merge de su rama a `main` y push al repo. Los controles A, B y C son paradas: no se empieza la fase siguiente sin la decisión del autor.
 2. **Una tarea, una función visible o comprobable, un commit.** Después de cada tarea terminada con éxito se hace el commit, sin preguntar.
 3. **La regla primero como prueba.** Los números y ejemplos del GDD se escriben como prueba que falla, y después el código.
 4. **Terminado quiere decir:** `npm run check` pasa, lo visible se miró en el juego y `docs/ESTADO.md` está al día. Si algo no se pudo comprobar, decilo.
