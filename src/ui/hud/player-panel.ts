@@ -12,7 +12,7 @@ import { COLORS, DIMMED_ALPHA, HUD_DEPTH } from '../styles';
 import { FONTS } from '../text/bitmap-font';
 import type { Texts } from '../text/texts';
 import { hidesSomeone, type Rect } from './corners';
-import { panelLook } from './panel-look';
+import { panelLook, type Eaten } from './panel-look';
 
 export const PANEL_SPRITE = 'marcos/panel';
 
@@ -45,6 +45,7 @@ export class PlayerPanel {
   readonly #shotsBar: Bar;
   readonly #shotsText: Phaser.GameObjects.BitmapText;
   readonly #others: readonly SmallWeapon[];
+  #eaten: Eaten | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -77,13 +78,21 @@ export class PlayerPanel {
     );
   }
 
+  /** La pieza nueva se destaca un momento, para ver dónde quedó. */
+  eat(slot: number, tick: number): void {
+    this.#eaten = { slot, tick };
+  }
+
   /** `feet` es dónde pisan los que no se tienen que tapar, en la pantalla. */
   update(
     player: PlayerState,
     { content, tick }: { content: GameContent; tick: number },
     { feet, elapsedMs }: { feet: readonly Vector[]; elapsedMs: number },
   ): void {
-    const { health, fixed, weapon, others } = panelLook(player, content, tick);
+    const { health, fixed, weapon, others } = panelLook(player, content, {
+      tick,
+      eaten: this.#eaten,
+    });
     this.#health.update(health);
     this.#fixed.forEach((slot, index) => {
       slot.update(fixed[index]);

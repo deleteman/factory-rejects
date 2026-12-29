@@ -5,6 +5,8 @@ import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
 import { activeWeapon } from '../../core/simulation/weapons/weapons';
+import { comfort } from '../effects/comfort';
+import { biteStretch } from './bite-stretch';
 import { coveredParts } from './covered-parts';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
@@ -44,6 +46,7 @@ export class PlayerView {
   readonly #walk = new WalkCycle(PIXELS_PER_RUN_FRAME);
 
   #hitAt = -Infinity;
+  #bittenAt = -Infinity;
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
@@ -69,6 +72,11 @@ export class PlayerView {
     this.#hitAt = tick;
   }
 
+  /** Se comió una pieza en ese paso. */
+  bite(tick: number): void {
+    this.#bittenAt = tick;
+  }
+
   update(
     player: PlayerState,
     position: DrawPosition,
@@ -79,7 +87,9 @@ export class PlayerView {
     const { type } = player.motion;
     const inTheAir = type === 'airborne' || type === 'falling';
     const pose = this.#walk.pose(position, { tick: view.tick, inTheAir });
-    const stretch = jumpStretch(player.motion, view.content.players);
+    const jump = jumpStretch(player.motion, view.content.players);
+    const bite = biteStretch(view.tick - this.#bittenAt);
+    const stretch = { x: jump.x * bite.x, y: jump.y * bite.y };
     // La cámara va en píxeles enteros: si el personaje no, temblaría contra el piso.
     const [column, ground] = [Math.round(x), Math.round(y)];
     const { room, players } = view.content;
@@ -133,7 +143,7 @@ export class PlayerView {
 }
 
 function paint(image: Phaser.GameObjects.Image, { flash, fallen }: HurtLook): void {
-  if (flash) image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);
+  if (flash && comfort.flash > 0) image.setTint(FLASH_COLOR).setTintMode(Phaser.TintModes.FILL);
   else if (fallen > 0) image.setTint(DOWN_COLOR).setTintMode(Phaser.TintModes.MULTIPLY);
   else image.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
 }

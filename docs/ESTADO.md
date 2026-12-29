@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 3. Tirar y comer.
-**Próximo paso:** tarea 8, el golpe de tirar. La fase termina en el Control A.
+**Próximo paso:** tarea 9, los sonidos provisorios. La fase termina en el Control A.
 
 ## Hecho
 
@@ -22,7 +22,7 @@
 - [x] 5. **Letras, íconos y marcos en PNG**, con tres scripts nuevos.
 - [x] 6. **Panel de cada jugador:** vida, slots, arma activa, munición y las otras dos en chico.
 - [x] 7. **Señales en la pelea:** anillo de munición, pieza marcada junto al monstruo, íconos sobre las armas del piso y cartel al agarrar.
-- [ ] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
+- [x] 8. **El golpe de tirar:** “¡Ñam!”, mordida, sacudida y destellos regulables, y efectos con nombre y tope por cuadro.
 - [ ] 9. **Sonidos provisorios** atados a eventos.
 - [ ] 10. **Cierre técnico:** partidas grabadas, tiradas al azar y rendimiento con 4 SMG y tiradas a la vez.
 
@@ -38,7 +38,7 @@ Las piezas salen al azar, todas con la misma chance y en cualquier orden. Puede 
 
 A pedido del autor, un arma quieta levita: se despega del piso, sube y baja unos 5 px y gira, una vuelta cada 3,5 s. Es solo lo que se ve: se agarra en el mismo lugar. Falta que el autor lo juzgue.
 
-Se tira con LT o clic derecho, hacia donde se apunta. El arma pasa por encima de las coberturas y explota al caer, o antes si toca una Rat o una pared. Si cae sobre una plataforma, sus tiros salen desde arriba. La explosión no daña ni empuja a quien la tiró. Cada ejecución de una Pistol con Nail pega 45, y una Rat tiene 20 de vida: la que toca el arma muere con la primera, y las demás siguen de largo. El fuego que se ve es provisorio, hasta la tarea 8. Los números están en `content/tirar.json` y en el panel (`throwing`). Falta que el autor lo juzgue.
+Se tira con LT o clic derecho, hacia donde se apunta. El arma pasa por encima de las coberturas y explota al caer, o antes si toca una Rat o una pared. Si cae sobre una plataforma, sus tiros salen desde arriba. La explosión no daña ni empuja a quien la tiró. Cada ejecución de una Pistol con Nail pega 45, y una Rat tiene 20 de vida: la que toca el arma muere con la primera, y las demás siguen de largo. Al explotar hay fuego, un destello, brasas y una onda en el piso del color de quien la tiró: todo más grande cuanto más llena estaba. Los números están en `content/tirar.json` y en el panel (`throwing`). Falta que el autor lo juzgue.
 
 Con el cargador vacío, seguir apretando disparar la tira sola, después de la espera del último tiro. Al tirar, pasa a la próxima que tenga tiros. Si todas están vacías, salen una atrás de otra.
 
@@ -53,6 +53,12 @@ La pieza en camino se ve con su ícono y una estela del color del jugador. Cuál
 Las letras salen de Pixel Operator, CC0, en dos tamaños: `letras/chica`, de 8 px, y `letras/grande`, de 16 en negrita. Una prueba controla que estén todos los caracteres de los textos en español, en inglés y en el idioma de prueba. Al agregar un texto con un signo que falta, avisa. Hay un ícono por pieza, grande y chico, y uno por chasis. Los proyectiles llevan el color de su bala, los modificadores van en violeta y los disparadores en rojo. Falta que el autor juzgue los íconos.
 
 Cada jugador tiene su panel en una esquina, con su color. A la izquierda, la vida y los slots fijos. A la derecha, el arma que usa, sus tiros y sus piezas. Abajo, las otras dos en chico, y apagada la que no tiene. La marcada lleva un marco blanco y se levanta. El próximo slot en llenarse lleva el color del jugador, y si tiene una pieza que se va a perder, titila mientras haya una marcada. El panel se vuelve transparente si tapa a un jugador en pie o a una Rat, y también si su jugador cayó. Está en `src/ui/hud/`. Falta que el autor lo juzgue.
+
+Al comer, el monstruo se estira y se aplasta, unos colmillos se cierran sobre él y grita “¡Ñam!”. El slot donde quedó la pieza se destaca un momento.
+
+La pantalla se sacude con las tiradas, el mordisco y las explosiones. Los golpes no se suman: manda el más fuerte. No mueve la mira. La sacudida y los destellos se regulan en el panel de depuración, y en cero no hay nada de eso, tampoco el blanco al recibir un golpe. Al recargar vuelven al máximo: el menú y el guardado son de otras fases.
+
+En cada cuadro empiezan hasta 12 efectos, primero el mordisco y las tiradas. Las recetas están en `src/game/effects/`. Falta que el autor juzgue todo esto.
 
 Mientras no hay nadie, la sala muestra “Cualquier botón para sumarse”.
 

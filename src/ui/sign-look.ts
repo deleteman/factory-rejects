@@ -2,6 +2,8 @@ import { clamp, type Vector } from '../core/math/vector';
 
 const RISE = { ticks: 10, height: 10 };
 const FADE = { from: 52, ticks: 14 };
+/** Un grito aparece al doble. Nada en el medio: las letras se verían rotas. */
+const SHOUT_TICKS = 7;
 const MARGIN = 2;
 
 interface Size {
@@ -9,13 +11,20 @@ interface Size {
   height: number;
 }
 
-/** Cómo se ve el cartel de un arma recién agarrada, según hace cuántos pasos. `null` si ya se fue. */
-export function pickupLook(age: number): { lift: number; alpha: number } | null {
+/** Cómo se ve un cartel sobre la cabeza, según hace cuántos pasos. `null` si ya se fue. */
+export function signLook(
+  age: number,
+  shout = false,
+): { lift: number; alpha: number; scale: number } | null {
   const alpha = Math.min(1, 1 - (age - FADE.from) / FADE.ticks);
   if (alpha <= 0) return null;
   // Sube rápido y frena, para que se lea quieto.
   const left = 1 - Math.min(1, age / RISE.ticks);
-  return { lift: RISE.height * (1 - left * left), alpha };
+  return {
+    lift: RISE.height * (1 - left * left),
+    alpha,
+    scale: shout && age < SHOUT_TICKS ? 2 : 1,
+  };
 }
 
 /** La esquina de un cartel con el medio de su borde de abajo en ese punto, sin salir de la pantalla. */

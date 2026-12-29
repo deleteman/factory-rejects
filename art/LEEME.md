@@ -37,6 +37,7 @@ Cada PNG es una tira de cuadros con su JSON al lado (`ancho`, `alto`, `ancla`, `
 | `charcos/` acid y lava, en small, medium y large | Tamaño según el enemigo: Rat, Gunner, Brick. Animaciones: `aparecer`, `quieto` (en bucle) y `apagarse`, que ya incluye el parpadeo |
 | `efectos/` acid_splash, lava_splash | 4 filas = 4 variantes, elegir una al azar |
 | `efectos/` acid_stain, lava_stain | Mancha sin daño que queda en el piso, 4 variantes. Es opcional |
+| `efectos/` destello, onda, brasa, mordisco | El golpe de tirar y el de comer. `destello` y `onda` son blancos: el juego los tiñe. Los escribe `art/scripts/golpes.py` |
 | `efectos/` blast, saw_spark | Explosión y chispas de la sierra |
 | `escenario/` barrel_red_small, barrel_red_large | 3 cuadros: entero, avisa (alternar con entero antes de explotar) y roto |
 | `escenario/lava_terrain` | Terreno para Tiled: 16 combinaciones de esquinas de 32 x 32, y 4 filas de animación. Usarlo como Terrain Set de tipo Corner |

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { SimulationEvent } from '../../core/simulation/events';
 import type { SpriteLibrary } from '../sprites/sprite-library';
-import { playEffect } from './effect-view';
+import { playEffect } from '../effects/play-effect';
 
 export const BLAST_SPRITE = 'efectos/blast';
 

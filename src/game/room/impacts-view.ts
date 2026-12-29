@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { GameContent } from '../../core/content/schemas';
 import type { SimulationEvent } from '../../core/simulation/events';
 import type { SpriteLibrary } from '../sprites/sprite-library';
-import { playEffect } from './effect-view';
+import { playEffect } from '../effects/play-effect';
 import { StainsView } from './stains-view';
 
 interface Impact {

@@ -27,7 +27,7 @@ function example(changes: Partial<PlayerState> = {}): Shown {
 }
 
 const look = (changes: Partial<PlayerState> = {}, tick = 0) =>
-  panelLook(example(changes), LIMITS, tick);
+  panelLook(example(changes), LIMITS, { tick });
 
 it('muestra los slots fijos y el arma activa en el orden en que se ejecutan', () => {
   const { fixed, weapon } = look();
@@ -79,6 +79,13 @@ describe('el slot que sigue', () => {
       'vacio',
     ]);
   });
+});
+
+it('la recién comida se destaca un momento en su slot', () => {
+  const eaten = { slot: 1, tick: 100 };
+  const frameAt = (tick: number) => panelLook(example(), LIMITS, { tick, eaten }).fixed[1]?.frame;
+  expect(frameAt(100)).toBe('marcada');
+  expect(frameAt(200)).toBe('pieza');
 });
 
 describe('la pieza que se va a perder', () => {

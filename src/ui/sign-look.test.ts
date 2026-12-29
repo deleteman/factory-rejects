@@ -1,12 +1,17 @@
 import { expect, it } from 'vitest';
-import { pickupLook, signCorner } from './pickup-look';
+import { signLook, signCorner } from './sign-look';
 
 it('el cartel sube, se queda un momento, se apaga y desaparece', () => {
-  const looks = Array.from({ length: 90 }, (_, age) => pickupLook(age));
-  expect(looks[0]).toEqual({ lift: 0, alpha: 1 });
-  expect(looks[30]).toEqual({ lift: 10, alpha: 1 });
+  const looks = Array.from({ length: 90 }, (_, age) => signLook(age));
+  expect(looks[0]).toEqual({ lift: 0, alpha: 1, scale: 1 });
+  expect(looks[30]).toEqual({ lift: 10, alpha: 1, scale: 1 });
   expect(looks[60]?.alpha).toBeLessThan(1);
   expect(looks[89]).toBeNull();
+});
+
+it('un grito aparece al doble y enseguida queda del tamaño de siempre', () => {
+  expect(signLook(0, true)?.scale).toBe(2);
+  expect(signLook(10, true)?.scale).toBe(1);
 });
 
 const SCREEN = { x: 100, y: 200, width: 640, height: 360 };

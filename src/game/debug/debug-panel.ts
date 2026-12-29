@@ -5,6 +5,7 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import { slotToFill } from '../../core/simulation/weapons/keep-piece';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import type { SimulationRunner } from '../loop/simulation-runner';
+import { comfort } from '../effects/comfort';
 import { BuildFields } from './build-fields';
 import { CollisionView } from './collision-view';
 import { contentNumbers, withNumber } from './content-numbers';
@@ -52,6 +53,16 @@ function describePlayer(player: PlayerState): string {
   const marked = weapon?.pieces[weapon.marked ?? -1];
   if (marked === undefined) return life;
   return `${life}\n  marcada: ${marked} → slot ${slotToFill(player) + 1}`;
+}
+
+/** De 0 a 1. No es parte de la partida: no empieza otra grabación. */
+function comfortField(label: string, field: keyof typeof comfort): HTMLElement {
+  const input = element('input', { type: 'range', min: '0', max: '1', step: '0.1' });
+  input.value = String(comfort[field]);
+  input.oninput = () => {
+    comfort[field] = input.valueAsNumber;
+  };
+  return element('label', {}, label, input);
 }
 
 /** Panel para probar la partida. Solo existe en desarrollo, y se va solo al cerrar la escena. */
@@ -138,6 +149,8 @@ class DebugPanel {
       this.#stepButton,
       element('label', {}, 'Ver colisiones', collisions),
       element('label', {}, 'Rats', rats),
+      comfortField('Sacudida', 'shake'),
+      comfortField('Destellos', 'flash'),
       this.#builds.root,
       ...contentNumbers(this.#runner.content).map(({ path }) => this.#numberField(path)),
       element('button', {

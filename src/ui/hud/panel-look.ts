@@ -5,6 +5,13 @@ import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import type { SlotLook } from '../components/slot';
 
 const BLINK_TICKS = 9;
+const FRESH_TICKS = 40;
+
+/** La última pieza que comió: en qué slot fijo quedó, y en qué paso. */
+export interface Eaten {
+  slot: number;
+  tick: number;
+}
 
 interface Limits {
   players: { health: number };
@@ -28,18 +35,23 @@ const fraction = (value: number, total: number) => Math.min(1, Math.max(0, value
 export function panelLook(
   player: Pick<PlayerState, 'health' | 'slots' | 'nextSlot' | 'weapons' | 'active'>,
   limits: Limits,
-  tick: number,
+  { tick, eaten = null }: { tick: number; eaten?: Eaten | null },
 ): PanelLook {
   const { health, slots, active, weapons } = player;
   const weapon = activeWeapon(player);
   const next = slotToFill(player);
   const blinkOff = weapon?.marked != null && Math.floor(tick / BLINK_TICKS) % 2 === 1;
-  const emptyFrame = (piece: string | null) => (piece === null ? 'vacio' : 'pieza');
+  const fresh = eaten && tick - eaten.tick < FRESH_TICKS ? eaten.slot : null;
+  const frameOf = (piece: string | null, index: number): SlotLook['frame'] => {
+    if (index === fresh) return 'marcada';
+    if (index === next) return 'proximo';
+    return piece === null ? 'vacio' : 'pieza';
+  };
   return {
     health: fraction(health, limits.players.health),
     fixed: slots.map((piece, index) => ({
       piece,
-      frame: index === next ? 'proximo' : emptyFrame(piece),
+      frame: frameOf(piece, index),
       dimmed: index === next && piece !== null && blinkOff,
     })),
     weapon: weapon && {

@@ -52,6 +52,11 @@ export class Hud {
     }
   }
 
+  /** Se comió una pieza, que quedó en ese slot fijo. */
+  eat(id: PlayerId, slot: number, tick: number): void {
+    this.#panels.get(id)?.eat(slot, tick);
+  }
+
   #panelOf(id: PlayerId): PlayerPanel {
     const existing = this.#panels.get(id);
     if (existing) return existing;

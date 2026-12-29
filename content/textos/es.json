@@ -3,5 +3,6 @@
   "chassis.pistol": "Pistol",
   "chassis.smg": "SMG",
   "chassis.cannon": "Cannon",
+  "piece.eaten": "¡Ñam!",
   "fangs.amount": { "one": "{count} Fang", "other": "{count} Fangs" }
 }

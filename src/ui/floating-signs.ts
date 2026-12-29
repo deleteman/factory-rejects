@@ -1,12 +1,10 @@
 import type Phaser from 'phaser';
-import type { ChassisName } from '../core/content/schemas';
 import type { Vector } from '../core/math/vector';
 import type { PlayerId } from '../core/simulation/commands';
 import type { SpriteLibrary } from '../game/sprites/sprite-library';
-import { pickupLook, signCorner } from './pickup-look';
+import { signCorner, signLook } from './sign-look';
 import { SIGN_DEPTH } from './styles';
 import { FONTS } from './text/bitmap-font';
-import type { Texts } from './text/texts';
 
 // Por encima de la pieza marcada.
 const ABOVE_FEET = 54;
@@ -14,28 +12,32 @@ const ABOVE_FEET = 54;
 interface Sign {
   label: Phaser.GameObjects.BitmapText;
   startedAt: number;
+  shout: boolean;
 }
 
-/** Qué arma agarró cada uno, con su color, para que todos vean quién se la llevó. */
-export class PickupSigns {
+/** Un cartel corto sobre la cabeza de cada jugador, con su color: qué agarró, o que comió. */
+export class FloatingSigns {
   readonly #scene: Phaser.Scene;
-  readonly #kit: { sprites: SpriteLibrary; texts: Texts };
+  readonly #sprites: SpriteLibrary;
   readonly #signs = new Map<PlayerId, Sign>();
 
-  constructor(scene: Phaser.Scene, kit: { sprites: SpriteLibrary; texts: Texts }) {
+  constructor(scene: Phaser.Scene, sprites: SpriteLibrary) {
     this.#scene = scene;
-    this.#kit = kit;
+    this.#sprites = sprites;
   }
 
   /** Si ya había uno de ese jugador, lo reemplaza. */
-  show(playerId: PlayerId, chassis: ChassisName, tick: number): void {
-    const { sprites, texts } = this.#kit;
+  show(
+    playerId: PlayerId,
+    text: string,
+    { tick, shout = false }: { tick: number; shout?: boolean },
+  ): void {
     this.#signs.get(playerId)?.label.destroy();
     const label = this.#scene.add
-      .bitmapText(0, 0, FONTS.large, texts.text(`chassis.${chassis}`))
-      .setTint(sprites.playerColor(playerId))
+      .bitmapText(0, 0, FONTS.large, text)
+      .setTint(this.#sprites.playerColor(playerId))
       .setDepth(SIGN_DEPTH);
-    this.#signs.set(playerId, { label, startedAt: tick });
+    this.#signs.set(playerId, { label, startedAt: tick, shout });
   }
 
   /** `screen` es la parte de la sala que se ve, y `feetOf`, dónde pisa cada uno en la sala. */
@@ -44,8 +46,8 @@ export class PickupSigns {
     screen: Vector & { width: number; height: number },
     feetOf: (id: PlayerId) => (Vector & { height: number }) | undefined,
   ): void {
-    for (const [id, { label, startedAt }] of this.#signs) {
-      const look = pickupLook(tick - startedAt);
+    for (const [id, { label, startedAt, shout }] of this.#signs) {
+      const look = signLook(tick - startedAt, shout);
       const feet = feetOf(id);
       if (!look || !feet) {
         label.destroy();
@@ -53,6 +55,7 @@ export class PickupSigns {
         continue;
       }
       const bottom = { x: feet.x, y: feet.y - feet.height - ABOVE_FEET - look.lift };
+      label.setScale(look.scale);
       const { x, y } = signCorner(bottom, label, screen);
       label.setPosition(x, y).setAlpha(look.alpha);
     }
