@@ -142,7 +142,7 @@ function explodeWeapon(
 ): SimulationEvent[] {
   const { playerId, chassis, pieces, slots, position } = weapon;
   const { damageShare, executions: most } = content.throwing;
-  const { shots: full, damageFactor } = content.chassis[chassis];
+  const { shots: full, damageFactor, critChance } = content.chassis[chassis];
   const executions = Math.max(1, Math.round((most * weapon.shots) / full));
   const factor = (damageFactor * damageShare * full) / most;
   const plan = planWith({ slots, weapon: pieces }, factor, content);
@@ -152,7 +152,7 @@ function explodeWeapon(
   const reach = { overCovers: height > 0, overPlatforms: height > 0 };
   let { facing } = weapon;
   for (let execution = 0; execution < executions; execution++) {
-    const shot = openShot(state, playerId, plan);
+    const shot = openShot(state, { playerId, critChance }, plan);
     const origin = { position, height, facing, leaving: null, ...reach };
     const {
       bullets,

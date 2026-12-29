@@ -40,12 +40,17 @@ describe('contenido del juego', () => {
   });
 
   it.each([
-    ['pistol', 60, 3, 1],
-    ['smg', 200, 10, 0.35],
-    ['cannon', 16, 1, 4],
-  ] as const)('%s: %d tiros, %d por segundo, daño × %d', (name, shots, shotsPerSecond, factor) => {
+    ['pistol', 60, 3, 1, 0.1],
+    ['smg', 200, 10, 0.35, 0.05],
+    ['cannon', 16, 1, 4, 0.15],
+  ] as const)('%s: %d tiros, %d por segundo, daño × %d y crítico %d', (...expected) => {
+    const [name, shots, shotsPerSecond, damageFactor, critChance] = expected;
     const chassis = parseContent(validFiles).chassis[name];
-    expect(chassis).toMatchObject({ shots, shotsPerSecond, damageFactor: factor });
+    expect(chassis).toMatchObject({ shots, shotsPerSecond, damageFactor, critChance });
+  });
+
+  it('un crítico pega el doble', () => {
+    expect(parseContent(validFiles).chain.critFactor).toBe(2);
   });
 
   it('un clavo vuela entre 430 y 640', () => {

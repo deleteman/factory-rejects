@@ -16,9 +16,9 @@ export const testContent: GameContent = {
     jump: { airSpeed: 190, duration: 0.45, height: 36, landingSpeed: 110, landingDuration: 0.3 },
   },
   chassis: {
-    pistol: { shots: 60, shotsPerSecond: 3, damageFactor: 1, muzzleDistance: 24 },
-    smg: { shots: 200, shotsPerSecond: 10, damageFactor: 0.35, muzzleDistance: 24 },
-    cannon: { shots: 16, shotsPerSecond: 0.8, damageFactor: 4, muzzleDistance: 24 },
+    pistol: { shots: 60, shotsPerSecond: 3, damageFactor: 1, critChance: 0, muzzleDistance: 24 },
+    smg: { shots: 200, shotsPerSecond: 10, damageFactor: 0.35, critChance: 0, muzzleDistance: 24 },
+    cannon: { shots: 16, shotsPerSecond: 0.8, damageFactor: 4, critChance: 0, muzzleDistance: 24 },
   },
   pieces: {
     nail: { type: 'projectile', speed: 600, damage: 10, radius: 3 },
@@ -36,7 +36,7 @@ export const testContent: GameContent = {
     onHit: { type: 'trigger', on: 'hit' },
     onKill: { type: 'trigger', on: 'kill' },
   },
-  chain: { fan: 8, hitTurn: 45, weakNail: { speed: 600, damage: 5, radius: 3 } },
+  chain: { fan: 8, hitTurn: 45, critFactor: 2, weakNail: { speed: 600, damage: 5, radius: 3 } },
   covers: { health: 40, explosive: { damage: 40, radius: 64, push: 48, fuse: 0.1 } },
   enemies: {
     kinds: {

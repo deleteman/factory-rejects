@@ -143,7 +143,7 @@ describe('Giant', () => {
   it('una explosión sin Giant no las corre', () => {
     const { state } = shooter({});
     state.enemies.alive = [ratAt(0, 200, 1000)];
-    const numbers = { height: 0, damage: 1, radius: 40, push: 32, knockback: 0, playerId: null };
+    const numbers = { height: 0, damage: 1, radius: 40, push: 32, knockback: 0, by: null };
     explode(state, { position: { x: 190, y: 180 }, ...numbers }, testContent);
     expect(vectorLength(state.enemies.alive[0]?.push ?? RIGHT)).toBe(0);
   });

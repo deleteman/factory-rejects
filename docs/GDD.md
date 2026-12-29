@@ -185,6 +185,10 @@ La cantidad de piezas no depende del chasis: una Pistol puede traer 3 y un Canno
 
 Algunos chasis traen un defecto, visible en su silueta: dispara también para atrás, te empuja con cada tiro o ejecuta la cadena en orden aleatorio.
 
+### Golpe crítico
+
+Cada golpe a un enemigo puede ser crítico y pegar el doble. La chance depende del chasis: SMG 5%, Pistol 10%, Cannon 15%. Vale para todo lo que sale de la cadena, también Blast y las armas tiradas. No vale para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena un escudo.
+
 ### Piezas iniciales
 
 Tres reglas definen cómo se combinan:
@@ -247,6 +251,7 @@ Las raras solo vienen en armas de 3 piezas, y aparecen más con la Streak en x3.
 | Vampire | Cada 10 bajas recuperás vida | Normal |
 | Last Bullet | El último tiro del cargador pega 5 veces más | Normal |
 | Sharp Fangs | Cuando el imán te trae Fangs, lastiman a los enemigos que cruzan en el camino | Normal |
+| Sweet Tooth | +15 puntos de crítico a todas tus armas | Normal |
 | On Landing | Cada salto ejecuta tu cadena donde caés | Especial |
 | Fuse | Las armas que tirás explotan dos veces | Especial |
 | On Swap | El primer tiro después de cambiar de arma sale triple | Especial |
@@ -304,7 +309,7 @@ La próxima pieza que conserves va a reemplazar a **Double**.
 - **Estela del color del jugador.** El centro de la bala muestra la pieza (clavo, sierra, ácido) y la estela dice de quién es.
 - **Munición en los pies.** El anillo de cada monstruo se vacía con los tiros y titila en rojo cuando queda poco.
 - **Espera entre tiros, en el mismo anillo.** Una línea más gruesa, del color del jugador, lo recorre hasta que el arma puede volver a disparar. Se nota sobre todo con el Cannon. Con la SMG no aparece, porque sería un parpadeo.
-- **Números de daño** en el color de cada jugador, sumados por enemigo para no llenar la pantalla.
+- **Números de daño** en el color de cada jugador, sumados por enemigo. El crítico sale aparte, más grande y con un estallido detrás. Lo que frena un escudo no muestra número.
 - **Paneles que se vuelven transparentes** cuando hay un jugador o un enemigo detrás.
 
 ### Drops que se ven de lejos
@@ -357,6 +362,9 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 | Rat | Corre hacia vos en grupo | Moverte y pegar en área |
 | Gunner | Dispara de lejos y se reubica | Ir a buscarlo |
 | Brick | Lento, con escudo adelante | Tirarle un arma o rodearlo |
+
+- **Escudo del Brick.** Cubre 120° adelante y anula el daño de tiros y explosiones, pero no el empujón. Lo que sale de un arma tirada lo ignora.
+- **Empujón.** Las explosiones corren 24 px a una Rat o a un Gunner, y 10 a un Brick.
 
 Entre runs se desbloquean chasis y piezas nuevas, que se suman a lo que puede caer. Lo único permanente son las cartas y el estómago de cada personaje, explicado en Personajes y builds.
 

@@ -17,9 +17,11 @@ export function advanceCorrosion(state: SimulationState, content: GameContent): 
     corrosion.bitesLeft--;
     if (corrosion.bitesLeft === 0) enemy.corrosion = null;
     const { damage, source } = corrosion;
-    const event = damageEnemy(state, enemy, { damage, push: null });
-    events.push(event);
-    if (event.type !== 'enemyKilled') continue;
+    const shot = state.shots.active.find(({ id }) => id === source.shot);
+    const by = shot ? { playerId: shot.playerId, critChance: 0 } : null;
+    const { killed, events: hurt } = damageEnemy(state, enemy, { damage, push: null, by }, content);
+    events.push(...hurt);
+    if (!killed) continue;
     const position = middleOf(enemyTarget(enemy, source, content));
     // El golpe ya fue antes: On Hit no vuelve a actuar.
     const hit = { enemy: enemy.id, killed: true, first: false, position };

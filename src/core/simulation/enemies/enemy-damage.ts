@@ -3,6 +3,7 @@ import { supportHeight } from '../../collision/room-solids';
 import type { CorrosionContent, GameContent } from '../../content/schemas';
 import type { Vector } from '../../math/vector';
 import { distanceBetween } from '../../navigation/chase-field';
+import { nextRandom } from '../../random/random';
 import { TICKS_PER_SECOND } from '../../simulation-constants';
 import type { SimulationEvent } from '../events';
 import { contentOf } from './enemy-kind';
@@ -11,6 +12,7 @@ import type {
   HitSource,
   PlayerState,
   EnemyState,
+  ShotState,
   SimulationState,
 } from '../simulation-state';
 
@@ -42,15 +44,42 @@ function killEnemy({ enemies }: SimulationState, enemy: EnemyState, cause: 'shot
   } as const;
 }
 
-/** `push` es cuánto y hacia dónde lo corre, si queda vivo. */
+/** De quién es un golpe, y qué chance tiene de ser crítico. */
+export type Attacker = Pick<ShotState, 'playerId' | 'critChance'>;
+
+interface Blow {
+  damage: number;
+  /** Cuánto y hacia dónde lo corre, si queda vivo. */
+  push: Vector | null;
+  /** `null` si no es de nadie: nunca es crítico. */
+  by: Attacker | null;
+}
+
+/** Sin chance no se sortea nada. */
+function isCritical({ random }: SimulationState, by: Attacker | null): boolean {
+  return by !== null && by.critChance > 0 && nextRandom(random) < by.critChance;
+}
+
 export function damageEnemy(
   state: SimulationState,
   enemy: EnemyState,
-  { damage, push }: { damage: number; push: Vector | null },
-): SimulationEvent {
+  { damage: base, push, by }: Blow,
+  { chain }: GameContent,
+): { killed: boolean; events: SimulationEvent[] } {
+  const critical = isCritical(state, by);
+  const damage = critical ? base * chain.critFactor : base;
   enemy.health -= damage;
   if (push) enemy.push = push;
-  return enemy.health > 0 ? { type: 'enemyHit', enemy: enemy.id } : killEnemy(state, enemy, 'shot');
+  const killed = enemy.health <= 0;
+  const { id, kind, position, height } = enemy;
+  const dealt: SimulationEvent = {
+    ...{ type: 'damageDealt', playerId: by?.playerId ?? null, enemy: id, kind, damage, critical },
+    ...{ position: { ...position }, height },
+  };
+  const result = killed
+    ? killEnemy(state, enemy, 'shot')
+    : ({ type: 'enemyHit', enemy: id } as const);
+  return { killed, events: [dealt, result] };
 }
 
 /**

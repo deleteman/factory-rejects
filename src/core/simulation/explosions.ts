@@ -3,12 +3,11 @@ import { bulletTargets } from '../collision/room-solids';
 import { clamp, type Vector } from '../math/vector';
 import type { GameContent } from '../content/schemas';
 import { distanceBetween } from '../navigation/chase-field';
-import type { PlayerId } from './commands';
 import { damageCover, isBroken } from './covers';
 import type { SimulationEvent } from './events';
 import { standing } from './health';
 import { pushAway } from './push';
-import { damageEnemy, enemyTarget } from './enemies/enemy-damage';
+import { damageEnemy, enemyTarget, type Attacker } from './enemies/enemy-damage';
 import type { SimulationState } from './simulation-state';
 
 interface Explosion {
@@ -22,7 +21,7 @@ interface Explosion {
   /** Cuánto corre a los enemigos que alcanza. */
   knockback: number;
   /** Al que la causó no lo empuja. `null` si es de un barril: empuja a todos. */
-  playerId: PlayerId | null;
+  by: Attacker | null;
 }
 
 /** Un enemigo al que le pegó algo de la cadena. */
@@ -54,7 +53,7 @@ function distanceTo({ x, y }: Vector, area: Rect): number {
  */
 export function explode(
   state: SimulationState,
-  { position, height, damage, radius, push, knockback, playerId }: Explosion,
+  { position, height, damage, radius, push, knockback, by }: Explosion,
   content: GameContent,
 ): { events: SimulationEvent[]; hits: EnemyHit[] } {
   const { players, room } = content;
@@ -70,9 +69,8 @@ export function explode(
     .sort((one, other) => one.distance - other.distance);
   const hits = reached.map(({ enemy, position: middle }, index) => {
     const away = knockback > 0 ? pushAway(position, middle, knockback) : null;
-    const event = damageEnemy(state, enemy, { damage, push: away });
-    events.push(event);
-    const killed = event.type === 'enemyKilled';
+    const { killed, events: hurt } = damageEnemy(state, enemy, { damage, push: away, by }, content);
+    events.push(...hurt);
     return { enemy: enemy.id, killed, first: index === 0, position: middle };
   });
   // Lo que sigue se mide en el piso: ahí, el centro está debajo de donde se lo ve.
@@ -85,7 +83,7 @@ export function explode(
   }
   for (const player of standing(state.players)) {
     const seen = { x: player.position.x, y: player.position.y - player.height };
-    if (player.id === playerId) continue;
+    if (player.id === by?.playerId) continue;
     if (distanceBetween(center, seen) >= radius + players.bodyRadius) continue;
     player.push = pushAway(center, seen, push);
   }

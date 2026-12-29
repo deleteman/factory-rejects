@@ -18,7 +18,7 @@ export function advanceFuses(state: SimulationState, content: GameContent): Simu
     const { x, y, width, height } = footprint;
     const { damage, radius, push } = content.covers.explosive;
     const position = { x: x + width / 2, y: y + height / 2 };
-    const blast = { position, height: 0, damage, radius, push, knockback: 0, playerId: null };
+    const blast = { position, height: 0, damage, radius, push, knockback: 0, by: null };
     return [broken, ...explode(state, blast, content).events];
   });
 }

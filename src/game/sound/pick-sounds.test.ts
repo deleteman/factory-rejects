@@ -43,6 +43,15 @@ describe('qué suena', () => {
   it('el golpe a una Rat no suena dos veces: ya suena el del tiro', () => {
     expect(heard([{ type: 'enemyHit', enemy: 1 }]).size).toBe(0);
   });
+
+  it('un crítico suena además del golpe, y uno común no agrega nada', () => {
+    const dealt = (critical: boolean): SimulationEvent => ({
+      ...{ type: 'damageDealt', playerId: 0, enemy: 1, kind: 'rat', damage: 10, critical },
+      ...HERE,
+    });
+    expect([...heard([dealt(false), hit]).keys()]).toEqual(['golpe']);
+    expect([...heard([dealt(true), hit]).keys()]).toEqual(['critico', 'golpe']);
+  });
 });
 
 it('los pies de varios en un mismo cuadro suenan una sola vez, junto con lo demás', () => {

@@ -5,6 +5,7 @@ export const SOUND_NAMES = [
   'disparo-smg',
   'disparo-cannon',
   'golpe',
+  'critico',
   'explosion',
   'explosion-arma',
   'mecha',
@@ -23,7 +24,7 @@ export type SoundName = (typeof SOUND_NAMES)[number];
 
 /** Un tipo de evento nuevo no compila hasta decidir acá cómo suena, o que no suena. */
 const SOUND_OF: Readonly<
-  Record<Exclude<SimulationEvent['type'], 'weaponFired'>, SoundName | null>
+  Record<Exclude<SimulationEvent['type'], 'weaponFired' | 'damageDealt'>, SoundName | null>
 > = {
   weaponThrown: 'tirar',
   weaponPicked: 'agarrar',
@@ -45,7 +46,10 @@ const SOUND_OF: Readonly<
 };
 
 export function soundOf(event: SimulationEvent): SoundName | null {
-  return event.type === 'weaponFired' ? `disparo-${event.chassis}` : SOUND_OF[event.type];
+  if (event.type === 'weaponFired') return `disparo-${event.chassis}`;
+  // El golpe común ya suena con el tiro o la explosión que lo hizo.
+  if (event.type === 'damageDealt') return event.critical ? 'critico' : null;
+  return SOUND_OF[event.type];
 }
 
 /** La tirada más débil se oye a la mitad que la de un arma llena. */

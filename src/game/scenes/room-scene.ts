@@ -7,6 +7,7 @@ import type { SimulationEvent } from '../../core/simulation/events';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
 import { isDown, standing } from '../../core/simulation/health';
 import { Hud } from '../../ui/hud/hud';
+import { DamageSigns } from '../../ui/damage-signs';
 import { FloatingSigns } from '../../ui/floating-signs';
 import type { Texts } from '../../ui/text/texts';
 import { loadTexts } from '../../ui/text/load-texts';
@@ -44,6 +45,12 @@ function isCoverChange(event: SimulationEvent): event is CoverEvent {
   return 'cover' in event;
 }
 
+type EnemyEvent = Extract<SimulationEvent, { enemy: number }>;
+
+function isAboutEnemy(event: SimulationEvent): event is EnemyEvent {
+  return 'enemy' in event;
+}
+
 /** De estos, lo que se ve ya sale del estado. */
 type HeardEvent = Extract<SimulationEvent, { type: 'weaponFired' | 'weaponThrown' }>;
 
@@ -70,6 +77,7 @@ export class RoomScene extends Phaser.Scene {
   #scroll: Vector = { x: 0, y: 0 };
   #hud!: Hud;
   #signs!: FloatingSigns;
+  #damage!: DamageSigns;
   readonly #players = new Map<PlayerId, PlayerView>();
 
   constructor() {
@@ -113,6 +121,7 @@ export class RoomScene extends Phaser.Scene {
     this.#texts = loadTexts(navigator.languages);
     this.#hud = new Hud(this, { sprites: this.#sprites, texts: this.#texts });
     this.#signs = new FloatingSigns(this, this.#sprites);
+    this.#damage = new DamageSigns(this, { sprites: this.#sprites, texts: this.#texts });
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
     attachDebugPanel(this, this.#runner, async (room) => {
@@ -142,6 +151,7 @@ export class RoomScene extends Phaser.Scene {
     this.#room.update(tick / TICKS_PER_SECOND);
     this.#sounds.play({ events, feet, most: view.content.throwing.executions });
     this.#enemies.update(enemies.alive, view, (enemy) => this.#runner.drawEnemy(enemy));
+    this.#damage.update(tick, view.content);
     this.#floorWeapons.update(floorWeapons.lying, view, {
       weapon: (weapon) => this.#runner.drawWeapon(weapon),
       player: (id) => this.#runner.drawPosition(id),
@@ -173,6 +183,7 @@ export class RoomScene extends Phaser.Scene {
   #showRoom(room: Room): void {
     this.#room.show(room, this.#runner.content.players.bodyRadius);
     this.#effects.clear();
+    this.#damage.clear();
   }
 
   #onEvent(event: Exclude<SimulationEvent, HeardEvent>): void {
@@ -183,6 +194,10 @@ export class RoomScene extends Phaser.Scene {
     }
     if (isCoverChange(event)) {
       this.#changeCover(event);
+      return;
+    }
+    if (isAboutEnemy(event)) {
+      this.#changeEnemy(event);
       return;
     }
     switch (event.type) {
@@ -202,12 +217,6 @@ export class RoomScene extends Phaser.Scene {
           tick: this.#runner.state.tick,
         });
         break;
-      case 'enemyHit':
-        this.#enemies.hit(event.enemy);
-        break;
-      case 'enemyKilled':
-        scatterBones(this, event);
-        break;
     }
   }
 
@@ -215,6 +224,12 @@ export class RoomScene extends Phaser.Scene {
     if (type === 'coverHit') this.#room.hitCover(cover);
     else if (type === 'coverLit') this.#room.lightCover(cover);
     else this.#room.breakCover(cover);
+  }
+
+  #changeEnemy(event: EnemyEvent): void {
+    if (event.type === 'damageDealt') this.#damage.add(event);
+    else if (event.type === 'enemyHit') this.#enemies.hit(event.enemy);
+    else scatterBones(this, event);
   }
 
   #eat({ playerId, slot }: Extract<SimulationEvent, { type: 'pieceEaten' }>): void {

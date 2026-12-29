@@ -69,6 +69,8 @@ const chassisSchema = z.strictObject({
   shotsPerSecond: z.number().positive().max(TICKS_PER_SECOND),
   /** Por cuánto multiplica el daño de todo lo que dispara. */
   damageFactor: z.number().positive(),
+  /** De 0 a 1, qué parte de sus golpes a enemigos es crítica. */
+  critChance: z.number().min(0).max(1),
   /** Del centro del cuerpo a donde aparece el tiro. */
   muzzleDistance: pixels,
 });
@@ -122,6 +124,8 @@ const chainSchema = z.strictObject({
   fan: z.number().nonnegative().max(90),
   /** Cuántos grados se abre, hacia un lado al azar, lo que sale al pegar o al matar. */
   hitTurn: z.number().nonnegative().max(90),
+  /** Por cuánto multiplica su daño un golpe crítico. */
+  critFactor: z.number().min(1),
   /** Lo que sale cuando la cadena no tiene ningún proyectil. */
   weakNail: z.strictObject(projectileNumbers),
 });

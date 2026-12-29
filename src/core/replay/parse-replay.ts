@@ -168,6 +168,7 @@ const stateSchema = z.strictObject({
       z.strictObject({
         id: z.int().nonnegative(),
         playerId: playerIdSchema,
+        critChance: z.number(),
         plan: z.array(plannedSchema),
         executionsLeft: z.int().nonnegative(),
       }),

@@ -38,11 +38,12 @@ export function shoot(
 ): SimulationEvent[] {
   const weapon = activeWeapon(player);
   if (!weapon || weapon.shots === 0 || weapon.cooldown > 0) return [];
-  const { muzzleDistance, damageFactor } = content.chassis[player.active];
+  const { muzzleDistance, damageFactor, critChance } = content.chassis[player.active];
   weapon.shots--;
   weapon.cooldown = cooldownTicks(player.active, content);
   const { position, height, facing } = player;
-  const shot = openShot(state, player.id, planWith(buildOf(player), damageFactor, content));
+  const plan = planWith(buildOf(player), damageFactor, content);
+  const shot = openShot(state, { playerId: player.id, critChance }, plan);
   const muzzle = { x: facing.x * muzzleDistance, y: facing.y * muzzleDistance };
   const origin = { position, height, facing, leaving: null, ...reachOf(player) };
   const blastAt = reachablePoint(state, { ...origin, distance: muzzle }, content);
@@ -153,9 +154,9 @@ function moveBullet(
       const source = sourceOf(bullet);
       const { x, y } = source.facing;
       const push = knockback > 0 ? { x: x * knockback, y: y * knockback } : null;
-      const event = damageEnemy(state, enemy, { damage, push });
-      events.push(event, ...impactOf(state, bullet));
-      const killed = event.type === 'enemyKilled';
+      const by = state.shots.active.find(({ id }) => id === bullet.shot) ?? null;
+      const { killed, events: hurt } = damageEnemy(state, enemy, { damage, push, by }, content);
+      events.push(...hurt, ...impactOf(state, bullet));
       if (bullet.corrosion) corrode(enemy, bullet.corrosion, source);
       const first = !bullet.hasHit;
       bullet.hasHit = true;

@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 4. Presión, en curso, en la rama `fase-4`. El autor aprobó el plan el 29 dic 2026.
-**Próximo paso:** tarea 2, críticos y números de daño.
+**Próximo paso:** tarea 3, Gunner y estela de las balas.
 
 ## Hecho
 
@@ -17,7 +17,7 @@
 **Meta:** aguantar oleadas de Rats, Gunners y Bricks, con charcos en el piso, vida para recuperar y una Streak que sube y se corta. Se trabaja en la rama `fase-4`.
 
 - [x] 1. **De Rats a enemigos.** Cada tipo combina comportamientos chicos desde los datos. Todo se juega igual.
-- [ ] 2. **Críticos y números de daño.** Cada chasis con su chance, y el estallido del crítico.
+- [x] 2. **Críticos y números de daño.** Cada chasis con su chance. El crítico empuja a los otros números.
 - [ ] 3. **Gunner**, con balas enemigas que se esquivan, y la estela del color de cada jugador en las propias.
 - [ ] 4. **Brick**, con escudo adelante, que rompe las coberturas que cruza. Las explosiones empujan a los enemigos.
 - [ ] 5. **Charcos** de ácido y lava, en tres tamaños. Las manchas se achican y se apagan para no confundirse.
@@ -30,14 +30,20 @@
 
 Los tipos de enemigo están en `content/enemigos.json`, dentro de `kinds`, y en el panel (`enemies.kinds`). Las cinco partidas grabadas se convirtieron al formato nuevo: sus 9093 pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
-Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera, estallido del crítico y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
+La chance de cada chasis es `critChance`, en `content/chasis.json`, y por cuánto multiplica, `critFactor`, en `content/cadena.json`. Las dos se cambian en el panel. Se sortea con la semilla, en cada golpe a cada enemigo, y con chance cero no se gasta azar. El núcleo avisa cada daño con `damageDealt`: de quién, cuánto y si fue crítico. El de un barril no es de nadie, y va en gris hasta que la Streak sepa quién lo encendió.
+
+Un número normal espera quieto 8 pasos, mientras se suma, y después sube cada vez más rápido y se apaga. Con la SMG se junta en uno; con la Pistol y el Cannon, cada tiro tiene el suyo. El crítico aparece al doble, sin moverse, y corre hacia los costados a los que tapa. Aparecen hasta 12 por cuadro y se ven hasta 32. Están en `src/ui/damage-numbers.ts`. Falta que el autor los juzgue, y también el sonido `critico`.
+
+Las cinco partidas grabadas se convirtieron otra vez, con chance cero: todos sus pasos dan el mismo estado que antes. Ninguna tiene críticos todavía: los suman las nuevas de la tarea 11. Las que hayas guardado antes ya no sirven.
+
+Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de vida, calavera y lo que pida la Streak) los escriben scripts nuevos en `sprites/generados/`.
 
 ### Decidido por el autor (29 dic 2026)
 
 - **Escudo del Brick.** PNG aparte, que gira a su alrededor. Cubre 120° adelante y anula el daño de tiros y explosiones que vienen de ese lado, pero **no el empujón**. Bounce rebota en él y On Hit se activa igual. Lo que sale de un arma tirada lo ignora.
 - **Las explosiones empujan a los enemigos:** 24 px a una Rat o a un Gunner y 10 a un Brick. Los tiros con Giant que frena el escudo también empujan.
 - **Críticos.** Chance base: SMG 5%, Pistol 10%, Cannon 15%. Pegan el doble. Se sortean en cada golpe a cada enemigo y valen para todo lo que sale de la cadena, también Blast y las armas tiradas, con la chance de su chasis. No valen para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena el escudo.
-- **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte, más grande y con un estallido detrás. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
+- **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte. El autor vio el estallido detrás y no le gustó: pidió que los números suban con aceleración y se apaguen, y que el crítico aparezca de golpe en su lugar, más grande, y empuje a los otros hacia los lados. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
 - **Sweet Tooth**, pieza del taller para la fase 6: normal, 60 Fangs, +15 puntos de crítico a todas las armas. Ocupa un slot fijo.
 - **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
 - **Gunner:** 30 de vida, 90 px/s, 10 por bala, un tiro cada 2 s con 0,5 s de aviso. Le puede pegar a quien está en una plataforma.

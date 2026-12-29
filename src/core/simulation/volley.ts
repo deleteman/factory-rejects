@@ -8,7 +8,7 @@ import {
 import type { GameContent } from '../content/schemas';
 import { rotate, type Vector } from '../math/vector';
 import { nextRandom } from '../random/random';
-import type { PlayerId } from './commands';
+import type { Attacker } from './enemies/enemy-damage';
 import type { SimulationEvent } from './events';
 import { explode, type EnemyHit } from './explosions';
 import type { BulletState, HitSource, ShotState, SimulationState } from './simulation-state';
@@ -26,10 +26,13 @@ export function planWith(build: Build, factor: number, content: GameContent): Pl
 /** Empieza un disparo. Lo que salga al pegar o al matar cuenta para el mismo tope. */
 export function openShot(
   { shots }: SimulationState,
-  playerId: PlayerId,
+  { playerId, critChance }: Attacker,
   plan: PlannedProjectile[],
 ): ShotState {
-  const shot = { id: shots.nextId, playerId, plan, executionsLeft: MAX_EXECUTIONS };
+  const shot = {
+    ...{ id: shots.nextId, playerId, critChance, plan },
+    executionsLeft: MAX_EXECUTIONS,
+  };
   shots.nextId++;
   shots.active.push(shot);
   return shot;
@@ -96,7 +99,7 @@ export function launch(
     const damage = planned.damage * planned.damageFactor;
     const radius = planned.radius * planned.sizeFactor;
     const explosion = { position, height: origin.height, damage, radius, push, knockback };
-    const { events, hits } = explode(state, { ...explosion, playerId: shot.playerId }, content);
+    const { events, hits } = explode(state, { ...explosion, by: shot }, content);
     const next = release(state, { ...origin, shot, step, facing, hits }, content);
     launched.events.push(...events, ...next.events);
     launched.released.push(...next.bullets);
