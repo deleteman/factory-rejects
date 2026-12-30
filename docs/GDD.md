@@ -315,7 +315,7 @@ La próxima pieza que conserves va a reemplazar a **Double**.
 
 ### Drops que se ven de lejos
 
-Todo lo que se agarra tiene haz de luz, y lo que no se agarra nunca lo tiene. Vale para cualquier drop que se sume después. Cada drop cae rebotando y levanta su haz. Mientras espera, flota apenas sobre el piso y gira despacio. El color y la cantidad de anillos dicen qué es sin leer nada:
+Todo lo que se agarra tiene haz de luz, y lo que no se agarra nunca lo tiene. Vale para cualquier drop que se sume después. La única excepción es la columna que marca dónde vuelve un caído: es del color del jugador, más alta, sin anillos y con la cuenta atrás. Cada drop cae rebotando y levanta su haz. Mientras espera, flota apenas sobre el piso y gira despacio. El color y la cantidad de anillos dicen qué es sin leer nada:
 
 | Haz | Qué es |
 | --- | --- |
@@ -341,7 +341,7 @@ De 1 a 4 jugadores cooperan en la misma pantalla, y cualquiera se suma o se va e
 
 - **Cámara compartida.** Encuadra a todos, sin pantalla dividida. Al que se queda atrás, el borde lo arrastra.
 - **El loot es de quien llega primero.** Caen más armas cuantos más jugadores hay, pero no se reparten. La pelea por el arma buena es parte del chiste.
-- **Volver solo.** Un jugador caído vuelve a los 5 segundos, sin ayuda de nadie. Mientras espera mueve una marca en el piso, y cae del cielo ahí: el golpe daña a los enemigos cercanos. Cada caída en la misma sala suma 2 segundos de espera. Vuelve con la mitad de la vida, sus armas y 1,5 segundos sin recibir daño.
+- **Volver solo.** Un jugador caído vuelve a los 5 segundos, sin ayuda de nadie. Mientras espera mueve una marca en el piso, y cae del cielo ahí: el golpe daña a los enemigos cercanos. Cada caída en la misma sala suma 2 segundos de espera. Vuelve con la mitad de la vida, sus armas y 1,5 segundos sin recibir daño. La espera no pasa de 11 segundos. La marca va a la velocidad de caminar, no sale de la pantalla y no queda sobre paredes. El golpe saca 40 en 64 px, ignora el escudo, no rompe coberturas y sus bajas suman a la Streak. El tiempo sin daño vale también para los charcos.
 - **Sin fuego amigo.** Las explosiones empujan a los compañeros, pero no los dañan. Las excepciones son los charcos de ácido y lava, y las trampas que activa un jugador: lastiman a cualquiera.
 - **Un panel por jugador.** Cada uno tiene su HUD en una esquina, con el color de su personaje.
 - **Streak de cada uno.** Nadie depende de la de otro, y las bajas entre varios suman para todos los que le pegaron.
