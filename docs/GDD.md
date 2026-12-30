@@ -551,7 +551,7 @@ Management los nombra por su motivo de descarte. La tabla de juego está en Pers
 
 ### Los enemigos
 
-Son los modelos nuevos, la línea Skeleton, que sí pasó el control de calidad. La **Rat** es el modelo económico, que se vende por docena. El **Gunner** es el de larga distancia. El **Brick** es el de lujo, con armadura. Son todos iguales y prolijos, al revés que los fallados. **Axe** y **Cinder** son la excepción (propuesta). Management hizo un concurso de dibujo infantil para sumar ideas y mandó a fabricar a los ganadores sin cambiarles un trazo. Por eso no se parecen a nadie.
+Son los modelos nuevos, la línea Skeleton, que sí pasó el control de calidad. La **Rat** es el modelo económico, que se vende por docena. El **Gunner** es el de larga distancia. El **Brick** es el de lujo, con armadura. Los tres son iguales y prolijos, al revés que los fallados. **Axe** y **Cinder** son la excepción (propuesta). Management hizo un concurso de dibujo infantil para sumar ideas y mandó a fabricar a los ganadores sin cambiarles un trazo. Por eso no se parecen a nadie.
 
 ### Final
 
@@ -613,7 +613,7 @@ Una pelea de prueba con los monstruos de Quaternius y los esqueletos de KayKit y
 
 ### De modelo 3D a sprite
 
-1. Elegir un modelo con licencia CC0, ya animado.
+1. Elegir un modelo con licencia CC0, ya animado, o hacer uno propio por script, como Axe y Cinder.
 2. Un script de Blender lo filma con la cámara 3/4 fija y la misma luz para todos.
 3. Lo renderiza en 5 direcciones. Las otras 3 salen espejando.
 4. Lo reduce a tamaño de juego y le aplica la paleta común.
