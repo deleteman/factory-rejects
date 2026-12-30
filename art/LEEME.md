@@ -6,7 +6,7 @@ Copiá `art/` y `sprites/` a la raíz del repo. **Los PNG ya están generados:**
 
 | Carpeta | Contenido |
 | --- | --- |
-| `art/packs/` | Modelos originales, todos CC0, con su licencia |
+| `art/packs/` | Modelos originales, con su licencia. Todos CC0, salvo `dibujos/`, que es del autor |
 | `art/scripts/` | Lo que convierte los modelos en pixel art |
 | `sprites/generados/` | Los PNG que lee el juego. Los escribe el script |
 | `sprites/editados/` | Retoques a mano. Si existe un PNG con la misma ruta y nombre, gana sobre el generado |
@@ -88,5 +88,6 @@ Nunca escribe en `sprites/editados/`.
 
 - **Personajes:** Quaternius, CC0.
 - **Rat, Gunner, Brick, escenario:** Kay Lousberg (KayKit), CC0.
+- **Axe y Cinder:** propios, hechos por script a partir de dibujos a lápiz del autor. No son CC0.
 - **Letras:** Pixel Operator, de Jayvee Enaguas, CC0. Bajada de [DaFont](https://www.dafont.com/pixel-operator.font).
 - **Armas, objetos sueltos, íconos y marcos:** hechos por estos scripts.

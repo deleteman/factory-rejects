@@ -1,0 +1,8 @@
+Axe y Cinder
+
+Los dibujos a lápiz (axe_original.jpg y cinder_original.jpg) son del autor de
+Factory Rejects. Los modelos 3D de esta carpeta se hicieron a partir de ellos,
+con art/scripts/dibujo_axe.py y art/scripts/dibujo_cinder.py.
+
+Son obra propia, hecha para este juego. No son CC0, a diferencia de los demás
+packs de art/packs/.
