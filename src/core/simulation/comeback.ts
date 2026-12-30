@@ -66,13 +66,71 @@ function keepInView(mark: Vector, fighting: readonly PlayerState[], content: Gam
   return moveMark(mark, target, content);
 }
 
+/** Dónde cae el que se suma, alrededor de alguien del grupo. */
+const BESIDE: readonly Vector[] = [
+  ...[
+    { x: 48, y: 0 },
+    { x: -48, y: 0 },
+    { x: 0, y: 48 },
+    { x: 0, y: -48 },
+  ],
+  ...[
+    { x: 34, y: 34 },
+    { x: -34, y: 34 },
+    { x: 34, y: -34 },
+    { x: -34, y: -34 },
+  ],
+];
+
+/** Al lado de alguien del grupo, a la vista, sin caerle encima a nadie y lo más lejos posible de los enemigos. */
+function placeBeside(
+  fighting: readonly PlayerState[],
+  { players, enemies }: SimulationState,
+  content: GameContent,
+): Vector {
+  const nearest = (from: Vector, others: readonly Vector[]) =>
+    Math.min(...others.map((other) => distanceBetween(from, other)));
+  const taken = players.flatMap(({ position, comeback }) => [comeback?.mark ?? position]);
+  const hostile = enemies.alive.map(({ position }) => position);
+  const places = fighting.flatMap(({ position }) =>
+    BESIDE.map(({ x, y }) => {
+      const beside = moveMark(position, { x: position.x + x, y: position.y + y }, content);
+      return keepInView(beside, fighting, content);
+    }),
+  );
+  const free = places.filter((place) => nearest(place, taken) >= 2 * content.players.bodyRadius);
+  // Si no hay lugar, encima de alguien también vale: los jugadores no se chocan entre ellos.
+  const [first = { x: 0, y: 0 }, ...others] = free.length > 0 ? free : places;
+  return others.reduce(
+    (best, place) => (nearest(place, hostile) > nearest(best, hostile) ? place : best),
+    first,
+  );
+}
+
+/**
+ * El que se suma con la pelea empezada no aparece de golpe: cae del cielo junto al grupo. Hasta
+ * entonces no cuenta como en pie. Si justo cayeron todos, entra cuando la sala vuelve a empezar.
+ */
+export function arrive(
+  player: PlayerState,
+  fighting: readonly PlayerState[],
+  { state, content }: { state: SimulationState; content: GameContent },
+): void {
+  const up = standing(fighting);
+  const mark = up.length > 0 ? placeBeside(up, state, content) : { ...player.position };
+  const left = secondsToTicks(content.players.comeback.arrival);
+  Object.assign(player, {
+    ...{ health: 0, position: { ...mark }, comeback: { left, mark, arriving: true } },
+  } satisfies Partial<PlayerState>);
+}
+
 /** Los que cayeron en este paso empiezan a esperar. */
 export function startComebacks({ players }: SimulationState, content: GameContent): void {
   for (const player of players) {
     if (!isDown(player) || player.comeback) continue;
     player.falls++;
     const left = comebackTicks(player.falls, content);
-    player.comeback = { left, mark: { ...player.position } };
+    player.comeback = { left, mark: { ...player.position }, arriving: false };
   }
 }
 
@@ -81,32 +139,47 @@ export function advanceComebacks(state: SimulationState, content: GameContent): 
   // Los que ya estaban en pie: el que vuelve recién mueve la cámara en el próximo paso.
   const fighting = standing(state.players);
   if (fighting.length === 0) return [];
+  const { healthShare, impact } = content.players.comeback;
   return state.players.flatMap((player) => {
     const { comeback } = player;
     if (!comeback) return [];
     comeback.left--;
     comeback.mark = keepInView(comeback.mark, fighting, content);
-    return comeback.left > 0 ? [] : land(state, player, { mark: comeback.mark, content });
+    if (comeback.left > 0) return [];
+    const { mark, arriving } = comeback;
+    const height = land(player, { mark, health: arriving ? 1 : healthShare }, content);
+    const landed = { playerId: player.id, position: { ...mark }, height };
+    if (arriving) return [{ type: 'playerArrived', ...landed }];
+    const { radius } = impact;
+    return [{ type: 'playerReturned', ...landed, radius }, ...strike(state, player, content)];
   });
 }
 
-/** Cae con sus armas y sus piezas, y les pega a los que tiene cerca. */
+/** Queda en pie en su marca, con sus armas y sus piezas. Devuelve a qué altura. */
 function land(
-  state: SimulationState,
   player: PlayerState,
-  { mark, content }: { mark: Vector; content: GameContent },
-): SimulationEvent[] {
+  { mark, health }: { mark: Vector; health: number },
+  content: GameContent,
+): number {
   const { players } = content;
-  const { healthShare, protection, impact } = players.comeback;
+  const { protection } = players.comeback;
   const height = landingHeight(mark, content);
   Object.assign(player, {
     ...{ position: { ...mark }, height, motion: { type: 'grounded' }, push: { x: 0, y: 0 } },
-    ...{ health: players.health * healthShare, comeback: null },
+    ...{ health: players.health * health, comeback: null },
     ...{ safeTicks: secondsToTicks(protection), guardTicks: secondsToTicks(protection) },
   } satisfies Partial<PlayerState>);
-  const { id: playerId } = player;
-  const by = { playerId, critChance: 0, ignoresShields: true };
-  const { damage, radius } = impact;
+  return height;
+}
+
+/** El golpe de volver, a los enemigos que tiene cerca. */
+function strike(
+  state: SimulationState,
+  player: PlayerState,
+  content: GameContent,
+): SimulationEvent[] {
+  const by = { playerId: player.id, critChance: 0, ignoresShields: true };
+  const { damage, radius } = content.players.comeback.impact;
   // Donde se los ve, como en una explosión: lo que está en una plataforma se ve más arriba.
   const seen = (body: { position: Vector; height: number }) => ({
     x: body.position.x,
@@ -116,10 +189,9 @@ function land(
   const reached = state.enemies.alive.filter(
     (enemy) => distanceBetween(center, seen(enemy)) < radius + contentOf(enemy, content).bodyRadius,
   );
-  const hits = reached.flatMap((enemy) => {
+  return reached.flatMap((enemy) => {
     const push = pushAway(center, seen(enemy), contentOf(enemy, content).blastPush);
     return damageEnemy(state, enemy, { damage, push, by, from: null, puddle: null }, content)
       .events;
   });
-  return [{ type: 'playerReturned', playerId, position: { ...mark }, height, radius }, ...hits];
 }

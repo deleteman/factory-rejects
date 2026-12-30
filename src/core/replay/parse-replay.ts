@@ -149,7 +149,9 @@ const stateSchema = z.strictObject({
       safeTicks: ticksSchema,
       guardTicks: ticksSchema,
       falls: z.int().nonnegative(),
-      comeback: z.strictObject({ left: ticksSchema, mark: vectorSchema }).nullable(),
+      comeback: z
+        .strictObject({ left: ticksSchema, mark: vectorSchema, arriving: z.boolean() })
+        .nullable(),
       push: vectorSchema,
       slots: slotsSchema,
       nextSlot: z

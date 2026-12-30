@@ -16,6 +16,7 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'players.comeback.delay', value: 5 },
     { path: 'players.comeback.perFall', value: 2 },
     { path: 'players.comeback.most', value: 11 },
+    { path: 'players.comeback.arrival', value: 1 },
     { path: 'players.comeback.markSpeed', value: 165 },
     { path: 'players.comeback.dropDuration', value: 0.35 },
     { path: 'players.comeback.healthShare', value: 0.5 },

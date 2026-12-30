@@ -42,8 +42,11 @@ export interface PlayerState {
   guardTicks: number;
   /** Cuántas veces cayó en esta sala: cada una alarga la espera. */
   falls: number;
-  /** Solo caído: cuántos pasos faltan para que vuelva, y dónde va a caer. */
-  comeback: { left: number; mark: Vector } | null;
+  /**
+   * Mientras no está en la sala: cuántos pasos faltan para que caiga del cielo, y dónde. `arriving` es
+   * el que se acaba de sumar: nunca estuvo tirado, y cae entero y sin pegar.
+   */
+  comeback: { left: number; mark: Vector; arriving: boolean } | null;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
   /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */

@@ -57,6 +57,8 @@ const playersSchema = z.strictObject({
       /** Cuánto se suma por cada caída en la misma sala, hasta `most`. */
       perFall: seconds,
       most: seconds,
+      /** Lo que tarda en caer quien se suma con la pelea empezada. */
+      arrival: seconds,
       markSpeed: pixelsPerSecond,
       /** Lo último de la espera: ya está cayendo, y la marca no se mueve más. */
       dropDuration: seconds,
@@ -69,7 +71,7 @@ const playersSchema = z.strictObject({
     })
     .refine(({ delay, most }) => delay <= most, 'el tope no puede ser menos que la espera')
     .refine(
-      ({ delay, dropDuration }) => dropDuration < delay,
+      ({ delay, arrival, dropDuration }) => dropDuration < Math.min(delay, arrival),
       'la caída tiene que entrar en la espera',
     ),
   /** Provisorio, hasta que cada monstruo traiga la suya: con qué empieza cada uno. */

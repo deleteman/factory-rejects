@@ -1,7 +1,7 @@
 import type { GameContent } from '../content/schemas';
 import type { PlayerId, SimulationCommand } from './commands';
 import { advanceFuses } from './barrels';
-import { advanceComebacks, startComebacks, steerMark } from './comeback';
+import { advanceComebacks, arrive, startComebacks, steerMark } from './comeback';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
 import { createPlayer, isDown, touchPlayers, restartWhenAllDown } from './health';
@@ -63,9 +63,16 @@ function control(
   return events;
 }
 
-function join(state: SimulationState, playerId: PlayerId, content: GameContent): SimulationEvent[] {
+/** `before` son los que ya jugaban: si hay alguno, la pelea está empezada. */
+function join(
+  state: SimulationState,
+  playerId: PlayerId,
+  { before, content }: { before: readonly PlayerState[]; content: GameContent },
+): SimulationEvent[] {
   if (state.players.some(({ id }) => id === playerId)) return [];
-  state.players.push(createPlayer(playerId, content));
+  const player = createPlayer(playerId, content);
+  if (before.length > 0) arrive(player, before, { state, content });
+  state.players.push(player);
   return [{ type: 'playerJoined', playerId }];
 }
 
@@ -100,10 +107,11 @@ export function stepSimulation(
   events.push(...advanceKeptPieces(state, content));
   events.push(...advanceThrown(state, { ...content, room: standingRoom(state, content.room) }));
   const current = { ...content, room: standingRoom(state, content.room) };
+  const before = [...state.players];
   for (const command of commands) {
     events.push(
       ...(command.type === 'join'
-        ? join(state, command.playerId, content)
+        ? join(state, command.playerId, { before, content: current })
         : control(state, command, { content, current })),
     );
   }

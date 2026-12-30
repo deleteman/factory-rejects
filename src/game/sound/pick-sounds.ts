@@ -55,6 +55,8 @@ const SOUND_OF: Readonly<
   playerScalded: 'quemadura',
   // Provisorio: es el de un Blast, hasta que tenga el suyo.
   playerReturned: 'explosion',
+  // Ya sonó al apretar el botón: acá solo pisa.
+  playerArrived: 'caida',
   puddleLeft: 'charco',
   pressFell: 'prensa',
   // El tiro que las daña ya suena como golpe.

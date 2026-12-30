@@ -37,7 +37,17 @@ const DOWN_COLOR = 0x8a8496;
 const DOWN_SHIFT = { x: -14, y: 4 };
 
 /** Cayendo del cielo ya viene parado. */
+/** Recién se suma: hasta que cae del cielo, solo se ve su haz. */
+const ABSENT: HurtLook = { flash: false, alpha: 0, fallen: 0 };
 const STANDING: HurtLook = { flash: false, alpha: 1, fallen: 0 };
+
+function lookOf(
+  player: PlayerState,
+  { dropping, hitAgo }: { dropping: boolean; hitAgo: number },
+): HurtLook {
+  if (dropping) return STANDING;
+  return player.comeback?.arriving ? ABSENT : hurtLook(player, hitAgo);
+}
 
 interface Layer {
   name: string;
@@ -131,8 +141,10 @@ export class PlayerView {
     const { room, players } = view.content;
     const at = { x: column, y: ground };
     placeShadow(this.#shadow, { position, height, radius: players.bodyRadius }, { room, at });
-    const look = dropping ? STANDING : hurtLook(player, view.tick - this.#hitAt);
-    const visible = look.fallen === 0 && !dropping;
+    const look = lookOf(player, { dropping: dropping !== null, hitAgo: view.tick - this.#hitAt });
+    const upright = look.fallen === 0 && look !== ABSENT;
+    this.#shadow.setVisible(look !== ABSENT);
+    const visible = upright && !dropping;
     this.#ring.update(player, this.#shadow, { ...view, visible });
     const tint = healTint(view.tick - this.#healedAt) ?? scaldTint(this.#scalded, view.tick);
     for (const { name, image } of this.#layers) {
@@ -155,8 +167,8 @@ export class PlayerView {
     const armed = weapon !== null;
     const marked = visible ? weapon?.pieces[weapon.marked ?? -1] : undefined;
     this.#marked.update(marked, { x: column, y: ground - height }, view.tick);
-    this.#weapon.show(look.fallen === 0 && armed, look.alpha);
-    if (look.fallen === 0) this.#showCovered(y, view.covers, armed);
+    this.#weapon.show(upright && armed, look.alpha);
+    if (upright) this.#showCovered(y, view.covers, armed);
     else this.#hideCovered();
     return this.#feet.update({ pose, inTheAir, isDown: isDown(player) });
   }

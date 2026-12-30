@@ -72,6 +72,16 @@ export function showLanding(
   throwEmbers(scene, sprites, { from: floor, count: 8, depth: position.y + 1 });
 }
 
+/** El que se suma cae sin pegar: no lleva la onda, que marca hasta dónde llega el golpe. */
+export function showArrival(
+  scene: Phaser.Scene,
+  sprites: SpriteLibrary,
+  { position, height }: Extract<SimulationEvent, { type: 'playerArrived' }>,
+): void {
+  const from = { x: position.x, y: position.y - height };
+  throwEmbers(scene, sprites, { from, count: 8, depth: position.y + 1 });
+}
+
 /** Saltan para todos lados y caen, cada una a su distancia. */
 function throwEmbers(
   scene: Phaser.Scene,

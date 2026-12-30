@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 4, sumarse en plena pelea.
+**Próximo paso:** tarea 5, irse.
 
 ## Hecho
 
@@ -20,7 +20,7 @@
 - [x] 1. **Bots en la partida,** para probar de a varios con un solo mando. Tarea agregada por el autor.
 - [x] 2. **Colores.** Celeste, amarillo, naranja y turquesa, cambiando los cuatro tonos al cargar el PNG.
 - [x] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
-- [ ] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
+- [x] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
 - [ ] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
 - [ ] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
 - [ ] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
@@ -39,6 +39,12 @@ El blanco se confundía con las Rats y con el Brick, así que el autor eligió t
 El encuadre del grupo pasó al núcleo (`src/core/framing/`), porque la marca no puede salir de la pantalla. Las siete partidas grabadas se convirtieron al formato nuevo, con una espera que nunca termina: todos sus pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, dos caídos a la vez, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma. **Falta que el autor juzgue:** el haz, la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio. Los bots caídos todavía no mueven su marca: es de la tarea 7.
+
+**Sumarse en plena pelea.** Si ya hay alguien jugando, el nuevo espera 1 segundo con su haz (`comeback.arrival`) y cae del cielo a unos 48 px de alguien del grupo, del lado más lejos de los enemigos y a la vista. Llega con toda la vida, las armas del principio y 1,5 s sin daño. No les pega a los enemigos: por eso no lleva la onda. Mientras no cayó, no cuenta como en pie: si justo caen todos, la sala vuelve a empezar, con él también. Los que aprietan en el mismo paso, sin nadie antes, aparecen en su lugar como siempre.
+
+De las siete partidas grabadas, cinco dan lo mismo que antes. En `chrome-dos-jugadores` y `dos-jugadores` el segundo entraba con la partida empezada, así que se regeneraron por el cambio de reglas. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, sumando bots en plena pelea. **Falta que el autor juzgue:** si 1 segundo alcanza para encontrarse, y el sonido al pisar, que es el de caer de un salto. **Sin comprobar:** sumarse con un segundo mando real.
 
 ### Decidido por el autor (30 dic 2026)
 

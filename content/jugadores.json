@@ -9,6 +9,7 @@
     "delay": 5,
     "perFall": 2,
     "most": 11,
+    "arrival": 1,
     "markSpeed": 165,
     "dropDuration": 0.35,
     "healthShare": 0.5,
