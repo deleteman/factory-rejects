@@ -57,6 +57,7 @@ const SOUND_OF: Readonly<
   playerReturned: 'explosion',
   // Falta uno propio.
   playerLeft: null,
+  playerRescued: null,
   // Ya sonó al apretar el botón: acá solo pisa.
   playerArrived: 'caida',
   puddleLeft: 'charco',

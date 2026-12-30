@@ -6,6 +6,8 @@ import type { PlayerId } from './commands';
 export type SimulationEvent =
   | { type: 'playerJoined'; playerId: PlayerId }
   | { type: 'playerLeft'; playerId: PlayerId; position: Vector; height: number }
+  /** El que quedó trabado fuera del encuadre: desaparece de ahí, y va a caer junto al grupo. */
+  | { type: 'playerRescued'; playerId: PlayerId; position: Vector; height: number }
   /** El que se sumó con la pelea empezada ya cayó en la sala. */
   | { type: 'playerArrived'; playerId: PlayerId; position: Vector; height: number }
   | { type: 'playerHit'; playerId: PlayerId }

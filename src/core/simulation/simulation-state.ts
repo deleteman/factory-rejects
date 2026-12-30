@@ -44,10 +44,12 @@ export interface PlayerState {
   falls: number;
   /**
    * Mientras no está en la sala: cuántos pasos faltan para que caiga del cielo, y dónde. `arriving` es
-   * con cuánta vida llega el que se acaba de sumar, que no estuvo tirado y cae sin pegar. Es `null`
+   * con cuánta vida llega el que se acaba de sumar o quedó trabado: no estuvo tirado, y cae sin pegar. Es `null`
    * en el que cayó peleando.
    */
   comeback: { left: number; mark: Vector; arriving: number | null } | null;
+  /** Hace cuántos pasos que el grupo tira de él y algo no lo deja pasar. */
+  stuckTicks: number;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
   /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */

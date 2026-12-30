@@ -1,7 +1,7 @@
 import { resolvePosition } from '../collision/collision';
 import { roomObstacles, supportHeight } from '../collision/room-solids';
 import type { GameContent } from '../content/schemas';
-import { frameGroup, SCREEN } from '../framing/frame-group';
+import { frameGroup, SCREEN, SCREEN_MARGIN } from '../framing/frame-group';
 import { clamp, limitLength, type Vector } from '../math/vector';
 import { distanceBetween } from '../navigation/chase-field';
 import { secondsToTicks, TICKS_PER_SECOND } from '../simulation-constants';
@@ -14,8 +14,6 @@ import type { PlayerState, SimulationState } from './simulation-state';
 
 /** Más alto que todo a lo que se puede subir: desde ahí solo estorba lo que no se puede pisar. */
 const SKY = 1e6;
-/** Lo que queda entre la marca y el borde de la pantalla, para que el cuerpo entre entero. */
-const MARGIN = { side: 16, top: 40, bottom: 12 };
 
 /** Cuántos pasos espera el que cayó esa cantidad de veces en la sala. */
 export function comebackTicks(falls: number, { players }: Pick<GameContent, 'players'>): number {
@@ -60,8 +58,8 @@ function keepInView(mark: Vector, fighting: readonly PlayerState[], content: Gam
   const positions = fighting.map(({ position }) => position);
   const corner = frameGroup(positions, { screen: SCREEN, room: content.room });
   const target = {
-    x: clamp(mark.x, corner.x + MARGIN.side, corner.x + SCREEN.width - MARGIN.side),
-    y: clamp(mark.y, corner.y + MARGIN.top, corner.y + SCREEN.height - MARGIN.bottom),
+    x: clamp(mark.x, corner.x + SCREEN_MARGIN.side, corner.x + SCREEN.width - SCREEN_MARGIN.side),
+    y: clamp(mark.y, corner.y + SCREEN_MARGIN.top, corner.y + SCREEN.height - SCREEN_MARGIN.bottom),
   };
   return moveMark(mark, target, content);
 }

@@ -13,6 +13,7 @@ it('encuentra los números del contenido, sin los de la sala', () => {
     { path: 'players.hit.clearRadius', value: 32 },
     { path: 'players.hit.clearPush', value: 40 },
     { path: 'players.restartDelay', value: 1.5 },
+    { path: 'players.stuckDelay', value: 1 },
     { path: 'players.comeback.delay', value: 5 },
     { path: 'players.comeback.perFall', value: 2 },
     { path: 'players.comeback.most', value: 11 },

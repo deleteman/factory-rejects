@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 6, arrastre del rezagado.
+**Próximo paso:** tarea 7, dificultad de grupo.
 
 ## Hecho
 
@@ -22,7 +22,7 @@
 - [x] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
 - [x] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
 - [x] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
-- [ ] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
+- [x] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
 - [ ] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
 - [ ] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
 
@@ -51,6 +51,12 @@ Mirado en Chrome sin ventana, sumando bots en plena pelea. **Falta que el autor 
 Antes, un mando desconectado dejaba quieto a su jugador: la prueba de esa regla se reescribió. Las siete partidas grabadas se convirtieron, y todos sus pasos dan lo mismo que antes. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana, con teclado y dos bots: irse, seguir apretando, volver, sacar bots y quedar sin nadie. Node repitió idéntica esa partida. **Sin comprobar:** View/Select y la desconexión con un mando real; solo tienen pruebas automáticas. **Falta que el autor juzgue:** la barra, y si hace falta un sonido al irse, que hoy no tiene.
+
+**Arrastre del rezagado.** Está en `src/core/simulation/group-edge.ts`. Los que están en pie se pueden separar hasta 608 px de ancho y 280 de alto: la pantalla, menos lo que ocupa un cuerpo en cada borde (`GROUP_SPAN`). Desde ahí, lo que uno avanza arrastra en la misma medida al del otro extremo. Al quieto se lo lleva sin perder velocidad, y dos que tiran para lados opuestos se frenan. Si algo traba al arrastrado, el que avanza espera en el borde; al segundo (`stuckDelay`), el trabado cae del cielo junto al grupo, con su vida y su Streak, y sin pegar. A los caídos no se los arrastra.
+
+Seis de las siete partidas grabadas cambiaron: en cada una, el primer paso distinto es justo donde el grupo llega a ese límite. Con los controles viejos, `chrome-tres-enemigos` y `chrome-cinta-y-prensa` ya no mostraban todo lo que tienen que cuidar, así que las jugaron de nuevo los bots, en Chrome y con los mismos números. En la de la prensa los bots dejan de jugar a los 30 segundos, para que la sala vuelva a empezar. Las otras cuatro se regeneraron con los controles viejos. Las siete dan lo mismo en Chrome y en Node. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, con una persona que recorre la sala y un bot: los dos se ven siempre, y el bot se trabó contra una plataforma y cayó al lado. Node repitió idéntica esa partida. **Falta que el autor juzgue:** si 280 px de alto se sienten poco, y si se entiende qué pasa cuando el borde frena o arrastra, porque no hay ningún aviso.
 
 ### Decidido por el autor (30 dic 2026)
 

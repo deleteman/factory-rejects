@@ -2,6 +2,7 @@ import type { GameContent } from '../content/schemas';
 import type { SimulationCommand } from './commands';
 import { advanceFuses } from './barrels';
 import { advanceComebacks, startComebacks, steerMark } from './comeback';
+import { holdGroup, positionsOf } from './group-edge';
 import { join, leave } from './leaving';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
@@ -96,6 +97,7 @@ export function stepSimulation(
   events.push(...advanceThrown(state, { ...content, room: standingRoom(state, content.room) }));
   const current = { ...content, room: standingRoom(state, content.room) };
   const before = [...state.players];
+  const places = positionsOf(before);
   for (const command of commands) {
     const { type, playerId } = command;
     if (type === 'join') events.push(...join(state, playerId, { before, content: current }));
@@ -110,6 +112,8 @@ export function stepSimulation(
   events.push(...pickUpHealth(state, content));
   events.push(...advanceEnemies(state, current));
   advanceBelts(state, current);
+  // Cuando ya se movieron todos.
+  events.push(...holdGroup(state, places, current));
   events.push(...smashCovers(state, content));
   events.push(...advanceEnemyBullets(state, content));
   events.push(...advancePuddles(state, content));

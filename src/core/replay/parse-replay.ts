@@ -148,6 +148,7 @@ const playerSchema = z.strictObject({
   comeback: z
     .strictObject({ left: ticksSchema, mark: vectorSchema, arriving: z.number().nullable() })
     .nullable(),
+  stuckTicks: ticksSchema,
   push: vectorSchema,
   slots: slotsSchema,
   nextSlot: z

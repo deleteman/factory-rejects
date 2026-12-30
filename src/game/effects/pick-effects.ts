@@ -9,6 +9,7 @@ export type EffectEvent = EventOf<
   | 'playerReturned'
   | 'playerArrived'
   | 'playerLeft'
+  | 'playerRescued'
 >;
 
 /** Con más en un mismo cuadro no se distingue nada, y la pelea se traba. */
@@ -21,6 +22,7 @@ const PRIORITY: Readonly<Record<EffectEvent['type'], number>> = {
   playerReturned: 1,
   playerArrived: 1,
   playerLeft: 1,
+  playerRescued: 1,
   explosion: 2,
   bulletHit: 3,
 };

@@ -50,6 +50,8 @@ const playersSchema = z.strictObject({
   }),
   /** Provisorio: con todos caídos, cuánto falta para que la sala vuelva a empezar. */
   restartDelay: seconds,
+  /** Cuánto aguanta trabado el que el grupo arrastra, antes de caer del cielo al lado de los demás. */
+  stuckDelay: seconds,
   /** El caído vuelve solo: elige dónde con una marca, y cae del cielo. */
   comeback: z
     .strictObject({

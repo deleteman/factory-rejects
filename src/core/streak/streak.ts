@@ -57,6 +57,8 @@ function advanceOne(
   content: GameContent,
 ): SimulationEvent[] {
   const { id: playerId, streak } = player;
+  // Sumarse o quedar trabado no es caer.
+  if (player.comeback && player.comeback.arriving !== null) return [];
   if (isDown(player)) return cut(player, () => 0, content);
   const kills = killsBy(playerId, events);
   if (kills > 0) {

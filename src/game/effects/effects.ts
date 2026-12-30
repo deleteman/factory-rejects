@@ -88,16 +88,14 @@ export class Effects {
       if (owner) return;
       const { perPixel, most } = EXPLOSION_FORCE;
       this.#shake.hit(Math.min(most, event.radius * perPixel));
-    } else if (event.type === 'playerArrived' || event.type === 'playerLeft') {
-      showEntryOrExit(this.#scene, this.#sprites, event);
     } else if (event.type === 'playerReturned') {
       showLanding(this.#scene, this.#sprites, event);
       this.#shake.hit(LANDING_FORCE);
-    } else {
+    } else if (event.type === 'weaponExploded') {
       const most = content.throwing.executions;
       showWeaponBlast(this.#scene, this.#sprites, { event, most, handHeight });
       this.#shake.hit(weaponBlastForce(event.executions, most));
-    }
+    } else showEntryOrExit(this.#scene, this.#sprites, event);
   }
 
   #bite(mouth: () => Vector | undefined): void {

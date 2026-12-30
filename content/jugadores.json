@@ -5,6 +5,7 @@
   "health": 100,
   "hit": { "protection": 0.5, "push": 24, "clearRadius": 32, "clearPush": 40 },
   "restartDelay": 1.5,
+  "stuckDelay": 1,
   "comeback": {
     "delay": 5,
     "perFall": 2,

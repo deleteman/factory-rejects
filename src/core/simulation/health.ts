@@ -107,6 +107,7 @@ export function createPlayer(
     guardTicks: 0,
     falls: 0,
     comeback: null,
+    stuckTicks: 0,
     push: { x: 0, y: 0 },
     ...createWeapons(players.startingBuild, { chassis }),
     unarmedTicks: 0,
