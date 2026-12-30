@@ -94,6 +94,8 @@ export class SimulationRunner {
       player.height = 0;
       player.motion = { type: 'grounded' };
       player.push = { x: 0, y: 0 };
+      player.falls = 0;
+      player.comeback = null;
     }
   }
 
@@ -197,6 +199,12 @@ export class SimulationRunner {
     }
     const commands = this.#readCommands(this.state.tick);
     const events = stepSimulation(this.state, commands, this.content);
+    for (const event of events) {
+      // Cayó del cielo en su marca: que no se deslice desde donde estaba tirado.
+      const back =
+        event.type === 'playerReturned' && players.find(({ id }) => id === event.playerId);
+      if (back) this.#previousPositions.delete(back);
+    }
     this.onStep?.(commands);
     return events;
   }

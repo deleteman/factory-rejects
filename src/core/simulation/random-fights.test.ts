@@ -24,7 +24,12 @@ const { room, enemies, waves, chassis } = crowdedContent;
 const content: GameContent = {
   ...crowdedContent,
   // Aguantan bastante: si cayeran enseguida, casi todo se jugaría con el arma del principio.
-  players: { ...crowdedContent.players, health: HEALTH },
+  players: {
+    ...crowdedContent.players,
+    health: HEALTH,
+    // Las peleas son cortas: con la espera de verdad no volvería nadie.
+    comeback: { ...crowdedContent.players.comeback, delay: 1, perFall: 0.5, most: 2 },
+  },
   chassis: {
     pistol: { ...chassis.pistol, critChance: 0.2 },
     smg: { ...chassis.smg, critChance: 0.2 },
@@ -110,6 +115,9 @@ function playFight(seed: number, count: (type: string) => void): number {
     const filled = PLAYERS.slice(0, 3).map((slot) => slots[slot] ?? null);
     Object.assign(player, createWeapons({ slots: filled, weapons }, content));
   }
+  // Uno arranca casi sin vida: cae enseguida, y vuelve en plena pelea.
+  const [weak] = state.players;
+  if (weak) weak.health = 10;
   let commands: SimulationCommand[] = [];
   for (let tick = 0; tick < TICKS; tick++) {
     if (tick % 15 === 0) commands = PLAYERS.map((playerId) => randomControl(random, playerId));
@@ -156,6 +164,7 @@ it('entre todas pasa de todo: si no, no lo estarían probando', () => {
   const wanted = [
     ...['shieldHit', 'puddleLeft', 'playerScalded', 'critical', 'enemyFired', 'pressFell'],
     ...['healthPicked', 'weaponExploded', 'coverBroken', 'streakRaised', 'streakCut'],
+    'playerReturned',
   ];
   for (const type of wanted) expect(seen.get(type) ?? 0, type).toBeGreaterThan(20);
 });

@@ -55,8 +55,8 @@ export function hurt(
 }
 
 /**
- * Provisorio, hasta que la fase 5 traiga la vuelta del caído: si no queda nadie en pie, espera un
- * momento y la sala vuelve a empezar, con todos y con las armas del principio.
+ * Si no queda nadie en pie, la partida terminó, aunque alguno estuviera por volver. Provisorio, hasta
+ * que haya resultados: espera un momento y la sala vuelve a empezar, con las armas del principio.
  */
 export function restartWhenAllDown(
   state: SimulationState,
@@ -98,6 +98,9 @@ export function createPlayer(
     facing: { x: 0, y: 1 },
     health: players.health,
     safeTicks: 0,
+    guardTicks: 0,
+    falls: 0,
+    comeback: null,
     push: { x: 0, y: 0 },
     ...createWeapons(players.startingBuild, { chassis }),
     unarmedTicks: 0,

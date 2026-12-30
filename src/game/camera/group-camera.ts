@@ -1,39 +1,8 @@
-import { clamp, type Vector } from '../../core/math/vector';
-
-interface Size {
-  width: number;
-  height: number;
-}
-
-export interface CameraView {
-  screen: Size;
-  room: Size;
-}
+import { frameGroup, keepInRoom, type CameraView } from '../../core/framing/frame-group';
+import type { Vector } from '../../core/math/vector';
 
 // Cuánto tarda en recorrer dos tercios del camino cuando el centro del grupo cambia de golpe.
 const SLIDE_MS = 150;
-
-function scrollWithin(scroll: number, screen: number, room: number): number {
-  return room < screen ? (room - screen) / 2 : clamp(scroll, 0, room - screen);
-}
-
-function keepInRoom({ x, y }: Vector, { screen, room }: CameraView): Vector {
-  return {
-    x: scrollWithin(x, screen.width, room.width),
-    y: scrollWithin(y, screen.height, room.height),
-  };
-}
-
-/**
- * La esquina de arriba a la izquierda de lo que se ve, para encuadrar al grupo sin salir de la sala.
- * El centro es el medio entre los más alejados, no el promedio: así entran todos los que se pueda.
- */
-export function frameGroup(positions: readonly Vector[], view: CameraView): Vector {
-  const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
-  const x = middle(positions.map((position) => position.x)) - view.screen.width / 2;
-  const y = middle(positions.map((position) => position.y)) - view.screen.height / 2;
-  return keepInRoom({ x, y }, view);
-}
 
 /** Sigue al grupo sin retraso, y se desliza cuando cambia cuántos son. */
 export class GroupCamera {

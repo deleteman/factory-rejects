@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 3, volver solo.
+**Próximo paso:** tarea 4, sumarse en plena pelea.
 
 ## Hecho
 
@@ -19,7 +19,7 @@
 
 - [x] 1. **Bots en la partida,** para probar de a varios con un solo mando. Tarea agregada por el autor.
 - [x] 2. **Colores.** Celeste, amarillo, naranja y turquesa, cambiando los cuatro tonos al cargar el PNG.
-- [ ] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
+- [x] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
 - [ ] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
 - [ ] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
 - [ ] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
@@ -33,6 +33,12 @@ Los colores salen del PNG al cargarlo: solo cambian los cuatro tonos de `persona
 **Correcciones del autor (30 dic 2026).** El Blast que sale directo del arma lo tapaba a él mismo, y peor con Giant. Ahora es casi transparente, va en el piso, debajo de los personajes y los enemigos, no hace temblar la pantalla y se ve de a uno cada 0,2 s por jugador. Es solo lo que se ve: daño, alcance y ritmo no cambian. El que estalla donde pega un tiro, el de un arma tirada y el de un barril siguen igual. Falta que lo vuelva a juzgar.
 
 El blanco se confundía con las Rats y con el Brick, así que el autor eligió turquesa para el cuarto jugador. Ya está en el GDD. Falta que lo juzgue en la pelea, sobre todo al lado del celeste y del verde de la vida y del ácido.
+
+**Volver solo (30 dic 2026).** Las reglas están en `src/core/simulation/comeback.ts` y los números en `content/jugadores.json`, dentro de `comeback`: se cambian en el panel. Cada caído tiene su marca en el piso, de su color y con los segundos que faltan (`hud/marca`). En los últimos 0,35 s la marca queda quieta y el personaje entra por el borde de arriba de la pantalla. Al caer sale una onda de su color, justo hasta donde pega. Las caídas se olvidan al reiniciar la sala o al cambiar de sala.
+
+El encuadre del grupo pasó al núcleo (`src/core/framing/`), porque la marca no puede salir de la pantalla. Las siete partidas grabadas se convirtieron al formato nuevo, con una espera que nunca termina: todos sus pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma y dos marcas a la vez. **Falta que el autor juzgue:** la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio. Los bots caídos todavía no mueven su marca: es de la tarea 7.
 
 ### Decidido por el autor (30 dic 2026)
 

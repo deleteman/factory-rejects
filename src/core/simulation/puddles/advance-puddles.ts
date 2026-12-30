@@ -87,9 +87,10 @@ function biteEnemies(state: SimulationState, content: GameContent): SimulationEv
   });
 }
 
-/** A los jugadores no los empuja ni los protege: hay que salir. */
+/** A los jugadores no los empuja ni los protege: hay que salir. Al que recién volvió no le hace nada. */
 function bitePlayers(state: SimulationState, content: GameContent): SimulationEvent[] {
   return standing(state.players).flatMap((player): SimulationEvent[] => {
+    if (player.guardTicks > 0) return [];
     const bite = strongest(puddlesUnder(state, player, content), 'players', content);
     if (!bite) return [];
     player.health = Math.max(0, player.health - bite.damage);

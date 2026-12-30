@@ -8,6 +8,7 @@ import { BEAM_SPRITES } from '../room/drop-beam';
 import { FEET_RING_SPRITES } from '../room/feet-ring';
 import { HEALTH_SPRITE } from '../room/health-drops-view';
 import { SHADOW_SPRITE } from '../room/ground-shadow';
+import { MARK_SPRITE } from '../room/comeback-marks-view';
 import { CHARACTER_SPRITES } from '../room/player-view';
 import { ENEMY_BULLET_SPRITE } from '../room/enemy-bullets-view';
 import { enemySprites } from '../room/enemies-view';
@@ -53,6 +54,7 @@ export class BootScene extends Phaser.Scene {
       ...WEAPON_SPRITES,
       ...BEAM_SPRITES,
       HEALTH_SPRITE,
+      MARK_SPRITE,
       ...bulletSprites(content),
       ...EFFECT_SPRITES,
       ...enemySprites(content),

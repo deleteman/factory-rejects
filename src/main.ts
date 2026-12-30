@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
+import { SCREEN } from './core/framing/frame-group';
 import { BootScene } from './game/scenes/boot-scene';
 import { RoomScene } from './game/scenes/room-scene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
-  width: 640,
-  height: 360,
+  ...SCREEN,
   backgroundColor: '#1a1720',
   pixelArt: true,
   scale: { zoom: Phaser.Scale.MAX_ZOOM },

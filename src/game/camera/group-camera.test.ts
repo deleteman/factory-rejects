@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { frameGroup, GroupCamera } from './group-camera';
+import { frameGroup } from '../../core/framing/frame-group';
+import { GroupCamera } from './group-camera';
 
 const view = { screen: { width: 640, height: 360 }, room: { width: 1024, height: 600 } };
 

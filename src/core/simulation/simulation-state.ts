@@ -38,6 +38,12 @@ export interface PlayerState {
   health: number;
   /** Cuántos pasos faltan para que lo puedan volver a lastimar. */
   safeTicks: number;
+  /** Cuántos pasos faltan para que lo lastime cualquier cosa, también un charco: recién volvió. */
+  guardTicks: number;
+  /** Cuántas veces cayó en esta sala: cada una alarga la espera. */
+  falls: number;
+  /** Solo caído: cuántos pasos faltan para que vuelva, y dónde va a caer. */
+  comeback: { left: number; mark: Vector } | null;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
   /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */

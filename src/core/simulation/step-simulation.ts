@@ -1,6 +1,7 @@
 import type { GameContent } from '../content/schemas';
 import type { PlayerId, SimulationCommand } from './commands';
 import { advanceFuses } from './barrels';
+import { advanceComebacks, startComebacks, steerMark } from './comeback';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
 import { createPlayer, isDown, touchPlayers, restartWhenAllDown } from './health';
@@ -36,14 +37,18 @@ import { advanceThrown, isSpent, throwActive } from './weapons/throw';
 import { coolWeapons, swapWeapon } from './weapons/weapons';
 import type { PlayerState, SimulationState } from './simulation-state';
 
-/** Lo que hace un jugador en este paso. Caído no hace nada. */
+/** Lo que hace un jugador en este paso. Caído solo mueve la marca de dónde va a volver. */
 function control(
   state: SimulationState,
   command: Extract<SimulationCommand, { type: 'control' }>,
   { content, current }: { content: GameContent; current: GameContent },
 ): SimulationEvent[] {
   const player = state.players.find(({ id }) => id === command.playerId);
-  if (!player || isDown(player)) return [];
+  if (!player) return [];
+  if (isDown(player)) {
+    steerMark(player, command.move, content);
+    return [];
+  }
   if (command.jump) startJump(player);
   movePlayer(player, command.move, { content: current, speed: speedLeft(state, player, content) });
   facePlayer(player, command.move, command.aim);
@@ -75,6 +80,7 @@ function advancePlayer(
   advanceMotion(player, current);
   coolWeapons(player);
   if (player.safeTicks > 0) player.safeTicks--;
+  if (player.guardTicks > 0) player.guardTicks--;
   return player.height < height && !isDown(player) ? crushEnemies(state, player, current) : [];
 }
 
@@ -113,8 +119,10 @@ export function stepSimulation(
   events.push(...advanceEnemyBullets(state, content));
   events.push(...advancePuddles(state, content));
   events.push(...advancePresses(state, content));
+  events.push(...advanceComebacks(state, current));
   // Después de aplastar: a quien les cae encima no lo lastiman.
   events.push(...touchPlayers(state, current));
+  startComebacks(state, content);
   events.push(...advanceStreaks(state, events, content));
   // Con la Streak al día: de ella depende lo que cae.
   dropWeapons(state, events, content);

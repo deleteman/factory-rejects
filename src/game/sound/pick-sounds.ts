@@ -53,6 +53,8 @@ const SOUND_OF: Readonly<
   playerHit: 'jugador-golpeado',
   playerDown: 'jugador-caido',
   playerScalded: 'quemadura',
+  // Provisorio: es el de un Blast, hasta que tenga el suyo.
+  playerReturned: 'explosion',
   puddleLeft: 'charco',
   pressFell: 'prensa',
   // El tiro que las daña ya suena como golpe.

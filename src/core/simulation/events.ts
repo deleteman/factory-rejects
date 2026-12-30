@@ -9,6 +9,14 @@ export type SimulationEvent =
   /** Pisa un charco: le saca vida de a poco, muchas veces por segundo. */
   | { type: 'playerScalded'; playerId: PlayerId; kind: string }
   | { type: 'playerDown'; playerId: PlayerId }
+  /** Un caído volvió del cielo. `radius` es hasta dónde les pega a los enemigos. */
+  | {
+      type: 'playerReturned';
+      playerId: PlayerId;
+      position: Vector;
+      height: number;
+      radius: number;
+    }
   /** Todos vuelven a aparecer, y las coberturas están enteras. */
   | { type: 'roomRestarted' }
   /** `cover` es su lugar en la lista de coberturas de la sala. */

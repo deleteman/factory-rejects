@@ -10,7 +10,12 @@ import type { SpriteLibrary } from '../sprites/sprite-library';
 import { MuzzleBlasts } from './muzzle-blasts';
 import { pickEffects, type EffectEvent } from './pick-effects';
 import { playEffect } from './play-effect';
-import { showWeaponBlast, WEAPON_BLAST_SPRITES, weaponBlastForce } from './weapon-blast';
+import {
+  showLanding,
+  showWeaponBlast,
+  WEAPON_BLAST_SPRITES,
+  weaponBlastForce,
+} from './weapon-blast';
 
 const BITE_SPRITE = 'efectos/mordisco';
 export const EFFECT_SPRITES: readonly string[] = [
@@ -20,6 +25,8 @@ export const EFFECT_SPRITES: readonly string[] = [
 /** A cuántos píxeles de los pies muerde. */
 const MOUTH_HEIGHT = 20;
 const BITE_FORCE = 0.5;
+/** Caer del cielo: menos que tirar un arma llena. */
+const LANDING_FORCE = 0.6;
 // Las de los Blast apenas se sienten: pueden ser varias por segundo.
 const EXPLOSION_FORCE = { perPixel: 1 / 110, most: 0.55 };
 
@@ -80,6 +87,9 @@ export class Effects {
       if (owner) return;
       const { perPixel, most } = EXPLOSION_FORCE;
       this.#shake.hit(Math.min(most, event.radius * perPixel));
+    } else if (event.type === 'playerReturned') {
+      showLanding(this.#scene, this.#sprites, event);
+      this.#shake.hit(LANDING_FORCE);
     } else {
       const most = content.throwing.executions;
       showWeaponBlast(this.#scene, this.#sprites, { event, most, handHeight });

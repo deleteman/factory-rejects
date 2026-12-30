@@ -30,6 +30,7 @@ import { HealthDropsView } from '../room/health-drops-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PuddlesView } from '../room/puddles-view';
 import { PlayerView } from '../room/player-view';
+import { ComebackMarksView } from '../room/comeback-marks-view';
 import { EnemyBulletsView } from '../room/enemy-bullets-view';
 import { EnemiesView } from '../room/enemies-view';
 import { roomSprites, RoomView } from '../room/room-view';
@@ -99,6 +100,7 @@ export class RoomScene extends Phaser.Scene {
   #healthDrops!: HealthDropsView;
   #thrown!: ThrownWeaponsView;
   #keptPieces!: KeptPiecesView;
+  #marks!: ComebackMarksView;
   #room!: RoomView;
   #hazards!: HazardsView;
   #effects!: Effects;
@@ -158,6 +160,7 @@ export class RoomScene extends Phaser.Scene {
     this.#effects = new Effects(this, this.#sprites, this.#shake);
     this.#texts = loadTexts(navigator.languages);
     this.#hud = new Hud(this, { sprites: this.#sprites, texts: this.#texts });
+    this.#marks = new ComebackMarksView(this, { sprites: this.#sprites, texts: this.#texts });
     this.#signs = new FloatingSigns(this, this.#sprites);
     this.#streakSigns = new FloatingSigns(this, this.#sprites, SECOND_ROW);
     this.#damage = new DamageSigns(this, { sprites: this.#sprites, texts: this.#texts });
@@ -214,6 +217,7 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
+    this.#marks.update(players, tick, view.content);
     this.#effects.show(view.content, (id) => this.#runner.drawPosition(id));
     this.#follow(positions, elapsedMs);
     const scroll = this.#scroll;

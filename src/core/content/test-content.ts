@@ -9,6 +9,10 @@ export const testContent: GameContent = {
     health: 100,
     hit: { protection: 0.5, push: 24, clearRadius: 32, clearPush: 40 },
     restartDelay: 1.5,
+    comeback: {
+      ...{ delay: 5, perFall: 2, most: 11, markSpeed: 165, dropDuration: 0.35 },
+      ...{ healthShare: 0.5, protection: 1.5, impact: { damage: 40, radius: 64 } },
+    },
     startingBuild: {
       slots: [null, null, null],
       weapons: { pistol: ['nail'], smg: null, cannon: null },

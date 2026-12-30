@@ -4,12 +4,14 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import { landingHeight } from '../../core/simulation/comeback';
 import { isDown } from '../../core/simulation/health';
 import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { comfort } from '../effects/comfort';
 import { Footfalls } from '../sound/footfalls';
 import { biteStretch } from './bite-stretch';
 import type { Cover } from './covered-parts';
+import { dropLook } from './drop-look';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
 import { healTint, hurtLook, scaldTint, type HurtLook } from './hurt-look';
@@ -34,6 +36,9 @@ const DOWN_COLOR = 0x8a8496;
 // Al acostarse gira sobre los pies: así queda centrado en su lugar.
 const DOWN_SHIFT = { x: -14, y: 4 };
 
+/** Cayendo del cielo ya viene parado. */
+const STANDING: HurtLook = { flash: false, alpha: 1, fallen: 0 };
+
 interface Layer {
   name: string;
   image: Phaser.GameObjects.Image;
@@ -44,6 +49,7 @@ interface Layer {
 export class PlayerView {
   readonly #sprites: SpriteLibrary;
   readonly #shadow: Phaser.GameObjects.Image;
+  readonly #camera: Phaser.Cameras.Scene2D.Camera;
   readonly #ring: FeetRing;
   readonly #layers: readonly Layer[];
   readonly #weapon: WeaponView;
@@ -61,6 +67,7 @@ export class PlayerView {
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
     this.#shadow = addShadow(scene);
+    this.#camera = scene.cameras.main;
     this.#ring = new FeetRing(scene, sprites, id);
     this.#marked = new MarkedPiece(scene, sprites);
     const { sprite: character, stride } = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
@@ -105,9 +112,12 @@ export class PlayerView {
   /** Devuelve cómo suenan sus pies en este cuadro, si suenan. */
   update(
     player: PlayerState,
-    position: DrawPosition,
+    drawn: DrawPosition,
     view: { tick: number; content: GameContent; covers: readonly Cover[] },
   ): ReturnType<Footfalls['update']> {
+    const support = player.comeback ? landingHeight(player.comeback.mark, view.content) : 0;
+    const dropping = dropLook(player, view.content, { support, screenTop: this.#camera.scrollY });
+    const position = { ...drawn, ...dropping };
     const { x, y, height } = position;
     const direction = directionName(player.facing);
     const { type } = player.motion;
@@ -120,9 +130,9 @@ export class PlayerView {
     const [column, ground] = [Math.round(x), Math.round(y)];
     const { room, players } = view.content;
     const at = { x: column, y: ground };
-    placeShadow(this.#shadow, { ...player, radius: players.bodyRadius }, { room, at });
-    const look = hurtLook(player, view.tick - this.#hitAt);
-    const visible = look.fallen === 0;
+    placeShadow(this.#shadow, { position, height, radius: players.bodyRadius }, { room, at });
+    const look = dropping ? STANDING : hurtLook(player, view.tick - this.#hitAt);
+    const visible = look.fallen === 0 && !dropping;
     this.#ring.update(player, this.#shadow, { ...view, visible });
     const tint = healTint(view.tick - this.#healedAt) ?? scaldTint(this.#scalded, view.tick);
     for (const { name, image } of this.#layers) {
