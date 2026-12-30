@@ -12,8 +12,8 @@ Borrador para revisar con Claude Code. El orden sigue una sola idea: **cada fase
 | 3. Tirar y comer | El ciclo completo del arma, con HUD | Inventario de 3 armas, slots, interfaz |
 | **Control A** | **¿Tirar y comer da gusto?** |  |
 | 4. Presión | Oleadas con tres enemigos, Streak y charcos | Comportamientos combinables, director simple |
-| 5. De a dos | Regreso y robo de corona | Reglas de grupo |
-| 6. Entre etapas | Pelea, resultados, tienda y otra vez | Economía, estado de la run, componentes de pantalla |
+| 5. De a dos | Regreso, y sumarse o irse en plena pelea | Reglas de grupo |
+| 6. Entre etapas | Pelea, resultados, corona robable, tienda y otra vez | Economía, estado de la run, componentes de pantalla |
 | **Control B** | **¿Se sigue o se mata la idea?** |  |
 | 7. Fábrica de contenido | Lo mismo, pero sumar una sala o un enemigo es barato | Validador de salas, armador de etapas, efectos, sonido, bots |
 | 8. Una etapa terminada | The Scrapheap completo, con calidad final | El molde de las otras cuatro |
@@ -188,7 +188,8 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 
 ### 5. De a dos
 
-- Regreso a los 5 segundos, final si caen todos, corona robable.
+- Regreso a los 5 segundos, final si caen todos.
+- Bots que se suman a la partida, para probar de a varios con un solo mando.
 - Streak y colores por jugador, cámara que arrastra al rezagado.
 
 **Listo cuando:** alguien se suma y se va en medio de la pelea sin romper nada.
@@ -196,6 +197,7 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 ### 6. Entre etapas
 
 - Fangs, estadísticas reales y pantalla de resultados.
+- MVP y corona robable, con su 25% extra de Fangs.
 - Tienda mínima: On Landing, Echo, Vampire y algunas mejoras +. Reordenar y proteger hasta 2 slots.
 - Sin reloj, con la cuenta de 5 segundos cuando todos están listos.
 

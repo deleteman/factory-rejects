@@ -36,7 +36,7 @@ El blanco se confundía con las Rats y con el Brick, así que el autor eligió t
 
 ### Decidido por el autor (30 dic 2026)
 
-- **La corona entera pasa a la fase 6,** con los Fangs y el MVP. El PLAN y el GDD todavía la nombran en la 5 y en el prototipo: el cambio en el PLAN lo hace el autor.
+- **La corona entera pasa a la fase 6,** con los Fangs y el MVP. El PLAN ya lo dice.
 - **Bots jugables en esta fase,** para probar con un solo mando.
 - Aprobó el resto del plan:
   - **Dificultad:** la misma meta que con un jugador, 30 a 70% de caídas y menos del 40% del tiempo en x3, subiendo `perPlayer` y los topes por oleada. Con dos bots y sin regreso caen los dos en el 4% de 48 partidas, y pasan el 41% en x3.
