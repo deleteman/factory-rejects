@@ -28,6 +28,8 @@ const DANGER = 100;
 const PUDDLE_DANGER = 45;
 const BULLET_DANGER = 70;
 const EDGE = 90;
+/** Más cerca que esto, la marca iría y vendría entre una mirada y otra. */
+const MARK_REACHED = 20;
 const PICKUP_RANGE = 320;
 const THROW_RANGE = 130;
 /** Con esta parte del cargador ya conviene tirar el arma. */
@@ -63,13 +65,36 @@ function idle(playerId: PlayerId): Control {
 /** Lo que hace en este paso. Solo mira el estado, como una persona mira la pantalla. */
 export function playStep(bot: Bot, state: SimulationState, content: GameContent): Control {
   const player = state.players.find(({ id }) => id === bot.playerId);
-  if (!player || player.health <= 0) return idle(bot.playerId);
+  if (!player) return idle(bot.playerId);
   // Tirar, reemplazar y marcar valen una sola vez: no se sostienen.
   const held = { ...bot.held, throw: false, replace: false, mark: false };
   // No todos miran en el mismo paso.
   const looks = (state.tick + bot.playerId * 3) % REACTION === 0;
-  bot.held = looks ? decide(bot, { player, state }, content) : held;
+  if (!looks) bot.held = held;
+  else if (player.health > 0) bot.held = decide(bot, { player, state }, content);
+  else bot.held = { ...idle(bot.playerId), move: steerComeback(player, state, content) };
   return bot.held;
+}
+
+/** Cae donde el golpe les pega a más enemigos. Si no hay ninguno, con un compañero en pie. */
+function steerComeback(
+  { id, comeback }: PlayerState,
+  { enemies, players }: SimulationState,
+  content: GameContent,
+): Vector {
+  // El que recién se suma cae donde lo ponen, y no pega.
+  if (comeback?.arriving !== null) return NOWHERE;
+  const from = { position: comeback.mark };
+  const { radius } = content.players.comeback.impact;
+  const hits = (enemy: EnemyState) =>
+    enemies.alive.filter((other) => gapTo(enemy, other) < radius).length;
+  const [crowded] = enemies.alive
+    .map((enemy) => ({ enemy, hits: hits(enemy), gap: gapTo(from, enemy) }))
+    .toSorted((a, b) => b.hits - a.hits || a.gap - b.gap);
+  const friend = players.find((other) => other.id !== id && other.health > 0);
+  const target = crowded?.enemy ?? friend;
+  if (!target || gapTo(from, target) < MARK_REACHED) return NOWHERE;
+  return pull(wayTo(from, target), 1);
 }
 
 interface Scene {

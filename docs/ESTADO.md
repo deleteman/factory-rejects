@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 7, dificultad de grupo.
+**Próximo paso:** tarea 7, dificultad de grupo. Los bots ya vuelven; falta que el autor decida la meta con varios jugadores.
 
 ## Hecho
 
@@ -38,7 +38,7 @@ El blanco se confundía con las Rats y con el Brick, así que el autor eligió t
 
 El encuadre del grupo pasó al núcleo (`src/core/framing/`), porque la marca no puede salir de la pantalla. Las siete partidas grabadas se convirtieron al formato nuevo, con una espera que nunca termina: todos sus pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
-Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, dos caídos a la vez, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma. **Falta que el autor juzgue:** el haz, la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio. Los bots caídos todavía no mueven su marca: es de la tarea 7.
+Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, dos caídos a la vez, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma. **Falta que el autor juzgue:** el haz, la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio.
 
 **Sumarse en plena pelea.** Si ya hay alguien jugando, el nuevo espera 1 segundo con su haz (`comeback.arrival`) y cae del cielo a unos 48 px de alguien del grupo, del lado más lejos de los enemigos y a la vista. Llega con toda la vida, las armas del principio y 1,5 s sin daño. No les pega a los enemigos: por eso no lleva la onda. Mientras no cayó, no cuenta como en pie: si justo caen todos, la sala vuelve a empezar, con él también. Los que aprietan en el mismo paso, sin nadie antes, aparecen en su lugar como siempre.
 
@@ -57,6 +57,20 @@ Mirado en Chrome sin ventana, con teclado y dos bots: irse, seguir apretando, vo
 Seis de las siete partidas grabadas cambiaron: en cada una, el primer paso distinto es justo donde el grupo llega a ese límite. Con los controles viejos, `chrome-tres-enemigos` y `chrome-cinta-y-prensa` ya no mostraban todo lo que tienen que cuidar, así que las jugaron de nuevo los bots, en Chrome y con los mismos números. En la de la prensa los bots dejan de jugar a los 30 segundos, para que la sala vuelva a empezar. Las otras cuatro se regeneraron con los controles viejos. Las siete dan lo mismo en Chrome y en Node. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana, con una persona que recorre la sala y un bot: los dos se ven siempre, y el bot se trabó contra una plataforma y cayó al lado. Node repitió idéntica esa partida. **Falta que el autor juzgue:** si 280 px de alto se sienten poco, y si se entiende qué pasa cuando el borde frena o arrastra, porque no hay ningún aviso.
+
+**Dificultad de grupo (31 dic 2026), a medias.** El bot caído lleva su marca adonde el golpe les pega a más enemigos y, si no hay ninguno, con un compañero en pie. Mirado en Chrome sin ventana: el haz persigue a la oleada que entra y el bot cae en medio.
+
+Las oleadas no se tocaron: subirlas no cumple la meta aprobada. Medido en partidas de 5 minutos, con pocas partidas por caso (de 5 a 24), así que son números gruesos:
+
+| Jugadores | Aumento por jugador | Caen todos | Caídas por jugador | Tiempo en x3 |
+| --------- | ------------------- | ---------- | ------------------ | ------------ |
+| 1         | no aplica           | 42%        | 0,42               | 33%          |
+| 2         | 2                   | 13%        | 0,56               | 59%          |
+| 4         | 1                   | 0%         | 0,05               | 69%          |
+| 4         | 1,5                 | 0%         | 0,30               | 70%          |
+| 4         | 2                   | 0%         | 1,00               | 69%          |
+
+Hoy el aumento es 0,5. Como cada caído vuelve solo, casi nunca coinciden todos en el piso. Y más enemigos son más bajas para sostener la Streak, así que el x3 sube. Lo único que lo bajó claramente fue acortar su tiempo: a 0,8 s, 37% con dos y 52% con cuatro. Sumar Bricks también lo baja, pero no alcanzó a cumplir las dos metas.
 
 ### Decidido por el autor (30 dic 2026)
 
