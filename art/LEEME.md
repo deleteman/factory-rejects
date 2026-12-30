@@ -54,8 +54,6 @@ El charco grande mide 66 x 38 píxeles. Las balas enemigas se dibujan siempre en
 
 `hud/anillo` es el óvalo de los pies. `hud/anillo_municion` es esa misma línea fina, en 32 cuadros: lo que queda del cargador. `hud/anillo_recarga` es la línea gruesa que lo recorre entre un tiro y otro: 32 cuadros, del primer pedacito a la vuelta entera. Son blancos: el juego los tiñe con el tono `luz` de cada jugador. Los escribe `art/scripts/hud.py`.
 
-`hud/marca` es dónde va a volver un caído: un óvalo con flechas que apuntan al medio, en 4 cuadros. Blanca: el juego la tiñe. La escribe `art/scripts/marca.py`.
-
 ## Haces de luz
 
 `haces/` tiene la luz de lo que se agarra: `haz` es la columna, `anillo` la rodea, uno por cada pieza del arma, y `luz` es la mancha en el piso. `antorcha` es la luz redonda de las antorchas. Son blancos y con tramado: el juego los tiñe, los estira y los suma a lo que hay debajo. Los escribe `art/scripts/haces.py`.

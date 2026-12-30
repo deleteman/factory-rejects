@@ -3,6 +3,7 @@ import type { GameContent } from '../../core/content/schemas';
 import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import type { SimulationEvent } from '../../core/simulation/events';
+import { landingHeight } from '../../core/simulation/comeback';
 import { standing } from '../../core/simulation/health';
 import type { SimulationState } from '../../core/simulation/simulation-state';
 import type { SpriteLibrary } from '../../game/sprites/sprite-library';
@@ -52,7 +53,11 @@ export class Hud {
   ): void {
     const { tick, players, enemies } = state;
     this.#joinPrompt.update(players.length);
-    const feet = [...standing(players), ...enemies.alive].map(({ position, height }) => ({
+    // También donde va a volver cada caído: si no, un panel taparía su haz.
+    const marks = players.flatMap(({ comeback }) =>
+      comeback ? [{ position: comeback.mark, height: landingHeight(comeback.mark, content) }] : [],
+    );
+    const feet = [...standing(players), ...enemies.alive, ...marks].map(({ position, height }) => ({
       x: position.x - scroll.x,
       y: position.y - height - scroll.y,
     }));

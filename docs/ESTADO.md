@@ -34,11 +34,11 @@ Los colores salen del PNG al cargarlo: solo cambian los cuatro tonos de `persona
 
 El blanco se confundía con las Rats y con el Brick, así que el autor eligió turquesa para el cuarto jugador. Ya está en el GDD. Falta que lo juzgue en la pelea, sobre todo al lado del celeste y del verde de la vida y del ácido.
 
-**Volver solo (30 dic 2026).** Las reglas están en `src/core/simulation/comeback.ts` y los números en `content/jugadores.json`, dentro de `comeback`: se cambian en el panel. Cada caído tiene su marca en el piso, de su color y con los segundos que faltan (`hud/marca`). En los últimos 0,35 s la marca queda quieta y el personaje entra por el borde de arriba de la pantalla. Al caer sale una onda de su color, justo hasta donde pega. Las caídas se olvidan al reiniciar la sala o al cambiar de sala.
+**Volver solo (30 dic 2026).** Las reglas están en `src/core/simulation/comeback.ts` y los números en `content/jugadores.json`, dentro de `comeback`: se cambian en el panel. Cada caído mueve un haz de luz de su color, con los segundos que faltan adentro. El autor lo pidió así, en lugar del óvalo con flechas que tenía al principio: es el haz de las armas (`haces/haz`), casi el doble de alto y sin anillos. Los paneles se vuelven transparentes si tienen un haz detrás. En los últimos 0,35 s el haz queda quieto y el personaje entra por el borde de arriba de la pantalla. Al caer sale una onda de su color, justo hasta donde pega. Las caídas se olvidan al reiniciar la sala o al cambiar de sala.
 
 El encuadre del grupo pasó al núcleo (`src/core/framing/`), porque la marca no puede salir de la pantalla. Las siete partidas grabadas se convirtieron al formato nuevo, con una espera que nunca termina: todos sus pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
 
-Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma y dos marcas a la vez. **Falta que el autor juzgue:** la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio. Los bots caídos todavía no mueven su marca: es de la tarea 7.
+Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, dos caídos a la vez, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma. **Falta que el autor juzgue:** el haz, la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio. Los bots caídos todavía no mueven su marca: es de la tarea 7.
 
 ### Decidido por el autor (30 dic 2026)
 
