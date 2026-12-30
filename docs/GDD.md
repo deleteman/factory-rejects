@@ -62,6 +62,7 @@ Si seguís apretando disparar con el cargador vacío, el arma se tira sola y pas
 | Cambiar de arma | RB | Rueda, o 1 / 2 / 3 |
 | Marcar una pieza | Clic del stick derecho | Q |
 | Reemplazar el arma | X | E |
+| Irse | Mantener View / Select 1 segundo | Mantener Retroceso 1 segundo |
 
 Todo lo que se usa en plena pelea se aprieta sin sacar el pulgar de la mira, salvo el salto.
 
@@ -342,6 +343,7 @@ De 1 a 4 jugadores cooperan en la misma pantalla, y cualquiera se suma o se va e
 - **Cámara compartida.** Encuadra a todos, sin pantalla dividida. Al que se queda atrás, el borde lo arrastra.
 - **El loot es de quien llega primero.** Caen más armas cuantos más jugadores hay, pero no se reparten. La pelea por el arma buena es parte del chiste.
 - **Volver solo.** Un jugador caído vuelve a los 5 segundos, sin ayuda de nadie. Mientras espera mueve una marca en el piso, y cae del cielo ahí: el golpe daña a los enemigos cercanos. Cada caída en la misma sala suma 2 segundos de espera. Vuelve con la mitad de la vida, sus armas y 1,5 segundos sin recibir daño. La espera no pasa de 11 segundos. La marca va a la velocidad de caminar, no sale de la pantalla y no queda sobre paredes. El golpe saca 40 en 64 px, ignora el escudo, no rompe coberturas y sus bajas suman a la Streak. El tiempo sin daño vale también para los charcos.
+- **Irse y volver.** El lugar de quien se va, o de un mando que se desconecta, se guarda hasta que termina la partida. Si vuelve, cae del cielo con la vida, las piezas y las armas que tenía, y si estaba caído sigue con su espera. La Streak se pierde. Quien se suma por primera vez en plena pelea cae junto al grupo con toda la vida, sin pegar. Si se van todos, la sala vuelve a empezar.
 - **Sin fuego amigo.** Las explosiones empujan a los compañeros, pero no los dañan. Las excepciones son los charcos de ácido y lava, y las trampas que activa un jugador: lastiman a cualquiera.
 - **Un panel por jugador.** Cada uno tiene su HUD en una esquina, con el color de su personaje.
 - **Streak de cada uno.** Nadie depende de la de otro, y las bajas entre varios suman para todos los que le pegaron.
