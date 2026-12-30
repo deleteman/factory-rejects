@@ -340,7 +340,7 @@ Chispas al pegar, casquillos al disparar, humo y brasas en las explosiones, dest
 
 De 1 a 4 jugadores cooperan en la misma pantalla, y cualquiera se suma o se va en medio de la run apretando un botón.
 
-- **Cámara compartida.** Encuadra a todos, sin pantalla dividida. Al que se queda atrás, el borde lo arrastra.
+- **Cámara compartida.** Encuadra a todos, sin pantalla dividida, y nadie en pie sale de ella. Quien avanza arrastra al que se queda atrás, y si dos tiran para lados opuestos se frenan. El que queda trabado 1 segundo cae del cielo junto al grupo, con la vida que tenía y sin pegar.
 - **El loot es de quien llega primero.** Caen más armas cuantos más jugadores hay, pero no se reparten. La pelea por el arma buena es parte del chiste.
 - **Volver solo.** Un jugador caído vuelve a los 5 segundos, sin ayuda de nadie. Mientras espera mueve una marca en el piso, y cae del cielo ahí: el golpe daña a los enemigos cercanos. Cada caída en la misma sala suma 2 segundos de espera. Vuelve con la mitad de la vida, sus armas y 1,5 segundos sin recibir daño. La espera no pasa de 11 segundos. La marca va a la velocidad de caminar, no sale de la pantalla y no queda sobre paredes. El golpe saca 40 en 64 px, ignora el escudo, no rompe coberturas y sus bajas suman a la Streak. El tiempo sin daño vale también para los charcos.
 - **Irse y volver.** El lugar de quien se va, o de un mando que se desconecta, se guarda hasta que termina la partida. Si vuelve, cae del cielo con la vida, las piezas y las armas que tenía, y si estaba caído sigue con su espera. La Streak se pierde. Quien se suma por primera vez en plena pelea cae junto al grupo con toda la vida, sin pegar. Si se van todos, la sala vuelve a empezar.
