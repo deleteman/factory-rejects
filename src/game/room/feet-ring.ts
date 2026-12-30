@@ -41,6 +41,10 @@ export class FeetRing {
     this.#reload = add(RELOAD_SPRITE);
   }
 
+  destroy(): void {
+    for (const image of [this.#ring, this.#ammo, this.#reload]) image.destroy();
+  }
+
   /** Va donde la sombra: en un salto, queda en el piso. */
   update(
     player: PlayerState,

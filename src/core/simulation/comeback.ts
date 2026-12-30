@@ -119,8 +119,10 @@ export function arrive(
   const up = standing(fighting);
   const mark = up.length > 0 ? placeBeside(up, state, content) : { ...player.position };
   const left = secondsToTicks(content.players.comeback.arrival);
+  // Si se había ido antes de llegar, su vida es la que traía.
+  const arriving = player.comeback?.arriving ?? player.health;
   Object.assign(player, {
-    ...{ health: 0, position: { ...mark }, comeback: { left, mark, arriving: true } },
+    ...{ health: 0, position: { ...mark }, comeback: { left, mark, arriving } },
   } satisfies Partial<PlayerState>);
 }
 
@@ -130,7 +132,7 @@ export function startComebacks({ players }: SimulationState, content: GameConten
     if (!isDown(player) || player.comeback) continue;
     player.falls++;
     const left = comebackTicks(player.falls, content);
-    player.comeback = { left, mark: { ...player.position }, arriving: false };
+    player.comeback = { left, mark: { ...player.position }, arriving: null };
   }
 }
 
@@ -139,7 +141,8 @@ export function advanceComebacks(state: SimulationState, content: GameContent): 
   // Los que ya estaban en pie: el que vuelve recién mueve la cámara en el próximo paso.
   const fighting = standing(state.players);
   if (fighting.length === 0) return [];
-  const { healthShare, impact } = content.players.comeback;
+  const { health, comeback: rules } = content.players;
+  const { healthShare, impact } = rules;
   return state.players.flatMap((player) => {
     const { comeback } = player;
     if (!comeback) return [];
@@ -147,9 +150,9 @@ export function advanceComebacks(state: SimulationState, content: GameContent): 
     comeback.mark = keepInView(comeback.mark, fighting, content);
     if (comeback.left > 0) return [];
     const { mark, arriving } = comeback;
-    const height = land(player, { mark, health: arriving ? 1 : healthShare }, content);
+    const height = land(player, { mark, health: arriving ?? health * healthShare }, content);
     const landed = { playerId: player.id, position: { ...mark }, height };
-    if (arriving) return [{ type: 'playerArrived', ...landed }];
+    if (arriving !== null) return [{ type: 'playerArrived', ...landed }];
     const { radius } = impact;
     return [{ type: 'playerReturned', ...landed, radius }, ...strike(state, player, content)];
   });
@@ -166,7 +169,7 @@ function land(
   const height = landingHeight(mark, content);
   Object.assign(player, {
     ...{ position: { ...mark }, height, motion: { type: 'grounded' }, push: { x: 0, y: 0 } },
-    ...{ health: players.health * health, comeback: null },
+    ...{ health, comeback: null },
     ...{ safeTicks: secondsToTicks(protection), guardTicks: secondsToTicks(protection) },
   } satisfies Partial<PlayerState>);
   return height;

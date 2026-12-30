@@ -76,6 +76,15 @@ describe('teclado', () => {
     expect(keyboard.read().jump).toBe(false);
   });
 
+  it('Retroceso sirve para irse mientras está apretado, y repetido no cuenta como otro toque', () => {
+    press('Backspace');
+    expect(keyboard.read()).toMatchObject({ pressed: true, leave: true });
+    send(page, 'keydown', { code: 'Backspace', repeat: true });
+    expect(keyboard.read()).toMatchObject({ pressed: false, leave: true });
+    send(page, 'keyup', { code: 'Backspace' });
+    expect(keyboard.read().leave).toBe(false);
+  });
+
   it('los atajos y las teclas de función son del navegador, no del juego', () => {
     press('F12');
     send(page, 'keydown', { code: 'KeyD', ctrlKey: true });

@@ -22,6 +22,19 @@ describe('los compañeros bots', () => {
     expect(new BotPlayers().add(state)).toBe(2);
   });
 
+  it('se saca al último que entró, y su lugar queda para el final', () => {
+    const bots = new BotPlayers();
+    const state = createSimulation(1);
+    bots.add(state);
+    bots.add(state);
+    play(bots, state);
+    expect(bots.remove()).toBe(2);
+    play(bots, state);
+    expect(state.players.map(({ id }) => id)).toEqual([1]);
+    expect(bots.add(state)).toBe(3);
+    expect([bots.remove(), bots.remove(), bots.remove()]).toEqual([3, 1, null]);
+  });
+
   it('se suman solos en el paso siguiente, y después pelean', () => {
     const bots = new BotPlayers();
     const state = createSimulation(1);

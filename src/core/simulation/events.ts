@@ -5,6 +5,7 @@ import type { PlayerId } from './commands';
 /** Lo que pasó en un paso. Pantalla, sonido y estadísticas escuchan. */
 export type SimulationEvent =
   | { type: 'playerJoined'; playerId: PlayerId }
+  | { type: 'playerLeft'; playerId: PlayerId; position: Vector; height: number }
   /** El que se sumó con la pelea empezada ya cayó en la sala. */
   | { type: 'playerArrived'; playerId: PlayerId; position: Vector; height: number }
   | { type: 'playerHit'; playerId: PlayerId }

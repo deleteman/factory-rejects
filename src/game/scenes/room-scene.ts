@@ -105,6 +105,7 @@ export class RoomScene extends Phaser.Scene {
   #hazards!: HazardsView;
   #effects!: Effects;
   #shake!: Shake;
+  #input!: PlayerInput;
   #texts!: Texts;
   /** La esquina de la sala que se ve, sin contar la sacudida. */
   #scroll: Vector = { x: 0, y: 0 };
@@ -130,6 +131,7 @@ export class RoomScene extends Phaser.Scene {
   create(): void {
     const content = this.#content;
     const input = new PlayerInput(this.game.canvas);
+    this.#input = input;
     const bots = new BotPlayers();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       input.dispose();
@@ -225,7 +227,9 @@ export class RoomScene extends Phaser.Scene {
     for (const signs of [this.#signs, this.#streakSigns]) {
       signs.update(tick, { ...scroll, width, height }, (id) => this.#runner.drawPosition(id));
     }
-    this.#hud.update(this.#runner.state, view.content, { scroll, elapsedMs });
+    this.#hud.update(this.#runner.state, view.content, {
+      ...{ scroll, elapsedMs, leaving: this.#input.leaving },
+    });
   }
 
   #follow(positions: readonly Vector[], elapsedMs: number): void {
@@ -294,6 +298,10 @@ export class RoomScene extends Phaser.Scene {
   #showEffect(event: EffectEvent): void {
     this.#effects.add(event);
     if (event.type === 'pieceEaten') this.#eat(event);
+    if (event.type === 'playerLeft') {
+      this.#players.get(event.playerId)?.destroy();
+      this.#players.delete(event.playerId);
+    }
   }
 
   #changeStreak({ type, playerId, level }: StreakEvent): void {

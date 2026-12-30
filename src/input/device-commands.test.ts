@@ -16,6 +16,7 @@ function reading(device: DeviceReading['device'], changes: Partial<DeviceReading
     throw: false,
     replace: false,
     mark: false,
+    leave: false,
     move: STILL,
     aim: STILL,
     ...changes,
@@ -120,13 +121,13 @@ describe('asignación de dispositivos', () => {
     ]);
   });
 
-  it('un mando desconectado deja quieto a su jugador y lo recupera al volver', () => {
+  it('un mando desconectado se va, y al volver recupera su lugar con cualquier botón', () => {
     const commands = new DeviceCommands();
     commands.read([reading('gamepad-0', { pressed: true })], NOBODY);
+    expect(commands.read([], NOBODY)).toEqual([{ type: 'leave', playerId: 0 }]);
     expect(commands.read([], NOBODY)).toEqual([]);
-    expect(commands.read([reading('gamepad-0')], NOBODY)).toMatchObject([
-      { type: 'control', playerId: 0 },
-    ]);
+    expect(commands.read([reading('gamepad-0')], NOBODY)).toEqual([]);
+    expect(joins(commands.read([reading('gamepad-0', { pressed: true })], NOBODY))).toEqual([0]);
   });
 });
 
@@ -184,5 +185,77 @@ describe('apuntar con el mouse', () => {
     expect(
       new DeviceCommands().read([keyboard], { players: [player], camera: ORIGIN, handHeight: 0 }),
     ).toContainEqual(expect.objectContaining({ type: 'control', aim: STILL }));
+  });
+});
+
+describe('irse', () => {
+  type Reading = ReturnType<typeof reading>;
+  /** Lee varias veces lo mismo, y devuelve a quiénes sacó. */
+  const leaves = (commands: DeviceCommands, ticks: number, ...readings: Reading[]) =>
+    Array.from({ length: ticks }, () => commands.read(readings, NOBODY))
+      .flat()
+      .filter(({ type }) => type === 'leave')
+      .map(({ playerId }) => playerId);
+  const entered = (...devices: DeviceReading['device'][]) => {
+    const commands = new DeviceCommands();
+    commands.read(
+      devices.map((device) => reading(device, { pressed: true })),
+      NOBODY,
+    );
+    commands.read(
+      devices.map((device) => reading(device)),
+      NOBODY,
+    );
+    return commands;
+  };
+  const HOLD = { pressed: true, leave: true };
+
+  it('hay que mantener el botón 1 segundo', () => {
+    const commands = entered('gamepad-0');
+    expect(leaves(commands, 59, reading('gamepad-0', HOLD))).toEqual([]);
+    expect(leaves(commands, 1, reading('gamepad-0', HOLD))).toEqual([0]);
+  });
+
+  it('soltarlo antes empieza de nuevo', () => {
+    const commands = entered('gamepad-0');
+    leaves(commands, 40, reading('gamepad-0', HOLD));
+    expect(commands.leaving.get(0)).toBeCloseTo(40 / 60);
+    leaves(commands, 1, reading('gamepad-0'));
+    expect(commands.leaving.size).toBe(0);
+    expect(leaves(commands, 59, reading('gamepad-0', HOLD))).toEqual([]);
+  });
+
+  it('seguir apretando después de irse no lo vuelve a sumar, y otro toque sí', () => {
+    const commands = entered('gamepad-0');
+    leaves(commands, 60, reading('gamepad-0', HOLD));
+    expect(commands.read([reading('gamepad-0', HOLD)], NOBODY)).toEqual([]);
+    commands.read([reading('gamepad-0')], NOBODY);
+    expect(joins(commands.read([reading('gamepad-0', { pressed: true })], NOBODY))).toEqual([0]);
+  });
+
+  it('entrar con ese mismo botón y no soltarlo no lo saca', () => {
+    expect(leaves(new DeviceCommands(), 200, reading('gamepad-0', HOLD))).toEqual([]);
+  });
+
+  it('al desconectarse el mando se va, y los demás no', () => {
+    const commands = entered('keyboard', 'gamepad-0');
+    expect(leaves(commands, 2, reading('keyboard'))).toEqual([1]);
+  });
+
+  it('el que vuelve recupera su lugar, y uno nuevo no se lo saca', () => {
+    const commands = entered('keyboard', 'gamepad-0');
+    leaves(commands, 1, reading('gamepad-0'), reading('keyboard'));
+    leaves(commands, 60, reading('keyboard', HOLD), reading('gamepad-0'));
+    const released = [reading('keyboard'), reading('gamepad-0'), reading('gamepad-1')];
+    commands.read(released, NOBODY);
+    const press = (device: DeviceReading['device']) =>
+      joins(
+        commands.read(
+          released.map((each) => (each.device === device ? { ...each, pressed: true } : each)),
+          NOBODY,
+        ),
+      );
+    expect(press('gamepad-1')).toEqual([2]);
+    expect(press('keyboard')).toEqual([0]);
   });
 });

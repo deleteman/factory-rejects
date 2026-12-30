@@ -11,7 +11,7 @@ import { MuzzleBlasts } from './muzzle-blasts';
 import { pickEffects, type EffectEvent } from './pick-effects';
 import { playEffect } from './play-effect';
 import {
-  showArrival,
+  showEntryOrExit,
   showLanding,
   showWeaponBlast,
   WEAPON_BLAST_SPRITES,
@@ -88,8 +88,8 @@ export class Effects {
       if (owner) return;
       const { perPixel, most } = EXPLOSION_FORCE;
       this.#shake.hit(Math.min(most, event.radius * perPixel));
-    } else if (event.type === 'playerArrived') {
-      showArrival(this.#scene, this.#sprites, event);
+    } else if (event.type === 'playerArrived' || event.type === 'playerLeft') {
+      showEntryOrExit(this.#scene, this.#sprites, event);
     } else if (event.type === 'playerReturned') {
       showLanding(this.#scene, this.#sprites, event);
       this.#shake.hit(LANDING_FORCE);

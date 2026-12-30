@@ -17,6 +17,8 @@ export interface DeviceReading {
   throw: boolean;
   replace: boolean;
   mark: boolean;
+  /** Vale mientras se mantiene apretado el botón de irse. */
+  leave: boolean;
   move: Vector;
   aim: Vector;
   /** Dónde está el mouse, en píxeles de la pantalla del juego. Reemplaza a `aim`: la dirección sale del jugador. */

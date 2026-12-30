@@ -46,7 +46,7 @@ function lookOf(
   { dropping, hitAgo }: { dropping: boolean; hitAgo: number },
 ): HurtLook {
   if (dropping) return STANDING;
-  return player.comeback?.arriving ? ABSENT : hurtLook(player, hitAgo);
+  return typeof player.comeback?.arriving === 'number' ? ABSENT : hurtLook(player, hitAgo);
 }
 
 interface Layer {
@@ -171,6 +171,16 @@ export class PlayerView {
     if (upright) this.#showCovered(y, view.covers, armed);
     else this.#hideCovered();
     return this.#feet.update({ pose, inTheAir, isDown: isDown(player) });
+  }
+
+  destroy(): void {
+    for (const { image, hidden } of this.#layers) {
+      image.destroy();
+      hidden.destroy();
+    }
+    for (const part of [this.#shadow, this.#ring, this.#marked, this.#weapon, this.#hiddenWeapon]) {
+      part.destroy();
+    }
   }
 
   #hideCovered(): void {

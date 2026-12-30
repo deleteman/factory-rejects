@@ -4,7 +4,7 @@ import { dropLook } from './drop-look';
 
 const mark = { x: 100, y: 200 };
 const at = (left: number, support = 0) =>
-  dropLook({ comeback: { left, mark, arriving: false } }, testContent, { support, screenTop: 50 });
+  dropLook({ comeback: { left, mark, arriving: null } }, testContent, { support, screenTop: 50 });
 
 it('mientras espera, sigue tirado donde cayó', () => {
   expect(at(22)).toBeNull();

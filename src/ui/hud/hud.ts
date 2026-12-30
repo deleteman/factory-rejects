@@ -14,6 +14,7 @@ import { JoinPrompt } from '../join-prompt';
 import { FONTS } from '../text/bitmap-font';
 import type { Texts } from '../text/texts';
 import { panelCorner } from './corners';
+import { LeaveBar } from './leave-bar';
 import { PANEL_SIZE, PANEL_SPRITE, PlayerPanel } from './player-panel';
 import { SKULL_SPRITES } from './skulls-view';
 import { STREAK_PANEL_SPRITES } from './streak-panel';
@@ -36,7 +37,7 @@ export class Hud {
   readonly #kit: { sprites: SpriteLibrary; texts: Texts };
   readonly #joinPrompt: JoinPrompt;
   readonly #streaks: Streaks;
-  readonly #panels = new Map<PlayerId, PlayerPanel>();
+  readonly #panels = new Map<PlayerId, { panel: PlayerPanel; leave: LeaveBar }>();
 
   constructor(scene: Phaser.Scene, kit: { sprites: SpriteLibrary; texts: Texts }) {
     this.#scene = scene;
@@ -45,11 +46,15 @@ export class Hud {
     this.#streaks = new Streaks(scene, kit);
   }
 
-  /** `scroll` es la esquina de la sala que se ve en este cuadro. */
+  /** `scroll` es la esquina de la sala que se ve en este cuadro, y `leaving`, cuánto mantuvo cada uno el botón de irse. */
   update(
     state: SimulationState,
     content: GameContent,
-    { scroll, elapsedMs }: { scroll: Vector; elapsedMs: number },
+    {
+      scroll,
+      elapsedMs,
+      leaving,
+    }: { scroll: Vector; elapsedMs: number; leaving: ReadonlyMap<PlayerId, number> },
   ): void {
     const { tick, players, enemies } = state;
     this.#joinPrompt.update(players.length);
@@ -61,8 +66,12 @@ export class Hud {
       x: position.x - scroll.x,
       y: position.y - height - scroll.y,
     }));
+    for (const [id, { panel, leave }] of this.#panels) {
+      panel.show(players.some((player) => player.id === id));
+      leave.update(leaving.get(id) ?? 0);
+    }
     for (const player of players) {
-      this.#panelOf(player.id).update(player, { content, tick }, { feet, elapsedMs });
+      this.#panelOf(player.id).panel.update(player, { content, tick }, { feet, elapsedMs });
     }
     this.#streaks.update(state, content, { scroll, feet, elapsedMs });
   }
@@ -87,16 +96,17 @@ export class Hud {
 
   /** Se comió una pieza, que quedó en ese slot fijo. */
   eat(id: PlayerId, slot: number, tick: number): void {
-    this.#panels.get(id)?.eat(slot, tick);
+    this.#panels.get(id)?.panel.eat(slot, tick);
   }
 
-  #panelOf(id: PlayerId): PlayerPanel {
+  #panelOf(id: PlayerId): { panel: PlayerPanel; leave: LeaveBar } {
     const existing = this.#panels.get(id);
     if (existing) return existing;
     const rect = panelCorner(id, this.#scene.cameras.main, PANEL_SIZE);
     const color = this.#kit.sprites.playerColor(id);
     const panel = new PlayerPanel(this.#scene, this.#kit, { rect, color });
-    this.#panels.set(id, panel);
-    return panel;
+    const created = { panel, leave: new LeaveBar(this.#scene, this.#kit, { panel: rect, color }) };
+    this.#panels.set(id, created);
+    return created;
   }
 }

@@ -180,7 +180,7 @@ class DebugPanel {
       this.#status,
       this.#pauseButton,
       this.#stepButton,
-      this.#botButton(),
+      ...this.#botButtons(),
       this.#roomField(),
       element('label', {}, 'Ver colisiones', collisions),
       element('label', {}, 'Enemigos', enemies),
@@ -208,8 +208,8 @@ class DebugPanel {
   }
 
   /** Los bots entran con acciones, como cualquiera: la grabación sigue. */
-  #botButton(): HTMLElement {
-    return element('button', {
+  #botButtons(): HTMLElement[] {
+    const add = element('button', {
       textContent: 'Sumar un bot',
       onclick: () => {
         const id = this.#bots.add(this.#runner.state);
@@ -217,6 +217,14 @@ class DebugPanel {
           id === null ? 'No queda lugar para otro bot.' : `J${id + 1} es un bot.`;
       },
     });
+    const remove = element('button', {
+      textContent: 'Sacar un bot',
+      onclick: () => {
+        const id = this.#bots.remove();
+        this.#message.textContent = id === null ? 'No hay ningún bot.' : `Se fue J${id + 1}.`;
+      },
+    });
+    return [add, remove];
   }
 
   #roomField(): HTMLElement {

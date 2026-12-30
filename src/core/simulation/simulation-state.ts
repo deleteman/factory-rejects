@@ -44,9 +44,10 @@ export interface PlayerState {
   falls: number;
   /**
    * Mientras no está en la sala: cuántos pasos faltan para que caiga del cielo, y dónde. `arriving` es
-   * el que se acaba de sumar: nunca estuvo tirado, y cae entero y sin pegar.
+   * con cuánta vida llega el que se acaba de sumar, que no estuvo tirado y cae sin pegar. Es `null`
+   * en el que cayó peleando.
    */
-  comeback: { left: number; mark: Vector; arriving: boolean } | null;
+  comeback: { left: number; mark: Vector; arriving: number | null } | null;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
   /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
@@ -306,6 +307,8 @@ export interface SimulationState {
   random: RandomState;
   /** En el orden en que se sumaron. */
   players: PlayerState[];
+  /** Los que se fueron, como estaban: si vuelven antes de que termine la partida, siguen igual. */
+  away: PlayerState[];
   /** Del más viejo al más nuevo. */
   bullets: BulletState[];
   shots: {
@@ -351,6 +354,7 @@ export function createSimulation(seed: number): SimulationState {
     tick: 0,
     random: createRandom(seed),
     players: [],
+    away: [],
     bullets: [],
     shots: { active: [], nextId: 0 },
     covers: [],

@@ -89,6 +89,7 @@ export class SimulationRunner {
   enterRoom(room: Room): void {
     this.changeRoom(room);
     this.state.bullets = [];
+    this.state.away = [];
     for (const player of this.state.players) {
       player.position = { ...room.playerSpawns[player.id] };
       player.height = 0;

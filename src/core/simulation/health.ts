@@ -69,6 +69,13 @@ export function restartWhenAllDown(
   state.allDownTicks++;
   if (state.allDownTicks < secondsToTicks(content.players.restartDelay)) return [];
   state.players = state.players.map(({ id }) => createPlayer(id, content));
+  resetRoom(state);
+  return [{ type: 'roomRestarted' }];
+}
+
+/** La partida terminó: la sala queda como al principio, y de los que se fueron no se guarda nada. */
+export function resetRoom(state: SimulationState): void {
+  state.away = [];
   state.bullets = [];
   state.shots.active = [];
   state.covers = [];
@@ -83,7 +90,6 @@ export function restartWhenAllDown(
   state.thrown = [];
   state.keptPieces = [];
   state.allDownTicks = 0;
-  return [{ type: 'roomRestarted' }];
 }
 
 export function createPlayer(

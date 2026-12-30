@@ -33,6 +33,9 @@ export function advanceKeptPieces(state: SimulationState, content: GameContent):
   for (const { playerId, piece } of arrived) {
     const player = state.players.find(({ id }) => id === playerId);
     if (player) events.push({ type: 'pieceEaten', playerId, piece, ...eat(player, piece) });
+    // El que se fue la encuentra puesta si vuelve.
+    const away = state.away.find(({ id }) => id === playerId);
+    if (away) eat(away, piece);
   }
   return events;
 }

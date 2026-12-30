@@ -72,11 +72,11 @@ export function showLanding(
   throwEmbers(scene, sprites, { from: floor, count: 8, depth: position.y + 1 });
 }
 
-/** El que se suma cae sin pegar: no lleva la onda, que marca hasta dónde llega el golpe. */
-export function showArrival(
+/** Al que se suma y al que se va los marcan unas brasas. No llevan la onda, que es hasta dónde llega un golpe. */
+export function showEntryOrExit(
   scene: Phaser.Scene,
   sprites: SpriteLibrary,
-  { position, height }: Extract<SimulationEvent, { type: 'playerArrived' }>,
+  { position, height }: Extract<SimulationEvent, { type: 'playerArrived' | 'playerLeft' }>,
 ): void {
   const from = { x: position.x, y: position.y - height };
   throwEmbers(scene, sprites, { from, count: 8, depth: position.y + 1 });

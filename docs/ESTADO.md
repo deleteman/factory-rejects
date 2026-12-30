@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 5, irse.
+**Próximo paso:** tarea 6, arrastre del rezagado.
 
 ## Hecho
 
@@ -21,12 +21,12 @@
 - [x] 2. **Colores.** Celeste, amarillo, naranja y turquesa, cambiando los cuatro tonos al cargar el PNG.
 - [x] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
 - [x] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
-- [ ] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
+- [x] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
 - [ ] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
 - [ ] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
 - [ ] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
 
-En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. Todavía no se pueden sacar: llega con la tarea 5. Mientras tanto, se recarga la página.
+En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. “Sacar un bot” saca al último que entró.
 
 Los colores salen del PNG al cargarlo: solo cambian los cuatro tonos de `personajes/colores.json`, así que un retoque en `sprites/editados/` vale para los cuatro jugadores. El arma en la mano lleva el borde de su dueño. El tercero y el cuarto repiten a Jitters y Tantrum, con otro color. Falta que el autor lo juzgue.
 
@@ -45,6 +45,12 @@ Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, dos caí
 De las siete partidas grabadas, cinco dan lo mismo que antes. En `chrome-dos-jugadores` y `dos-jugadores` el segundo entraba con la partida empezada, así que se regeneraron por el cambio de reglas. Las que hayas guardado antes ya no sirven.
 
 Mirado en Chrome sin ventana, sumando bots en plena pelea. **Falta que el autor juzgue:** si 1 segundo alcanza para encontrarse, y el sonido al pisar, que es el de caer de un salto. **Sin comprobar:** sumarse con un segundo mando real.
+
+**Irse.** Se mantiene 1 segundo View o Select, o Retroceso en el teclado, y al lado del panel se llena una barra. Un mando que se desconecta también se va. Quien se va sale de `players` y queda en `away`, así que oleadas, armas y cámara dejan de contarlo. Si vuelve, recupera su lugar y cae del cielo con la vida, las piezas y las armas que tenía; si se fue caído, sigue con la espera que le faltaba. La Streak no se guarda. Alguien nuevo toma primero un lugar que nadie haya dejado. Si se van todos, o caen todos los que quedan, la sala vuelve a empezar y no se guarda nada.
+
+Antes, un mando desconectado dejaba quieto a su jugador: la prueba de esa regla se reescribió. Las siete partidas grabadas se convirtieron, y todos sus pasos dan lo mismo que antes. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, con teclado y dos bots: irse, seguir apretando, volver, sacar bots y quedar sin nadie. Node repitió idéntica esa partida. **Sin comprobar:** View/Select y la desconexión con un mando real; solo tienen pruebas automáticas. **Falta que el autor juzgue:** la barra, y si hace falta un sonido al irse, que hoy no tiene.
 
 ### Decidido por el autor (30 dic 2026)
 

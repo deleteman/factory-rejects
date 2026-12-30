@@ -1,4 +1,4 @@
-import type { SimulationCommand } from '../core/simulation/commands';
+import type { PlayerId, SimulationCommand } from '../core/simulation/commands';
 import { DeviceCommands, type Placement } from './device-commands';
 import { Gamepads } from './gamepads';
 import { KeyboardMouse } from './keyboard-mouse';
@@ -11,6 +11,11 @@ export class PlayerInput {
 
   constructor(canvas: HTMLCanvasElement) {
     this.#keyboard = new KeyboardMouse(window, canvas);
+  }
+
+  /** De 0 a 1, cuánto le falta a cada jugador que está por irse. */
+  get leaving(): ReadonlyMap<PlayerId, number> {
+    return this.#commands.leaving;
   }
 
   readCommands(placement: Placement): SimulationCommand[] {

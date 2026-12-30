@@ -1,10 +1,11 @@
 import type { GameContent } from '../content/schemas';
-import type { PlayerId, SimulationCommand } from './commands';
+import type { SimulationCommand } from './commands';
 import { advanceFuses } from './barrels';
-import { advanceComebacks, arrive, startComebacks, steerMark } from './comeback';
+import { advanceComebacks, startComebacks, steerMark } from './comeback';
+import { join, leave } from './leaving';
 import { standingRoom } from './covers';
 import type { SimulationEvent } from './events';
-import { createPlayer, isDown, touchPlayers, restartWhenAllDown } from './health';
+import { isDown, touchPlayers, restartWhenAllDown } from './health';
 import {
   advanceKnockback,
   advanceMotion,
@@ -63,19 +64,6 @@ function control(
   return events;
 }
 
-/** `before` son los que ya jugaban: si hay alguno, la pelea está empezada. */
-function join(
-  state: SimulationState,
-  playerId: PlayerId,
-  { before, content }: { before: readonly PlayerState[]; content: GameContent },
-): SimulationEvent[] {
-  if (state.players.some(({ id }) => id === playerId)) return [];
-  const player = createPlayer(playerId, content);
-  if (before.length > 0) arrive(player, before, { state, content });
-  state.players.push(player);
-  return [{ type: 'playerJoined', playerId }];
-}
-
 /** Lo que le pasa a un jugador solo, sin que toque nada. */
 function advancePlayer(
   state: SimulationState,
@@ -109,11 +97,10 @@ export function stepSimulation(
   const current = { ...content, room: standingRoom(state, content.room) };
   const before = [...state.players];
   for (const command of commands) {
-    events.push(
-      ...(command.type === 'join'
-        ? join(state, command.playerId, { before, content: current })
-        : control(state, command, { content, current })),
-    );
+    const { type, playerId } = command;
+    if (type === 'join') events.push(...join(state, playerId, { before, content: current }));
+    else if (type === 'leave') events.push(...leave(state, playerId));
+    else events.push(...control(state, command, { content, current }));
   }
   for (const player of state.players) events.push(...advancePlayer(state, player, current));
   advanceFloorWeapons(state, current);

@@ -46,6 +46,9 @@ export class ComebackMarksView {
     const highest = this.#scene.cameras.main.scrollY + SCREEN_MARGIN;
     // Si cayeron todos, ya no vuelve nadie.
     const someoneStands = standing(players).length > 0;
+    for (const id of this.#marks.keys()) {
+      if (players.every((player) => player.id !== id)) this.#remove(id);
+    }
     for (const { id, comeback } of players) {
       if (!comeback || !someoneStands) {
         this.#remove(id);
