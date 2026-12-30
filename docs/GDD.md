@@ -223,8 +223,8 @@ Cuando un enemigo muere por ácido o por lava, deja un charco en el lugar. Daña
 | Acid | Daña poco y frena a quien lo pisa | 4 segundos |
 | Lava | Daña mucho y hace explotar los barriles que toca | 2,5 segundos |
 
-- **El tamaño depende del enemigo:** chico con una Rat, mediano con un Gunner y grande con un Brick. Hasta el más grande se cruza de un salto.
-- **Solo lo deja la muerte**, no cada disparo, para que el piso no se llene.
+- **El tamaño depende del enemigo:** chico con una Rat, mediano con un Gunner, un Axe o un Cinder, y grande con un Brick. Hasta el más grande se cruza de un salto.
+- **Solo lo deja la muerte**, no cada disparo, para que el piso no se llene. Cinder deja siempre uno de Lava, muera como muera.
 - **Hay un tope de 8 a la vez.** Si aparece otro, se apaga el más viejo.
 - **Se lee de reojo:** borde brillante, burbujas y un parpadeo antes de apagarse. Las balas enemigas siempre se ven por encima.
 - **Los enemigos no los esquivan.** Matar a uno en una puerta o en un pasillo es una trampa para los que vienen atrás.
@@ -363,6 +363,17 @@ Una run completa dura unos 15 minutos: 5 etapas de 3 minutos, cada una con 3 sal
 | Rat | Corre hacia vos en grupo | Moverte y pegar en área |
 | Gunner | Dispara de lejos y se reubica | Ir a buscarlo |
 | Brick | Lento, con escudo adelante | Tirarle un arma o rodearlo |
+| Axe | Corre hacia vos y pega de cerca con el hacha | Correrte apenas la levanta |
+| Cinder | Flota lejos y tira su aro, que va y vuelve | Saltar el aro y pegarle antes de que lo recupere |
+
+**Cuándo aparecen.** Rat, Gunner y Brick están desde The Scrapheap. Axe se suma en The Conveyor y Cinder en The Furnace, y los dos siguen hasta el final. En sus primeras salas aparecen solos, para aprender a leerlos.
+
+- **Axe avisa antes de pegar.** Levanta el hacha, aguanta y la baja al frente. El daño llega 0,38 segundos después de empezar.
+- **Cinder tiene un solo aro.** Lo levanta durante 0,46 segundos y lo tira en curva. Puede pegar una vez a la ida y otra a la vuelta, y se esquiva saltando.
+- **Sin el aro, Cinder es débil.** Se le apaga el pelo y recibe el doble de daño hasta que lo atrapa. Si muere antes, el aro se apaga.
+- **El aro prende los barriles rojos** que toca, igual que la Lava.
+
+Axe es un nombre provisorio.
 
 - **Escudo del Brick.** Cubre 120° adelante y anula el daño de tiros y explosiones, pero no el empujón. Lo que sale de un arma tirada lo ignora.
 - **Empujón.** Las explosiones corren 24 px a una Rat o a un Gunner, y 10 a un Brick.
@@ -540,7 +551,7 @@ Management los nombra por su motivo de descarte. La tabla de juego está en Pers
 
 ### Los enemigos
 
-Son los modelos nuevos, la línea Skeleton, que sí pasó el control de calidad. La **Rat** es el modelo económico, que se vende por docena. El **Gunner** es el de larga distancia. El **Brick** es el de lujo, con armadura. Son todos iguales y prolijos, al revés que los fallados.
+Son los modelos nuevos, la línea Skeleton, que sí pasó el control de calidad. La **Rat** es el modelo económico, que se vende por docena. El **Gunner** es el de larga distancia. El **Brick** es el de lujo, con armadura. Son todos iguales y prolijos, al revés que los fallados. **Axe** y **Cinder** son la excepción (propuesta). Management hizo un concurso de dibujo infantil para sumar ideas y mandó a fabricar a los ganadores sin cambiarles un trazo. Por eso no se parecen a nadie.
 
 ### Final
 
@@ -587,7 +598,7 @@ Frases de ejemplo de Management:
 
 ## Arte y animación, sin dibujar a mano
 
-Todo el arte sale de modelos 3D gratuitos convertidos en sprites 2D por un script. Los jugadores son monstruos de colores fuertes y los enemigos son esqueletos: se distinguen por la silueta antes que por el color.
+Todo el arte sale de modelos 3D convertidos en sprites 2D por un script. Casi todos son gratuitos; Axe y Cinder son modelos propios. Los jugadores son monstruos de colores fuertes y los enemigos son esqueletos, salvo Axe y Cinder: se distinguen por la silueta antes que por el color.
 
 **Todo lo que se ve sale de un PNG.** Los scripts generan imágenes y el juego las lee; el código las mueve, gira, estira y tiñe, pero no dibuja. Así cualquier sprite se puede retocar a mano sin tocar código, y la versión retocada siempre gana sobre la generada.
 
@@ -634,7 +645,7 @@ Cada bioma se reconoce por sus objetos y su peligro, no solo por el color: pilas
 
 - El fondo es apagado y oscuro. El color fuerte queda para jugadores, enemigos, balas y loot.
 - Los jugadores son celeste, amarillo, naranja y turquesa. Ninguno es blanco, porque se perdería entre las Rats y el Brick. El verde queda solo para la vida. Cada enemigo tiene una silueta única.
-- Las balas enemigas usan un solo color, que no usa nada más.
+- Las balas enemigas usan un solo color, que no usa nada más. El aro de Cinder es de fuego, pero lleva el borde de ese color.
 
 ### Fuentes de modelos y sprites
 
@@ -646,6 +657,7 @@ Cada bioma se reconoce por sus objetos y su peligro, no solo por el color: pilas
 | [Top-down Shooter, de Kenney](https://kenney.nl/assets/top-down-shooter) | Arte provisorio del prototipo | CC0 |
 | KayKit Dungeon Remastered, de Kay Lousberg (GitHub: KayKit-Game-Assets) | Pisos, paredes, rejas, antorchas, barriles, cofres y muebles de los cinco biomas | CC0 |
 | KayKit Halloween Bits, de Kay Lousberg (GitHub: KayKit-Game-Assets) | Huesos, ataúdes, rejas, lápidas, altares y árboles secos | CC0 |
+| Modelos propios, hechos por script a partir de dibujos a lápiz | Axe y Cinder | Propia |
 
 La licencia se confirma en el archivo de cada descarga antes de usarla.
 
@@ -783,6 +795,8 @@ Hay una sola moneda, los Fangs (colmillos de monstruo), y no hay XP. Dos sistema
 | Rat | 2 |
 | Gunner | 4 |
 | Brick | 14 |
+| Axe | 6 |
+| Cinder | 8 |
 
 | Compra | Precio |
 | --- | --- |

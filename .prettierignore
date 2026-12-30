@@ -5,6 +5,7 @@ package-lock.json
 # Documentos de diseño: se conservan como los escribe el autor.
 docs/GDD.md
 docs/PLAN.md
+docs/enemigos-axe-y-cinder.md
 # Arte: packs de terceros, y PNG con sus datos generados o retocados a mano.
 art/
 sprites/

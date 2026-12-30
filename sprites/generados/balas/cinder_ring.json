@@ -1,0 +1,12 @@
+{
+ "ancho": 60,
+ "alto": 44,
+ "columnas": 8,
+ "filas": 1,
+ "ancla": [
+  30,
+  24
+ ],
+ "cuadrosPorSegundo": 24,
+ "nota": "no se gira por codigo: ya da vueltas solo"
+}

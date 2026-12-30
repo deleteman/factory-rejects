@@ -454,6 +454,10 @@ Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms
 - Ya están los PNG de balas, charcos, salpicaduras, explosión, terreno de lava y barriles rojos. El juego usa el clavo; los demás entran con su mecánica.
 - Management, Crank y The Press como jefe.
 
+**Axe y Cinder (30 dic 2026).** El autor sumó su arte, y las reglas ya están en el GDD y en el PLAN. Su comportamiento no está programado: Axe es de la fase 7 y Cinder de la 9. Todo lo que hace falta está en `docs/enemigos-axe-y-cinder.md`. `art/generar.py` ya tiene sus cuatro pasos, que no se corrieron.
+
+Sus PNG y JSON pasan `checkSprites`, y el juego ya puede leer el aro y el charco. Las hojas de los dos personajes, todavía no. El esquema de `sprite-library.ts` pide un solo `cuadrosPorSegundo` y ellas traen uno por animación, y además pide `quieto`, que en Cinder se llama `flotar`. Se amplía cuando le toque a cada uno. No hay galería de sprites donde sumarlas.
+
 ## Controles
 
 | Control | Después de | Decisión  |
