@@ -6,7 +6,7 @@ import type { SimulationEvent } from '../../src/core/simulation/events';
 
 const DIRECTORY = 'tests/replays';
 // Son partidas enteras: con `npm run check`, que corre todo a la vez, no entran en los 5 s de siempre.
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 120_000;
 
 export const REPLAYS = readdirSync(DIRECTORY).filter((file) => file.endsWith('.json'));
 

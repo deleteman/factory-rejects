@@ -18,7 +18,7 @@ const BATCHES = [1, 2, 3, 4];
 const THROWS_PER_BATCH = 500;
 // Muchísimo más de lo que puede volar un tiro: si no terminó para entonces, no termina.
 const MAX_TICKS = 60 * 120;
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 120_000;
 
 /** Un arma tirada, desde que sale de la mano hasta que no queda nada volando, con los enemigos quietos. */
 function playThrow(build: Build, random: RandomState) {

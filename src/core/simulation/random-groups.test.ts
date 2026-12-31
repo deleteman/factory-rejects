@@ -4,7 +4,7 @@ import { wideContent, playFight } from './test-fight';
 // En tandas, para que una máquina ocupada no se pase del tiempo.
 const BATCHES = [3, 4];
 const FIGHTS_PER_BATCH = 12;
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 120_000;
 const FIGHT = { content: wideContent, comesAndGoes: true };
 
 const seen = new Map<string, number>();

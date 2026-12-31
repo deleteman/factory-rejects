@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** que el autor pruebe la fase, y cerrarla (`/cerrar-fase`).
+**Fase actual:** 6. Entre etapas, sin empezar. La fase 5 está cerrada.
+**Próximo paso:** planificar la fase 6 (`/planificar-fase 6`). Termina en el Control B.
 
 ## Hecho
 
@@ -12,8 +12,9 @@
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 - **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 4. Presión**, cerrada el 30 dic 2026 con la aprobación del autor. Con dos o más jugadores es mucho más fácil, según los bots: mirarlo al planificar la fase 5. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+- **Fase 5. De a dos**, cerrada el 31 dic 2026 con la aprobación del autor. Queda abierto, para mirarlo jugando: si el personaje propio se pierde con cuatro jugadores y las oleadas nuevas, y si la Streak vive en x3 (69% del tiempo con cuatro bots). Volver y llegar tienen sonidos provisorios, e irse no tiene. Sin comprobar: mandos reales (sumarse, View/Select y desconexión), caer del cielo sobre una plataforma y el juego a pantalla completa.
 
-## Tareas de la fase 5 (en curso)
+## Tareas de la fase 5 (cerrada)
 
 **Meta:** dos personas aguantan oleadas, el que cae vuelve del cielo, y cualquiera se suma o se va en plena pelea.
 
@@ -79,7 +80,7 @@ En Chrome sin ventana, con cuatro jugadores que no mueren y hasta 98 enemigos: 6
 - **Peleas al azar con gente que entra y sale:** 24, en una sala más grande que la pantalla (`random-groups.test.ts`). Con 328 salidas, 201 llegadas y 42 regresos, nunca hubo un jugador repetido ni nadie en pie fuera de la pantalla. Con el arrastre apagado a propósito, la prueba falla. Las otras 24 siguen con los cuatro siempre adentro: son 48, como antes. Lo compartido está en `test-fight.ts`.
 - **Partida grabada nueva:** `chrome-entrar-y-salir`, 36 segundos jugados por bots en Chrome con los números de ahora. Tiene quien se suma, se va, vuelve, cae y regresa, y un trabado que cae junto al grupo. Node la repite idéntica.
 - **Rendimiento** con cuatro jugadores que no mueren (tres bots tirando), hasta 161 enemigos y cadenas pesadas (Double con Saw, ácido, lava, Blast y Giant), en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo, uno largo de 2000, el peor de 27 ms, y entre 8 y 9 ms de código por cuadro. Sin medir: cuatro mandos reales y pantalla completa.
-- **La suite** tarda unos 47 segundos, contra 61 a 66. Cada grabación se juega una sola vez, y las más largas y las peleas al azar van en archivos separados, que Vitest reparte.
+- **La suite** tarda unos 47 segundos, contra 61 a 66. Cada grabación se juega una sola vez, y las más largas y las peleas al azar van en archivos separados, que Vitest reparte. Con la notebook a batería tarda casi el doble, unos 90: por eso las largas tienen 2 minutos de tiempo límite.
 
 ### Decidido por el autor (30 dic 2026)
 

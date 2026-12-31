@@ -15,13 +15,14 @@ const report = (changes: Partial<RunReport>): RunReport => ({
   ...changes,
 });
 
-describe('la partida de un bot', () => {
+// Son partidas enteras: en una máquina lenta no entran en los 5 s de siempre.
+describe('la partida de un bot', { timeout: 60_000 }, () => {
   // Una sola partida para las tres primeras: jugarla es lo que tarda.
   const options = { seed: 1, players: 1, minutes: 0.3 };
   let first: RunReport;
   beforeAll(() => {
     first = playRun(options, content);
-  });
+  }, 60_000);
 
   it('sale igual con la misma semilla', () => {
     expect(playRun(options, content)).toEqual(first);

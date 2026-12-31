@@ -6,7 +6,7 @@ import { parseReplay } from '../../src/core/replay/parse-replay';
 import { saveReplay } from './save-replay';
 
 // Repite una partida entera: con `npm run check`, que corre todo a la vez, no entra en los 5 s de siempre.
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 120_000;
 const DATE = new Date(2026, 11, 27, 20, 5, 9);
 const replay = parseReplay(JSON.parse(readFileSync('tests/replays/dos-jugadores.json', 'utf8')));
 let directory: string;
