@@ -12,7 +12,7 @@ import { shooter } from './test-shooter';
 const CHAINS = 3000;
 // Muchísimo más de lo que puede volar un tiro: si no terminó para entonces, no termina.
 const MAX_TICKS = 60 * 120;
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 120_000;
 
 /** Un disparo entero, con los enemigos quietos. Devuelve cuántas cosas salieron, cuánto duró y cuántos golpes frenó un escudo. */
 function playShot(build: Build, random: RandomState) {

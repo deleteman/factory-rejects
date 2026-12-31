@@ -86,6 +86,14 @@ describe('mandos', () => {
     expect(read(6)).toMatchObject({ throw: true });
   });
 
+  it('View o Select sirve para irse, mientras está apretado', () => {
+    const released = { pressed: false, touched: false, value: 0 };
+    const buttons = Array.from({ length: 17 }, () => released);
+    const pads = new Gamepads();
+    const read = () => pads.read([gamepad({ buttons: buttons.with(8, PRESSED) })])[0]?.leave;
+    expect([read(), read()]).toEqual([true, true]);
+  });
+
   it('saltea los lugares vacíos y los desconectados, sin cambiar de número a los demás', () => {
     const pads = [null, gamepad({ index: 1, connected: false }), gamepad({ index: 2 })];
     expect(readGamepads(pads).map(({ device }) => device)).toEqual(['gamepad-2']);

@@ -57,6 +57,34 @@ export function showWeaponBlast(
   throwEmbers(scene, sprites, { from: center, count: 5 + Math.round(9 * load), depth });
 }
 
+/** El golpe de volver del cielo: una onda de su color, justo hasta donde les pega a los enemigos. */
+export function showLanding(
+  scene: Phaser.Scene,
+  sprites: SpriteLibrary,
+  { playerId, position, height, radius }: Extract<SimulationEvent, { type: 'playerReturned' }>,
+): void {
+  const floor = { x: position.x, y: position.y - height };
+  const depth = height > 0 ? position.y : WAVE_DEPTH;
+  playEffect(scene, sprites, {
+    ...{ sprite: WAVE, position: floor, scale: (2 * radius) / sprites.clip(WAVE).width, depth },
+    tint: sprites.playerColor(playerId),
+  });
+  throwEmbers(scene, sprites, { from: floor, count: 8, depth: position.y + 1 });
+}
+
+/** Al que llega, al que se va y al que se destraba los marcan unas brasas. No llevan la onda, que es hasta dónde llega un golpe. */
+export function showEntryOrExit(
+  scene: Phaser.Scene,
+  sprites: SpriteLibrary,
+  {
+    position,
+    height,
+  }: Extract<SimulationEvent, { type: 'playerArrived' | 'playerLeft' | 'playerRescued' }>,
+): void {
+  const from = { x: position.x, y: position.y - height };
+  throwEmbers(scene, sprites, { from, count: 8, depth: position.y + 1 });
+}
+
 /** Saltan para todos lados y caen, cada una a su distancia. */
 function throwEmbers(
   scene: Phaser.Scene,

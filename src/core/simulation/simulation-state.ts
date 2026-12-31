@@ -38,6 +38,18 @@ export interface PlayerState {
   health: number;
   /** Cuántos pasos faltan para que lo puedan volver a lastimar. */
   safeTicks: number;
+  /** Cuántos pasos faltan para que lo lastime cualquier cosa, también un charco: recién volvió. */
+  guardTicks: number;
+  /** Cuántas veces cayó en esta sala: cada una alarga la espera. */
+  falls: number;
+  /**
+   * Mientras no está en la sala: cuántos pasos faltan para que caiga del cielo, y dónde. `arriving` es
+   * con cuánta vida llega el que se acaba de sumar o quedó trabado: no estuvo tirado, y cae sin pegar. Es `null`
+   * en el que cayó peleando.
+   */
+  comeback: { left: number; mark: Vector; arriving: number | null } | null;
+  /** Hace cuántos pasos que el grupo tira de él y algo no lo deja pasar. */
+  stuckTicks: number;
   /** Lo que le falta recorrer de un empujón. */
   push: Vector;
   /** Los slots fijos, que valen para todas las armas. `null` es uno vacío. */
@@ -297,6 +309,8 @@ export interface SimulationState {
   random: RandomState;
   /** En el orden en que se sumaron. */
   players: PlayerState[];
+  /** Los que se fueron, como estaban: si vuelven antes de que termine la partida, siguen igual. */
+  away: PlayerState[];
   /** Del más viejo al más nuevo. */
   bullets: BulletState[];
   shots: {
@@ -342,6 +356,7 @@ export function createSimulation(seed: number): SimulationState {
     tick: 0,
     random: createRandom(seed),
     players: [],
+    away: [],
     bullets: [],
     shots: { active: [], nextId: 0 },
     covers: [],

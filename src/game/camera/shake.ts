@@ -1,5 +1,5 @@
 import type { Vector } from '../../core/math/vector';
-import type { CameraView } from './group-camera';
+import type { CameraView } from '../../core/framing/frame-group';
 
 const REACH = 9;
 const FADE_MS = 420;

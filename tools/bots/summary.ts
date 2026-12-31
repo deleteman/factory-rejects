@@ -10,7 +10,7 @@ export interface Summary {
   fell: number;
   /** Cuántas terminaron en cada minuto porque cayeron todos. */
   fellByMinute: number[];
-  /** Qué parte de los jugadores cae, de 0 a 1. */
+  /** Cuántas veces cae cada jugador en la partida. De a varios puede pasar de 1, porque se vuelve. */
   downs: number;
   medianWave: number;
   cutsPerMinute: number;
@@ -68,12 +68,30 @@ export function summarize(reports: readonly RunReport[]): Summary {
   };
 }
 
+const cutsStreak = ({ cutsPerMinute }: Summary): GoalResult => ({
+  name: 'corta la Streak al menos una vez por minuto',
+  met: cutsPerMinute >= 1,
+});
+
 /** La meta de la fase 4, pensada para un jugador y 5 minutos. */
-export function checkGoals({ fell, cutsPerMinute, levels }: Summary): GoalResult[] {
+export function checkGoals(summary: Summary): GoalResult[] {
+  const { fell, levels } = summary;
   return [
     { name: 'cae antes del final entre el 30 y el 70%', met: fell >= 0.3 && fell <= 0.7 },
-    { name: 'corta la Streak al menos una vez por minuto', met: cutsPerMinute >= 1 },
+    cutsStreak(summary),
     { name: 'pasa menos del 40% del tiempo en x3', met: levels.x3 < 0.4 },
+  ];
+}
+
+/**
+ * La meta de a varios, en 5 minutos: cada uno cae tanto como jugando solo. Que caigan todos juntos no
+ * sirve de medida, porque el que cae vuelve.
+ */
+export function checkGroupGoals(summary: Summary): GoalResult[] {
+  const { downs } = summary;
+  return [
+    { name: 'cada uno cae entre 0,3 y 0,7 veces', met: downs >= 0.3 && downs <= 0.7 },
+    cutsStreak(summary),
   ];
 }
 
@@ -85,7 +103,7 @@ export function describeSummary(summary: Summary): string {
     `Partidas: ${summary.runs}`,
     `Terminan antes, porque caen todos: ${percent(summary.fell)}`,
     `  en cada minuto: ${summary.fellByMinute.join(', ')}`,
-    `Jugadores que caen: ${percent(summary.downs)}`,
+    `Caídas por jugador: ${summary.downs.toFixed(2)}`,
     `Oleada a la que llega la del medio: ${summary.medianWave}`,
     `Streak: ${percent(levels.none)} sin nada, ${percent(levels.x1)} en x1, ${percent(levels.x2)} en x2, ${percent(levels.x3)} en x3`,
     'Por minuto y por jugador:',

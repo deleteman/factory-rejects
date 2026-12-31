@@ -12,8 +12,8 @@ Borrador para revisar con Claude Code. El orden sigue una sola idea: **cada fase
 | 3. Tirar y comer | El ciclo completo del arma, con HUD | Inventario de 3 armas, slots, interfaz |
 | **Control A** | **¿Tirar y comer da gusto?** |  |
 | 4. Presión | Oleadas con tres enemigos, Streak y charcos | Comportamientos combinables, director simple |
-| 5. De a dos | Regreso y robo de corona | Reglas de grupo |
-| 6. Entre etapas | Pelea, resultados, tienda y otra vez | Economía, estado de la run, componentes de pantalla |
+| 5. De a dos | Regreso, y sumarse o irse en plena pelea | Reglas de grupo |
+| 6. Entre etapas | Pelea, resultados, corona robable, tienda y otra vez | Economía, estado de la run, componentes de pantalla |
 | **Control B** | **¿Se sigue o se mata la idea?** |  |
 | 7. Fábrica de contenido | Lo mismo, pero sumar una sala o un enemigo es barato | Validador de salas, armador de etapas, efectos, sonido, bots |
 | 8. Una etapa terminada | The Scrapheap completo, con calidad final | El molde de las otras cuatro |
@@ -87,9 +87,9 @@ Pack CC0 → script de Blender → sprites → piezas en Tiled → sala → biom
 | 1 | Jitters, Tantrum, la Rat, la Pistol y las piezas de The Scrapheap | The Scrapheap, una sala |
 | 3 | SMG y Cannon |  |
 | 4 | Gunner y Brick |  |
-| 7 | Un solo comando rehace todo el arte generado, sin tocar lo editado | Cada bioma pasa a ser datos: piezas, paleta, luz, peligro y sus salas |
+| 7 | Un solo comando rehace todo el arte generado, sin tocar lo editado. Entra Axe | Cada bioma pasa a ser datos: piezas, paleta, luz, peligro y sus salas |
 | 8 | Arte final de The Scrapheap | The Scrapheap completo: el molde |
-| 9 | Piezas que falten del kit, The Press y Management | The Conveyor, The Shredder, The Furnace y The Hatchery, en ese orden |
+| 9 | Piezas que falten del kit, The Press, Management y Cinder | The Conveyor, The Shredder, The Furnace y The Hatchery, en ese orden |
 | 10 | Skidmark, Klepto, Dumpster y Migraine |  |
 | 11 | Crank | Las otras fosas |
 | 12 | Nada nuevo: se reutilizan modelos | Los dos biomas alternativos |
@@ -134,7 +134,7 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 | Accesibilidad | 3: formas además de colores, y destellos y sacudida regulables | 13: texto más grande y menú completo |
 | Guardado | 10: personajes, cartas, builds, desbloqueos y opciones, con versión | 12: récords y prueba del día |
 
-**Cómo se comprueba que escala.** Al cerrar la fase 7 se suma una pieza, un enemigo, una sala, un bioma, un idioma y una pantalla de prueba, y se compara con la tabla “Cuánto cuesta sumar algo” del GDD. Si algo pide tocar el núcleo, se arregla antes de seguir.
+**Cómo se comprueba que escala.** Al cerrar la fase 7 se suma una pieza, un enemigo (Axe), una sala, un bioma, un idioma y una pantalla de prueba, y se compara con la tabla “Cuánto cuesta sumar algo” del GDD. Si algo pide tocar el núcleo, se arregla antes de seguir.
 
 ## Las fases en detalle
 
@@ -188,7 +188,8 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 
 ### 5. De a dos
 
-- Regreso a los 5 segundos, final si caen todos, corona robable.
+- Regreso a los 5 segundos, final si caen todos.
+- Bots que se suman a la partida, para probar de a varios con un solo mando.
 - Streak y colores por jugador, cámara que arrastra al rezagado.
 
 **Listo cuando:** alguien se suma y se va en medio de la pelea sin romper nada.
@@ -196,6 +197,7 @@ Cada sistema nace chico, en la primera fase que lo necesita, y se completa despu
 ### 6. Entre etapas
 
 - Fangs, estadísticas reales y pantalla de resultados.
+- MVP y corona robable, con su 25% extra de Fangs.
 - Tienda mínima: On Landing, Echo, Vampire y algunas mejoras +. Reordenar y proteger hasta 2 slots.
 - Sin reloj, con la cuenta de 5 segundos cuando todos están listos.
 
@@ -210,6 +212,7 @@ Recién acá conviene invertir en herramientas, porque ya se sabe qué contenido
 - Director con presupuesto, puertas y armador de etapas.
 - Script de sprites limpio y repetible, efectos con nombre, sonido por evento.
 - Galería de interfaz en todos los idiomas, y bots que juegan miles de runs.
+- Axe, el primer enemigo nuevo y la prueba de que sumar uno es barato. Reutiliza correr hacia el jugador y estrena un comportamiento: avisar y pegar de cerca. Se prueba en el banco interno.
 
 **Listo cuando:** sumar una pieza, un enemigo, una sala, un bioma, un idioma o una pantalla no toca el núcleo.
 
@@ -227,6 +230,8 @@ Recién acá conviene invertir en herramientas, porque ya se sabe qué contenido
 - The Shredder suma el botón y la sierra gigante.
 - Tienda completa, con rarezas, carta tapada, oferta y legendarias.
 - De 2 a 4 jugadores, con el rendimiento medido en la peor sala.
+- Axe entra en las salas desde The Conveyor.
+- Cinder se construye junto con The Furnace. Reutiliza mantener distancia, de Gunner, y el charco de Lava. Estrena el aro que va y vuelve.
 
 ### 10. Personajes
 
@@ -271,3 +276,4 @@ En el orden del GDD: 10 salas por bioma, el modelo en prueba, biomas alternativo
 - Biomas, jefes y personajes nuevos antes del control B.
 - Validador, decorado automático y demás herramientas antes de la fase 7. Lo básico de Tiled entra en la 1.
 - Juego en línea. No está en el GDD y cambiaría el plan.
+- Axe antes de la fase 7 y Cinder antes de la 9, aunque sus PNG ya estén en el repo.

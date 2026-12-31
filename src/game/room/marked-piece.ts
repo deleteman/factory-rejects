@@ -32,6 +32,10 @@ export class MarkedPiece {
     this.#layers = [...border, add({ x: 0, y: 0 })];
   }
 
+  destroy(): void {
+    for (const { image } of this.#layers) image.destroy();
+  }
+
   /** `feet` es dónde pisa en la pantalla, contando el salto. */
   update(piece: string | undefined, feet: Vector, tick: number): void {
     if (piece !== this.#shown) this.#changedAt = tick;

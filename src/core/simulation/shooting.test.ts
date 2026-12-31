@@ -113,6 +113,8 @@ describe('disparar', () => {
   it('cada jugador tiene su propio ritmo', () => {
     const { state, content } = shooter();
     stepSimulation(state, [{ type: 'join', playerId: 1 }], content);
+    // Tarda 1 segundo en caer del cielo.
+    for (let tick = 0; tick < 60; tick++) stepSimulation(state, [], content);
     const both = ([0, 1] as const).map((playerId) => {
       const controls = {
         move: STILL,

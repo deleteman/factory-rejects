@@ -4,12 +4,14 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import type { DrawPosition } from '../loop/simulation-runner';
 import { directionName } from '../sprites/direction';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import { landingHeight } from '../../core/simulation/comeback';
 import { isDown } from '../../core/simulation/health';
 import { activeWeapon } from '../../core/simulation/weapons/weapons';
 import { comfort } from '../effects/comfort';
 import { Footfalls } from '../sound/footfalls';
 import { biteStretch } from './bite-stretch';
 import type { Cover } from './covered-parts';
+import { dropLook } from './drop-look';
 import { FeetRing } from './feet-ring';
 import { addShadow, placeShadow } from './ground-shadow';
 import { healTint, hurtLook, scaldTint, type HurtLook } from './hurt-look';
@@ -34,6 +36,19 @@ const DOWN_COLOR = 0x8a8496;
 // Al acostarse gira sobre los pies: así queda centrado en su lugar.
 const DOWN_SHIFT = { x: -14, y: 4 };
 
+/** Cayendo del cielo ya viene parado. */
+/** Recién se suma: hasta que cae del cielo, solo se ve su haz. */
+const ABSENT: HurtLook = { flash: false, alpha: 0, fallen: 0 };
+const STANDING: HurtLook = { flash: false, alpha: 1, fallen: 0 };
+
+function lookOf(
+  player: PlayerState,
+  { dropping, hitAgo }: { dropping: boolean; hitAgo: number },
+): HurtLook {
+  if (dropping) return STANDING;
+  return typeof player.comeback?.arriving === 'number' ? ABSENT : hurtLook(player, hitAgo);
+}
+
 interface Layer {
   name: string;
   image: Phaser.GameObjects.Image;
@@ -44,6 +59,7 @@ interface Layer {
 export class PlayerView {
   readonly #sprites: SpriteLibrary;
   readonly #shadow: Phaser.GameObjects.Image;
+  readonly #camera: Phaser.Cameras.Scene2D.Camera;
   readonly #ring: FeetRing;
   readonly #layers: readonly Layer[];
   readonly #weapon: WeaponView;
@@ -61,11 +77,13 @@ export class PlayerView {
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, id: PlayerState['id']) {
     this.#sprites = sprites;
     this.#shadow = addShadow(scene);
+    this.#camera = scene.cameras.main;
     this.#ring = new FeetRing(scene, sprites, id);
     this.#marked = new MarkedPiece(scene, sprites);
     const { sprite: character, stride } = CHARACTERS[id % CHARACTERS.length] ?? CHARACTERS[0];
     this.#feet = new Footfalls(stride);
-    const addLayer = (name: string): Layer => {
+    const addLayer = (layer: string): Layer => {
+      const name = sprites.forPlayer(layer, id);
       const image = scene.add.image(0, 0, name);
       sprites.apply(image, name);
       return { name, image, hidden: new Silhouette(scene) };
@@ -73,7 +91,10 @@ export class PlayerView {
     // A la misma altura en la pantalla, se dibuja encima lo que se creó después.
     const [body = character, ...arms] = sprites.layersOf(character);
     const bodyLayer = addLayer(body);
-    this.#weapon = new WeaponView(scene, sprites, { isHeld: arms.length > 0 });
+    this.#weapon = new WeaponView(scene, sprites, {
+      isHeld: arms.length > 0,
+      border: sprites.playerBorder(id),
+    });
     this.#hiddenWeapon = new Silhouette(scene);
     this.#layers = [bodyLayer, ...arms.map(addLayer)];
   }
@@ -101,9 +122,12 @@ export class PlayerView {
   /** Devuelve cómo suenan sus pies en este cuadro, si suenan. */
   update(
     player: PlayerState,
-    position: DrawPosition,
+    drawn: DrawPosition,
     view: { tick: number; content: GameContent; covers: readonly Cover[] },
   ): ReturnType<Footfalls['update']> {
+    const support = player.comeback ? landingHeight(player.comeback.mark, view.content) : 0;
+    const dropping = dropLook(player, view.content, { support, screenTop: this.#camera.scrollY });
+    const position = { ...drawn, ...dropping };
     const { x, y, height } = position;
     const direction = directionName(player.facing);
     const { type } = player.motion;
@@ -116,9 +140,11 @@ export class PlayerView {
     const [column, ground] = [Math.round(x), Math.round(y)];
     const { room, players } = view.content;
     const at = { x: column, y: ground };
-    placeShadow(this.#shadow, { ...player, radius: players.bodyRadius }, { room, at });
-    const look = hurtLook(player, view.tick - this.#hitAt);
-    const visible = look.fallen === 0;
+    placeShadow(this.#shadow, { position, height, radius: players.bodyRadius }, { room, at });
+    const look = lookOf(player, { dropping: dropping !== null, hitAgo: view.tick - this.#hitAt });
+    const upright = look.fallen === 0 && look !== ABSENT;
+    this.#shadow.setVisible(look !== ABSENT);
+    const visible = upright && !dropping;
     this.#ring.update(player, this.#shadow, { ...view, visible });
     const tint = healTint(view.tick - this.#healedAt) ?? scaldTint(this.#scalded, view.tick);
     for (const { name, image } of this.#layers) {
@@ -141,10 +167,20 @@ export class PlayerView {
     const armed = weapon !== null;
     const marked = visible ? weapon?.pieces[weapon.marked ?? -1] : undefined;
     this.#marked.update(marked, { x: column, y: ground - height }, view.tick);
-    this.#weapon.show(look.fallen === 0 && armed, look.alpha);
-    if (look.fallen === 0) this.#showCovered(y, view.covers, armed);
+    this.#weapon.show(upright && armed, look.alpha);
+    if (upright) this.#showCovered(y, view.covers, armed);
     else this.#hideCovered();
     return this.#feet.update({ pose, inTheAir, isDown: isDown(player) });
+  }
+
+  destroy(): void {
+    for (const { image, hidden } of this.#layers) {
+      image.destroy();
+      hidden.destroy();
+    }
+    for (const part of [this.#shadow, this.#ring, this.#marked, this.#weapon, this.#hiddenWeapon]) {
+      part.destroy();
+    }
   }
 
   #hideCovered(): void {

@@ -4,7 +4,7 @@ import type { Vector } from '../../core/math/vector';
 import type { PlayerId } from '../../core/simulation/commands';
 import { bitmapFont, fontSheetSchema } from '../../ui/text/bitmap-font';
 import type { DirectionName } from './direction';
-import { playerColor } from './player-colors';
+import { playerBorder, playerColor, recolor } from './player-colors';
 import { resolveSprites } from './resolve-sprites';
 import { weaponFrame } from './weapon-frame';
 import { SPRITE_CHANGED, type SpriteChange } from './sprite-change';
@@ -60,6 +60,11 @@ const sheetData = resolveSprites(
   import.meta.glob('/sprites/*/**/*.json', { eager: true, import: 'default' }),
 );
 
+/** Los que se ven del color de quien los maneja. */
+const PLAYER_SPRITES = 'personajes/';
+/** El primero usa el PNG tal cual. */
+const OTHER_PLAYERS: readonly PlayerId[] = [1, 2, 3];
+
 async function loadImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = url;
@@ -95,6 +100,11 @@ export class SpriteLibrary {
     return [name, name.replace(/[^/]+$/, arms.replace(/\.png$/, ''))];
   }
 
+  /** Ese personaje, o una de sus capas, con los colores de un jugador. */
+  forPlayer(name: string, id: PlayerId): string {
+    return id === 0 ? name : `${name}@${id + 1}`;
+  }
+
   /** El cuadro de una animación, mirando hacia esa dirección. */
   frame(name: string, direction: DirectionName, { animation, step }: AnimationStep): number {
     const sheet = this.#sheets.get(name);
@@ -106,6 +116,10 @@ export class SpriteLibrary {
 
   playerColor(id: PlayerId): number {
     return playerColor(sheetData.get('personajes/colores.json'), id);
+  }
+
+  playerBorder(id: PlayerId): number {
+    return playerBorder(sheetData.get('personajes/colores.json'), id);
   }
 
   /** El cuadro de un arma con el caño hacia esa dirección. */
@@ -198,7 +212,27 @@ export class SpriteLibrary {
     const sheet = data === undefined ? undefined : sheetSchema.parse(data);
     const image = await loadImage(url);
     this.#setTexture(name, image, sheet);
+    if (name.startsWith(PLAYER_SPRITES)) {
+      for (const id of OTHER_PLAYERS) {
+        this.#setTexture(this.forPlayer(name, id), await this.#recolored(image, id), sheet);
+      }
+    }
     if (sheet?.letras !== undefined) this.#setFont(name, image, data);
+  }
+
+  /** El mismo dibujo con los colores de otro jugador. Sale del PNG, así que un retoque también vale. */
+  async #recolored(image: HTMLImageElement, id: PlayerId): Promise<HTMLImageElement> {
+    const { textures } = this.#game;
+    const { width, height } = image;
+    const canvas = textures.createCanvas(Phaser.Utils.String.UUID(), width, height);
+    if (!canvas) throw new Error('No se pudo cambiar el color de un personaje');
+    canvas.draw(0, 0, image, false);
+    const pixels = canvas.getData(0, 0, width, height);
+    recolor(pixels.data, sheetData.get('personajes/colores.json'), id);
+    canvas.putData(pixels, 0, 0);
+    const url = canvas.canvas.toDataURL();
+    canvas.destroy();
+    return loadImage(url);
   }
 
   async #reload({ path, url }: SpriteChange): Promise<void> {

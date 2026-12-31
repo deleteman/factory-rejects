@@ -1,7 +1,16 @@
 import type { SimulationEvent } from '../../core/simulation/events';
 
 type EventOf<Type extends SimulationEvent['type']> = Extract<SimulationEvent, { type: Type }>;
-export type EffectEvent = EventOf<'bulletHit' | 'explosion' | 'weaponExploded' | 'pieceEaten'>;
+export type EffectEvent = EventOf<
+  | 'bulletHit'
+  | 'explosion'
+  | 'weaponExploded'
+  | 'pieceEaten'
+  | 'playerReturned'
+  | 'playerArrived'
+  | 'playerLeft'
+  | 'playerRescued'
+>;
 
 /** Con más en un mismo cuadro no se distingue nada, y la pelea se traba. */
 export const MAX_PER_FRAME = 12;
@@ -10,6 +19,10 @@ export const MAX_PER_FRAME = 12;
 const PRIORITY: Readonly<Record<EffectEvent['type'], number>> = {
   pieceEaten: 0,
   weaponExploded: 1,
+  playerReturned: 1,
+  playerArrived: 1,
+  playerLeft: 1,
+  playerRescued: 1,
   explosion: 2,
   bulletHit: 3,
 };

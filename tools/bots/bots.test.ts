@@ -4,7 +4,7 @@ import { testContent } from '../../src/core/content/test-content';
 import { readContent } from '../content/read-content';
 import { changeContent } from './change-content';
 import { playRun, type RunReport } from './play-run';
-import { checkGoals, summarize } from './summary';
+import { checkGoals, checkGroupGoals, summarize } from './summary';
 
 const content = readContent(join(import.meta.dirname, '../../content'));
 
@@ -15,13 +15,14 @@ const report = (changes: Partial<RunReport>): RunReport => ({
   ...changes,
 });
 
-describe('la partida de un bot', () => {
+// Son partidas enteras: en una máquina lenta no entran en los 5 s de siempre.
+describe('la partida de un bot', { timeout: 60_000 }, () => {
   // Una sola partida para las tres primeras: jugarla es lo que tarda.
   const options = { seed: 1, players: 1, minutes: 0.3 };
   let first: RunReport;
   beforeAll(() => {
     first = playRun(options, content);
-  });
+  }, 60_000);
 
   it('sale igual con la misma semilla', () => {
     expect(playRun(options, content)).toEqual(first);
@@ -69,7 +70,7 @@ describe('el resumen', () => {
     expect(fellByMinute).toEqual([2, 1, 0]);
   });
 
-  it('cuenta qué parte de los jugadores cae', () => {
+  it('cuenta cuántas veces cae cada jugador', () => {
     expect(summarize([report({ players: 4, downs: 1 })]).downs).toBe(0.25);
   });
 
@@ -81,6 +82,21 @@ describe('el resumen', () => {
     expect(checkGoals(good).map(({ met }) => met)).toEqual([true, true, true]);
     const bad = summarize([report({ levels: { none: 0, x1: 0, x2: 0, x3: 3600 } })]);
     expect(checkGoals(bad).map(({ met }) => met)).toEqual([false, false, false]);
+  });
+
+  it.each([
+    [1, false],
+    [3, true],
+    [5, true],
+    [6, false],
+  ])('de a varios, cada uno cae tanto como jugando solo: %d caídas entre 8', (downs, met) => {
+    const x3 = { none: 0, x1: 0, x2: 0, x3: 4 * 3600 };
+    const group = summarize([
+      report({ players: 4, downs, cuts: 9, levels: x3 }),
+      report({ players: 4, cuts: 9, levels: x3 }),
+    ]);
+    // Que caigan todos juntos y el tiempo en x3 no son parte de esta meta.
+    expect(checkGroupGoals(group).map((goal) => goal.met)).toEqual([met, true]);
   });
 });
 

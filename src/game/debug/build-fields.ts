@@ -14,6 +14,7 @@ const EMPTY = '—';
 type OnChange = (id: PlayerId, loadout: LoadoutContent) => void;
 
 interface PlayerFields {
+  row: HTMLElement;
   slots: HTMLSelectElement[];
   weapons: Record<ChassisName, HTMLSelectElement[]>;
 }
@@ -31,6 +32,9 @@ export class BuildFields {
   }
 
   update(players: readonly PlayerState[], { pieces }: GameContent): void {
+    for (const [id, { row }] of this.#fields) {
+      row.style.display = players.some((player) => player.id === id) ? '' : 'none';
+    }
     for (const player of players) {
       const fields = this.#fields.get(player.id) ?? this.#add(player.id, Object.keys(pieces));
       this.#owned.set(player.id, player.weapons);
@@ -53,12 +57,15 @@ export class BuildFields {
       });
     };
     const row = () => Array.from({ length: WEAPON_SLOTS }, () => pieceField(pieces, change));
-    const fields = { slots: row(), weapons: { pistol: row(), smg: row(), cannon: row() } };
+    const fields: PlayerFields = {
+      row: element('div', { className: 'build' }),
+      slots: row(),
+      weapons: { pistol: row(), smg: row(), cannon: row() },
+    };
     this.#fields.set(id, fields);
     const weapons = CHASSIS_NAMES.flatMap((chassis) => [chassis, ...fields.weapons[chassis]]);
-    this.root.append(
-      element('div', { className: 'build' }, `J${id + 1}`, ...fields.slots, ...weapons),
-    );
+    fields.row.append(`J${id + 1}`, ...fields.slots, ...weapons);
+    this.root.append(fields.row);
     return fields;
   }
 }

@@ -38,6 +38,8 @@ function setup(changes: Partial<Room> = {}) {
   };
   const join = (playerId: PlayerId, x: number, height = 0) => {
     run([{ type: 'join', playerId }]);
+    // El que se suma después tarda 1 segundo en caer del cielo.
+    run([], 60);
     const player = state.players.at(-1);
     if (!player) throw new Error('El jugador no se sumó');
     player.position = { x, y: 180 };

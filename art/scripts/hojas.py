@@ -2,7 +2,7 @@
 import os, sys, json; import numpy as np; from PIL import Image
 AQUI=os.path.dirname(os.path.abspath(__file__)); CR=os.path.join(AQUI,'..','.crudo'); G=os.path.join(AQUI,'..','..','sprites','generados')
 OSCURO=(14,11,24)
-COLORES={'p1':[(20,70,120),(30,140,200),(110,220,250)],'p2':[(120,100,20),(222,196,40),(255,246,130)],'p3':[(125,40,15),(232,92,28),(255,158,82)],'p4':[(110,110,140),(190,195,215),(250,250,255)]}
+COLORES={'p1':[(20,70,120),(30,140,200),(110,220,250)],'p2':[(120,100,20),(222,196,40),(255,246,130)],'p3':[(125,40,15),(232,92,28),(255,158,82)],'p4':[(11,95,88),(18,168,148),(78,240,214)]}
 BORDE={c:tuple(int(255*.55+v*.45) for v in t[2]) for c,t in COLORES.items()}
 CLAVE=[*COLORES['p1'],BORDE['p1']]          # las hojas salen en celeste; el juego cambia estos 4 colores
 JUG={'jitters':'blob_alien','skidmark':'slime_horned','tantrum':'demon','klepto':'blob_bird','dumpster':'blob_yeti','migraine':'migraine'}

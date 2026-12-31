@@ -5,6 +5,7 @@ import type { PlayerState } from '../../core/simulation/simulation-state';
 import { levelOf } from '../../core/streak/streak';
 import { slotToFill } from '../../core/simulation/weapons/keep-piece';
 import { TICKS_PER_SECOND } from '../../core/simulation-constants';
+import type { BotPlayers } from '../../input/bot-players';
 import type { SimulationRunner } from '../loop/simulation-runner';
 import { ambience } from '../ambience/ambience';
 import { comfort } from '../effects/comfort';
@@ -20,6 +21,12 @@ import { ROOMS_CHANGED, type RoomsChanged } from './room-messages';
 
 /** Carga lo que falte y dibuja la sala. */
 type ShowRoom = (room: Room) => Promise<void>;
+
+interface Tested {
+  runner: SimulationRunner;
+  bots: BotPlayers;
+  showRoom: ShowRoom;
+}
 
 const STYLE = `
   .debug { position: fixed; top: 8px; right: 8px; width: 240px; padding: 8px;
@@ -105,14 +112,16 @@ class DebugPanel {
   readonly #builds: BuildFields;
   readonly #root: HTMLElement;
   readonly #showRoom: ShowRoom;
+  readonly #bots: BotPlayers;
   /** Los que venían antes de apagarlos. */
   #waveKinds: WaveKinds;
   #saveTimeout: number | undefined;
   #rooms = loadRooms();
   #roomFile: string = contentFiles.room.file;
 
-  constructor(scene: Phaser.Scene, runner: SimulationRunner, showRoom: ShowRoom) {
+  constructor(scene: Phaser.Scene, { runner, bots, showRoom }: Tested) {
     this.#runner = runner;
+    this.#bots = bots;
     this.#showRoom = showRoom;
     this.#waveKinds = runner.content.waves.kinds;
     this.#recording = new Recording(runner);
@@ -171,6 +180,7 @@ class DebugPanel {
       this.#status,
       this.#pauseButton,
       this.#stepButton,
+      ...this.#botButtons(),
       this.#roomField(),
       element('label', {}, 'Ver colisiones', collisions),
       element('label', {}, 'Enemigos', enemies),
@@ -195,6 +205,26 @@ class DebugPanel {
       }),
       this.#message,
     );
+  }
+
+  /** Los bots entran con acciones, como cualquiera: la grabación sigue. */
+  #botButtons(): HTMLElement[] {
+    const add = element('button', {
+      textContent: 'Sumar un bot',
+      onclick: () => {
+        const id = this.#bots.add(this.#runner.state);
+        this.#message.textContent =
+          id === null ? 'No queda lugar para otro bot.' : `J${id + 1} es un bot.`;
+      },
+    });
+    const remove = element('button', {
+      textContent: 'Sacar un bot',
+      onclick: () => {
+        const id = this.#bots.remove();
+        this.#message.textContent = id === null ? 'No hay ningún bot.' : `Se fue J${id + 1}.`;
+      },
+    });
+    return [add, remove];
   }
 
   #roomField(): HTMLElement {
@@ -356,12 +386,8 @@ class DebugPanel {
   }
 }
 
-export function attachDebugPanel(
-  scene: Phaser.Scene,
-  runner: SimulationRunner,
-  showRoom: ShowRoom,
-): void {
-  const panel = new DebugPanel(scene, runner, showRoom);
+export function attachDebugPanel(scene: Phaser.Scene, tested: Tested): void {
+  const panel = new DebugPanel(scene, tested);
   const update = () => {
     panel.update();
   };

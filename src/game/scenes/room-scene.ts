@@ -12,6 +12,7 @@ import { FloatingSigns, SECOND_ROW } from '../../ui/floating-signs';
 import { COLORS, STREAK_COLORS } from '../../ui/styles';
 import type { Texts } from '../../ui/text/texts';
 import { loadTexts } from '../../ui/text/load-texts';
+import { BotPlayers } from '../../input/bot-players';
 import { PlayerInput } from '../../input/player-input';
 import { GroupCamera } from '../camera/group-camera';
 import { isInView, Shake, shakeWithin } from '../camera/shake';
@@ -29,6 +30,7 @@ import { HealthDropsView } from '../room/health-drops-view';
 import { KeptPiecesView } from '../room/kept-pieces-view';
 import { PuddlesView } from '../room/puddles-view';
 import { PlayerView } from '../room/player-view';
+import { ComebackMarksView } from '../room/comeback-marks-view';
 import { EnemyBulletsView } from '../room/enemy-bullets-view';
 import { EnemiesView } from '../room/enemies-view';
 import { roomSprites, RoomView } from '../room/room-view';
@@ -98,10 +100,12 @@ export class RoomScene extends Phaser.Scene {
   #healthDrops!: HealthDropsView;
   #thrown!: ThrownWeaponsView;
   #keptPieces!: KeptPiecesView;
+  #marks!: ComebackMarksView;
   #room!: RoomView;
   #hazards!: HazardsView;
   #effects!: Effects;
   #shake!: Shake;
+  #input!: PlayerInput;
   #texts!: Texts;
   /** La esquina de la sala que se ve, sin contar la sacudida. */
   #scroll: Vector = { x: 0, y: 0 };
@@ -127,6 +131,8 @@ export class RoomScene extends Phaser.Scene {
   create(): void {
     const content = this.#content;
     const input = new PlayerInput(this.game.canvas);
+    this.#input = input;
+    const bots = new BotPlayers();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       input.dispose();
     });
@@ -139,7 +145,8 @@ export class RoomScene extends Phaser.Scene {
         const { x, y } = this.#scroll;
         const { state, content: current } = this.#runner;
         const { handHeight } = current.players;
-        return input.readCommands({ players: state.players, camera: { x, y }, handHeight });
+        const placement = { players: state.players, camera: { x, y }, handHeight, bots: bots.ids };
+        return [...bots.readCommands(state, current), ...input.readCommands(placement)];
       },
     });
     this.#bullets = new BulletsView(this, this.#sprites);
@@ -155,15 +162,17 @@ export class RoomScene extends Phaser.Scene {
     this.#effects = new Effects(this, this.#sprites, this.#shake);
     this.#texts = loadTexts(navigator.languages);
     this.#hud = new Hud(this, { sprites: this.#sprites, texts: this.#texts });
+    this.#marks = new ComebackMarksView(this, { sprites: this.#sprites, texts: this.#texts });
     this.#signs = new FloatingSigns(this, this.#sprites);
     this.#streakSigns = new FloatingSigns(this, this.#sprites, SECOND_ROW);
     this.#damage = new DamageSigns(this, { sprites: this.#sprites, texts: this.#texts });
     this.#showRoom(content.room);
     if (!import.meta.env.DEV) return;
-    attachDebugPanel(this, this.#runner, async (room) => {
+    const showRoom = async (room: Room) => {
       await this.#sprites.loadMissing(roomSprites(room));
       this.#showRoom(room);
-    });
+    };
+    attachDebugPanel(this, { runner: this.#runner, bots, showRoom });
   }
 
   override update(): void {
@@ -210,6 +219,7 @@ export class RoomScene extends Phaser.Scene {
     this.#bullets.update(this.#runner.state, view.content, (bullet) =>
       this.#runner.drawBullet(bullet),
     );
+    this.#marks.update(players, tick, view.content);
     this.#effects.show(view.content, (id) => this.#runner.drawPosition(id));
     this.#follow(positions, elapsedMs);
     const scroll = this.#scroll;
@@ -217,7 +227,9 @@ export class RoomScene extends Phaser.Scene {
     for (const signs of [this.#signs, this.#streakSigns]) {
       signs.update(tick, { ...scroll, width, height }, (id) => this.#runner.drawPosition(id));
     }
-    this.#hud.update(this.#runner.state, view.content, { scroll, elapsedMs });
+    this.#hud.update(this.#runner.state, view.content, {
+      ...{ scroll, elapsedMs, leaving: this.#input.leaving },
+    });
   }
 
   #follow(positions: readonly Vector[], elapsedMs: number): void {
@@ -286,6 +298,10 @@ export class RoomScene extends Phaser.Scene {
   #showEffect(event: EffectEvent): void {
     this.#effects.add(event);
     if (event.type === 'pieceEaten') this.#eat(event);
+    if (event.type === 'playerLeft') {
+      this.#players.get(event.playerId)?.destroy();
+      this.#players.delete(event.playerId);
+    }
   }
 
   #changeStreak({ type, playerId, level }: StreakEvent): void {

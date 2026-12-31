@@ -55,8 +55,8 @@ export function hurt(
 }
 
 /**
- * Provisorio, hasta que la fase 5 traiga la vuelta del caído: si no queda nadie en pie, espera un
- * momento y la sala vuelve a empezar, con todos y con las armas del principio.
+ * Si no queda nadie en pie, la partida terminó, aunque alguno estuviera por volver. Provisorio, hasta
+ * que haya resultados: espera un momento y la sala vuelve a empezar, con las armas del principio.
  */
 export function restartWhenAllDown(
   state: SimulationState,
@@ -69,6 +69,13 @@ export function restartWhenAllDown(
   state.allDownTicks++;
   if (state.allDownTicks < secondsToTicks(content.players.restartDelay)) return [];
   state.players = state.players.map(({ id }) => createPlayer(id, content));
+  resetRoom(state);
+  return [{ type: 'roomRestarted' }];
+}
+
+/** La partida terminó: la sala queda como al principio, y de los que se fueron no se guarda nada. */
+export function resetRoom(state: SimulationState): void {
+  state.away = [];
   state.bullets = [];
   state.shots.active = [];
   state.covers = [];
@@ -83,7 +90,6 @@ export function restartWhenAllDown(
   state.thrown = [];
   state.keptPieces = [];
   state.allDownTicks = 0;
-  return [{ type: 'roomRestarted' }];
 }
 
 export function createPlayer(
@@ -98,6 +104,10 @@ export function createPlayer(
     facing: { x: 0, y: 1 },
     health: players.health,
     safeTicks: 0,
+    guardTicks: 0,
+    falls: 0,
+    comeback: null,
+    stuckTicks: 0,
     push: { x: 0, y: 0 },
     ...createWeapons(players.startingBuild, { chassis }),
     unarmedTicks: 0,

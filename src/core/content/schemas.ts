@@ -50,6 +50,32 @@ const playersSchema = z.strictObject({
   }),
   /** Provisorio: con todos caídos, cuánto falta para que la sala vuelva a empezar. */
   restartDelay: seconds,
+  /** Cuánto aguanta trabado el que el grupo arrastra, antes de caer del cielo al lado de los demás. */
+  stuckDelay: seconds,
+  /** El caído vuelve solo: elige dónde con una marca, y cae del cielo. */
+  comeback: z
+    .strictObject({
+      delay: seconds,
+      /** Cuánto se suma por cada caída en la misma sala, hasta `most`. */
+      perFall: seconds,
+      most: seconds,
+      /** Lo que tarda en caer quien se suma con la pelea empezada. */
+      arrival: seconds,
+      markSpeed: pixelsPerSecond,
+      /** Lo último de la espera: ya está cayendo, y la marca no se mueve más. */
+      dropDuration: seconds,
+      /** Con qué parte de la vida vuelve. */
+      healthShare: z.number().positive().max(1),
+      /** Cuánto pasa sin recibir ningún daño, tampoco de los charcos. */
+      protection: seconds,
+      /** Lo que les hace a los enemigos que tiene cerca al caer. */
+      impact: z.strictObject({ damage: z.number().positive(), radius: pixels }),
+    })
+    .refine(({ delay, most }) => delay <= most, 'el tope no puede ser menos que la espera')
+    .refine(
+      ({ delay, arrival, dropDuration }) => dropDuration < Math.min(delay, arrival),
+      'la caída tiene que entrar en la espera',
+    ),
   /** Provisorio, hasta que cada monstruo traiga la suya: con qué empieza cada uno. */
   startingBuild: loadoutSchema,
   jump: z.strictObject({

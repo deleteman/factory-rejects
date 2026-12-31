@@ -78,6 +78,11 @@ export class PlayerPanel {
     );
   }
 
+  /** El que se fue no tiene panel. */
+  show(visible: boolean): void {
+    this.#root.setVisible(visible);
+  }
+
   /** La pieza nueva se destaca un momento, para ver dónde quedó. */
   eat(slot: number, tick: number): void {
     this.#eaten = { slot, tick };

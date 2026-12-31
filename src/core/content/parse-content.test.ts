@@ -106,8 +106,8 @@ it('la vida cura 20 y dura 6 segundos, y la sueltan más los más grandes', () =
   ]);
 });
 
-it('la próxima oleada entra con 2 enemigos o menos, y cada jugador más trae la mitad más', () => {
-  expect(parseContent(validFiles).waves).toMatchObject({ enterWith: 2, perPlayer: 0.5 });
+it('la próxima oleada entra con 2 enemigos o menos, y cada jugador más trae una vez y media más', () => {
+  expect(parseContent(validFiles).waves).toMatchObject({ enterWith: 2, perPlayer: 1.5 });
 });
 
 it('tirar suelta el 60% en hasta 8 ejecuciones, y la pistola básica trae Nail y 15 tiros', () => {

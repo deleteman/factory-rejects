@@ -73,6 +73,7 @@ export class Streaks {
   ): void {
     const skulls = this.#flights.shown(tick);
     const frozen = enemies.alive.length === 0;
+    for (const [id, panel] of this.#panels) panel.show(players.some((player) => player.id === id));
     for (const player of players) {
       const look = streakLook(player.streak, content, {
         ...{ tick, frozen, pending: this.#flights.pending(player.id) },

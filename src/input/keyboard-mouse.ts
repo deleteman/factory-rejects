@@ -8,6 +8,7 @@ const THROW_BUTTON = 2;
 const JUMP_KEY = 'Space';
 const REPLACE_KEY = 'KeyE';
 const MARK_KEY = 'KeyQ';
+const LEAVE_KEY = 'Backspace';
 const SWAP_KEYS: Partial<Record<string, WeaponSwap>> = {
   Digit1: 'pistol',
   Digit2: 'smg',
@@ -115,6 +116,7 @@ export class KeyboardMouse {
       shoot,
       swap,
       ...once,
+      leave: this.#held.has(LEAVE_KEY),
       move: this.#move(),
       aim: { x: 0, y: 0 },
       pointer: this.#pointer(),
@@ -128,7 +130,7 @@ export class KeyboardMouse {
   #onKeyDown(event: KeyboardEvent): void {
     if (isBrowserKey(event)) return;
     this.#held.add(event.code);
-    this.#pressed = true;
+    if (!event.repeat) this.#pressed = true;
     if (event.code === JUMP_KEY) this.#jumped = true;
     const swap = SWAP_KEYS[event.code];
     if (swap && !event.repeat) this.#swap = swap;

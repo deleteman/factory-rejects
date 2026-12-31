@@ -23,7 +23,13 @@ describe('Blast', () => {
     const { state, events, fire } = blaster('blast');
     fire();
     expect(events).toEqual([
-      { type: 'explosion', position: { x: BLAST_X, y: 180 }, height: 0, radius: REACH },
+      {
+        type: 'explosion',
+        position: { x: BLAST_X, y: 180 },
+        height: 0,
+        radius: REACH,
+        muzzleOf: 0,
+      },
     ]);
     expect(state.bullets).toEqual([]);
   });

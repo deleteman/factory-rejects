@@ -7,6 +7,8 @@ const REPLACE_BUTTON = 2;
 const SWAP_BUTTON = 5;
 const THROW_BUTTON = 6;
 const SHOOT_BUTTON = 7;
+/** View en Xbox, Select en otros. */
+const LEAVE_BUTTON = 8;
 /** Apretar el stick derecho. */
 const MARK_BUTTON = 11;
 
@@ -42,6 +44,7 @@ export class Gamepads {
         throw: tapped(THROW_BUTTON),
         replace: tapped(REPLACE_BUTTON),
         mark: tapped(MARK_BUTTON),
+        leave: isPressed(gamepad, LEAVE_BUTTON),
         move: readStick(leftX, leftY),
         aim: readStick(rightX, rightY),
       });

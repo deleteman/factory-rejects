@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-**Fase actual:** 5. De a dos, sin empezar. La fase 4 está cerrada.
-**Próximo paso:** planificar la fase 5 con `/planificar-fase 5`.
+**Fase actual:** 6. Entre etapas, sin empezar. La fase 5 está cerrada.
+**Próximo paso:** planificar la fase 6 (`/planificar-fase 6`). Termina en el Control B.
 
 ## Hecho
 
@@ -12,6 +12,85 @@
 - **Fase 2. La cadena**, cerrada el 29 dic 2026 por pedido del autor. Los números de las piezas siguen abiertos: se ajustan desde el panel. Sin comprobar: cuatro mandos reales, y las piezas de barriles rojos abiertas en el programa Tiled.
 - **Fase 3. Tirar y comer**, cerrada el 29 dic 2026 con la aprobación del autor, que también aprobó el Control A. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
 - **Fase 4. Presión**, cerrada el 30 dic 2026 con la aprobación del autor. Con dos o más jugadores es mucho más fácil, según los bots: mirarlo al planificar la fase 5. Sin comprobar: cuatro mandos reales y el juego a pantalla completa.
+- **Fase 5. De a dos**, cerrada el 31 dic 2026 con la aprobación del autor. Queda abierto, para mirarlo jugando: si el personaje propio se pierde con cuatro jugadores y las oleadas nuevas, y si la Streak vive en x3 (69% del tiempo con cuatro bots). Volver y llegar tienen sonidos provisorios, e irse no tiene. Sin comprobar: mandos reales (sumarse, View/Select y desconexión), caer del cielo sobre una plataforma y el juego a pantalla completa.
+
+## Tareas de la fase 5 (cerrada)
+
+**Meta:** dos personas aguantan oleadas, el que cae vuelve del cielo, y cualquiera se suma o se va en plena pelea.
+
+- [x] 1. **Bots en la partida,** para probar de a varios con un solo mando. Tarea agregada por el autor.
+- [x] 2. **Colores.** Celeste, amarillo, naranja y turquesa, cambiando los cuatro tonos al cargar el PNG.
+- [x] 3. **Volver solo.** Marca en el piso con cuenta regresiva, y caída del cielo que pega.
+- [x] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
+- [x] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
+- [x] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
+- [x] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
+- [x] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
+
+En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. “Sacar un bot” saca al último que entró.
+
+Los colores salen del PNG al cargarlo: solo cambian los cuatro tonos de `personajes/colores.json`, así que un retoque en `sprites/editados/` vale para los cuatro jugadores. El arma en la mano lleva el borde de su dueño. El tercero y el cuarto repiten a Jitters y Tantrum, con otro color. Falta que el autor lo juzgue.
+
+**Correcciones del autor (30 dic 2026).** El Blast que sale directo del arma lo tapaba a él mismo, y peor con Giant. Ahora es casi transparente, va en el piso, debajo de los personajes y los enemigos, no hace temblar la pantalla y se ve de a uno cada 0,2 s por jugador. Es solo lo que se ve: daño, alcance y ritmo no cambian. El que estalla donde pega un tiro, el de un arma tirada y el de un barril siguen igual. Falta que lo vuelva a juzgar.
+
+El blanco se confundía con las Rats y con el Brick, así que el autor eligió turquesa para el cuarto jugador. Ya está en el GDD. Falta que lo juzgue en la pelea, sobre todo al lado del celeste y del verde de la vida y del ácido.
+
+**Volver solo (30 dic 2026).** Las reglas están en `src/core/simulation/comeback.ts` y los números en `content/jugadores.json`, dentro de `comeback`: se cambian en el panel. Cada caído mueve un haz de luz de su color, con los segundos que faltan adentro. El autor lo pidió así, en lugar del óvalo con flechas que tenía al principio: es el haz de las armas (`haces/haz`), casi el doble de alto y sin anillos. Los paneles se vuelven transparentes si tienen un haz detrás. En los últimos 0,35 s el haz queda quieto y el personaje entra por el borde de arriba de la pantalla. Al caer sale una onda de su color, justo hasta donde pega. Las caídas se olvidan al reiniciar la sala o al cambiar de sala.
+
+El encuadre del grupo pasó al núcleo (`src/core/framing/`), porque la marca no puede salir de la pantalla. Las siete partidas grabadas se convirtieron al formato nuevo, con una espera que nunca termina: todos sus pasos dan el mismo estado que antes. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, con tres bots: la espera, mover la marca, dos caídos a la vez, la caída y el golpe. Node repitió idéntica esa partida. **Sin mirar en el juego:** caer arriba de una plataforma. **Falta que el autor juzgue:** el haz, la espera, la velocidad de la marca, si la caída se entiende, y el sonido, que es el del Blast hasta que tenga uno propio.
+
+**Sumarse en plena pelea.** Si ya hay alguien jugando, el nuevo espera 1 segundo con su haz (`comeback.arrival`) y cae del cielo a unos 48 px de alguien del grupo, del lado más lejos de los enemigos y a la vista. Llega con toda la vida, las armas del principio y 1,5 s sin daño. No les pega a los enemigos: por eso no lleva la onda. Mientras no cayó, no cuenta como en pie: si justo caen todos, la sala vuelve a empezar, con él también. Los que aprietan en el mismo paso, sin nadie antes, aparecen en su lugar como siempre.
+
+De las siete partidas grabadas, cinco dan lo mismo que antes. En `chrome-dos-jugadores` y `dos-jugadores` el segundo entraba con la partida empezada, así que se regeneraron por el cambio de reglas. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, sumando bots en plena pelea. **Falta que el autor juzgue:** si 1 segundo alcanza para encontrarse, y el sonido al pisar, que es el de caer de un salto. **Sin comprobar:** sumarse con un segundo mando real.
+
+**Irse.** Se mantiene 1 segundo View o Select, o Retroceso en el teclado, y al lado del panel se llena una barra. Un mando que se desconecta también se va. Quien se va sale de `players` y queda en `away`, así que oleadas, armas y cámara dejan de contarlo. Si vuelve, recupera su lugar y cae del cielo con la vida, las piezas y las armas que tenía; si se fue caído, sigue con la espera que le faltaba. La Streak no se guarda. Alguien nuevo toma primero un lugar que nadie haya dejado. Si se van todos, o caen todos los que quedan, la sala vuelve a empezar y no se guarda nada.
+
+Antes, un mando desconectado dejaba quieto a su jugador: la prueba de esa regla se reescribió. Las siete partidas grabadas se convirtieron, y todos sus pasos dan lo mismo que antes. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, con teclado y dos bots: irse, seguir apretando, volver, sacar bots y quedar sin nadie. Node repitió idéntica esa partida. **Sin comprobar:** View/Select y la desconexión con un mando real; solo tienen pruebas automáticas. **Falta que el autor juzgue:** la barra, y si hace falta un sonido al irse, que hoy no tiene.
+
+**Arrastre del rezagado.** Está en `src/core/simulation/group-edge.ts`. Los que están en pie se pueden separar hasta 608 px de ancho y 280 de alto: la pantalla, menos lo que ocupa un cuerpo en cada borde (`GROUP_SPAN`). Desde ahí, lo que uno avanza arrastra en la misma medida al del otro extremo. Al quieto se lo lleva sin perder velocidad, y dos que tiran para lados opuestos se frenan. Si algo traba al arrastrado, el que avanza espera en el borde; al segundo (`stuckDelay`), el trabado cae del cielo junto al grupo, con su vida y su Streak, y sin pegar. A los caídos no se los arrastra.
+
+Seis de las siete partidas grabadas cambiaron: en cada una, el primer paso distinto es justo donde el grupo llega a ese límite. Con los controles viejos, `chrome-tres-enemigos` y `chrome-cinta-y-prensa` ya no mostraban todo lo que tienen que cuidar, así que las jugaron de nuevo los bots, en Chrome y con los mismos números. En la de la prensa los bots dejan de jugar a los 30 segundos, para que la sala vuelva a empezar. Las otras cuatro se regeneraron con los controles viejos. Las siete dan lo mismo en Chrome y en Node. Las que hayas guardado antes ya no sirven.
+
+Mirado en Chrome sin ventana, con una persona que recorre la sala y un bot: los dos se ven siempre, y el bot se trabó contra una plataforma y cayó al lado. Node repitió idéntica esa partida. **Falta que el autor juzgue:** si 280 px de alto se sienten poco, y si se entiende qué pasa cuando el borde frena o arrastra, porque no hay ningún aviso.
+
+**Dificultad de grupo (31 dic 2026).** El bot caído lleva su marca adonde el golpe les pega a más enemigos y, si no hay ninguno, con un compañero en pie. Mirado en Chrome sin ventana: el haz persigue a la oleada que entra y el bot cae en medio.
+
+La meta anterior, que cayeran todos entre el 30 y el 70% de las veces, no se cumplía ni triplicando los enemigos por jugador: como el caído vuelve solo, casi nunca coinciden todos. **El autor la cambió:** cada uno cae tanto como jugando solo, entre 0,3 y 0,7 veces en 5 minutos. También subió de 50% a 150% los enemigos que trae cada jugador que se suma (`waves.perPlayer`), sin tocar la Streak. `npm run bots -- --players 4` ya dice si se cumple. Con 24 partidas por caso:
+
+| Jugadores | Caídas por jugador | Caen todos | Tiempo en x3 |
+| --------- | ------------------ | ---------- | ------------ |
+| 2         | 0,35               | 4%         | 54%          |
+| 3         | 0,36               | 0%         | 65%          |
+| 4         | 0,28               | 0%         | 69%          |
+
+Con cuatro queda apenas abajo, dentro del error de la medida. El x3 sube porque más enemigos son más bajas; lo único que lo bajó claramente fue acortar su tiempo (a 0,8 s, 37% con dos y 52% con cuatro). Queda así hasta que el autor lo pruebe.
+
+El límite para que entre la próxima crece igual que la oleada, como antes: ahora son 2, 5, 8 y 11 enemigos.
+
+En Chrome sin ventana, con cuatro jugadores que no mueren y hasta 98 enemigos: 60 cuadros por segundo, ninguno largo de unos 2000, y entre 5 y 7 ms de código por cuadro. **Para que el autor juzgue:** en esa prueba, quien se queda quieto queda enterrado entre las Rats y los Bricks y casi no se lo ve.
+
+**Cierre técnico (31 dic 2026).**
+
+- **Peleas al azar con gente que entra y sale:** 24, en una sala más grande que la pantalla (`random-groups.test.ts`). Con 328 salidas, 201 llegadas y 42 regresos, nunca hubo un jugador repetido ni nadie en pie fuera de la pantalla. Con el arrastre apagado a propósito, la prueba falla. Las otras 24 siguen con los cuatro siempre adentro: son 48, como antes. Lo compartido está en `test-fight.ts`.
+- **Partida grabada nueva:** `chrome-entrar-y-salir`, 36 segundos jugados por bots en Chrome con los números de ahora. Tiene quien se suma, se va, vuelve, cae y regresa, y un trabado que cae junto al grupo. Node la repite idéntica.
+- **Rendimiento** con cuatro jugadores que no mueren (tres bots tirando), hasta 161 enemigos y cadenas pesadas (Double con Saw, ácido, lava, Blast y Giant), en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo, uno largo de 2000, el peor de 27 ms, y entre 8 y 9 ms de código por cuadro. Sin medir: cuatro mandos reales y pantalla completa.
+- **La suite** tarda unos 47 segundos, contra 61 a 66. Cada grabación se juega una sola vez, y las más largas y las peleas al azar van en archivos separados, que Vitest reparte. Con la notebook a batería tarda casi el doble, unos 90: por eso las largas tienen 2 minutos de tiempo límite.
+
+### Decidido por el autor (30 dic 2026)
+
+- **La corona entera pasa a la fase 6,** con los Fangs y el MVP. El PLAN ya lo dice.
+- **Bots jugables en esta fase,** para probar con un solo mando.
+- Aprobó el resto del plan:
+  - **Dificultad:** la misma meta que con un jugador, 30 a 70% de caídas y menos del 40% del tiempo en x3, subiendo `perPlayer` y los topes por oleada. **Cambiada el 31 dic,** ver arriba. Con dos bots y sin regreso caen los dos en el 4% de 48 partidas, y pasan el 41% en x3.
+  - **Volver:** 5 s, y 2 más por cada caída, con un tope provisorio de 11 s, porque esta sala no termina. La marca va a 165 px/s, sin salir de la pantalla ni quedar sobre paredes. El golpe saca 40 en 64 px, ignora el escudo, no rompe coberturas y sus bajas suman a la Streak. Los 1,5 s sin daño valen también para los charcos.
+  - **Irse:** mantener 1 s View/Select, o Retroceso en el teclado, con una barra que se llena. Su lugar se guarda hasta que termina la partida: si vuelve, sigue con su vida, sus piezas y su espera. Si se van todos, la sala vuelve a empezar.
+  - **Arrastre:** quien avanza arrastra al que está quieto, y si tiran para lados opuestos se frenan los dos. El que queda trabado 1 s cae del cielo junto al grupo, sin pegar.
 
 ## Tareas de la fase 4 (cerrada)
 
@@ -86,7 +165,7 @@ Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador 
 
 **El Brick trababa la llegada a x3**, como dijo el autor. Medido con un bot provisorio, que no está en el repo: con los grupos de antes no llegó nunca a x3 y el 70% del tiempo quedaban solo Bricks. Con las oleadas llega en unos 20 segundos, pasa cerca del 8% del tiempo en x3 y quedan solo Bricks el 8%. El tope de Bricks es 2, para que solos no frenen la próxima. No se le tocó la vida. Un bot no juega como una persona: los números finos son de la tarea 10.
 
-**El límite para que entre la próxima crece con los jugadores**, por decisión del autor (29 dic 2026): 2, 3, 4 y 5 enemigos, igual que la oleada. Con el límite fijo en 2, cuatro bots pasaban el 37% del tiempo solo con Bricks (5 por oleada); con 5, el 15%.
+**El límite para que entre la próxima crece con los jugadores**, por decisión del autor (29 dic 2026): 2, 3, 4 y 5 enemigos, igual que la oleada (desde el 31 dic, 2, 5, 8 y 11). Con el límite fijo en 2, cuatro bots pasaban el 37% del tiempo solo con Bricks (5 por oleada); con 5, el 15%.
 
 Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
@@ -137,7 +216,7 @@ Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de 
 - **Críticos.** Chance base: SMG 5%, Pistol 10%, Cannon 15%. Pegan el doble. Se sortean en cada golpe a cada enemigo y valen para todo lo que sale de la cadena, también Blast y las armas tiradas, con la chance de su chasis. No valen para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena el escudo.
 - **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte. El autor vio el estallido detrás y no le gustó: pidió que los números suban con aceleración y se apaguen, y que el crítico aparezca de golpe en su lugar, más grande, y empuje a los otros hacia los lados. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
 - **Sweet Tooth**, pieza del taller para la fase 6: normal, 60 Fangs, +15 puntos de crítico a todas las armas. Ocupa un slot fijo.
-- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos con un jugador, y ese límite crece igual que la oleada. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
+- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos con un jugador, y ese límite crece igual que la oleada. Suben de a poco y no terminan. 150% más de enemigos por cada jugador que se suma (era 50% hasta el 31 dic).
 - **Gunner:** 30 de vida, 90 px/s, 10 por bala, un tiro cada 2 s con 0,5 s de aviso. Le puede pegar a quien está en una plataforma.
 - **Brick:** 160 de vida, 55 px/s, 20 al tocar.
 - **Charcos, por segundo:** el ácido saca 10 a enemigos y 5 a jugadores, y frena un 40%. La lava saca 40 y 12. No dan ni respetan el medio segundo sin daño. Quien muere en uno deja otro. Un enemigo corroído lo deja siempre, lo remate lo que lo remate.
@@ -410,6 +489,10 @@ Phaser compilaba shaders en plena pelea, y cada uno trababa un cuadro unos 20 ms
 - Fase 3 en adelante: letras (con acentos, ñ y signos de apertura), íconos de piezas y HUD.
 - Ya están los PNG de balas, charcos, salpicaduras, explosión, terreno de lava y barriles rojos. El juego usa el clavo; los demás entran con su mecánica.
 - Management, Crank y The Press como jefe.
+
+**Axe y Cinder (30 dic 2026).** El autor sumó su arte, y las reglas ya están en el GDD y en el PLAN. Su comportamiento no está programado: Axe es de la fase 7 y Cinder de la 9. Todo lo que hace falta está en `docs/enemigos-axe-y-cinder.md`. `art/generar.py` ya tiene sus cuatro pasos, que no se corrieron.
+
+Sus PNG y JSON pasan `checkSprites`, y el juego ya puede leer el aro y el charco. Las hojas de los dos personajes, todavía no. El esquema de `sprite-library.ts` pide un solo `cuadrosPorSegundo` y ellas traen uno por animación, y además pide `quieto`, que en Cinder se llama `flotar`. Se amplía cuando le toque a cada uno. No hay galería de sprites donde sumarlas.
 
 ## Controles
 

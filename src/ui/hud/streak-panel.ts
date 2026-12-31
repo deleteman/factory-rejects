@@ -59,6 +59,11 @@ export class StreakPanel {
     return { x: this.#rect.x + CENTER, y: this.#rect.y + COUNT_Y };
   }
 
+  /** El que se fue no tiene panel. */
+  show(visible: boolean): void {
+    this.#root.setVisible(visible);
+  }
+
   /** `feet` es dónde pisan los que no se tienen que tapar. */
   update(
     look: StreakLook | null,

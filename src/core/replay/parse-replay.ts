@@ -16,7 +16,7 @@ const vectorSchema = z.strictObject({ x: z.number(), y: z.number() });
 const playerIdSchema = z.literal([0, 1, 2, 3]);
 
 const commandSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('join'), playerId: playerIdSchema }),
+  z.strictObject({ type: z.literal(['join', 'leave']), playerId: playerIdSchema }),
   z.strictObject({
     type: z.literal('control'),
     playerId: playerIdSchema,
@@ -135,30 +135,37 @@ const droppedFields = {
   landed: z.boolean(),
 };
 
+const playerSchema = z.strictObject({
+  id: playerIdSchema,
+  position: vectorSchema,
+  height: z.number(),
+  motion: motionSchema,
+  facing: vectorSchema,
+  health: z.number(),
+  safeTicks: ticksSchema,
+  guardTicks: ticksSchema,
+  falls: z.int().nonnegative(),
+  comeback: z
+    .strictObject({ left: ticksSchema, mark: vectorSchema, arriving: z.number().nullable() })
+    .nullable(),
+  stuckTicks: ticksSchema,
+  push: vectorSchema,
+  slots: slotsSchema,
+  nextSlot: z
+    .int()
+    .nonnegative()
+    .max(FIXED_SLOTS - 1),
+  weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
+  active: z.literal(CHASSIS_NAMES),
+  unarmedTicks: ticksSchema,
+  streak: z.strictObject({ kills: z.int().nonnegative(), left: ticksSchema }),
+});
+
 const stateSchema = z.strictObject({
   tick: ticksSchema,
   random: z.strictObject({ value: z.int() }),
-  players: z.array(
-    z.strictObject({
-      id: playerIdSchema,
-      position: vectorSchema,
-      height: z.number(),
-      motion: motionSchema,
-      facing: vectorSchema,
-      health: z.number(),
-      safeTicks: ticksSchema,
-      push: vectorSchema,
-      slots: slotsSchema,
-      nextSlot: z
-        .int()
-        .nonnegative()
-        .max(FIXED_SLOTS - 1),
-      weapons: z.strictObject({ pistol: weaponSchema, smg: weaponSchema, cannon: weaponSchema }),
-      active: z.literal(CHASSIS_NAMES),
-      unarmedTicks: ticksSchema,
-      streak: z.strictObject({ kills: z.int().nonnegative(), left: ticksSchema }),
-    }),
-  ),
+  players: z.array(playerSchema),
+  away: z.array(playerSchema),
   bullets: z.array(
     z.strictObject({
       position: vectorSchema,

@@ -61,6 +61,11 @@ describe('sumarse', () => {
     expect(state.players).toHaveLength(1);
   });
 
+  it('los que entran en el mismo paso, sin nadie antes, ya están en la sala', () => {
+    const state = simulationWith(0, 1);
+    expect(state.players.map(({ health }) => health)).toEqual([100, 100]);
+  });
+
   it('entran cuatro jugadores, cada uno en su lugar', () => {
     const state = simulationWith(0, 1, 2, 3);
     const places = state.players.map(({ position }) => `${position.x},${position.y}`);

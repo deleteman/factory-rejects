@@ -7,9 +7,16 @@ import type { Shake } from '../camera/shake';
 import { BLAST_SPRITE, showExplosion } from '../room/explosions-view';
 import { IMPACT_SPRITES, ImpactsView } from '../room/impacts-view';
 import type { SpriteLibrary } from '../sprites/sprite-library';
+import { MuzzleBlasts } from './muzzle-blasts';
 import { pickEffects, type EffectEvent } from './pick-effects';
 import { playEffect } from './play-effect';
-import { showWeaponBlast, WEAPON_BLAST_SPRITES, weaponBlastForce } from './weapon-blast';
+import {
+  showEntryOrExit,
+  showLanding,
+  showWeaponBlast,
+  WEAPON_BLAST_SPRITES,
+  weaponBlastForce,
+} from './weapon-blast';
 
 const BITE_SPRITE = 'efectos/mordisco';
 export const EFFECT_SPRITES: readonly string[] = [
@@ -19,8 +26,12 @@ export const EFFECT_SPRITES: readonly string[] = [
 /** A cuántos píxeles de los pies muerde. */
 const MOUTH_HEIGHT = 20;
 const BITE_FORCE = 0.5;
+/** Caer del cielo: menos que tirar un arma llena. */
+const LANDING_FORCE = 0.6;
 // Las de los Blast apenas se sienten: pueden ser varias por segundo.
 const EXPLOSION_FORCE = { perPixel: 1 / 110, most: 0.55 };
+
+type PositionOf = (id: PlayerId) => (Vector & { height: number }) | undefined;
 
 /** Lo que se ve de cada golpe. Junta los de un cuadro, y muestra hasta el tope. */
 export class Effects {
@@ -28,6 +39,7 @@ export class Effects {
   readonly #sprites: SpriteLibrary;
   readonly #shake: Shake;
   readonly #impacts: ImpactsView;
+  readonly #muzzles = new MuzzleBlasts();
   #waiting: EffectEvent[] = [];
 
   constructor(scene: Phaser.Scene, sprites: SpriteLibrary, shake: Shake) {
@@ -42,11 +54,9 @@ export class Effects {
   }
 
   /** Una vez por cuadro, cuando ya llegaron todos. */
-  show(
-    content: GameContent,
-    positionOf: (id: PlayerId) => (Vector & { height: number }) | undefined,
-  ): void {
-    const picked = pickEffects(this.#waiting);
+  show(content: GameContent, positionOf: PositionOf): void {
+    const now = this.#scene.time.now;
+    const picked = pickEffects(this.#waiting.filter((event) => this.#muzzles.lets(event, now)));
     this.#waiting = [];
     for (const event of picked) {
       if (event.type === 'pieceEaten') {
@@ -54,7 +64,7 @@ export class Effects {
           const at = positionOf(event.playerId);
           return at && { x: at.x, y: at.y - at.height - MOUTH_HEIGHT };
         });
-      } else this.#showInRoom(event, content);
+      } else this.#showInRoom(event, content, positionOf);
     }
   }
 
@@ -63,18 +73,29 @@ export class Effects {
     this.#impacts.clear();
   }
 
-  #showInRoom(event: Exclude<EffectEvent, { type: 'pieceEaten' }>, content: GameContent): void {
+  #showInRoom(
+    event: Exclude<EffectEvent, { type: 'pieceEaten' }>,
+    content: GameContent,
+    positionOf: PositionOf,
+  ): void {
     const { handHeight } = content.players;
     if (event.type === 'bulletHit') this.#impacts.show(event, content);
     else if (event.type === 'explosion') {
-      showExplosion(this.#scene, this.#sprites, { ...event, handHeight });
+      const { muzzleOf } = event;
+      const owner = muzzleOf === undefined ? undefined : () => positionOf(muzzleOf);
+      showExplosion(this.#scene, this.#sprites, { ...event, handHeight, owner });
+      // Con cada disparo, la pantalla no pararía de temblar.
+      if (owner) return;
       const { perPixel, most } = EXPLOSION_FORCE;
       this.#shake.hit(Math.min(most, event.radius * perPixel));
-    } else {
+    } else if (event.type === 'playerReturned') {
+      showLanding(this.#scene, this.#sprites, event);
+      this.#shake.hit(LANDING_FORCE);
+    } else if (event.type === 'weaponExploded') {
       const most = content.throwing.executions;
       showWeaponBlast(this.#scene, this.#sprites, { event, most, handHeight });
       this.#shake.hit(weaponBlastForce(event.executions, most));
-    }
+    } else showEntryOrExit(this.#scene, this.#sprites, event);
   }
 
   #bite(mouth: () => Vector | undefined): void {
