@@ -3,7 +3,7 @@
   "delay": 0.5,
   "points": 2,
   "spread": 24,
-  "perPlayer": 0.5,
+  "perPlayer": 1.5,
   "kinds": {
     "rat": { "from": 1, "count": 6, "growth": 1, "most": 14 },
     "gunner": { "from": 2, "count": 1, "growth": 0.5, "most": 5 },

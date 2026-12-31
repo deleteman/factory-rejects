@@ -5,7 +5,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { readContent } from '../content/read-content';
 import { changeContent } from './change-content';
 import { playRun, type RunReport } from './play-run';
-import { checkGoals, describeSummary, summarize } from './summary';
+import { checkGoals, checkGroupGoals, describeSummary, summarize } from './summary';
 
 interface Job {
   seeds: number[];
@@ -14,7 +14,7 @@ interface Job {
   changes: string[];
 }
 
-/** La partida para la que está pensada la meta. */
+/** Las metas están pensadas para esos minutos. Con más jugadores es otra. */
 const GOAL = { players: 1, minutes: 5 };
 
 function readNumber(name: string, text: string, max = Infinity): number {
@@ -74,9 +74,10 @@ async function main(): Promise<void> {
   // Las sumas con decimales dependen del orden: así no importa cuántos procesos jugaron.
   const summary = summarize(reports.toSorted((a, b) => a.seed - b.seed));
   console.log(describeSummary(summary));
-  if (players !== GOAL.players || minutes !== GOAL.minutes) return;
+  if (minutes !== GOAL.minutes) return;
+  const goals = players === GOAL.players ? checkGoals(summary) : checkGroupGoals(summary);
   console.log('\nMeta:');
-  for (const { name, met } of checkGoals(summary)) console.log(`  ${met ? 'sí' : 'NO'}  ${name}`);
+  for (const { name, met } of goals) console.log(`  ${met ? 'sí' : 'NO'}  ${name}`);
 }
 
 if (isMainThread) await main();

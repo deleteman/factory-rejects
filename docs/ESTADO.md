@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 7, dificultad de grupo. Los bots ya vuelven; falta que el autor decida la meta con varios jugadores.
+**Próximo paso:** tarea 8, cierre técnico.
 
 ## Hecho
 
@@ -23,7 +23,7 @@
 - [x] 4. **Sumarse en plena pelea.** El nuevo cae del cielo junto al grupo.
 - [x] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
 - [x] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
-- [ ] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
+- [x] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
 - [ ] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
 
 En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. “Sacar un bot” saca al último que entró.
@@ -58,26 +58,28 @@ Seis de las siete partidas grabadas cambiaron: en cada una, el primer paso disti
 
 Mirado en Chrome sin ventana, con una persona que recorre la sala y un bot: los dos se ven siempre, y el bot se trabó contra una plataforma y cayó al lado. Node repitió idéntica esa partida. **Falta que el autor juzgue:** si 280 px de alto se sienten poco, y si se entiende qué pasa cuando el borde frena o arrastra, porque no hay ningún aviso.
 
-**Dificultad de grupo (31 dic 2026), a medias.** El bot caído lleva su marca adonde el golpe les pega a más enemigos y, si no hay ninguno, con un compañero en pie. Mirado en Chrome sin ventana: el haz persigue a la oleada que entra y el bot cae en medio.
+**Dificultad de grupo (31 dic 2026).** El bot caído lleva su marca adonde el golpe les pega a más enemigos y, si no hay ninguno, con un compañero en pie. Mirado en Chrome sin ventana: el haz persigue a la oleada que entra y el bot cae en medio.
 
-Las oleadas no se tocaron: subirlas no cumple la meta aprobada. Medido en partidas de 5 minutos, con pocas partidas por caso (de 5 a 24), así que son números gruesos:
+La meta anterior, que cayeran todos entre el 30 y el 70% de las veces, no se cumplía ni triplicando los enemigos por jugador: como el caído vuelve solo, casi nunca coinciden todos. **El autor la cambió:** cada uno cae tanto como jugando solo, entre 0,3 y 0,7 veces en 5 minutos. También subió de 50% a 150% los enemigos que trae cada jugador que se suma (`waves.perPlayer`), sin tocar la Streak. `npm run bots -- --players 4` ya dice si se cumple. Con 24 partidas por caso:
 
-| Jugadores | Aumento por jugador | Caen todos | Caídas por jugador | Tiempo en x3 |
-| --------- | ------------------- | ---------- | ------------------ | ------------ |
-| 1         | no aplica           | 42%        | 0,42               | 33%          |
-| 2         | 2                   | 13%        | 0,56               | 59%          |
-| 4         | 1                   | 0%         | 0,05               | 69%          |
-| 4         | 1,5                 | 0%         | 0,30               | 70%          |
-| 4         | 2                   | 0%         | 1,00               | 69%          |
+| Jugadores | Caídas por jugador | Caen todos | Tiempo en x3 |
+| --------- | ------------------ | ---------- | ------------ |
+| 2         | 0,35               | 4%         | 54%          |
+| 3         | 0,36               | 0%         | 65%          |
+| 4         | 0,28               | 0%         | 69%          |
 
-Hoy el aumento es 0,5. Como cada caído vuelve solo, casi nunca coinciden todos en el piso. Y más enemigos son más bajas para sostener la Streak, así que el x3 sube. Lo único que lo bajó claramente fue acortar su tiempo: a 0,8 s, 37% con dos y 52% con cuatro. Sumar Bricks también lo baja, pero no alcanzó a cumplir las dos metas.
+Con cuatro queda apenas abajo, dentro del error de la medida. El x3 sube porque más enemigos son más bajas; lo único que lo bajó claramente fue acortar su tiempo (a 0,8 s, 37% con dos y 52% con cuatro). Queda así hasta que el autor lo pruebe.
+
+El límite para que entre la próxima crece igual que la oleada, como antes: ahora son 2, 5, 8 y 11 enemigos.
+
+En Chrome sin ventana, con cuatro jugadores que no mueren y hasta 98 enemigos: 60 cuadros por segundo, ninguno largo de unos 2000, y entre 5 y 7 ms de código por cuadro. **Para que el autor juzgue:** en esa prueba, quien se queda quieto queda enterrado entre las Rats y los Bricks y casi no se lo ve.
 
 ### Decidido por el autor (30 dic 2026)
 
 - **La corona entera pasa a la fase 6,** con los Fangs y el MVP. El PLAN ya lo dice.
 - **Bots jugables en esta fase,** para probar con un solo mando.
 - Aprobó el resto del plan:
-  - **Dificultad:** la misma meta que con un jugador, 30 a 70% de caídas y menos del 40% del tiempo en x3, subiendo `perPlayer` y los topes por oleada. Con dos bots y sin regreso caen los dos en el 4% de 48 partidas, y pasan el 41% en x3.
+  - **Dificultad:** la misma meta que con un jugador, 30 a 70% de caídas y menos del 40% del tiempo en x3, subiendo `perPlayer` y los topes por oleada. **Cambiada el 31 dic,** ver arriba. Con dos bots y sin regreso caen los dos en el 4% de 48 partidas, y pasan el 41% en x3.
   - **Volver:** 5 s, y 2 más por cada caída, con un tope provisorio de 11 s, porque esta sala no termina. La marca va a 165 px/s, sin salir de la pantalla ni quedar sobre paredes. El golpe saca 40 en 64 px, ignora el escudo, no rompe coberturas y sus bajas suman a la Streak. Los 1,5 s sin daño valen también para los charcos.
   - **Irse:** mantener 1 s View/Select, o Retroceso en el teclado, con una barra que se llena. Su lugar se guarda hasta que termina la partida: si vuelve, sigue con su vida, sus piezas y su espera. Si se van todos, la sala vuelve a empezar.
   - **Arrastre:** quien avanza arrastra al que está quieto, y si tiran para lados opuestos se frenan los dos. El que queda trabado 1 s cae del cielo junto al grupo, sin pegar.
@@ -155,7 +157,7 @@ Las armas están en `weapons/drop-weapons.ts`. Una segura cada 15 s por jugador 
 
 **El Brick trababa la llegada a x3**, como dijo el autor. Medido con un bot provisorio, que no está en el repo: con los grupos de antes no llegó nunca a x3 y el 70% del tiempo quedaban solo Bricks. Con las oleadas llega en unos 20 segundos, pasa cerca del 8% del tiempo en x3 y quedan solo Bricks el 8%. El tope de Bricks es 2, para que solos no frenen la próxima. No se le tocó la vida. Un bot no juega como una persona: los números finos son de la tarea 10.
 
-**El límite para que entre la próxima crece con los jugadores**, por decisión del autor (29 dic 2026): 2, 3, 4 y 5 enemigos, igual que la oleada. Con el límite fijo en 2, cuatro bots pasaban el 37% del tiempo solo con Bricks (5 por oleada); con 5, el 15%.
+**El límite para que entre la próxima crece con los jugadores**, por decisión del autor (29 dic 2026): 2, 3, 4 y 5 enemigos, igual que la oleada (desde el 31 dic, 2, 5, 8 y 11). Con el límite fijo en 2, cuatro bots pasaban el 37% del tiempo solo con Bricks (5 por oleada); con 5, el 15%.
 
 Las cinco partidas grabadas se convirtieron con las reglas de los grupos dichas como oleadas. Tres dan el mismo estado en todos los pasos. `chrome-tirar-y-comer` cambia cuando cae la primera arma, porque ahora se sortea más tarde en el paso. `chrome-dos-jugadores`, cuando cae el primer jugador: en ese paso ya no suma a la espera del arma. Se recalcularon en Chrome. Las que hayas guardado antes ya no sirven.
 
@@ -206,7 +208,7 @@ Cada tarea suma sus sonidos, CC0 y provisorios. Los PNG nuevos (escudo, cruz de 
 - **Críticos.** Chance base: SMG 5%, Pistol 10%, Cannon 15%. Pegan el doble. Se sortean en cada golpe a cada enemigo y valen para todo lo que sale de la cadena, también Blast y las armas tiradas, con la chance de su chasis. No valen para lo que el ácido saca por segundo, los charcos, los barriles ni lo que frena el escudo.
 - **Números de daño.** Los normales, chicos, del color del jugador y sumados por enemigo. El crítico, aparte. El autor vio el estallido detrás y no le gustó: pidió que los números suban con aceleración y se apaguen, y que el crítico aparezca de golpe en su lugar, más grande, y empuje a los otros hacia los lados. Contra el escudo no hay número: chispa y ruido a metal. Con tope por cuadro, y debajo de las balas enemigas.
 - **Sweet Tooth**, pieza del taller para la fase 6: normal, 60 Fangs, +15 puntos de crítico a todas las armas. Ocupa un slot fijo.
-- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos con un jugador, y ese límite crece igual que la oleada. Suben de a poco y no terminan. 50% más de enemigos por cada jugador que se suma.
+- **Oleadas.** La próxima entra cuando quedan 2 enemigos o menos con un jugador, y ese límite crece igual que la oleada. Suben de a poco y no terminan. 150% más de enemigos por cada jugador que se suma (era 50% hasta el 31 dic).
 - **Gunner:** 30 de vida, 90 px/s, 10 por bala, un tiro cada 2 s con 0,5 s de aviso. Le puede pegar a quien está en una plataforma.
 - **Brick:** 160 de vida, 55 px/s, 20 al tocar.
 - **Charcos, por segundo:** el ácido saca 10 a enemigos y 5 a jugadores, y frena un 40%. La lava saca 40 y 12. No dan ni respetan el medio segundo sin daño. Quien muere en uno deja otro. Un enemigo corroído lo deja siempre, lo remate lo que lo remate.
