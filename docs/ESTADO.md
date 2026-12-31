@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 **Fase actual:** 5. De a dos, en curso en la rama `fase-5`. La fase 4 está cerrada.
-**Próximo paso:** tarea 8, cierre técnico.
+**Próximo paso:** que el autor pruebe la fase, y cerrarla (`/cerrar-fase`).
 
 ## Hecho
 
@@ -24,7 +24,7 @@
 - [x] 5. **Irse,** con un botón o al desconectarse el mando. El panel también saca bots.
 - [x] 6. **Arrastre del rezagado.** Nadie en pie sale de la pantalla.
 - [x] 7. **Dificultad de grupo.** Los bots aprenden a volver, y se ajustan las oleadas.
-- [ ] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
+- [x] 8. **Cierre técnico:** peleas al azar con gente que entra y sale, partida grabada nueva y rendimiento con 4.
 
 En el panel de depuración, “Sumar un bot” suma hasta tres. El primer lugar queda siempre para una persona. “Sacar un bot” saca al último que entró.
 
@@ -73,6 +73,13 @@ Con cuatro queda apenas abajo, dentro del error de la medida. El x3 sube porque 
 El límite para que entre la próxima crece igual que la oleada, como antes: ahora son 2, 5, 8 y 11 enemigos.
 
 En Chrome sin ventana, con cuatro jugadores que no mueren y hasta 98 enemigos: 60 cuadros por segundo, ninguno largo de unos 2000, y entre 5 y 7 ms de código por cuadro. **Para que el autor juzgue:** en esa prueba, quien se queda quieto queda enterrado entre las Rats y los Bricks y casi no se lo ve.
+
+**Cierre técnico (31 dic 2026).**
+
+- **Peleas al azar con gente que entra y sale:** 24, en una sala más grande que la pantalla (`random-groups.test.ts`). Con 328 salidas, 201 llegadas y 42 regresos, nunca hubo un jugador repetido ni nadie en pie fuera de la pantalla. Con el arrastre apagado a propósito, la prueba falla. Las otras 24 siguen con los cuatro siempre adentro: son 48, como antes. Lo compartido está en `test-fight.ts`.
+- **Partida grabada nueva:** `chrome-entrar-y-salir`, 36 segundos jugados por bots en Chrome con los números de ahora. Tiene quien se suma, se va, vuelve, cae y regresa, y un trabado que cae junto al grupo. Node la repite idéntica.
+- **Rendimiento** con cuatro jugadores que no mueren (tres bots tirando), hasta 161 enemigos y cadenas pesadas (Double con Saw, ácido, lava, Blast y Giant), en Chrome sin ventana y en la máquina del autor: 60 cuadros por segundo, uno largo de 2000, el peor de 27 ms, y entre 8 y 9 ms de código por cuadro. Sin medir: cuatro mandos reales y pantalla completa.
+- **La suite** tarda unos 47 segundos, contra 61 a 66. Cada grabación se juega una sola vez, y las más largas y las peleas al azar van en archivos separados, que Vitest reparte.
 
 ### Decidido por el autor (30 dic 2026)
 
